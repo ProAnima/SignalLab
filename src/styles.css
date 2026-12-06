@@ -1,12 +1,15 @@
 /* ===========================================================================
-   Signal Lab — ProAnimaStudio
-   A dark instrument panel: deep neutral ground, one mint signal accent, and a
-   violet brand note. Surfaces are layered by lightness, never by heavy borders.
+   Signal Lab — by ProAnima
+   A dark instrument panel in the look of ProAnima Brand: its palette "proanima",
+   the product's accent, the data palette for what is charted. Depth is the
+   surfaces, never a gradient or a heavy border.
    =========================================================================== */
 
-/* The stylesheet, one file per area. The order below is the cascade — a later
+/* The brand's tokens first (a copy of its generated file: scripts/brand-assets.py),
+   then the stylesheet, one file per area. The order below is the cascade — a later
    rule wins a tie with an earlier one — so it is the order the rules were
    written in, and a rule moves to another file only on purpose. */
+@import "./brand/proanima.css";
 @import "./styles/tokens.css";
 @import "./styles/experiment-workspace.css";
 @import "./styles/splitter.css";

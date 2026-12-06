@@ -292,7 +292,7 @@ export function OscView({ onToExperiment, onWaitFor, load, onShowSignal }: {
             </div>
           </div>
           <div>
-            <Scope data={wave} height={200} color="#3ee6b0" />
+            <Scope data={wave} height={200} color="var(--pa-data-1)" />
             <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "var(--mono)", fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>
               <span>{t(`wave.${gen.waveform}` as TKey)} · {gen.freq} Hz · {gen.rate} pps</span>
               <span>{wave.length ? wave[wave.length - 1].toFixed(3) : "—"}</span>

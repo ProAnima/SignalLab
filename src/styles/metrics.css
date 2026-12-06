@@ -4,7 +4,7 @@
 /* A row of latencies under a panel: seven in one line from a 900 px window (values stay short: seconds from 1000 ms). */
 .metrics.latency { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); margin-top: 14px; }
 .metric {
-  background: linear-gradient(180deg, var(--surface-2), var(--bg-input));
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 11px 13px;

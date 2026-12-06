@@ -8,7 +8,7 @@
   align-items: flex-start;
   justify-content: center;
   padding: 12vh 20px 20px;
-  background: rgba(4, 7, 11, 0.62);
+  background: var(--scrim);
   backdrop-filter: blur(2px);
 }
 .palette {
@@ -38,7 +38,7 @@
 .palette-row:active { transform: none; }
 .palette-row.active {
   background: var(--accent-soft);
-  border-color: rgba(62, 230, 176, 0.22);
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--text);
 }
 .palette-name { flex-shrink: 0; font-size: 12.5px; }

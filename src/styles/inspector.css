@@ -17,7 +17,7 @@
 /* The bottom panel: Console | Inspector tabs; the Inspector fills it, table and detail side by side. */
 .dock-tabs { display: flex; gap: 2px; }
 .dock-tab { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text-faint); font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
-.dock-tab:hover { color: var(--text-dim); background: rgba(255, 255, 255, 0.03); }
+.dock-tab:hover { color: var(--text-dim); background: var(--hover); }
 .dock-tab.on { color: var(--text); border-color: var(--border); background: var(--surface-2); }
 .dock-count { padding: 0 6px; border-radius: 999px; background: var(--surface-3); font: 9.5px var(--mono); letter-spacing: 0; }
 .dock-body { flex: 1; min-height: 0; overflow: hidden; }
@@ -33,11 +33,11 @@ table.grid tr.gap td {
   color: var(--amber);
   text-align: center;
   font-size: 10px;
-  background: rgba(255, 192, 105, 0.04);
+  background: color-mix(in srgb, var(--amber) 4%, transparent);
   letter-spacing: 0.6px;
 }
-td.dir-tx { color: var(--blue); font-weight: 700; }
-td.dir-rx { color: var(--violet); font-weight: 700; }
+td.dir-tx { color: var(--pa-data-7); font-weight: 700; }
+td.dir-rx { color: var(--pa-data-3); font-weight: 700; }
 .verdict-drop { color: var(--red); }
 .verdict-warn { color: var(--amber); }
 .verdict-ok { color: var(--text-faint); }

@@ -18,11 +18,11 @@ table.grid th {
 }
 table.grid td {
   padding: 6px 11px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border);
   color: var(--text-dim);
   user-select: text;
 }
-table.grid tr:hover td { background: rgba(255, 255, 255, 0.03); }
+table.grid tr:hover td { background: var(--hover); }
 .scroll-y { overflow-y: auto; }
 
 canvas {

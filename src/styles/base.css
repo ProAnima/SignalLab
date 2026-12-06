@@ -1,4 +1,4 @@
-/* The page itself: box model, body, the ambient light behind everything. */
+/* The page itself: box model and body. The ground is flat: depth comes from the surfaces. */
 
 * { box-sizing: border-box; }
 
@@ -14,16 +14,4 @@ body {
   text-rendering: optimizeLegibility;
   overflow: hidden;
   user-select: none;
-}
-
-/* Ambient light so the near-black ground doesn't read as flat. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(900px 500px at 12% -8%, var(--bg-glow), transparent 60%),
-    radial-gradient(700px 420px at 100% 0%, rgba(139, 124, 255, 0.05), transparent 55%);
-  z-index: 0;
 }

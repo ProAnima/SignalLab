@@ -214,7 +214,7 @@ export const zh: Dict = {
   "exp.step.loopLimit": "迭代次数：{max}；退出条件始终未成立",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "ProAnimaStudio 出品",
+  "app.by": "by ProAnima",
   "app.stopAll": "全部停止",
   "fw.notAllowed": "在此{network}网络上，Windows 防火墙可能会阻止其他计算机发送的内容到达 Signal Lab",
   "fw.notAllowedHint": "目前还没有规则允许其他计算机访问此处的 {program}；Windows 通常只询问一次，在公用网络上则根本不询问。本地流量（127.0.0.1）不受影响。",
@@ -237,7 +237,7 @@ export const zh: Dict = {
   "about.version": "版本 {version}",
   "about.tagline": "OSC 与网络协议模拟器",
   "about.developer": "开发者",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "作者",
   "about.authorName": "Ian Panaev",
   "about.contact": "联系方式",

@@ -11,10 +11,10 @@
    grid column it sits in, hence the zero minimum on the grid item. */
 .console, .console-head { min-width: 0; }
 .console-last { display: flex; flex: 1; align-items: baseline; gap: 10px; min-width: 0; padding: 2px 6px; border: 0; background: transparent; color: var(--text-dim); font: 11px var(--mono); text-align: start; }
-.console-last:hover { background: rgba(255, 255, 255, 0.03); color: var(--text); }
+.console-last:hover { background: var(--hover); color: var(--text); }
 .console-last .t { flex-shrink: 0; color: var(--text-faint); }
 .console-last .tag { flex-shrink: 0; font-weight: 600; }
-.console-last.info .tag { color: var(--blue); }
+.console-last.info .tag { color: var(--cyan); }
 .console-last.ok .tag { color: var(--accent); }
 .console-last.warn .tag { color: var(--amber); }
 .console-last.err .tag { color: var(--red); }

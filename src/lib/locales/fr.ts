@@ -214,7 +214,7 @@ export const fr: Dict = {
   "exp.step.loopLimit": "Itérations : {max} ; la condition de sortie n’a jamais été remplie",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "par ProAnimaStudio",
+  "app.by": "by ProAnima",
   "app.stopAll": "Tout arrêter",
   "fw.notAllowed": "Le Pare-feu Windows peut empêcher ce que les autres machines envoient d’atteindre Signal Lab sur ce réseau {network}",
   "fw.notAllowedHint": "Rien ne permet encore aux autres machines d’atteindre {program} ici ; Windows le demande en général une fois — ou jamais sur un réseau public. Le trafic local (127.0.0.1) n’est pas concerné.",
@@ -237,7 +237,7 @@ export const fr: Dict = {
   "about.version": "Version {version}",
   "about.tagline": "Simulateur OSC et de protocoles réseau",
   "about.developer": "Développeur",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "Auteur",
   "about.authorName": "Ian Panaev",
   "about.contact": "Contact",

@@ -142,5 +142,5 @@ Issues, ideas, translations and pull requests are welcome — see
 
 ## License
 
-[MIT](LICENSE) © 2026 [ProAnimaStudio](https://github.com/ProAnima) —
+[MIT](LICENSE) © 2026 [ProAnima Studio](https://github.com/ProAnima) —
 [info@proanima.net](mailto:info@proanima.net).

@@ -13,7 +13,8 @@
   "app": {
     "windows": [
       {
-        "title": "Signal Lab — ProAnimaStudio",
+        "title": "Signal Lab — ProAnima Studio",
+        "backgroundColor": "#05070A",
         "width": 1280,
         "height": 820,
         "minWidth": 900,
@@ -42,7 +43,7 @@
     "targets": ["nsis", "msi"],
     "publisher": "ProAnimaStudio",
     "homepage": "https://github.com/ProAnima/SignalLab",
-    "copyright": "Copyright (c) 2026 ProAnimaStudio",
+    "copyright": "© 2026 ProAnima Studio",
     "category": "DeveloperTool",
     "shortDescription": "OSC & network protocol simulator",
     "longDescription": "Signal Lab generates, captures and impairs the traffic show-control gear speaks: OSC over UDP, broadcast and multicast discovery, HTTP, and raw UDP/TCP load. Built for bringing an installation up before the installation exists.",

@@ -12,9 +12,8 @@
   unicode-bidi: plaintext;
   text-align: start;
 }
-/* The rail beside the active screen, and the glow that leads into it, face the other way. */
+/* The rail beside the active screen faces the other way. */
 [dir="rtl"] .nav-item.active::before { border-radius: 3px 0 0 3px; }
-[dir="rtl"] .nav-item.active { background: linear-gradient(270deg, var(--accent-soft), rgba(139, 124, 255, 0.05)); }
 
 /* Arabic letters join one to the next, and Devanagari's run under one headstroke:
    spacing between letters tears both apart. Chinese, Japanese and Korean have no

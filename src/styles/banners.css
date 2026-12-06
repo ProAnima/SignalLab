@@ -23,9 +23,9 @@
   gap: 8px 14px;
   max-width: calc(100vw - 32px);
   padding: 8px 10px 8px 14px;
-  border: 1px solid rgba(255, 192, 105, 0.35);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
   border-radius: var(--radius-sm);
-  background: rgba(40, 30, 14, 0.95);
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface-3));
   color: var(--amber);
   font-size: 12px;
   box-shadow: var(--shadow-md);
@@ -42,9 +42,9 @@
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
   padding: 6px 14px;
-  border: 1px solid rgba(255, 192, 105, 0.35);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
   border-radius: var(--radius-sm);
-  background: rgba(40, 30, 14, 0.92);
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface-3));
   color: var(--amber);
   font-size: 12px;
   box-shadow: var(--shadow-md);

@@ -1,6 +1,6 @@
 [package]
 name = "signal-lab"
-description = "Signal Lab — OSC & network protocol simulator (a ProAnimaStudio product)"
+description = "Signal Lab — OSC & network protocol simulator (by ProAnima)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -214,7 +214,7 @@ export const ru: Dict = {
   "exp.step.loopLimit": "Итераций: {max}; условие выхода так и не выполнилось",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "от ProAnimaStudio",
+  "app.by": "by ProAnima",
   "app.stopAll": "Остановить всё",
   "fw.notAllowed": "Брандмауэр Windows может не пропускать к Signal Lab то, что присылают другие компьютеры, в этой сети ({network})",
   "fw.notAllowedHint": "Пока ни одно правило не пропускает другие компьютеры к {program}; обычно Windows спрашивает один раз, а в публичной сети — не спрашивает вовсе. Локальный трафик (127.0.0.1) это не затрагивает.",
@@ -237,7 +237,7 @@ export const ru: Dict = {
   "about.version": "Версия {version}",
   "about.tagline": "Симулятор OSC и сетевых протоколов",
   "about.developer": "Разработчик",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "Автор",
   "about.authorName": "Ян Панаев",
   "about.contact": "Связь",

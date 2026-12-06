@@ -35,10 +35,10 @@
   cursor: pointer;
 }
 .topic-row:active { transform: none; }
-.topic-row:hover { background: rgba(255, 255, 255, 0.035); color: var(--text); }
+.topic-row:hover { background: var(--hover); color: var(--text); }
 .topic-row.active {
   background: var(--accent-soft);
-  border-color: rgba(62, 230, 176, 0.2);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--text);
 }
 .topic-twist {

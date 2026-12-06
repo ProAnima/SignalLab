@@ -100,7 +100,7 @@ export function StormView() {
             {!!stat?.local && <div className="metric" data-tip={t("st.localHint")}><div className="k">{t("st.local")}</div><div className="v amber">{fmtNum(stat.local)}</div></div>}
           </div>
           <div data-tip={t("st.ppsCaption")}>
-            <Scope data={ppsSeries} height={220} color="#ffc069" min={0} />
+            <Scope data={ppsSeries} height={220} color="var(--pa-data-2)" min={0} />
           </div>
         </div>
       </div>

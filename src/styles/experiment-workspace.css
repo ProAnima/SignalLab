@@ -5,7 +5,7 @@
 .experiment-loading > button { display: block; margin-top: 16px; }
 .experiment-document-button { flex-shrink: 0; }
 .experiment-documents { width: min(610px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); background: var(--surface-1); box-shadow: var(--shadow-md); }
-.experiment-documents::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(4px); }
+.experiment-documents::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
 /* Compare: two runs picked, a table per load step. */
 .experiment-compare { width: min(720px, calc(100vw - 32px)); }
 .experiment-compare-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
@@ -56,8 +56,8 @@
 .experiment-palette button:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
 .experiment-palette button:disabled { opacity: 0.45; }
 .experiment-kind { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-weight: 700; font-size: 10px; }
-.experiment-kind.delay { color: var(--amber); background: rgba(255,192,105,.12); }
-.experiment-kind.assert_status { color: var(--violet); background: rgba(177,146,255,.13); }
+.experiment-kind.delay { color: var(--node-flow); background: color-mix(in srgb, var(--node-flow) 12%, transparent); }
+.experiment-kind.assert_status { color: var(--node-check); background: color-mix(in srgb, var(--node-check) 13%, transparent); }
 .experiment-plus { opacity: .55; margin-inline-start: 2px; }
 .experiment-canvas-scroll { overflow: auto; flex: 1; min-height: 0; }
 .experiment-canvas { position: relative; background-color: var(--canvas-bg); background-image: radial-gradient(circle, var(--canvas-grid) 1px, transparent 1px); background-size: 20px 20px; }
@@ -67,8 +67,8 @@
 .experiment-wires path.experiment-wire-hit { stroke: transparent; stroke-width: 14; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; outline: none; }
 .experiment-wires path.wire.hovered { stroke: var(--text-dim); stroke-width: 2.5; }
 .experiment-wires path.experiment-wire-hit:focus-visible { stroke: var(--accent-soft); }
-.experiment-wires path.wire.selected { stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 4px rgba(62, 230, 176, 0.45)); }
+.experiment-wires path.wire.selected { stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 45%, transparent)); }
 /* Over the ports (z-index 3): a hovered wire's × can sit where a port's wide hit area reaches. */
 .experiment-edge-remove { position: absolute; z-index: 4; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--red); border-radius: 50%; color: var(--red); background: var(--surface-2); font-size: 14px; line-height: 1; }
-.experiment-edge-remove:hover:not(:disabled) { background: rgba(255, 107, 122, 0.15); }
+.experiment-edge-remove:hover:not(:disabled) { background: color-mix(in srgb, var(--red) 15%, transparent); }
 .experiment-wire-name { margin: 0 0 var(--space-3); color: var(--text-dim); font-family: var(--mono); font-size: 11px; }

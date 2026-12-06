@@ -214,7 +214,7 @@ export const hi: Dict = {
   "exp.step.loopLimit": "इटरेशन: {max}; निकास शर्त कभी पूरी नहीं हुई",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "ProAnimaStudio द्वारा",
+  "app.by": "by ProAnima",
   "app.stopAll": "सभी रोकें",
   "fw.notAllowed": "इस {network} नेटवर्क पर Windows फ़ायरवॉल दूसरी मशीनों से आने वाला डेटा Signal Lab तक पहुँचने से रोक सकता है",
   "fw.notAllowedHint": "अभी तक कुछ भी दूसरी मशीनों को यहाँ {program} तक पहुँचने नहीं देता; Windows आमतौर पर एक बार पूछता है — या सार्वजनिक नेटवर्क पर बिल्कुल नहीं। लोकल ट्रैफ़िक (127.0.0.1) प्रभावित नहीं होता।",
@@ -237,7 +237,7 @@ export const hi: Dict = {
   "about.version": "संस्करण {version}",
   "about.tagline": "OSC और नेटवर्क प्रोटोकॉल सिम्युलेटर",
   "about.developer": "डेवलपर",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "लेखक",
   "about.authorName": "Ian Panaev",
   "about.contact": "संपर्क",

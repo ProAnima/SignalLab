@@ -4,10 +4,17 @@ interface Props {
   data: number[];
   min?: number;
   max?: number;
+  /** The series' colour: a token of the brand's data palette, `var(--pa-data-1)`, or any CSS colour. */
   color?: string;
   fill?: boolean;
   height?: number;
   grid?: boolean;
+}
+
+/** A canvas takes no CSS variables, so `var(--name)` is read from the stylesheet where the canvas stands. */
+function colorOf(element: Element, color: string): string {
+  const name = /^var\((--[\w-]+)\)$/.exec(color.trim())?.[1];
+  return name ? getComputedStyle(element).getPropertyValue(name).trim() || color : color;
 }
 
 /**
@@ -19,7 +26,7 @@ export function Scope({
   data,
   min,
   max,
-  color = "#38e0b0",
+  color = "var(--pa-data-1)",
   fill = true,
   height = 160,
   grid = true,
@@ -51,7 +58,7 @@ export function Scope({
 
     // grid
     if (grid) {
-      ctx.strokeStyle = "rgba(51,64,79,0.35)";
+      ctx.strokeStyle = colorOf(canvas, "var(--border)");
       ctx.lineWidth = 1;
       for (let i = 1; i < 4; i++) {
         const y = (h / 4) * i;
@@ -70,6 +77,7 @@ export function Scope({
     }
 
     if (data.length < 2) return;
+    const stroke = colorOf(canvas, color);
 
     let lo = min ?? Math.min(...data);
     let hi = max ?? Math.max(...data);
@@ -90,15 +98,14 @@ export function Scope({
       else ctx.lineTo(x, y);
     });
 
+    // The area under the line: the series' colour, flat and faint (the load chart's fill).
     if (fill) {
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, color + "44");
-      grad.addColorStop(1, color + "00");
       ctx.save();
       ctx.lineTo(w, h);
       ctx.lineTo(0, h);
       ctx.closePath();
-      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = stroke;
       ctx.fill();
       ctx.restore();
     }
@@ -110,11 +117,9 @@ export function Scope({
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = 1.6;
     ctx.lineJoin = "round";
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 6;
     ctx.stroke();
   }, [data, min, max, color, fill, height, grid, width]);
 

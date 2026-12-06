@@ -27,15 +27,16 @@
   gap: 14px;
   padding: 0 20px;
   border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(20, 26, 37, 0.9), rgba(14, 19, 27, 0.75));
-  backdrop-filter: blur(12px);
+  background: var(--surface-1);
 }
 .header .title {
+  font-family: var(--display);
   font-weight: 600;
   font-size: 14px;
   letter-spacing: -0.1px;
 }
-.header .title b { color: var(--accent); font-weight: 600; }
+/* The name is one colour: the accent belongs to the main button, the active screen and focus. */
+.header .title b { font-weight: 600; }
 .header .spacer { flex: 1; }
 
 .host-chip {
@@ -58,7 +59,7 @@
 }
 
 /* the language: a flag and two letters, opening the list of every language */
-.flag { flex: none; width: 20px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.flag { flex: none; width: 20px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
 .lang-menu-button {
   display: inline-flex;
   align-items: center;
@@ -116,7 +117,7 @@
 
 .sidebar {
   grid-area: sidebar;
-  background: linear-gradient(180deg, #0b0f16, #080b11);
+  background: var(--surface-1);
   border-inline-end: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -133,13 +134,14 @@
   gap: 11px;
   padding: 4px 6px 20px;
 }
+/* The product tile from the brand: it has its own ground and edge, so no glow. */
 .brand-mark {
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 4px 16px rgba(62, 230, 176, 0.18);
+  display: block;
 }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .brand-name {
+  font-family: var(--display);
   font-weight: 700;
   font-size: 14.5px;
   letter-spacing: -0.2px;
@@ -150,11 +152,7 @@
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.2px;
-  background: linear-gradient(90deg, var(--accent), var(--brand));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  width: fit-content;
+  color: var(--text-dim);
 }
 
 /* A real <button> so the primary navigation is keyboard-reachable; these
@@ -176,11 +174,11 @@
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
 .nav-item:active { transform: none; }
-.nav-item:hover { background: rgba(255, 255, 255, 0.035); color: var(--text); }
+.nav-item:hover { background: var(--hover); color: var(--text); }
 .nav-item.active {
-  background: linear-gradient(90deg, var(--accent-soft), rgba(139, 124, 255, 0.05));
+  background: var(--accent-soft);
   color: var(--text);
-  border-color: rgba(62, 230, 176, 0.18);
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 /* active rail */
 .nav-item.active::before {
@@ -210,7 +208,7 @@
   font-family: var(--mono);
   font-size: 10px;
   background: var(--accent);
-  color: #04120d;
+  color: var(--on-accent);
   padding: 1px 6px;
   border-radius: 999px;
   font-weight: 700;

@@ -8,7 +8,7 @@ The look of this product comes from ProAnima Brand: https://github.com/ProAnima/
 
 - Product in the brand: `signal-lab` (Signal Lab), line Systems, accent `#3CEABF`.
 - Palettes from the brand catalogue (`palettes` in `tokens/tokens.json`): **proanima**; the default is in bold. Modes: dark.
-- In the code on 6 December 2026: one own dark theme in `src/styles/tokens.css`; nothing is taken from the brand yet.
+- In the code on 6 December 2026: colours, fonts, the tile and the app icon come from the brand's copy in `src/brand/` (`scripts/brand-assets.py` takes it from `../proanima-brand`; `src/brand/brand.json` records the version). `src/styles/tokens.css` only maps this stylesheet's names to `--pa-*`; charts, nodes and syntax take the data palette `--pa-data-*`. `index.html` sets `data-product="signal-lab"` and `data-theme="dark"`.
 - Rule: a colour, palette, font, duration or icon changes in the brand first; this repository then takes the generated files from `dist/`. Do not add a palette or a theme here.
 
 ## Product standard

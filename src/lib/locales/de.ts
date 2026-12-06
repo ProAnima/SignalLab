@@ -214,7 +214,7 @@ export const de: Dict = {
   "exp.step.loopLimit": "Iterationen: {max}; die Abbruchbedingung wurde nie erfüllt",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "von ProAnimaStudio",
+  "app.by": "by ProAnima",
   "app.stopAll": "Alle stoppen",
   "fw.notAllowed": "Die Windows-Firewall lässt womöglich nicht zu Signal Lab durch, was andere Rechner in diesem Netzwerk ({network}) senden",
   "fw.notAllowedHint": "Noch lässt keine Regel andere Rechner hier zu {program} durch; Windows fragt meist einmal nach — in einem öffentlichen Netzwerk gar nicht. Lokaler Datenverkehr (127.0.0.1) ist nicht betroffen.",
@@ -237,7 +237,7 @@ export const de: Dict = {
   "about.version": "Version {version}",
   "about.tagline": "Simulator für OSC und Netzwerkprotokolle",
   "about.developer": "Entwickler",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "Autor",
   "about.authorName": "Ian Panaev",
   "about.contact": "Kontakt",

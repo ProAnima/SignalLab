@@ -13,7 +13,7 @@
 .emu-editor .row > .emu-protocol { flex: 0 0 auto; align-self: center; margin-top: 10px; }
 .emu-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 8px; }
 .emu-rules-head .section-label { margin: 0; }
-.emu-rule { margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.015); }
+.emu-rule { margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--hover); }
 .emu-rule.open { border-color: var(--border-strong); }
 .emu-rule-head { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 4px; }
 .emu-rule-toggle {
@@ -33,7 +33,7 @@
 .emu-condition { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .emu-condition > select { flex: 0 0 auto; }
 .emu-condition > input { flex: 1 1 120px; min-width: 0; }
-.emu-response { margin: 0 0 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: rgba(0, 0, 0, 0.12); }
+.emu-response { margin: 0 0 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--bg-input); }
 .emu-response-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .emu-response-n { font: 600 10.5px var(--mono); color: var(--text-dim); }
 .emu-headers .row { margin-bottom: 6px; }
@@ -46,7 +46,7 @@
 .emu-exchanges tr.emu-unmatched td { color: var(--amber); }
 .emu-exchanges tr.emu-failed td { color: var(--red); }
 .emu-exchanges tr.emu-down td { color: var(--text-faint); }
-.emu-was-down { margin-inline-end: 6px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: var(--text-dim); font: 10px var(--mono); }
+.emu-was-down { margin-inline-end: 6px; padding: 0 6px; border-radius: 999px; background: var(--hover); color: var(--text-dim); font: 10px var(--mono); }
 .emu-copy { flex: 0 0 auto; align-self: flex-end; margin-bottom: 1px; }
 .emu-retained { margin-bottom: 12px; }
 .emu-retained .row { margin-bottom: 6px; }

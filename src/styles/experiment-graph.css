@@ -42,8 +42,8 @@
 .experiment-validation { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--amber); font-size: 10px; }
 .experiment-wires path.yes { stroke: var(--accent-deep); }
 .experiment-wires path.no { stroke: var(--amber); }
-.experiment-wires path.branch1 { stroke: var(--cyan); }
-.experiment-wires path.branch2 { stroke: var(--violet); }
+.experiment-wires path.branch1 { stroke: var(--pa-data-1); }
+.experiment-wires path.branch2 { stroke: var(--pa-data-3); }
 .experiment-wires path.body, .experiment-wires path.back { stroke: var(--cyan); }
 .experiment-wires path.back { stroke-dasharray: 5 4; }
 .experiment-wires path.limit { stroke: var(--amber); }
@@ -56,7 +56,7 @@
   animation: wireDash 0.75s linear infinite;
   stroke: var(--cyan);
   stroke-width: 2.5;
-  filter: drop-shadow(0 0 3px rgba(56, 201, 236, 0.6));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cyan) 60%, transparent));
 }
 .experiment-wires path.passed-flow {
   stroke-width: 2;
@@ -65,10 +65,10 @@
 
 @keyframes nodePulseRunning {
   0%, 100% {
-    box-shadow: 0 0 0 2px var(--cyan), 0 0 12px rgba(56, 201, 236, 0.35);
+    box-shadow: 0 0 0 2px var(--cyan), 0 0 12px color-mix(in srgb, var(--cyan) 35%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 3px var(--cyan), 0 0 20px rgba(56, 201, 236, 0.65);
+    box-shadow: 0 0 0 3px var(--cyan), 0 0 20px color-mix(in srgb, var(--cyan) 65%, transparent);
   }
 }
 .experiment-node { cursor: default; }
@@ -86,11 +86,11 @@
 .experiment-port::before { content: ""; position: absolute; top: -8px; bottom: -8px; border-radius: 10px; }
 .experiment-port.output::before { left: -8px; right: calc(-18px / var(--zoom, 1)); }
 .experiment-port.input::before { left: calc(-18px / var(--zoom, 1)); right: -8px; }
-.experiment-port:hover, .experiment-port.awaiting { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 5px rgba(62,230,176,.12); }
+.experiment-port:hover, .experiment-port.awaiting { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent); }
 .experiment-port.output.yes { top: 22px; border-color: var(--accent-deep); }
 .experiment-port.output.no { top: 50px; border-color: var(--amber); }
-.experiment-port.output.branch1 { top: 22px; border-color: var(--cyan); }
-.experiment-port.output.branch2 { top: 50px; border-color: var(--violet); }
+.experiment-port.output.branch1 { top: 22px; border-color: var(--pa-data-1); }
+.experiment-port.output.branch2 { top: 50px; border-color: var(--pa-data-3); }
 .experiment-port.output.matched { top: 22px; border-color: var(--accent-deep); }
 /* Optional: an unwired Timeout makes a timeout fail the step. */
 .experiment-port.output.timeout { top: 50px; border-color: var(--amber); border-style: dashed; }
@@ -120,24 +120,24 @@
 }
 .node-status-badge.running {
   color: var(--cyan);
-  background: rgba(56, 201, 236, 0.15);
+  background: color-mix(in srgb, var(--cyan) 15%, transparent);
   animation: pulseDot 0.8s ease-in-out infinite alternate;
 }
 .node-status-badge.passed {
   color: var(--accent);
-  background: rgba(62, 230, 176, 0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 .node-status-badge.failed {
   color: var(--red);
-  background: rgba(255, 107, 122, 0.15);
+  background: color-mix(in srgb, var(--red) 15%, transparent);
 }
 .node-status-badge.retry {
   color: var(--amber);
-  background: rgba(255, 192, 105, 0.15);
+  background: color-mix(in srgb, var(--amber) 15%, transparent);
 }
 .node-status-badge.repeating, .node-status-badge.load {
   color: var(--cyan);
-  background: rgba(56, 201, 236, 0.15);
+  background: color-mix(in srgb, var(--cyan) 15%, transparent);
 }
 .experiment-node.retry { border-color: var(--amber); }
 .experiment-node.repeating, .experiment-node.load { border-color: var(--cyan); }
@@ -146,10 +146,10 @@
 /* Frames the run's waits matched, each opening the Inspector on it. */
 .experiment-frame-links { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); }
 /* How many attempts a step may make: ↻3 next to its type; how often it sends: ×10 or 5s. */
-.experiment-node-retry { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--amber); background: rgba(255, 192, 105, 0.1); }
-.experiment-node-repeat { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: rgba(56, 201, 236, 0.1); }
+.experiment-node-retry { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); }
+.experiment-node-repeat { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 /* Its load: ⚡0→100/s 30s. */
-.experiment-node-load { flex: none; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: rgba(56, 201, 236, 0.1); }
+.experiment-node-load { flex: none; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 @keyframes pulseDot {
   0% { transform: scale(0.85); opacity: 0.6; }
   100% { transform: scale(1.15); opacity: 1; }

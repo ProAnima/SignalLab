@@ -9,10 +9,10 @@
   word-break: break-word;
   transition: background 0.1s var(--ease);
 }
-.log-line:hover { background: rgba(255, 255, 255, 0.025); }
+.log-line:hover { background: var(--hover); }
 .log-line .t { color: var(--text-faint); flex-shrink: 0; }
 .log-line .tag { flex-shrink: 0; width: 78px; font-weight: 600; }
-.log-line.info .tag { color: var(--blue); }
+.log-line.info .tag { color: var(--cyan); }
 .log-line.ok .tag { color: var(--accent); }
 .log-line.warn .tag { color: var(--amber); }
 .log-line.err .tag { color: var(--red); }

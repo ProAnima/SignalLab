@@ -396,7 +396,7 @@ export function HttpView({ onToExperiment, load, onShowSignal, onShowEmulator }:
             </div>
           </div>
           <div data-tip={t("http.rpsCaption")}>
-            <Scope data={rpsSeries} height={200} color="#6aa9ff" min={0} />
+            <Scope data={rpsSeries} height={200} color="var(--pa-data-7)" min={0} />
           </div>
         </div>
         {/* Latency across the panel: the distribution read left to right, never wrapped inside a card. */}

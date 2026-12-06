@@ -14,7 +14,7 @@
 .error-detail summary:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-xs); }
 .error-detail code { display: block; margin-top: 2px; white-space: pre-wrap; color: var(--text-dim); }
 .experiment-problem.error-message { font-family: var(--sans); }
-.experiment-node-problem { margin: 0 0 var(--space-3); padding: var(--space-2); border: 1px solid rgba(255, 107, 122, .3); border-radius: var(--radius-xs); }
+.experiment-node-problem { margin: 0 0 var(--space-3); padding: var(--space-2); border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); border-radius: var(--radius-xs); }
 .experiment-test-result > .error-message { flex: 1; min-width: 0; }
 .experiment-preview .error-message { margin: 0; }
 

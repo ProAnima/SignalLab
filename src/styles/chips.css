@@ -38,6 +38,6 @@
 .chip:hover { border-color: var(--border-strong); color: var(--text-dim); }
 .chip.on {
   background: var(--accent-soft);
-  border-color: rgba(62, 230, 176, 0.35);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent);
 }

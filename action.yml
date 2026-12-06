@@ -13,7 +13,7 @@
 # More: docs/automation/cli.md.
 name: Signal Lab
 description: Run Signal Lab experiments — OSC, UDP, HTTP, MQTT checks — and fail the job when one fails; writes a JUnit report.
-author: ProAnimaStudio
+author: ProAnima Studio
 branding:
   icon: activity
   color: green

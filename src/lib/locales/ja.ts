@@ -214,7 +214,7 @@ export const ja: Dict = {
   "exp.step.loopLimit": "反復回数: {max}。終了条件は一度も満たされませんでした",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "ProAnimaStudio 製",
+  "app.by": "by ProAnima",
   "app.stopAll": "すべて停止",
   "fw.notAllowed": "この{network} ネットワークでは、他のマシンから送られたデータが Windows ファイアウォールによって Signal Lab に届かない可能性があります",
   "fw.notAllowedHint": "このコンピューターでは、他のマシンから {program} への接続を許可する設定がまだありません。通常、Windows は一度だけ確認します (パブリック ネットワークではまったく確認しません)。ローカルの通信 (127.0.0.1) には影響しません。",
@@ -237,7 +237,7 @@ export const ja: Dict = {
   "about.version": "バージョン {version}",
   "about.tagline": "OSC とネットワークプロトコルのシミュレーター",
   "about.developer": "開発元",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "作者",
   "about.authorName": "Ian Panaev",
   "about.contact": "連絡先",

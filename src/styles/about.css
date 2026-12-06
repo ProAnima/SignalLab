@@ -12,7 +12,7 @@
 
 .update-chip {
   padding: 3px 10px;
-  border: 1px solid rgba(62, 230, 176, 0.35);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 999px;
   color: var(--accent);
   background: var(--accent-soft);
@@ -20,7 +20,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.update-chip:hover { background: rgba(62, 230, 176, 0.2); }
+.update-chip:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 
 .sidebar .foot .foot-version {
   padding: 0;
@@ -35,12 +35,13 @@
 .about-dialog { width: min(480px, calc(100vw - 32px)); }
 .about-body { padding: 20px; }
 .about-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-.about-head h2 { margin: 0 0 2px; font-size: 17px; }
+.about-head h2 { margin: 0 0 2px; font-family: var(--display); font-size: 17px; }
 .about-version { margin: 0; color: var(--text-dim); font-size: 12px; }
 
 .about-facts {
   display: grid;
   grid-template-columns: max-content 1fr;
+  align-items: center;
   gap: 7px 16px;
   margin: 0 0 16px;
   font-size: 12.5px;
@@ -48,7 +49,8 @@
 .about-facts dt { color: var(--text-faint); }
 .about-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .about-facts .link-btn { font-size: 12.5px; }
-.about-contact { display: flex; align-items: center; gap: 8px; }
+.about-contact, .about-studio { display: flex; align-items: center; gap: 8px; }
+.studio-mark { flex: none; display: block; }
 .about-contact .ghost.sm { min-width: 28px; }
 
 .about-updates {
@@ -100,7 +102,7 @@
   height: 22px;
   padding: 0;
   justify-content: center;
-  background: rgba(7, 10, 15, 0.8);
+  background: var(--scrim);
 }
 .feedback-add { min-height: 40px; border-style: dashed; }
 .feedback-refused { margin: 6px 0 0; color: var(--red); font-size: 12px; }

@@ -214,7 +214,7 @@ export const ko: Dict = {
   "exp.step.loopLimit": "반복 {max}회: 종료 조건이 한 번도 충족되지 않음",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "ProAnimaStudio 제작",
+  "app.by": "by ProAnima",
   "app.stopAll": "모두 중지",
   "fw.notAllowed": "이 {network} 네트워크에서 다른 컴퓨터가 보내는 데이터가 Windows 방화벽 때문에 Signal Lab에 도달하지 못할 수 있습니다",
   "fw.notAllowedHint": "아직 다른 컴퓨터가 이곳의 {program}에 접근하도록 허용하는 규칙이 없습니다. Windows는 보통 한 번 묻지만, 공용 네트워크에서는 묻지 않기도 합니다. 로컬 트래픽(127.0.0.1)에는 영향이 없습니다.",
@@ -237,7 +237,7 @@ export const ko: Dict = {
   "about.version": "버전 {version}",
   "about.tagline": "OSC 및 네트워크 프로토콜 시뮬레이터",
   "about.developer": "개발사",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "제작자",
   "about.authorName": "Ian Panaev",
   "about.contact": "연락처",

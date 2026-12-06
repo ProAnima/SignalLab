@@ -214,7 +214,7 @@ export const ar: Dict = {
   "exp.step.loopLimit": "الدورات: {max}؛ لم يتحقق شرط الخروج قط",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "من ProAnimaStudio",
+  "app.by": "by ProAnima",
   "app.stopAll": "إيقاف الكل",
   "fw.notAllowed": "قد يمنع جدار حماية Windows ما ترسله الأجهزة الأخرى من الوصول إلى Signal Lab على هذه الشبكة ({network})",
   "fw.notAllowedHint": "لا يوجد بعد ما يسمح للأجهزة الأخرى بالوصول إلى {program} هنا؛ يسأل Windows عادةً مرة واحدة — أو لا يسأل إطلاقًا على شبكة عامة. لا تتأثر حركة المرور المحلية (127.0.0.1).",
@@ -237,7 +237,7 @@ export const ar: Dict = {
   "about.version": "الإصدار {version}",
   "about.tagline": "محاكي OSC وبروتوكولات الشبكة",
   "about.developer": "المطوّر",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "المؤلف",
   "about.authorName": "Ian Panaev",
   "about.contact": "التواصل",

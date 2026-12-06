@@ -24,11 +24,11 @@
   cursor: pointer;
 }
 .ws-row:active { transform: none; }
-.ws-row:hover { background: rgba(255, 255, 255, 0.035); color: var(--text); }
-.ws-row.active { background: var(--accent-soft); border-color: rgba(62, 230, 176, 0.2); color: var(--text); }
+.ws-row:hover { background: var(--hover); color: var(--text); }
+.ws-row.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); }
 .ws-time { color: var(--text-faint); }
 .ws-row.rx .ws-dir { color: var(--accent); }
-.ws-row.tx .ws-dir { color: var(--blue); }
+.ws-row.tx .ws-dir { color: var(--pa-data-7); }
 .ws-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-size { color: var(--text-faint); white-space: nowrap; }
 .ws-detail {

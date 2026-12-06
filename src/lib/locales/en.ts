@@ -217,7 +217,7 @@ export const en = {
   "exp.step.loopLimit": "Iterations: {max}; the exit condition never held",
   // ---- shell ----------------------------------------------------------
   "app.name": "Signal Lab",
-  "app.by": "by ProAnimaStudio",
+  "app.by": "by ProAnima",
   "app.stopAll": "Stop all",
   "fw.notAllowed": "Windows Firewall may keep what other machines send from reaching Signal Lab on this {network} network",
   "fw.notAllowedHint": "Nothing lets other machines reach {program} here yet; Windows usually asks once — or not at all on a public network. Local traffic (127.0.0.1) is not affected.",
@@ -240,7 +240,7 @@ export const en = {
   "about.version": "Version {version}",
   "about.tagline": "OSC & network protocol simulator",
   "about.developer": "Developer",
-  "about.studio": "ProAnimaStudio",
+  "about.studio": "ProAnima Studio",
   "about.author": "Author",
   "about.authorName": "Ian Panaev",
   "about.contact": "Contact",

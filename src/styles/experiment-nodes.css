@@ -30,12 +30,12 @@
 .experiment-load-fields > label:first-child { grid-column: 1 / -1; }
 .experiment-load-chart { margin: 0 0 var(--space-3); }
 .experiment-load-chart svg { display: block; width: 100%; height: 56px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.experiment-load-chart .area { fill: rgba(56, 201, 236, 0.12); }
-.experiment-load-chart .line { fill: none; stroke: var(--cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.experiment-load-chart .area { fill: color-mix(in srgb, var(--pa-data-1) 12%, transparent); }
+.experiment-load-chart .line { fill: none; stroke: var(--pa-data-1); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .experiment-load-chart .line.random { stroke-dasharray: 4 3; }
-.experiment-load-chart .sent { fill: rgba(56, 201, 236, 0.35); }
+.experiment-load-chart .sent { fill: color-mix(in srgb, var(--pa-data-1) 35%, transparent); }
 .experiment-load-chart .failed { fill: var(--red); }
-.experiment-load-chart .latency { fill: none; stroke: var(--amber); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.experiment-load-chart .latency { fill: none; stroke: var(--pa-data-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .experiment-load-chart figcaption { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: 3px; font: 10px var(--mono); color: var(--text-faint); }
 .experiment-thresholds { margin-bottom: var(--space-2); }
 /* A threshold in a pane 220 px wide: the metric and × on top, the comparison, value and unit under it. */
@@ -52,11 +52,11 @@
 .experiment-verdicts { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-direction: column; gap: 3px; font: 11px var(--mono); }
 .experiment-verdicts li { display: grid; grid-template-columns: 14px 1fr auto; gap: var(--space-2); align-items: baseline; padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-2); }
 .experiment-verdicts li.held { color: var(--accent); }
-.experiment-verdicts li.broken { color: var(--red); background: rgba(255, 107, 122, 0.08); }
+.experiment-verdicts li.broken { color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
 .experiment-verdicts li span:nth-child(2) { color: var(--text-dim); }
 .experiment-load-histogram { display: flex; align-items: flex-end; gap: 2px; height: 72px; margin: 0 0 var(--space-3); padding-bottom: 14px; position: relative; }
 .experiment-load-bin { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
-.experiment-load-bin .bar { display: block; width: 100%; background: rgba(255, 192, 105, 0.55); border-radius: 2px 2px 0 0; }
+.experiment-load-bin .bar { display: block; width: 100%; background: color-mix(in srgb, var(--pa-data-2) 55%, transparent); border-radius: 2px 2px 0 0; }
 .experiment-load-bin small { position: absolute; bottom: 0; font: 9px var(--mono); color: var(--text-faint); white-space: nowrap; }
 .experiment-load-histogram figcaption { position: absolute; top: 0; inset-inline-end: 0; font: 10px var(--mono); color: var(--text-faint); }
 .experiment-load-statuses { display: flex; flex-wrap: wrap; gap: var(--space-1); font: 11px var(--mono); }
@@ -83,5 +83,5 @@
 .experiment-events time { font-family: var(--mono); color: var(--text-faint); }
 .experiment-events b { min-width: 74px; font-weight: 600; color: var(--text); }
 .experiment-empty { padding: 14px; color: var(--text-faint); font-size: 11px; }
-.experiment-problem { padding: 5px 14px; color: var(--red); background: rgba(255,107,122,.07); font-size: 11px; }
+.experiment-problem { padding: 5px 14px; color: var(--red); background: color-mix(in srgb, var(--red) 7%, transparent); font-size: 11px; }
 @media (max-width: 1080px) { .experiment-palette .section-label { display: none; } }

@@ -5,7 +5,7 @@ import { useUpdates } from "../lib/updates";
 import { copyText, openDocs, openExternal } from "../lib/platform";
 import { START_PAGE } from "../lib/docs";
 import { fmtBytes } from "../lib/format";
-import { BrandMark } from "./Brand";
+import { BrandMark, StudioMark } from "./Brand";
 
 export const CONTACT = "info@proanima.net";
 export const REPOSITORY = "https://github.com/ProAnima/SignalLab";
@@ -49,7 +49,7 @@ export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => vo
 
       <dl className="about-facts">
         <dt>{t("about.developer")}</dt>
-        <dd>{t("about.studio")}</dd>
+        <dd className="about-studio"><StudioMark />{t("about.studio")}</dd>
         <dt>{t("about.author")}</dt>
         <dd>{t("about.authorName")}</dd>
         <dt>{t("about.contact")}</dt>
@@ -61,7 +61,7 @@ export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => vo
         <dt>{t("about.source")}</dt>
         <dd><button type="button" className="link-btn" onClick={() => void openExternal(REPOSITORY)}>github.com/ProAnima/SignalLab</button></dd>
         <dt>{t("about.license")}</dt>
-        <dd>MIT · © 2026 ProAnimaStudio</dd>
+        <dd>MIT · © 2026 ProAnima Studio</dd>
       </dl>
 
       <section className="about-updates" aria-labelledby={`${id}updates`}>

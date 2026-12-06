@@ -10,6 +10,18 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Changed
+
+- **The look of ProAnima Brand.** Signal Lab now takes its colours, fonts and marks from
+  the studio's brand: the dark palette, the product's accent on the one main button, the
+  active screen and focus, and a separate palette for what is charted — node kinds,
+  series, JSON. Inter, Sora and JetBrains Mono come with the app instead of whatever the
+  system has. The app icon, the mark in the sidebar and the installers' pictures are the
+  brand's Signal Lab tile; the gradient tile and the gradients of the interface are gone.
+- **ProAnima Studio.** The studio's name is written as two words in the window's title,
+  About and the copyright; the line under the product's name reads "by ProAnima" in
+  every language.
+
 ## [1.2.0] - 2026-10-25
 
 ### Added

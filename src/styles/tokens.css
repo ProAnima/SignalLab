@@ -1,66 +1,89 @@
-/* Design tokens: colour, type, shape, rhythm, motion. scripts/gen-installer-art.py
-   keeps a copy of the installers' colours from here (--surface-1, --bg, --text,
-   --text-dim, --accent): change one, run it again. */
+/* Design tokens: colour, type, shape, rhythm, motion.
+
+   The values belong to ProAnima Brand: src/brand/proanima.css is its generated
+   file (scripts/brand-assets.py copies it; src/brand/brand.json says which
+   version), and index.html sets data-product="signal-lab" and data-theme="dark"
+   on <html>. The names below are this stylesheet's own and only point at the
+   brand's --pa-* tokens: a colour changes in the brand, never here.
+   scripts/gen-installer-art.py reads the installers' colours from the same file. */
+
+@font-face { font-family: "Inter"; src: url("../brand/fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Sora"; src: url("../brand/fonts/Sora.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("../brand/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: block; }
 
 :root {
-  /* ground & surfaces */
-  --bg: #070a0f;
-  --bg-glow: rgba(62, 230, 176, 0.05);
-  --surface-1: #0e131b;
-  --surface-2: #141a25;
-  --surface-3: #1b2331;
-  --bg-input: #090d14;
+  /* ground & surfaces: the window, panels, cards, menus */
+  --bg: var(--pa-canvas);
+  --surface-1: var(--pa-surface-1);
+  --surface-2: var(--pa-surface-2);
+  --surface-3: var(--pa-surface-3);
+  /* A field is a well: the window's ground inside a panel. */
+  --bg-input: var(--pa-canvas);
+  /* What a pointer over a row or a quiet button adds. */
+  --hover: var(--pa-highlight);
 
-  /* lines */
-  --border: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.14);
+  /* lines: cards and rows; fields and outlined buttons */
+  --border: var(--pa-line);
+  --border-strong: var(--pa-line-strong);
 
-  /* type — faint still clears WCAG AA (4.5:1) on every surface, because it
-     carries 9.5px labels where low contrast hurts most */
-  --text: #e3e9f2;
-  --text-dim: #93a1b5;
-  --text-faint: #7d8a9e;
+  /* type. The brand has two levels, ink and muted; its third, --pa-dim, is for
+     18 px captions and disabled things only. The 9.5 px labels here need a
+     third level that still clears WCAG AA (4.5:1) on every surface, so it is
+     mixed from the brand's own two colours rather than set. */
+  --text: var(--pa-ink);
+  --text-dim: var(--pa-muted);
+  --text-faint: color-mix(in srgb, var(--pa-muted) 78%, var(--pa-canvas));
 
-  /* signal palette */
-  --accent: #3ee6b0;
-  --accent-deep: #17a67c;
-  --accent-soft: rgba(62, 230, 176, 0.12);
-  --cyan: #38c9ec;
-  --brand: #8b7cff;
-  --blue: #6aa9ff;
-  --amber: #ffc069;
-  --red: #ff6b7a;
-  --violet: #b192ff;
+  /* the product accent (data-product) and what is drawn from it */
+  --accent: var(--pa-accent);
+  --accent-deep: color-mix(in srgb, var(--pa-accent) 68%, var(--pa-canvas));
+  --accent-soft: color-mix(in srgb, var(--pa-accent) 12%, transparent);
+  --on-accent: var(--pa-on-accent);
 
-  --mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, "Consolas", monospace;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* state: always beside a word or a sign, never the only carrier */
+  --amber: var(--pa-warning);
+  --red: var(--pa-critical);
+  --cyan: var(--pa-info);
+
+  /* data: categories in charts, legends and syntax, from the brand's data
+     palette. Never on buttons or links. */
+  --blue: var(--pa-data-7);
+  --violet: var(--pa-data-3);
+  --series-1: var(--pa-data-1);
+  --series-2: var(--pa-data-2);
+
+  --mono: var(--pa-font-mono);
+  --sans: var(--pa-font-body);
+  --display: var(--pa-font-display);
 
   /* Shared shape and rhythm tokens. Categories never replace execution state. */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --canvas-bg: #0b1018;
-  --canvas-grid: rgba(147, 161, 181, .19);
-  --wire: #627187;
-  --node-action: var(--cyan);
-  --node-check: var(--violet);
-  --node-flow: var(--amber);
-  --node-data: var(--blue);
+  --space-1: var(--pa-space-1);
+  --space-2: var(--pa-space-2);
+  --space-3: var(--pa-space-3);
+  --space-4: var(--pa-space-4);
+  --canvas-bg: var(--pa-canvas);
+  --canvas-grid: var(--pa-line);
+  --wire: var(--pa-dim);
+  --node-action: var(--pa-data-1);
+  --node-check: var(--pa-data-3);
+  --node-flow: var(--pa-data-6);
+  --node-data: var(--pa-data-7);
   /* Waits: they listen rather than send, so they get their own marker. */
-  --node-observe: #8fe3b4;
-  --node-emulate: #f08bd0;
-  --node-fault: #ff9f5a;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
+  --node-observe: var(--pa-data-4);
+  --node-emulate: var(--pa-data-5);
+  --node-fault: var(--pa-data-2);
+  --radius: var(--pa-radius-lg);
+  --radius-sm: var(--pa-radius-md);
+  --radius-xs: var(--pa-radius-sm);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4);
+  /* Depth is the surfaces; a shadow only under what is lifted. */
+  --shadow-sm: var(--pa-elevation-1);
+  --shadow-md: var(--pa-elevation-2);
   /* The introduction tour dims the window with this, around what it shows. */
-  /* Dark enough to read as "set aside" over a dark interface too. */
-  --scrim: rgba(0, 0, 0, 0.82);
-  --ring: 0 0 0 3px rgba(62, 230, 176, 0.16);
+  --scrim: var(--pa-scrim);
+  /* Focus: the brand's 2 px accent outline at a 2 px offset, drawn as a shadow
+     so it follows the radius of whatever has it. */
+  --ring: 0 0 0 var(--pa-focus-offset) var(--pa-canvas), 0 0 0 calc(var(--pa-focus-offset) + var(--pa-focus-width)) var(--pa-accent);
 
-  --ease: cubic-bezier(0.32, 0.72, 0.35, 1);
+  --ease: var(--pa-ease-standard);
 }

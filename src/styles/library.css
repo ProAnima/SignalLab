@@ -42,10 +42,10 @@
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
 }
 .sig-item:active { transform: none; }
-.sig-item:hover { background: rgba(255, 255, 255, 0.035); color: var(--text); }
+.sig-item:hover { background: var(--hover); color: var(--text); }
 .sig-item.active {
-  background: linear-gradient(90deg, var(--accent-soft), rgba(139, 124, 255, 0.05));
-  border-color: rgba(62, 230, 176, 0.18);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--text);
 }
 .sig-item-name { font-size: 12.5px; font-weight: 550; }
@@ -91,7 +91,7 @@
 .sig-current-folder { margin-inline-start: auto; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10.5px; }
 .sig-list.drop { box-shadow: inset 0 0 0 1px var(--accent); border-radius: var(--radius-sm); }
 .sig-folder-row { display: flex; align-items: center; gap: 2px; margin-bottom: 2px; border-radius: var(--radius-sm); }
-.sig-folder-row.current { background: rgba(255, 255, 255, 0.03); }
+.sig-folder-row.current { background: var(--hover); }
 .sig-folder-row.drop { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .sig-folder { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; padding: 5px 6px; border: 0; background: transparent; color: var(--text-dim); font: inherit; font-size: 12px; font-weight: 600; text-align: start; cursor: pointer; }
 .sig-folder:hover { color: var(--text); background: transparent; }
@@ -115,7 +115,7 @@
 .save-signal-chip { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); }
 .save-signal-chip em { color: var(--amber); font-style: normal; }
 .save-signal-dialog { width: min(420px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); background: var(--surface-1); box-shadow: var(--shadow-md); }
-.save-signal-dialog::backdrop { background: rgba(0, 0, 0, .65); backdrop-filter: blur(4px); }
+.save-signal-dialog::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
 .save-signal-dialog form { padding: 20px; }
 .save-signal-dialog h2 { margin: 0 0 14px; font-size: 16px; }
 .save-signal-dialog footer { justify-content: flex-end; margin-top: 6px; }
