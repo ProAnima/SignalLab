@@ -7,7 +7,7 @@
   padding: 3px 16px;
   white-space: pre-wrap;
   word-break: break-word;
-  transition: background 0.1s var(--ease);
+  transition: background var(--pa-dur-fast) var(--ease);
 }
 .log-line:hover { background: var(--hover); }
 .log-line .t { color: var(--text-faint); flex-shrink: 0; }
@@ -58,7 +58,10 @@
   width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
   background: var(--accent);
   box-shadow: 0 0 7px var(--accent);
-  animation: pulse 1.5s infinite;
+  animation: pulse var(--pa-dur-loop) var(--pa-ease-move) infinite;
 }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .job-pill button { padding: 1px 8px; font-size: 10px; border-radius: 999px; }
+
+/* A running job stays marked by its lit dot; only the pulse stops. */
+@media (prefers-reduced-motion: reduce) { .job-pill .pulse { animation: none; } }

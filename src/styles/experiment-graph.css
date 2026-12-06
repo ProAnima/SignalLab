@@ -53,7 +53,7 @@
 }
 .experiment-wires path.active-flow {
   stroke-dasharray: 6 4;
-  animation: wireDash 0.75s linear infinite;
+  animation: wireDash calc(var(--pa-dur-loop) / 2) linear infinite;
   stroke: var(--cyan);
   stroke-width: 2.5;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--cyan) 60%, transparent));
@@ -74,7 +74,7 @@
 .experiment-node { cursor: default; }
 .experiment-node.running {
   border-color: var(--cyan);
-  animation: nodePulseRunning 1.2s ease-in-out infinite;
+  animation: nodePulseRunning var(--pa-dur-loop) var(--pa-ease-move) infinite;
 }
 .experiment-node-body { cursor: grab; touch-action: none; }
 .experiment-node-body:active { cursor: grabbing; }
@@ -121,7 +121,7 @@
 .node-status-badge.running {
   color: var(--cyan);
   background: color-mix(in srgb, var(--cyan) 15%, transparent);
-  animation: pulseDot 0.8s ease-in-out infinite alternate;
+  animation: pulseDot calc(var(--pa-dur-loop) / 2) var(--pa-ease-move) infinite alternate;
 }
 .node-status-badge.passed {
   color: var(--accent);
@@ -201,3 +201,10 @@
 .nav-item .short { display: none; }
 .app.sidebar-compact .nav-item { flex-direction: column; gap: 3px; padding-block: 7px 6px; }
 .app.sidebar-compact .nav-item .short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; font-weight: 500; line-height: 1.15; }
+
+/* Reduced motion: the running state keeps its colour, ring and dashed wire; nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .experiment-wires path.active-flow,
+  .node-status-badge.running { animation: none; }
+  .experiment-node.running { animation: none; box-shadow: 0 0 0 2px var(--cyan), 0 0 12px color-mix(in srgb, var(--cyan) 35%, transparent); }
+}

@@ -2,7 +2,7 @@
 
 .capture-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
-.rec-dot.live { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 1.5s infinite; }
+.rec-dot.live { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse var(--pa-dur-loop) var(--pa-ease-move) infinite; }
 .rec-dot.paused { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 
 .inspect-split {
@@ -70,3 +70,5 @@ pre.hex {
 
 /* "1 KiB of 300 KiB kept": a frame larger than it keeps says so above its bytes. */
 .inspect-kept { margin: 0 0 6px; font-size: 11px; color: var(--amber, var(--text-dim)); }
+
+@media (prefers-reduced-motion: reduce) { .rec-dot.live { animation: none; } }

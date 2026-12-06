@@ -10,7 +10,7 @@
   0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 18%, transparent); }
   50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--amber) 30%, transparent); }
 }
-.experiment-port.output.missing { border-color: var(--amber); animation: portMissing 1.6s ease-in-out infinite; }
+.experiment-port.output.missing { border-color: var(--amber); animation: portMissing var(--pa-dur-loop) var(--pa-ease-move) infinite; }
 .experiment-node.detached { border-style: dashed; }
 .experiment-node.detached .experiment-node-body { opacity: .78; }
 .experiment-node.invalid { border-color: var(--amber); }

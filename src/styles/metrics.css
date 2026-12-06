@@ -8,7 +8,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 11px 13px;
-  transition: border-color 0.15s var(--ease);
+  transition: border-color var(--pa-dur-fast) var(--ease);
 }
 .metric:hover { border-color: var(--border-strong); }
 .metric .k {

@@ -39,7 +39,7 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+  transition: background var(--pa-dur-fast) var(--ease), color var(--pa-dur-fast) var(--ease);
 }
 .sig-item:active { transform: none; }
 .sig-item:hover { background: var(--hover); color: var(--text); }
@@ -99,7 +99,7 @@
 .sig-folder-twist { width: 10px; color: var(--text-faint); font-family: var(--mono); }
 .sig-folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sig-folder-count { margin-inline-start: auto; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-faint); font: 9.5px var(--mono); }
-.sig-folder-tools { display: flex; gap: 2px; opacity: 0; transition: opacity 0.12s var(--ease); }
+.sig-folder-tools { display: flex; gap: 2px; opacity: 0; transition: opacity var(--pa-dur-fast) var(--ease); }
 .sig-folder-row:hover .sig-folder-tools, .sig-folder-row:focus-within .sig-folder-tools, .sig-folder-row.current .sig-folder-tools { opacity: 1; }
 .sig-folder-rename { flex: 1; min-width: 0; padding: 3px 6px; font-size: 12px; }
 .sig-item[draggable="true"] { cursor: grab; }

@@ -24,7 +24,7 @@
   overflow-wrap: anywhere;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity var(--pa-dur-fast) var(--ease), transform var(--pa-dur-fast) var(--ease);
 }
 .tooltip.above { transform: translateY(2px); }
 .tooltip.below { transform: translateY(-2px); }

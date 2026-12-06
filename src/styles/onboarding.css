@@ -11,7 +11,7 @@
   z-index: 1000;
   /* Takes every click: the app behind does nothing while the tour is open. */
   pointer-events: auto;
-  animation: tour-in 0.2s var(--ease);
+  animation: tour-in var(--pa-dur-base) var(--pa-ease-enter);
 }
 @keyframes tour-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -31,7 +31,7 @@
   border: 2px solid var(--accent);
   border-radius: calc(var(--radius-sm) + 3px);
   box-shadow: 0 0 18px 2px color-mix(in srgb, var(--accent) 45%, transparent);
-  animation: tour-pulse 1.8s var(--ease) infinite;
+  animation: tour-pulse var(--pa-dur-loop) var(--pa-ease-move) infinite;
 }
 .tour-hole.none::after { display: none; }
 @keyframes tour-pulse {
@@ -56,7 +56,7 @@
 .tour-card:not(.placed) { visibility: hidden; }
 .tour.moving .tour-hole,
 .tour.moving .tour-card {
-  transition: transform 0.3s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease);
+  transition: transform var(--pa-dur-slow) var(--ease), width var(--pa-dur-slow) var(--ease), height var(--pa-dur-slow) var(--ease);
 }
 
 /* The arrow: a turned square on the edge that faces the element, at --arrow along it. */
