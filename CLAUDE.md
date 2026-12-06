@@ -574,3 +574,7 @@ Storm, Scanner and Broadcast emit real traffic at real hosts, and sweep/
 broadcast reach the whole segment. Engine guard rails cap a sweep at 1024 hosts
 and a beacon at 50 000 pps — guard rails, not permission. **Never commit a
 default target pointing at a host we don't own.**
+
+## Brand and themes
+
+The look of this product comes from ProAnima Brand: https://github.com/ProAnima/proanima-brand. What is taken from it and which palettes the product offers is in `AGENTS.md`, section "Brand and themes".
