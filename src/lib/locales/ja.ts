@@ -245,6 +245,8 @@ export const ja: Dict = {
   "about.copied": "コピーしました",
   "about.source": "ソースコード",
   "about.license": "ライセンス",
+  "about.thirdParty": "サードパーティ製コンポーネント",
+  "about.thirdPartyLink": "一覧とライセンス",
   "about.writeUs": "開発者に連絡",
   "about.stats": "匿名の利用統計を送信",
   "about.statsHint": "Signal Lab の起動と、その後実行中は 5 分ごとにまだ動いていることを、このインストールのランダムな番号、バージョン、システムとともに ProAnima ハブに伝えます。それ以外は送りません。名前、このコンピューターの名前やアドレス、送信したり開いたりした内容も送りません",

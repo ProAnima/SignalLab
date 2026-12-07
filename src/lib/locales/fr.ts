@@ -245,6 +245,8 @@ export const fr: Dict = {
   "about.copied": "Copié",
   "about.source": "Code source",
   "about.license": "Licence",
+  "about.thirdParty": "Composants tiers",
+  "about.thirdPartyLink": "Liste et licences",
   "about.writeUs": "Écrire aux développeurs",
   "about.stats": "Envoyer des statistiques d’utilisation anonymes",
   "about.statsHint": "Signale au hub ProAnima le démarrage de Signal Lab, puis toutes les 5 minutes qu’il fonctionne encore, avec un numéro aléatoire propre à cette installation, la version et le système. Rien d’autre : ni votre nom, ni le nom ou l’adresse de cet ordinateur, ni ce que vous envoyez ou ouvrez",

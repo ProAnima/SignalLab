@@ -248,6 +248,8 @@ export const en = {
   "about.copied": "Copied",
   "about.source": "Source code",
   "about.license": "License",
+  "about.thirdParty": "Third-party components",
+  "about.thirdPartyLink": "List and licenses",
   "about.writeUs": "Write to the developers",
   "about.stats": "Send anonymous usage statistics",
   "about.statsHint": "Tells the ProAnima hub that Signal Lab started, then every 5 minutes that it is still running, with a random number of this install, the version and the system. Nothing else: not your name, this computer's or its address, nor anything you send or open",

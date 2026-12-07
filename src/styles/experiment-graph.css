@@ -150,6 +150,8 @@
 .experiment-node-repeat { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 /* Its load: ⚡0→100/s 30s. */
 .experiment-node-load { flex: none; display: inline-flex; align-items: center; gap: 2px; max-width: 92px; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
+/* Light theme: cyan text on its own 10% tint gives 4.1-4.4:1; a touch of ink brings both badges to 4.8:1 and more on every surface. */
+:root[data-theme="light"] :is(.experiment-node-repeat, .experiment-node-load) { color: color-mix(in srgb, var(--cyan) 85%, var(--pa-ink)); }
 @keyframes pulseDot {
   0% { transform: scale(0.85); opacity: 0.6; }
   100% { transform: scale(1.15); opacity: 1; }

@@ -10,6 +10,8 @@ import { Icon } from "./Icon";
 
 export const CONTACT = "info@proanima.net";
 export const REPOSITORY = "https://github.com/ProAnima/SignalLab";
+/** Third-party components and their licences; the same texts ship in public/licenses/. */
+export const NOTICES = `${REPOSITORY}/blob/main/THIRD-PARTY-NOTICES.md`;
 
 /**
  * Who makes Signal Lab and how to reach them, and — in the desktop app — its
@@ -63,6 +65,8 @@ export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => vo
         <dd><button type="button" className="link-btn" onClick={() => void openExternal(REPOSITORY)}>github.com/ProAnima/SignalLab</button></dd>
         <dt>{t("about.license")}</dt>
         <dd>MIT · © 2026 ProAnima Studio</dd>
+        <dt>{t("about.thirdParty")}</dt>
+        <dd><button type="button" className="link-btn" onClick={() => void openExternal(NOTICES)}>{t("about.thirdPartyLink")}</button></dd>
       </dl>
 
       <section className="about-updates" aria-labelledby={`${id}updates`}>
