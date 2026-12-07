@@ -8,6 +8,7 @@ import { clock, IMAGE_TYPES, LIMITS, metaOf, readImage, refusalOf, scrub, system
 import type { HostInfo } from "../lib/api";
 import type { Failure } from "../lib/errors";
 import { ErrorMessage } from "./ErrorMessage";
+import { Icon } from "./Icon";
 
 /** The console as text, one entry a line, in English whatever the interface speaks, scrubbed. */
 function consoleText(entries: LogEntry[], where: { host: HostInfo | null; dataDir?: string }): string {
@@ -146,8 +147,8 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
             {pictures.map((picked) => <figure key={picked.id} className="feedback-shot">
               <img src={picked.url} alt={picked.name} />
               <figcaption>{picked.name}</figcaption>
-              <button type="button" className="ghost sm feedback-remove" aria-label={t("feedback.removeScreenshot", { name: picked.name })}
-                data-tip={t("feedback.removeScreenshot", { name: picked.name })} onClick={() => remove(picked)}>✕</button>
+              <button type="button" className="ghost sm icon-only feedback-remove" aria-label={t("feedback.removeScreenshot", { name: picked.name })}
+                data-tip={t("feedback.removeScreenshot", { name: picked.name })} onClick={() => remove(picked)}><Icon name="x" /></button>
             </figure>)}
             {pictures.length < LIMITS.images && <button type="button" className="ghost feedback-add" onClick={() => picker.current?.click()}>
               {t("feedback.addScreenshot")}

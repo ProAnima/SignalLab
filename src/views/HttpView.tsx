@@ -12,6 +12,7 @@ import { fmtBytes, fmtNum, fmtRate, fmtTime, latencyParts, prettyJson, statusCla
 import { Scope } from "../components/Scope";
 import { MockThis } from "../components/MockThis";
 import { HTTP_COOKIES_KEY } from "../lib/signals";
+import { Icon } from "../components/Icon";
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
@@ -218,11 +219,11 @@ export function HttpView({ onToExperiment, load, onShowSignal, onShowEmulator }:
                   value={h[1]}
                   onChange={(e) => setHeaders(headers.map((x, j) => j === i ? [x[0], e.target.value] : x))}
                 />
-                <button className="ghost sm" style={{ flex: "0 0 auto" }} aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => setHeaders(headers.filter((_, j) => j !== i))}>✕</button>
+                <button className="ghost sm icon-only" style={{ flex: "0 0 auto" }} aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => setHeaders(headers.filter((_, j) => j !== i))}><Icon name="x" /></button>
               </div>
             ))}
             <button className="ghost sm" onClick={() => setHeaders([...headers, ["", ""]])}>
-              {t("http.addHeader")}
+              <Icon name="plus" />{t("http.addHeader")}
             </button>
           </div>
           <HttpAuthFields auth={auth} onChange={setAuth} onKeyDown={onEnterSend} />
@@ -258,7 +259,7 @@ export function HttpView({ onToExperiment, load, onShowSignal, onShowEmulator }:
           {/* The response panel can sit below the fold on a small window; the verdict never does. */}
           {resp && !busy && (
             <p className={"send-result " + (resp.error ? "err" : resp.ok ? "ok" : "warn")} role="status">
-              <span>{resp.error ? `✕ ${describeError(responseFailure(resp, sentUrl), t).text}` : `${resp.status} ${resp.status_text} · ${fmtNum(resp.latency_ms)} ${t("unit.ms")} · ${fmtBytes(resp.body_bytes)}`}</span>
+              <span>{resp.error ? <><Icon name="x" /> {describeError(responseFailure(resp, sentUrl), t).text}</> : `${resp.status} ${resp.status_text} · ${fmtNum(resp.latency_ms)} ${t("unit.ms")} · ${fmtBytes(resp.body_bytes)}`}</span>
               <time>{fmtTime(sentAt).slice(0, 8)}</time>
             </p>
           )}
@@ -289,7 +290,7 @@ export function HttpView({ onToExperiment, load, onShowSignal, onShowEmulator }:
               {resp.digest?.error && <ErrorMessage className="hint amber" error={resp.digest.error} />}
               {resp.digest?.challenged && <p className="http-auth-state"><span className="sig-badge" data-tip={t("http.digestAnsweredHint")}>{t("http.digestAnswered")}</span></p>}
               <button className="ghost sm" onClick={() => setShowHeaders(!showHeaders)} style={{ marginBottom: 8 }}>
-                {showHeaders ? "▾" : "▸"} {t("http.responseHeaders", { n: resp.headers.length })}
+                <Icon name={showHeaders ? "chevron-down" : "chevron-right"} flip />{t("http.responseHeaders", { n: resp.headers.length })}
               </button>
               {showHeaders && (
                 <div className="scroll-y" style={{ maxHeight: 140, marginBottom: 10, border: "1px solid var(--border)", borderRadius: "var(--radius-sm)" }}>

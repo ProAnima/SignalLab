@@ -23,7 +23,7 @@
 }
 .emu-rule-toggle:hover { color: var(--text); background: transparent; }
 .emu-rule-toggle:active { transform: none; }
-.emu-rule-twist { width: 10px; color: var(--text-faint); font-family: var(--mono); }
+.emu-rule-twist { color: var(--text-faint); }
 .emu-rule-n { font: 600 11px var(--mono); color: var(--accent); }
 .emu-rule-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
 .emu-hits { padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 10px var(--mono); }

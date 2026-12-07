@@ -8,6 +8,7 @@ import { ExperimentFaultFields } from "./ExperimentFaultFields";
 import { ExperimentWsFields } from "./ExperimentWsFields";
 import { HttpAuthFields } from "./HttpAuthFields";
 import { useT, type TKey } from "../lib/i18n";
+import { Icon } from "./Icon";
 
 const HTTP_METHODS = ["ANY", "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
 
@@ -47,8 +48,8 @@ export function ExperimentNodeFields({ node, doc, patch }: { node: ExperimentNod
       <div className="experiment-header-fields"><p>{t("exp.headers")}</p>{node.request.headers.map(([name, value], index) => <div key={index}>
         <TemplateField label={t("exp.headerName")} placeholder={t("exp.headerName")} value={name} onChange={text => patch({ request: { ...node.request, headers: node.request.headers.map((pair, i) => i === index ? [text, pair[1]] : pair) } })} />
         <TemplateField label={t("exp.headerValue")} placeholder={t("exp.headerValue")} value={value} onChange={text => patch({ request: { ...node.request, headers: node.request.headers.map((pair, i) => i === index ? [pair[0], text] : pair) } })} />
-        <button className="ghost sm" aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => patch({ request: { ...node.request, headers: node.request.headers.filter((_, i) => i !== index) } })}>×</button>
-      </div>)}<button className="ghost sm" onClick={() => patch({ request: { ...node.request, headers: [...node.request.headers, ["", ""]] } })}>＋ {t("exp.addHeader")}</button></div>
+        <button className="ghost sm icon-only" aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => patch({ request: { ...node.request, headers: node.request.headers.filter((_, i) => i !== index) } })}><Icon name="x" /></button>
+      </div>)}<button className="ghost sm" onClick={() => patch({ request: { ...node.request, headers: [...node.request.headers, ["", ""]] } })}><Icon name="plus" />{t("exp.addHeader")}</button></div>
       <label>{t("exp.body")}<TemplateField multiline value={node.request.body ?? ""} onChange={body => patch({ request: { ...node.request, body: body || null } })} /></label>
       <HttpAuthFields templates auth={node.request.auth ?? { scheme: "none" }}
         onChange={auth => { const { auth: _, ...rest } = node.request; patch({ request: auth.scheme === "none" ? rest : { ...rest, auth } }); }} />
@@ -126,8 +127,8 @@ export function ArgRules({ rules, onChange }: { rules: ArgRule[]; onChange: (rul
       <select aria-label={t("exp.operator")} value={rule.op} onChange={event => update(index, { op: event.target.value as CompareOp })}>
         {OPERATORS.map(op => <option key={op} value={op}>{t(`exp.op.${op}` as TKey)}</option>)}</select>
       {!unary(rule.op) && <TemplateField label={t("field.rule_value")} placeholder={t("field.value")} value={rule.value} onChange={value => update(index, { value })} />}
-      <button className="ghost sm" aria-label={t("exp.removeRule")} data-tip={t("exp.removeRule")} onClick={() => onChange(rules.filter((_, i) => i !== index))}>×</button>
+      <button className="ghost sm icon-only" aria-label={t("exp.removeRule")} data-tip={t("exp.removeRule")} onClick={() => onChange(rules.filter((_, i) => i !== index))}><Icon name="x" /></button>
     </div>)}
-    <button className="ghost sm" disabled={rules.length >= 16} onClick={() => onChange([...rules, { index: next, op: "eq", value: "" }])}>＋ {t("exp.addRule")}</button>
+    <button className="ghost sm" disabled={rules.length >= 16} onClick={() => onChange([...rules, { index: next, op: "eq", value: "" }])}><Icon name="plus" />{t("exp.addRule")}</button>
   </div>;
 }

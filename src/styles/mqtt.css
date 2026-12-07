@@ -42,7 +42,9 @@
   color: var(--text);
 }
 .topic-twist {
-  flex: 0 0 10px;
+  flex: 0 0 var(--icon-sm);
+  display: inline-flex;
+  justify-content: center;
   font-family: var(--mono);
   font-size: 10px;
   color: var(--text-faint);

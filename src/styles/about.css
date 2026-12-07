@@ -2,14 +2,6 @@
    the save dialog's frame (library.css), and their entries in the header and
    the sidebar's foot. */
 
-.header .header-icon {
-  width: 28px;
-  padding: 0;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 .update-chip {
   padding: 3px 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flagOf } from "../lib/flags";
+import { Icon } from "./Icon";
 import { LANGS, useI18n, type Lang } from "../lib/i18n";
 
 /** A language's name in another language (`Intl.DisplayNames`), for finding it by a letter; empty where the system has none. */
@@ -105,7 +106,7 @@ export function LanguageMenu() {
       }}>
       <Flag code={current.code} />
       <span className="lang-menu-short">{current.short}</span>
-      <span className="lang-menu-caret" aria-hidden="true">▾</span>
+      <Icon name="chevron-down" className="lang-menu-caret" />
     </button>
     <div ref={list} id={id} popover="auto" className="lang-menu-list" role="menu" aria-label={t("app.language")} onKeyDown={onKeyDown}>
       {LANGS.map((item) => {
@@ -114,7 +115,7 @@ export function LanguageMenu() {
           onClick={() => choose(item.code)}>
           <Flag code={item.code} />
           <span className="lang-menu-name" lang={item.code} dir={item.dir}>{item.label}</span>
-          <span className="lang-menu-check" aria-hidden="true">{item.code === lang ? "✓" : ""}</span>
+          {item.code === lang ? <Icon name="check" className="lang-menu-check" /> : <span />}
         </button>;
       })}
     </div>

@@ -3,6 +3,7 @@ import { StoreProvider, useLog, useStore, logText } from "./lib/store";
 import { I18nProvider, useI18n, type TKey } from "./lib/i18n";
 import { LanguageMenu } from "./components/LanguageMenu";
 import { Brand } from "./components/Brand";
+import { Icon, type IconName } from "./components/Icon";
 import { Palette } from "./components/Palette";
 import { TooltipLayer } from "./components/TooltipLayer";
 import { Splitter } from "./components/Splitter";
@@ -37,18 +38,18 @@ type ViewKey =
 type DockTab = "console" | "inspector";
 
 /** `short` names the item in the compact rail, where the full label has no room. */
-const NAV: { key: ViewKey; glyph: string; label: TKey; short?: TKey; kinds: string[] }[] = [
-  { key: "experiment", glyph: "◇", label: "nav.experiment", short: "nav.short.experiment", kinds: ["experiment"] },
-  { key: "signals", glyph: "❖", label: "nav.signals", kinds: [] },
-  { key: "emulators", glyph: "⧉", label: "nav.emulators", short: "nav.short.emulators", kinds: ["emulator"] },
-  { key: "osc", glyph: "∿", label: "nav.osc", kinds: ["osc-monitor", "osc-gen"] },
-  { key: "mqtt", glyph: "◈", label: "nav.mqtt", kinds: ["mqtt"] },
-  { key: "broadcast", glyph: "⊛", label: "nav.broadcast", short: "nav.short.broadcast", kinds: ["beacon", "discovery"] },
-  { key: "http", glyph: "⇄", label: "nav.http", kinds: ["http-burst"] },
-  { key: "ws", glyph: "⇌", label: "nav.ws", short: "nav.short.ws", kinds: ["websocket"] },
-  { key: "netsim", glyph: "⚡", label: "nav.netsim", short: "nav.short.netsim", kinds: ["netsim"] },
-  { key: "storm", glyph: "☰", label: "nav.storm", short: "nav.short.storm", kinds: ["storm"] },
-  { key: "scan", glyph: "⊹", label: "nav.scan", kinds: ["scan"] },
+const NAV: { key: ViewKey; icon: IconName; label: TKey; short?: TKey; kinds: string[] }[] = [
+  { key: "experiment", icon: "workflow", label: "nav.experiment", short: "nav.short.experiment", kinds: ["experiment"] },
+  { key: "signals", icon: "bookmark", label: "nav.signals", kinds: [] },
+  { key: "emulators", icon: "server-cog", label: "nav.emulators", short: "nav.short.emulators", kinds: ["emulator"] },
+  { key: "osc", icon: "audio-waveform", label: "nav.osc", kinds: ["osc-monitor", "osc-gen"] },
+  { key: "mqtt", icon: "radio-tower", label: "nav.mqtt", kinds: ["mqtt"] },
+  { key: "broadcast", icon: "radio", label: "nav.broadcast", short: "nav.short.broadcast", kinds: ["beacon", "discovery"] },
+  { key: "http", icon: "arrow-left-right", label: "nav.http", kinds: ["http-burst"] },
+  { key: "ws", icon: "cable", label: "nav.ws", short: "nav.short.ws", kinds: ["websocket"] },
+  { key: "netsim", icon: "zap", label: "nav.netsim", short: "nav.short.netsim", kinds: ["netsim"] },
+  { key: "storm", icon: "cloud-lightning", label: "nav.storm", short: "nav.short.storm", kinds: ["storm"] },
+  { key: "scan", icon: "radar", label: "nav.scan", kinds: ["scan"] },
 ];
 
 const isView = (value: unknown) => NAV.some((item) => item.key === value);
@@ -283,7 +284,7 @@ function Shell() {
               aria-label={t(n.label)}
               onClick={() => go(n.key)}
             >
-              <span className="glyph" aria-hidden="true">{n.glyph}</span>
+              <Icon name={n.icon} className="glyph" />
               <span className="label">{t(n.label)}</span>
               <span className="short" aria-hidden="true">{t(n.short ?? n.label)}</span>
               {running > 0 && (
@@ -300,7 +301,7 @@ function Shell() {
       </aside>
 
       <header className="header">
-        <button className="ghost sm nav-toggle" aria-label={compactNav ? t("app.expandNav") : t("app.collapseNav")} data-tip={compactNav ? t("app.expandNav") : t("app.collapseNav")} onClick={() => setCompactNav((value) => !value)}>☰</button>
+        <button className="ghost sm icon-only nav-toggle" aria-label={compactNav ? t("app.expandNav") : t("app.collapseNav")} data-tip={compactNav ? t("app.expandNav") : t("app.collapseNav")} onClick={() => setCompactNav((value) => !value)}><Icon name="panel-left" flip /></button>
         <div className="title">Signal <b>Lab</b></div>
         <div className="spacer" />
         {host && (
@@ -315,11 +316,11 @@ function Shell() {
             {t("update.chip", { version: updates.found.version })}
           </button>
         )}
-        <button className="ghost sm header-icon" data-tour="docs" aria-label={t("app.docs")} data-tip={t("app.docsHint")} onClick={showDocs}>
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 3.2c1.9-.6 3.8-.4 5.5.8 1.7-1.2 3.6-1.4 5.5-.8v9.3c-1.9-.6-3.8-.4-5.5.8-1.7-1.2-3.6-1.4-5.5-.8zM8 4v9.3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+        <button className="ghost sm icon-only header-icon" data-tour="docs" aria-label={t("app.docs")} data-tip={t("app.docsHint")} onClick={showDocs}>
+          <Icon name="book-open" />
         </button>
-        <button className="ghost sm header-icon" aria-label={t("feedback.open")} data-tip={t("feedback.open")} onClick={() => setDialog("feedback")}>✉</button>
-        <button className="ghost sm header-icon" data-tour="about" aria-label={t("about.open")} data-tip={t("about.open")} onClick={() => setDialog("about")}>?</button>
+        <button className="ghost sm icon-only header-icon" aria-label={t("feedback.open")} data-tip={t("feedback.open")} onClick={() => setDialog("feedback")}><Icon name="mail" /></button>
+        <button className="ghost sm icon-only header-icon" data-tour="about" aria-label={t("about.open")} data-tip={t("about.open")} onClick={() => setDialog("about")}><Icon name="circle-question-mark" /></button>
         <LanguageMenu />
         {signedIn && <button className="ghost sm" onClick={() => void signOut()}>{t("app.signOut")}</button>}
         <button className="danger sm" data-tour="stop-all" data-tip={t("app.stopAllHint")} onClick={stopAll} disabled={jobs.length === 0}>
@@ -356,7 +357,7 @@ function Shell() {
             aria-expanded={consoleOpen}
             data-tip={consoleOpen ? t("console.collapse") : t("console.expand")}
           >
-            {consoleOpen ? "▾" : "▸"}
+            <Icon name={consoleOpen ? "chevron-down" : "chevron-right"} flip />
           </button>
           <div className="dock-tabs" role="tablist" aria-label={t("dock.tabs")}>
             <button role="tab" className={`dock-tab ${dockTab === "console" ? "on" : ""}`} aria-selected={dockTab === "console"} aria-controls="dock-console"
@@ -386,9 +387,9 @@ function Shell() {
             </label>
             <ConsoleClear />
           </>}
-          <button className="ghost sm dock-maximise" aria-pressed={restoreHeight !== null} onClick={toggleMaximised}
+          <button className="ghost sm icon-only dock-maximise" aria-pressed={restoreHeight !== null} onClick={toggleMaximised}
             aria-label={restoreHeight !== null ? t("dock.restore") : t("dock.maximise")} data-tip={restoreHeight !== null ? t("dock.restore") : t("dock.maximise")}>
-            {restoreHeight !== null ? "⤡" : "⤢"}</button>
+            <Icon name={restoreHeight !== null ? "minimize-2" : "maximize-2"} /></button>
         </div>
         {inspectorShown && <div id="dock-inspector" role="tabpanel" className="dock-body" hidden={!consoleOpen || dockTab !== "inspector"}>
           <InspectView reveal={revealFrame} />

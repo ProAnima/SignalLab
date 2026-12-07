@@ -3,6 +3,7 @@ import type { Experiment, ExperimentNode } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { TemplateField } from "./TemplateField";
 import { protocolsOf, protocolsText } from "../lib/websocket";
+import { Icon } from "./Icon";
 
 type WsNode = Extract<ExperimentNode, { type: "ws_connect" | "ws_send" | "wait_ws" | "ws_close" }>;
 type ConnectNode = Extract<ExperimentNode, { type: "ws_connect" }>;
@@ -43,8 +44,8 @@ export function ExperimentWsFields({ node, doc, patch }: { node: WsNode; doc: Ex
       <div className="experiment-header-fields"><p>{t("exp.headers")}</p>{node.headers.map(([name, value], index) => <div key={index}>
         <TemplateField label={t("exp.headerName")} placeholder={t("exp.headerName")} value={name} onChange={text => patch({ headers: node.headers.map((pair, i) => i === index ? [text, pair[1]] : pair) })} />
         <TemplateField label={t("exp.headerValue")} placeholder={t("exp.headerValue")} value={value} onChange={text => patch({ headers: node.headers.map((pair, i) => i === index ? [pair[0], text] : pair) })} />
-        <button className="ghost sm" aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => patch({ headers: node.headers.filter((_, i) => i !== index) })}>×</button>
-      </div>)}<button className="ghost sm" onClick={() => patch({ headers: [...node.headers, ["", ""]] })}>＋ {t("exp.addHeader")}</button></div>
+        <button className="ghost sm icon-only" aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} onClick={() => patch({ headers: node.headers.filter((_, i) => i !== index) })}><Icon name="x" /></button>
+      </div>)}<button className="ghost sm" onClick={() => patch({ headers: [...node.headers, ["", ""]] })}><Icon name="plus" />{t("exp.addHeader")}</button></div>
       <ProtocolsField protocols={node.protocols} onChange={protocols => patch({ protocols })} />
       <label>{t("common.timeoutMs")}<input type="number" min="1" max="120000" value={node.timeout_ms} onChange={event => patch({ timeout_ms: Number(event.target.value) })} /></label>
     </>;

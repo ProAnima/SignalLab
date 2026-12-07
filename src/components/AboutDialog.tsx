@@ -6,6 +6,7 @@ import { copyText, openDocs, openExternal } from "../lib/platform";
 import { START_PAGE } from "../lib/docs";
 import { fmtBytes } from "../lib/format";
 import { BrandMark, StudioMark } from "./Brand";
+import { Icon } from "./Icon";
 
 export const CONTACT = "info@proanima.net";
 export const REPOSITORY = "https://github.com/ProAnima/SignalLab";
@@ -55,8 +56,8 @@ export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => vo
         <dt>{t("about.contact")}</dt>
         <dd className="about-contact">
           <button type="button" className="link-btn" onClick={() => void openExternal(`mailto:${CONTACT}`)}>{CONTACT}</button>
-          <button type="button" className="ghost sm" aria-label={t("about.copyEmail")} data-tip={t("about.copyEmail")}
-            onClick={() => void copyText(CONTACT).then(setCopied)}>{copied ? t("about.copied") : "⧉"}</button>
+          <button type="button" className={`ghost sm${copied ? "" : " icon-only"}`} aria-label={t("about.copyEmail")} data-tip={t("about.copyEmail")}
+            onClick={() => void copyText(CONTACT).then(setCopied)}>{copied ? t("about.copied") : <Icon name="copy" />}</button>
         </dd>
         <dt>{t("about.source")}</dt>
         <dd><button type="button" className="link-btn" onClick={() => void openExternal(REPOSITORY)}>github.com/ProAnima/SignalLab</button></dd>

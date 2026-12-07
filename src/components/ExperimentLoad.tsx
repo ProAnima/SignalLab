@@ -2,6 +2,7 @@ import type { ExperimentNode, Load, LoadMetric, LoadMetrics, LoadProfile, LoadSh
 import { fmtNum, fmtRate, latencyParts } from "../lib/format";
 import { useT, type TKey } from "../lib/i18n";
 import { DEFAULT_LOAD, durationMs, LOAD_METRICS, LOAD_SHAPES, MAX_CONCURRENCY, MAX_THRESHOLDS, METRIC_UNIT, OP_SYMBOL, peakRate, planned, ratePoints, THRESHOLD_OPS, withShape } from "../lib/load";
+import { Icon } from "./Icon";
 
 type Patch = (change: Partial<ExperimentNode>) => void;
 
@@ -114,9 +115,9 @@ function Thresholds({ thresholds, onChange }: { thresholds: Threshold[]; onChang
         {THRESHOLD_OPS.map((op) => <option key={op} value={op}>{OP_SYMBOL[op]}</option>)}</select>
       <input type="number" aria-label={t("exp.thresholdValue")} min={0} value={threshold.value} onChange={(event) => set(index, { value: Number(event.target.value) })} />
       <span className="experiment-threshold-unit">{unit(threshold.metric)}</span>
-      <button className="ghost sm" aria-label={t("exp.thresholdRemove")} data-tip={t("exp.thresholdRemove")} onClick={() => onChange(thresholds.filter((_, at) => at !== index))}>×</button>
+      <button className="ghost sm icon-only" aria-label={t("exp.thresholdRemove")} data-tip={t("exp.thresholdRemove")} onClick={() => onChange(thresholds.filter((_, at) => at !== index))}><Icon name="x" /></button>
     </div>)}
-    {thresholds.length < MAX_THRESHOLDS && <button className="ghost sm" onClick={() => onChange([...thresholds, { metric: "p95_ms", op: "lt", value: 500 }])}>＋ {t("exp.thresholdAdd")}</button>}
+    {thresholds.length < MAX_THRESHOLDS && <button className="ghost sm" onClick={() => onChange([...thresholds, { metric: "p95_ms", op: "lt", value: 500 }])}><Icon name="plus" />{t("exp.thresholdAdd")}</button>}
   </div>;
 }
 
@@ -131,7 +132,7 @@ export function LoadResult({ metrics }: { metrics: LoadMetrics }) {
     <p className="section-label">{t("exp.loadResult")}</p>
     {metrics.thresholds.length > 0 && <ul className="experiment-verdicts">{metrics.thresholds.map((verdict, index) =>
       <li key={index} className={verdict.held ? "held" : "broken"}>
-        <span role="img" aria-label={t(verdict.held ? "exp.thresholdHeld" : "exp.thresholdBroken")}>{verdict.held ? "✓" : "✕"}</span>
+        <Icon name={verdict.held ? "check" : "x"} label={t(verdict.held ? "exp.thresholdHeld" : "exp.thresholdBroken")} />
         <span>{t(`exp.metric.${verdict.metric}` as TKey)} {OP_SYMBOL[verdict.op]} {value(verdict.metric, verdict.value)}</span>
         <b>{value(verdict.metric, verdict.actual)}</b>
       </li>)}</ul>}

@@ -5,8 +5,9 @@ import { nodeLabel, nodeSummary, portLabel } from "../lib/experimentText";
 import { durationMs, loadBadge, loadNotation, planned, short } from "../lib/load";
 import type { CanvasControls } from "../lib/useExperimentCanvas";
 import { useT } from "../lib/i18n";
+import { Icon, type IconName } from "./Icon";
 
-const STATE_GLYPH: Record<string, string> = { running: "●", passed: "✓", retry: "↻", repeating: "⟳", load: "⚡" };
+const STATE_ICON: Record<string, IconName> = { running: "circle-dot", passed: "check", retry: "rotate-cw", repeating: "repeat", load: "zap" };
 
 /**
  * One node on the canvas: its body (select — with Shift or Ctrl, one more —,
@@ -46,10 +47,10 @@ export function ExperimentCanvasNode({ node, selected, state, detached, invalid,
         {node.repeat && (() => { const tip = node.repeat.until === "count" ? t("exp.repeatBadgeCount", { count: node.repeat.count }) : t("exp.repeatBadgeFor", { s: node.repeat.duration_ms / 1000 });
           return <span className="experiment-node-repeat" data-tip={tip} aria-label={tip}>{node.repeat.until === "count" ? `×${node.repeat.count}` : `${node.repeat.duration_ms / 1000}s`}</span>; })()}
         {node.load && (() => { const tip = t("exp.loadBadge", { profile: loadNotation(node.load.profile), n: planned(node.load.profile), s: short(durationMs(node.load.profile) / 1000) });
-          return <span className="experiment-node-load" data-tip={tip} aria-label={tip}>⚡{loadBadge(node.load.profile)}</span>; })()}
-        {node.retry && <span className="experiment-node-retry" data-tip={t("exp.retryBadge", { attempts: node.retry.attempts })} aria-label={t("exp.retryBadge", { attempts: node.retry.attempts })}>↻{node.retry.attempts}</span>}
+          return <span className="experiment-node-load" data-tip={tip} aria-label={tip}><Icon name="zap" size="xs" /><span className="icon-text">{loadBadge(node.load.profile)}</span></span>; })()}
+        {node.retry && <span className="experiment-node-retry" data-tip={t("exp.retryBadge", { attempts: node.retry.attempts })} aria-label={t("exp.retryBadge", { attempts: node.retry.attempts })}><Icon name="rotate-cw" size="xs" />{node.retry.attempts}</span>}
         {state !== undefined && <span className={`node-status-badge ${state}`} aria-label={t(`exp.${state}`)}>
-          {STATE_GLYPH[state] ?? "✕"}
+          <Icon name={STATE_ICON[state] ?? "x"} size="xs" />
         </span>}
       </div>
       <span className="experiment-node-subtitle">{summary}</span>

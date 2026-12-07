@@ -9,6 +9,7 @@ import { useT } from "../lib/i18n";
 import { downloadUrl } from "../lib/platform";
 import { STEPS_KEPT, STEPS_TAIL, stepsMade, timelineRows, type TimelineRow } from "../lib/experimentTimeline";
 import { Splitter } from "./Splitter";
+import { Icon } from "./Icon";
 
 /** One row of the timeline, in pixels (`.experiment-events` rows are this high). */
 export const TIMELINE_ROW = 25;
@@ -57,9 +58,9 @@ export function ExperimentTimeline({ doc, events, outcome, running, reportPath, 
   return <div className="experiment-timeline">
     {open && <Splitter orientation="horizontal" label="layout.timeline" size={height} min={90} initial={initialHeight} max={maxHeight} onSize={onHeight} />}
     <div className="experiment-timeline-title">
-      <button className="ghost sm" onClick={onToggle} aria-expanded={open}>{open ? "▾" : "▸"} {t("exp.timeline")}{!open && events.length > 0 && <span className="experiment-node-count">{fmtNum(made)}</span>}</button>
+      <button className="ghost sm" onClick={onToggle} aria-expanded={open}><Icon name={open ? "chevron-down" : "chevron-right"} flip />{t("exp.timeline")}{!open && events.length > 0 && <span className="experiment-node-count">{fmtNum(made)}</span>}</button>
       {reportPath && (download
-        ? <a className="experiment-report download-link" href={download} download data-tip={reportPath}>{t("exp.reportSaved")} ↓</a>
+        ? <a className="experiment-report download-link" href={download} download data-tip={reportPath}>{t("exp.reportSaved")} <Icon name="download" /></a>
         : <span className="experiment-report" data-tip={reportPath}>{t("exp.reportSaved")}</span>)}
       {reportPath && <button className="ghost sm experiment-compare-open" data-tip={t("exp.compareHint")} disabled={running} onClick={onCompare}>{t("exp.compare")}</button>}
       {lastRun && (lastRun.overridden || doc.profiles.length > 0) && <span className="experiment-run-profile">
@@ -72,7 +73,7 @@ export function ExperimentTimeline({ doc, events, outcome, running, reportPath, 
     {open && (events.length === 0
       ? <div className="experiment-events"><span className="experiment-empty">{t("exp.noEvents")}</span></div>
       : <TimelineRows rows={rows} render={(row) => "omitted" in row
-        ? <div key={`gap-${row.index}`} className="experiment-omitted" data-tip={t("exp.stepsOmittedHint", { kept: fmtNum(STEPS_KEPT), tail: fmtNum(STEPS_TAIL) })}>⋯ {t("exp.stepsOmitted", { n: row.omitted })}</div>
+        ? <div key={`gap-${row.index}`} className="experiment-omitted" data-tip={t("exp.stepsOmittedHint", { kept: fmtNum(STEPS_KEPT), tail: fmtNum(STEPS_TAIL) })}><Icon name="ellipsis" />{t("exp.stepsOmitted", { n: row.omitted })}</div>
         : (() => { const event = row.step; const text = `${t(`exp.${event.state}`)}${stepText(event, t) && ` · ${stepText(event, t)}`}`;
           return <button key={row.index} onClick={() => { const node = doc.nodes.find((item) => item.id === event.node_id); if (node) onShowNode(node); }} className={event.state}>
             <time>{fmtTime(event.ts).slice(0, 8)}</time><b>{label(event.node_id)}</b><span data-tip={event.error?.detail ? `${text}\n${event.error.detail}` : text}>{text}</span>
@@ -80,7 +81,7 @@ export function ExperimentTimeline({ doc, events, outcome, running, reportPath, 
     {open && onShowFrame && frames.length > 0 && <div className="experiment-frame-links">
       {frames.length > shownFrames.length && <span className="experiment-node-count">+{fmtNum(frames.length - shownFrames.length)}</span>}
       {shownFrames.map((event) =>
-      <button key={`${event.node_id}-${event.frame}`} className="ghost sm" data-tip={t("exp.openFrameHint")} onClick={() => onShowFrame(event.frame!)}>◫ {label(event.node_id)} · {t("exp.openFrame", { seq: event.frame! })}</button>)}</div>}
+      <button key={`${event.node_id}-${event.frame}`} className="ghost sm" data-tip={t("exp.openFrameHint")} onClick={() => onShowFrame(event.frame!)}><Icon name="external-link" />{label(event.node_id)} · {t("exp.openFrame", { seq: event.frame! })}</button>)}</div>}
   </div>;
 }
 

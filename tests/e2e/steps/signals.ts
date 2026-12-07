@@ -54,12 +54,12 @@ export async function library(expect: Expect, args: StepArgs) {
   await click(button(dialog, T("sig.saveConfirm")));
   const chip = await until("the saved chip", () => request.querySelector(".save-signal-chip"));
   expect("the request is saved where it was told", textOf(chip).includes("E2E / API / E2E check"), textOf(chip));
-  expect("…and says so", !!hasButton(request, `✓ ${T("sig.savedState")}`));
+  expect("…and says so", !!hasButton(request, T("sig.savedState")));
 
   await type(control(request, "URL"), `${url}?v=2`);
   await until("a changed request", () => textOf(request.querySelector(".save-signal-chip")).includes(T("sig.changed")));
   key(control(request, "URL"), { key: "s", code: "KeyS", ctrlKey: true });
-  await until("saved again", () => hasButton(request, `✓ ${T("sig.savedState")}`));
+  await until("saved again", () => hasButton(request, T("sig.savedState")));
   expect("Ctrl+S updates the saved request", !textOf(request.querySelector(".save-signal-chip")).includes(T("sig.changed")));
 
   await click(request.querySelector<HTMLButtonElement>(".save-signal-chip")!, "the saved chip");

@@ -1,0 +1,49 @@
+/* ---------- interface icons ---------- */
+
+/* Lucide from the brand's set, drawn by components/Icon.tsx: the colour is the
+   text's (currentColor), the size one of the --icon-* steps. */
+.pa-ui-icon {
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  /* Beside a word the icon sits on the middle of its lowercase letters. */
+  vertical-align: -0.2em;
+}
+.pa-ui-icon.icon-xs { width: var(--icon-xs); height: var(--icon-xs); }
+.pa-ui-icon.icon-md { width: var(--icon-md); height: var(--icon-md); }
+.pa-ui-icon.icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/* A button with an icon lines it up with its word. The icon gives back the
+   height it has over the text line (11 px text: a 14 px line), so a button
+   with an icon is exactly as tall as one without: a toolbar keeps one height. */
+:where(button:has(> .pa-ui-icon)) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:where(button) > .pa-ui-icon { margin-block: -1px; }
+:where(button.xs) > .pa-ui-icon { margin-block: -3px; }
+
+/* The words beside an icon in a narrow button or badge: they shorten with an
+   ellipsis, the icon stays whole. */
+.icon-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* In a list of verdicts the mark sits on the row's middle, not its baseline. */
+.experiment-verdicts li > .pa-ui-icon { align-self: center; }
+
+/* A button of one icon is square, as tall as a button with a word: 26 px in
+   the small size, 33 in the regular one, 20 in the smallest. */
+button.icon-only { justify-content: center; padding-inline: 7.5px; }
+button.sm.icon-only { padding-inline: 4px; }
+button.xs.icon-only { padding-inline: 1px; }
+/* Alone, the icon is the button's only line: it keeps the smallest size's
+   line height (20 px in all) instead of the margin a word beside it needs. */
+button.xs.icon-only > .pa-ui-icon { margin-block: -1px; }
+/* In a row of fields the button is stretched to their height (34–36 px); it
+   is as wide (36), not a narrow strip beside them. */
+.row > button.sm.icon-only { padding-inline: 9px; }
+
+/* An icon that points along the reading turns round with it: a closed
+   branch's chevron, the sidebar's panel (the sidebar is on the right in
+   Arabic). Down, up, play and the canvas (always left to right) stay. */
+[dir="rtl"] .pa-ui-icon.flip-rtl { transform: scaleX(-1); }
+[dir="rtl"] .experiment-canvas-scroll .pa-ui-icon.flip-rtl { transform: none; }

@@ -15,6 +15,7 @@ import { ExperimentNodeFields } from "./ExperimentNodeFields";
 import { RepeatFields, RetryFields } from "./ExperimentNodeOptions";
 import { ExperimentNodePreview, ExperimentNodeTest } from "./ExperimentNodeTest";
 import { TemplateSuggestions, type TemplateSuggestion } from "./TemplateField";
+import { Icon } from "./Icon";
 
 /**
  * The properties pane: the selected node's fields, its preview, Send now,
@@ -103,11 +104,11 @@ export function ExperimentProperties({ panelRef, doc, node, count, wire, busy, p
       {measured && <LoadResult metrics={measured} />}
       {preview?.nodeId === node.id && <ExperimentNodePreview node={node} preview={preview} />}
       {canSendNow(node) && <ExperimentNodeTest node={node} test={test} sending={sending} onSend={onSend} onExtract={onExtract} onShowEmulator={onShowEmulator} />}
-      {doc.edges.filter((edge) => edge.from === node.id).map((edge) => <div className="experiment-connection" key={`${portOf(edge)}-${edge.to}`}><span>{portLabel(portOf(edge), t)} → {label(doc.nodes.find((item) => item.id === edge.to)?.type ?? "end")}</span><button className="ghost sm" data-tip={t("exp.disconnect")} aria-label={t("exp.disconnect")} onClick={() => onEdit((current) => disconnect(current, edge.from, portOf(edge), edge.to))}>×</button></div>)}
+      {doc.edges.filter((edge) => edge.from === node.id).map((edge) => <div className="experiment-connection" key={`${portOf(edge)}-${edge.to}`}><span>{portLabel(portOf(edge), t)} → {label(doc.nodes.find((item) => item.id === edge.to)?.type ?? "end")}</span><button className="ghost sm" data-tip={t("exp.disconnect")} aria-label={t("exp.disconnect")} onClick={() => onEdit((current) => disconnect(current, edge.from, portOf(edge), edge.to))}><Icon name="x" /></button></div>)}
       {(node.type === "osc" || node.type === "udp") && <div className="experiment-node-actions">
-        <button className="ghost sm" data-tip={t("exp.routeThroughHint")} onClick={() => onEdit((current) => routeThroughImpairment(current, node.id)?.doc ?? current)}>⚡ {t("exp.routeThrough")}</button>
+        <button className="ghost sm" data-tip={t("exp.routeThroughHint")} onClick={() => onEdit((current) => routeThroughImpairment(current, node.id)?.doc ?? current)}><Icon name="zap" />{t("exp.routeThrough")}</button>
       </div>}
-      {node.type !== "end" && <div className="experiment-node-actions"><button className="ghost sm" data-tip={`${t("exp.addAfter")} · A`} onClick={onAddNext}>＋ {t("exp.addNext")}</button>
+      {node.type !== "end" && <div className="experiment-node-actions"><button className="ghost sm" data-tip={`${t("exp.addAfter")} · A`} onClick={onAddNext}><Icon name="plus" />{t("exp.addNext")}</button>
         {node.type !== "start" && <><button className="ghost sm" data-tip={`${t("exp.copy")} · Ctrl+C`} onClick={onCopy}>{t("exp.copy")}</button><button className="ghost sm" data-tip={`${t("exp.duplicate")} · Ctrl+D`} onClick={onDuplicate}>{t("exp.duplicate")}</button><button className="ghost sm experiment-delete" data-tip={`${t("exp.delete")} · Delete`} onClick={onDelete}>{t("exp.delete")}</button></>}</div>}
     </fieldset></> : wire ? <>
       <h2>{t("exp.wire")}</h2>

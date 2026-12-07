@@ -4,6 +4,7 @@ import { useStore } from "../lib/store";
 import { useEmulators } from "../lib/emulatorStore";
 import { useT } from "../lib/i18n";
 import { blankEmulator, freeBind, makeEmulatorId, routeFromResponse } from "../lib/emulators";
+import { Icon } from "./Icon";
 
 /**
  * "Mock this": a response that worked becomes a route of an HTTP emulator
@@ -14,7 +15,7 @@ export function MockThis({ method, url, response, onShow }: { method: string; ur
   const t = useT();
   const [asking, setAsking] = useState(false);
   return <>
-    <button className="ghost sm" data-tip={t("http.mockThisHint")} onClick={() => setAsking(true)}>⧉ {t("http.mockThis")}</button>
+    <button className="ghost sm" data-tip={t("http.mockThisHint")} onClick={() => setAsking(true)}><Icon name="copy" />{t("http.mockThis")}</button>
     {asking && <MockDialog method={method} url={url} response={response} onClose={() => setAsking(false)}
       onDone={(id) => { setAsking(false); onShow?.(id); }} />}
   </>;

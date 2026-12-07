@@ -7,6 +7,7 @@ import { ArgRules } from "./ExperimentNodeFields";
 import { useFieldIds } from "../lib/hooks";
 import { useT, type TKey } from "../lib/i18n";
 import { copyText, isDesktop } from "../lib/platform";
+import { Icon } from "./Icon";
 import {
   blankCondition, blankMqttRule, blankOscRule, blankOutage, blankRetained, blankRoute, blankTcpRule, blankUdpRule, emulatorUrl, PRESETS, presetLabel, presetResponse,
   protocolLabel, type Preset,
@@ -66,10 +67,10 @@ export function ConditionsEditor({ conditions, onChange, idPrefix }: { condition
           {OPERATORS.map((op) => <option key={op} value={op}>{t(`exp.op.${op}` as TKey)}</option>)}
         </select>
         {!unary(condition.op) && <input aria-label={`${t("field.value")} ${n}`} placeholder={t("field.value")} spellCheck={false} value={condition.value} onChange={(event) => set({ value: event.target.value })} />}
-        <button className="ghost sm" aria-label={t("emu.removeCondition")} data-tip={t("emu.removeCondition")} onClick={() => onChange(removed(conditions, index))}>×</button>
+        <button className="ghost sm icon-only" aria-label={t("emu.removeCondition")} data-tip={t("emu.removeCondition")} onClick={() => onChange(removed(conditions, index))}><Icon name="x" /></button>
       </div>;
     })}
-    <button className="ghost sm" disabled={conditions.length >= 16} onClick={() => onChange([...conditions, blankCondition()])}>＋ {t("emu.addCondition")}</button>
+    <button className="ghost sm" disabled={conditions.length >= 16} onClick={() => onChange([...conditions, blankCondition()])}><Icon name="plus" />{t("emu.addCondition")}</button>
   </div>;
 }
 
@@ -85,7 +86,7 @@ function ResponseEditor({ response, onChange, onRemove, n, random, idPrefix }: {
   return <div className="emu-response">
     {n !== undefined && <div className="emu-response-head">
       <span className="emu-response-n">{t("emu.response", { n })}</span>
-      {onRemove && <button className="ghost sm" aria-label={`${t("emu.removeResponse")} ${n}`} data-tip={t("emu.removeResponse")} onClick={onRemove}>×</button>}
+      {onRemove && <button className="ghost sm icon-only" aria-label={`${t("emu.removeResponse")} ${n}`} data-tip={t("emu.removeResponse")} onClick={onRemove}><Icon name="x" /></button>}
     </div>}
     <div className="row">
       <NumberField id={id("status")} label={t("emu.status")} value={response.status} min={100} max={599} disabled={!answers} onChange={(status) => set({ status })} />
@@ -107,10 +108,10 @@ function ResponseEditor({ response, onChange, onRemove, n, random, idPrefix }: {
             onChange={(event) => set({ headers: replaced(response.headers, index, [event.target.value, value]) })} />
           <input aria-label={`${t("emu.headerValue")} ${index + 1}`} placeholder={t("emu.headerValue")} spellCheck={false} value={value}
             onChange={(event) => set({ headers: replaced(response.headers, index, [name, event.target.value]) })} />
-          <button className="ghost sm" style={{ flex: "0 0 auto" }} aria-label={t("emu.removeHeader")} data-tip={t("emu.removeHeader")}
-            onClick={() => set({ headers: removed(response.headers, index) })}>×</button>
+          <button className="ghost sm icon-only" style={{ flex: "0 0 auto" }} aria-label={t("emu.removeHeader")} data-tip={t("emu.removeHeader")}
+            onClick={() => set({ headers: removed(response.headers, index) })}><Icon name="x" /></button>
         </div>)}
-        <button className="ghost sm" disabled={response.headers.length >= 32} onClick={() => set({ headers: [...response.headers, ["", ""]] })}>＋ {t("emu.addHeader")}</button>
+        <button className="ghost sm" disabled={response.headers.length >= 32} onClick={() => set({ headers: [...response.headers, ["", ""]] })}><Icon name="plus" />{t("emu.addHeader")}</button>
       </div>
       <div className="field">
         <label htmlFor={id("body")} data-tip={t("emu.bodyHint")}>{t("emu.body")}</label>
@@ -254,9 +255,9 @@ function OscRuleBody({ rule, onChange, idPrefix }: { rule: OscRule; onChange: (n
           </select>
           {arg.type !== "nil" && <input aria-label={`${t("emu.argValue")} ${index + 1}`} placeholder={t("emu.argValue")} spellCheck={false} value={arg.value}
             onChange={(event) => setArgs(replaced(reply.args, index, { ...arg, value: event.target.value }))} />}
-          <button className="ghost sm" style={{ flex: "0 0 auto" }} aria-label={t("emu.removeArg")} data-tip={t("emu.removeArg")} onClick={() => setArgs(removed(reply.args, index))}>×</button>
+          <button className="ghost sm icon-only" style={{ flex: "0 0 auto" }} aria-label={t("emu.removeArg")} data-tip={t("emu.removeArg")} onClick={() => setArgs(removed(reply.args, index))}><Icon name="x" /></button>
         </div>)}
-        <button className="ghost sm" disabled={reply.args.length >= 16} onClick={() => setArgs([...reply.args, { type: "str", value: "" }])}>＋ {t("emu.addArg")}</button>
+        <button className="ghost sm" disabled={reply.args.length >= 16} onClick={() => setArgs([...reply.args, { type: "str", value: "" }])}><Icon name="plus" />{t("emu.addArg")}</button>
       </div>
       <div className="field">
         <label htmlFor={id("to")} data-tip={t("emu.toHint")}>{t("emu.to")}</label>
@@ -371,11 +372,11 @@ function BrokerFields({ emulator, onChange }: { emulator: Extract<Emulator, { pr
           <select style={{ flex: "0 0 64px" }} aria-label={`${t("emu.qos")} ${n}`} value={message.qos} onChange={(event) => set({ qos: Number(event.target.value) })}>
             {QOS.map((qos) => <option key={qos} value={qos}>{qos}</option>)}
           </select>
-          <button className="ghost sm" style={{ flex: "0 0 auto" }} aria-label={`${t("emu.removeRetained")} · ${n}`} data-tip={t("emu.removeRetained")}
-            onClick={() => setRetained(removed(emulator.retained, index))}>×</button>
+          <button className="ghost sm icon-only" style={{ flex: "0 0 auto" }} aria-label={`${t("emu.removeRetained")} · ${n}`} data-tip={t("emu.removeRetained")}
+            onClick={() => setRetained(removed(emulator.retained, index))}><Icon name="x" /></button>
         </div>;
       })}
-      <button className="ghost sm" disabled={emulator.retained.length >= 64} onClick={() => setRetained([...emulator.retained, blankRetained()])}>＋ {t("emu.addRetained")}</button>
+      <button className="ghost sm" disabled={emulator.retained.length >= 64} onClick={() => setRetained([...emulator.retained, blankRetained()])}><Icon name="plus" />{t("emu.addRetained")}</button>
     </div>
   </>;
 }
@@ -499,7 +500,7 @@ export function EmulatorEditor({ emulator, onChange, hits }: { emulator: Emulato
 
     <div className="emu-rules-head">
       <p className="section-label" data-tip={t(http ? "emu.routesHint" : emulator.protocol === "mqtt" ? "emu.mqttRulesHint" : "emu.rulesHint")}>{t(http ? "emu.routes" : "emu.rules")}</p>
-      <button className="ghost sm" disabled={count >= 64} onClick={add}>＋ {t(http ? "emu.addRoute" : "emu.addRule")}</button>
+      <button className="ghost sm" disabled={count >= 64} onClick={add}><Icon name="plus" />{t(http ? "emu.addRoute" : "emu.addRule")}</button>
     </div>
     {count === 0 && <div className="empty-state">{t("emu.noRules")}</div>}
     {Array.from({ length: count }, (_, index) => {
@@ -509,14 +510,14 @@ export function EmulatorEditor({ emulator, onChange, hits }: { emulator: Emulato
       return <section className={`emu-rule ${expanded ? "open" : ""}`} key={index} aria-label={t("emu.rule", { n })}>
         <div className="emu-rule-head">
           <button className="emu-rule-toggle" aria-expanded={expanded} data-tip={t(expanded ? "emu.collapse" : "emu.expand")} onClick={() => toggle(index)}>
-            <span className="emu-rule-twist" aria-hidden="true">{expanded ? "▾" : "▸"}</span>
+            <Icon name={expanded ? "chevron-down" : "chevron-right"} flip className="emu-rule-twist" />
             <span className="emu-rule-n">#{n}</span>
             <span className="emu-rule-summary">{ruleSummary(emulator, index, t)}</span>
           </button>
           {hits && <span className="emu-hits" data-tip={t("emu.ruleHits", { n: hits[index] ?? 0 })}>{hits[index] ?? 0}</span>}
-          <button className="ghost xs" disabled={index === 0} aria-label={`${t("emu.moveUp")} · ${n}`} data-tip={t("emu.moveUp")} onClick={() => move(index, -1)}>↑</button>
-          <button className="ghost xs" disabled={index === count - 1} aria-label={`${t("emu.moveDown")} · ${n}`} data-tip={t("emu.moveDown")} onClick={() => move(index, 1)}>↓</button>
-          <button className="ghost xs" aria-label={`${t("emu.removeRule")} · ${n}`} data-tip={t("emu.removeRule")} onClick={() => remove(index)}>×</button>
+          <button className="ghost xs icon-only" disabled={index === 0} aria-label={`${t("emu.moveUp")} · ${n}`} data-tip={t("emu.moveUp")} onClick={() => move(index, -1)}><Icon name="arrow-up" /></button>
+          <button className="ghost xs icon-only" disabled={index === count - 1} aria-label={`${t("emu.moveDown")} · ${n}`} data-tip={t("emu.moveDown")} onClick={() => move(index, 1)}><Icon name="arrow-down" /></button>
+          <button className="ghost xs icon-only" aria-label={`${t("emu.removeRule")} · ${n}`} data-tip={t("emu.removeRule")} onClick={() => remove(index)}><Icon name="x" /></button>
         </div>
         {expanded && <div className="emu-rule-body">
           {emulator.protocol === "http" && <RouteBody route={emulator.routes[index]} onChange={(route) => setRule(index, route)} idPrefix={prefix} base={base} />}

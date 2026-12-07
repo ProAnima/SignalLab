@@ -1,5 +1,6 @@
 import type { OscArg } from "../lib/api";
 import { useT } from "../lib/i18n";
+import { Icon } from "./Icon";
 
 /** An argument as edited in the UI: the value stays a string until it is sent. */
 export type ArgRow = { type: OscArg["type"]; value: string };
@@ -123,14 +124,14 @@ export function OscArgsEditor({
             />
           )}
           <button
-            className="ghost sm"
+            className="ghost sm icon-only"
             style={{ flex: "0 0 auto" }}
             disabled={disabled}
             aria-label={t("common.removeArg", { n: i + 1 })}
             data-tip={t("common.removeArg", { n: i + 1 })}
             onClick={() => onChange(args.filter((_, j) => j !== i))}
           >
-            ✕
+            <Icon name="x" />
           </button>
         </div>
       ))}
@@ -139,7 +140,7 @@ export function OscArgsEditor({
         disabled={disabled}
         onClick={() => onChange([...args, { type: "float", value: "0" }])}
       >
-        {t("common.addArgument")}
+        <Icon name="plus" />{t("common.addArgument")}
       </button>
     </>
   );

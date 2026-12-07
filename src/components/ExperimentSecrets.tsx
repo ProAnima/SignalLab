@@ -6,6 +6,7 @@ import { useStore } from "../lib/store";
 import { useT } from "../lib/i18n";
 import type { Failure } from "../lib/errors";
 import { ErrorMessage } from "./ErrorMessage";
+import { Icon } from "./Icon";
 
 /**
  * Secrets the experiment uses, with their state on this machine. Values go
@@ -65,7 +66,7 @@ export function ExperimentSecrets({ doc, onChanged }: { doc: Experiment; onChang
     {names.length === 0 && !adding && <p className="experiment-empty">{t("exp.noSecrets")}</p>}
     {readOnly && names.map((name) => <div className="experiment-secret-row" key={name}>
       <code data-tip={`{{secret.${name}}}`}>{name}</code>
-      <span className={status[name] ? "stored" : "missing"}>{status[name] ? `● ${t("exp.secretOnServer")}` : `⚠ ${t("exp.secretNotOnServer")}`}</span>
+      <span className={status[name] ? "stored" : "missing"}><Icon name={status[name] ? "check" : "triangle-exclamation-point"} /> {status[name] ? t("exp.secretOnServer") : t("exp.secretNotOnServer")}</span>
     </div>)}
     {!readOnly && names.map((name) => <div className="experiment-secret-row" key={name}>
       <code data-tip={`{{secret.${name}}}`}>{name}</code>
@@ -74,7 +75,7 @@ export function ExperimentSecrets({ doc, onChanged }: { doc: Experiment; onChang
         <button className="ghost sm" disabled={!draft} onClick={() => save(name)}>{t("exp.secretSave")}</button>
         <button className="ghost sm" onClick={close}>{t("exp.secretCancel")}</button>
       </> : <>
-        <span className={status[name] ? "stored" : "missing"}>{status[name] ? `● ${t("exp.secretStored")}` : `⚠ ${t("exp.secretMissing")}`}</span>
+        <span className={status[name] ? "stored" : "missing"}><Icon name={status[name] ? "check" : "triangle-exclamation-point"} /> {status[name] ? t("exp.secretStored") : t("exp.secretMissing")}</span>
         <button className="ghost sm" onClick={() => { close(); setEditing(name); }}>{status[name] ? t("exp.secretReplace") : t("exp.secretSet")}</button>
         {status[name] && <button className="ghost sm experiment-delete" onClick={() => remove(name)}>{t("exp.secretRemove")}</button>}
       </>}
@@ -86,6 +87,6 @@ export function ExperimentSecrets({ doc, onChanged }: { doc: Experiment; onChang
       {valueInput(newName)}
       <button className="ghost sm" disabled={!draft || !isIdent(newName)} onClick={() => save(newName)}>{t("exp.secretSave")}</button>
       <button className="ghost sm" onClick={close}>{t("exp.secretCancel")}</button>
-    </div> : <button className="ghost sm" onClick={() => { close(); setAdding(true); }}>＋ {t("exp.addSecret")}</button>}
+    </div> : <button className="ghost sm" onClick={() => { close(); setAdding(true); }}><Icon name="plus" />{t("exp.addSecret")}</button>}
   </section>;
 }

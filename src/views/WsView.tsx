@@ -5,6 +5,7 @@ import { useT } from "../lib/i18n";
 import { useFieldIds, useJobStream, usePersistentState, useWindowedRows } from "../lib/hooks";
 import { fmtBytes, fmtNum, fmtTime } from "../lib/format";
 import { asJson, keepNewest, protocolsOf, protocolsText } from "../lib/websocket";
+import { Icon } from "../components/Icon";
 
 /** Messages the screen keeps; older ones go (the Inspector has them while capture is armed). */
 const KEPT = 2000;
@@ -140,11 +141,11 @@ export function WsView() {
                   onChange={(e) => setHeaders(headers.map((pair, i) => i === index ? [e.target.value, pair[1]] : pair))} />
                 <input aria-label={t("http.headerValue")} placeholder={t("http.headerValue")} value={value} disabled={!!job}
                   onChange={(e) => setHeaders(headers.map((pair, i) => i === index ? [pair[0], e.target.value] : pair))} />
-                <button className="ghost sm" style={{ flex: "0 0 auto" }} aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} disabled={!!job}
-                  onClick={() => setHeaders(headers.filter((_, i) => i !== index))}>×</button>
+                <button className="ghost sm icon-only" style={{ flex: "0 0 auto" }} aria-label={t("exp.removeHeader")} data-tip={t("exp.removeHeader")} disabled={!!job}
+                  onClick={() => setHeaders(headers.filter((_, i) => i !== index))}><Icon name="x" /></button>
               </div>
             ))}
-            <button className="ghost sm" disabled={!!job} onClick={() => setHeaders([...headers, ["", ""]])}>{t("http.addHeader")}</button>
+            <button className="ghost sm" disabled={!!job} onClick={() => setHeaders([...headers, ["", ""]])}><Icon name="plus" />{t("http.addHeader")}</button>
             <div className="btn-row">
               <button className={job ? "danger" : "primary"} disabled={connecting} onClick={connect}>
                 {connecting ? t("ws.connecting") : job ? t("ws.disconnect") : t("ws.connect")}
@@ -198,7 +199,7 @@ export function WsView() {
               {messages.slice(rows.start, rows.end).map((message) => (
                 <button key={message.n} className={"ws-row " + message.dir + (picked === message.n ? " active" : "")} onClick={() => setPicked(message.n)}>
                   <span className="ws-time">{fmtTime(message.ts)}</span>
-                  <span className="ws-dir" aria-label={t(message.dir === "rx" ? "ws.in" : "ws.out")}>{message.dir === "rx" ? "↓" : "↑"}</span>
+                  <Icon name={message.dir === "rx" ? "arrow-down" : "arrow-up"} className="ws-dir" label={t(message.dir === "rx" ? "ws.in" : "ws.out")} />
                   <span className="ws-text">{(message.kind === "binary" ? message.hex ?? "" : message.text).slice(0, ROW_TEXT)}</span>
                   <span className="ws-size">{message.kind === "binary" ? `${t("ws.binary")} · ` : ""}{fmtBytes(message.bytes)}</span>
                 </button>

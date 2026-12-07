@@ -6,6 +6,7 @@ import { curve, portY, sameWire, wireKey, wireMiddle, wirePath } from "../lib/ex
 import type { CanvasControls } from "../lib/useExperimentCanvas";
 import { useT } from "../lib/i18n";
 import { ExperimentCanvasNode } from "./ExperimentCanvasNode";
+import { Icon } from "./Icon";
 
 /**
  * The graph, scaled by zoom inside its scroll area: the wires (each with its
@@ -67,9 +68,9 @@ export function ExperimentCanvas({ doc, scrollRef, zoom, width, height, busy, ev
           const picked = !!selectedWire && sameWire(selectedWire, edge);
           // ＋ inserts into the wire; × — above it, clear of the ports — removes it, shown while the wire is hovered or selected.
           return <span key={wireKey(edge)} className="experiment-edge-tools" onPointerEnter={() => hover(wireKey(edge))} onPointerLeave={() => hover(null)}>
-            <button className="experiment-edge-add" style={{ left: x - 11, top: y - 11 }} data-tip={t("exp.insertNode")} aria-label={`${t("exp.insertNode")}: ${nodeLabel(a.type, t)} → ${nodeLabel(b.type, t)}`} disabled={busy} onClick={(event) => openMenu(event.clientX, event.clientY, Math.max(x - NODE_W / 2, a.x + STEP_X), y - NODE_H / 2, { from: edge.from, port: p, to: edge.to })}>＋</button>
+            <button className="experiment-edge-add" style={{ left: x - 11, top: y - 11 }} data-tip={t("exp.insertNode")} aria-label={`${t("exp.insertNode")}: ${nodeLabel(a.type, t)} → ${nodeLabel(b.type, t)}`} disabled={busy} onClick={(event) => openMenu(event.clientX, event.clientY, Math.max(x - NODE_W / 2, a.x + STEP_X), y - NODE_H / 2, { from: edge.from, port: p, to: edge.to })}><Icon name="plus" /></button>
             {(picked || hoverWire === wireKey(edge)) && !busy && <button className="experiment-edge-remove" style={{ left: x - 11, top: y - 37 }} data-tip={`${t("exp.removeWire")} · Delete`} aria-label={`${t("exp.removeWire")}: ${wireName(doc.nodes, edge, t)}`}
-              onClick={() => removeWire({ from: edge.from, port: p, to: edge.to })}>×</button>}
+              onClick={() => removeWire({ from: edge.from, port: p, to: edge.to })}><Icon name="x" /></button>}
           </span>;
         })}
         {doc.nodes.map((node) => <ExperimentCanvasNode key={node.id} node={node} selected={chosen.has(node.id)} state={nodeStates.get(node.id)}

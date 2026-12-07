@@ -50,7 +50,7 @@
 .experiment-load-result .metric { padding: 7px 8px; }
 .experiment-load-result .metric .v { font-size: 14px; }
 .experiment-verdicts { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-direction: column; gap: 3px; font: 11px var(--mono); }
-.experiment-verdicts li { display: grid; grid-template-columns: 14px 1fr auto; gap: var(--space-2); align-items: baseline; padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-2); }
+.experiment-verdicts li { display: grid; grid-template-columns: var(--icon-sm) 1fr auto; gap: var(--space-2); align-items: baseline; padding: 4px 8px; border-radius: var(--radius-xs); background: var(--surface-2); }
 .experiment-verdicts li.held { color: var(--accent); }
 .experiment-verdicts li.broken { color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
 .experiment-verdicts li span:nth-child(2) { color: var(--text-dim); }
@@ -76,7 +76,7 @@
 /* One height per row (TIMELINE_ROW): only the rows in view are drawn. */
 .experiment-events > button, .experiment-omitted { box-sizing: border-box; height: 25px; flex-shrink: 0; overflow: hidden; white-space: nowrap; }
 .experiment-events > button > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.experiment-omitted { display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--border); color: var(--amber); font-size: 11px; }
+.experiment-omitted { display: flex; align-items: center; gap: var(--space-2); padding: 0 14px; border-bottom: 1px solid var(--border); color: var(--amber); font-size: 11px; }
 .experiment-events button:hover { background: var(--surface-2); }
 .experiment-events button.failed { color: var(--red); }
 .experiment-events button.passed b { color: var(--accent); }

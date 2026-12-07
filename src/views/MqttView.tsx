@@ -12,6 +12,7 @@ import { useWindowedRows } from "../lib/hooks";
 import { signalFromMqttTopic, splitBroker } from "../lib/signals";
 import { waitForMqttMessage } from "../lib/experimentGraph";
 import { flattenTopics, visibleRows, type TopicNode, type TopicRow } from "../lib/topics";
+import { Icon } from "../components/Icon";
 
 const QOS = [0, 1, 2];
 /** `value` as a whole number within `min`–`max`: what is typed past either end stops there. */
@@ -217,7 +218,7 @@ export function MqttView({ onWaitFor, load, onShowSignal }: {
         if (parent) toggle(node.path);
       }}
     >
-      <span className="topic-twist">{parent ? (expanded.has(node.path) ? "▾" : "▸") : "·"}</span>
+      <span className="topic-twist">{parent ? <Icon name={expanded.has(node.path) ? "chevron-down" : "chevron-right"} flip /> : "·"}</span>
       <span className="topic-name">{found ? node.path : node.name}</span>
       {node.last?.retain && <span className="sig-badge">R</span>}
       {(node.last || found) && <span className="topic-value">{node.last?.payload || "—"}</span>}
@@ -422,7 +423,7 @@ export function MqttView({ onWaitFor, load, onShowSignal }: {
                   {t("mq.editHere")}
                 </button>
                 {onWaitFor && <button className="ghost sm" data-tip={t("mq.waitForThisHint")}
-                  onClick={() => onWaitFor(waitForMqttMessage(cfg.host, cfg.port, pickedNode.path))}>⇠ {t("mq.waitForThis")}</button>}
+                  onClick={() => onWaitFor(waitForMqttMessage(cfg.host, cfg.port, pickedNode.path))}><Icon name="eye" />{t("mq.waitForThis")}</button>}
                 {/* Two steps: this writes to the broker for every client at once. */}
                 <button
                   className="danger sm"

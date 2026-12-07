@@ -11,7 +11,9 @@ the generated files and records which version it is. Copies, as they are:
   src/brand/signal-lab.svg       the product tile (About)
   src/brand/signal-lab-small.svg the same for small sizes (the sidebar), and public/favicon.svg
   src/brand/pa-mark.svg          the studio's mark (About, beside the studio's name)
-  src/brand/fonts/               Inter, Sora, JetBrains Mono and their licences
+  src/brand/pa-icons.js, .d.ts   the interface icons: Lucide's drawings as data (components/Icon.tsx draws them)
+  src/brand/LICENSE-lucide.txt   their licence (ISC; the icons from Feather, MIT), also public/licenses/lucide.txt
+  src/brand/fonts/               Inter, Sora, JetBrains Mono and their licences (also in public/licenses/)
   src/brand/brand.json           the version and date of the brand the copy was taken from
   src-tauri/icons/               the app icon: PNG sizes, icon.ico, icon.icns
 
@@ -39,6 +41,14 @@ shutil.copyfile(brand / f"icons/products/{PRODUCT}-small.svg", ui / f"{PRODUCT}-
 shutil.copyfile(brand / f"icons/products/{PRODUCT}-small.svg", root / "public" / "favicon.svg")
 shutil.copyfile(brand / "logo/pa-mark-themed.svg", ui / "pa-mark.svg")
 
+# The icons and their licence. The licence also goes to public/, so every build of the
+# interface (the app, the server's page) carries it next to the icons it draws.
+for name in ("pa-icons.js", "pa-icons.d.ts"):
+    shutil.copyfile(brand / "dist/web" / name, ui / name)
+shutil.copyfile(brand / "vendor/lucide/LICENSE", ui / "LICENSE-lucide.txt")
+(root / "public" / "licenses").mkdir(exist_ok=True)
+shutil.copyfile(brand / "vendor/lucide/LICENSE", root / "public" / "licenses" / "lucide.txt")
+
 # file in the package, file here, the copyright line of its licence
 FONTS = [
     ("Inter-opsz-wght.ttf", "Inter", "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)"),
@@ -49,7 +59,8 @@ FONTS = [
 ofl = (brand / "fonts/OFL-CormorantGaramond.txt").read_text(encoding="utf-8").split("\n", 1)[1]
 for source, name, copyright_line in FONTS:
     shutil.copyfile(brand / "fonts" / source, ui / "fonts" / f"{name}.ttf")
-    (ui / "fonts" / f"OFL-{name}.txt").write_text(copyright_line + "\n" + ofl, encoding="utf-8", newline="\n")
+    for folder in (ui / "fonts", root / "public" / "licenses"):
+        (folder / f"OFL-{name}.txt").write_text(copyright_line + "\n" + ofl, encoding="utf-8", newline="\n")
 
 # The sizes tauri.conf.json lists, and the 1024 px tile the installers' art is drawn from.
 tile = brand / "icons/platform" / PRODUCT

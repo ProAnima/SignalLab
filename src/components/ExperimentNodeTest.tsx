@@ -6,6 +6,7 @@ import { useT } from "../lib/i18n";
 import { ErrorMessage } from "./ErrorMessage";
 import { JsonPicker } from "./JsonPicker";
 import { MockThis } from "./MockThis";
+import { Icon } from "./Icon";
 
 /** What the selected node will send, wait for or compare, with its templates resolved by the engine. */
 export function ExperimentNodePreview({ node, preview }: { node: ExperimentNode; preview: Preview }) {
@@ -36,11 +37,11 @@ export function ExperimentNodeTest({ node, test, sending, onSend, onExtract, onS
   return <div className="experiment-node-test">
     <div className="experiment-node-test-row">
       <button className="ghost sm" disabled={!!sending} onClick={() => onSend(node)} data-tip={`${t(isWait(node) ? "exp.listenNowHint" : "exp.sendNowHint")} · Ctrl+Enter`}>
-        {sending === node.id ? t(isWait(node) ? "exp.listening" : "common.sending") : `▶ ${t(isWait(node) ? "exp.listenNow" : "exp.sendNow")}`}</button>
+        {sending === node.id ? t(isWait(node) ? "exp.listening" : "common.sending") : <><Icon name="play" />{t(isWait(node) ? "exp.listenNow" : "exp.sendNow")}</>}</button>
     </div>
     {test && <div className={`experiment-test-result ${test.ok ? "ok" : "fail"}`} role="status">
       {test.error !== undefined ? <ErrorMessage error={test.error} />
-        : <span data-tip={test.missing ? missingTip(test.missing, t) : undefined}>{test.ok ? "✓" : "✕"} {test.missing ? missingText(test.missing, t) : test.text}</span>}
+        : <span data-tip={test.missing ? missingTip(test.missing, t) : undefined}><Icon name={test.ok ? "check" : "x"} /> {test.missing ? missingText(test.missing, t) : test.text}</span>}
       <time>{fmtTime(test.ts).slice(0, 8)}</time></div>}
     {node.type === "http" && test?.response && !test.response.error && <div className="experiment-node-test-row">
       <MockThis method={node.request.method} url={node.request.url} response={test.response} onShow={onShowEmulator} />

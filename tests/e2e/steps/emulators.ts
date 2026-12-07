@@ -12,7 +12,7 @@ export async function emulators(expect: Expect, args: StepArgs) {
   const shown = await go("emulators");
   const library = panel(shown, T("emu.library"));
   expect("the starter set is in the library", library.querySelectorAll(".emu-item").length >= 4, textOf(library));
-  await click(button(library, `＋ ${T("emu.new.http")}`));
+  await click(button(library, T("emu.new.http")));
   const editor = await until("the new emulator", () => textOf(shown.querySelector(".emu-item.active")).includes(T("emu.newName.http")) && shown.querySelector<HTMLElement>(".emu-editor"));
   const local = `127.0.0.1:${args.port}`;
   await type(control(editor, T("emu.bind")), local);
@@ -87,7 +87,7 @@ export async function emulators(expect: Expect, args: StepArgs) {
  */
 export async function emulatorMqtt(expect: Expect, args: StepArgs) {
   const shown = await go("emulators");
-  await click(button(panel(shown, T("emu.library")), `＋ ${T("emu.new.mqtt")}`));
+  await click(button(panel(shown, T("emu.library")), T("emu.new.mqtt")));
   const editor = await until("the new broker", () => textOf(shown.querySelector(".emu-item.active")).includes(T("emu.newName.mqtt")) && shown.querySelector<HTMLElement>(".emu-editor"));
   const local = `127.0.0.1:${args.port}`;
   await type(control(editor, T("emu.bind")), local);

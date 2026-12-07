@@ -9,6 +9,7 @@ import { useFieldIds, useJobStream, usePersistentState, useRollingList, useSerie
 import { fmtTime } from "../lib/format";
 import { Scope } from "../components/Scope";
 import { OscArgsEditor, fmtArg, fromOscArg, isArgRows, toOscArg, type ArgRow } from "../components/OscArgs";
+import { Icon } from "../components/Icon";
 
 interface FlatMsg { ts: number; from: string; address: string; args: OscArg[]; error?: EngineError | null; }
 
@@ -177,7 +178,7 @@ export function OscView({ onToExperiment, onWaitFor, load, onShowSignal }: {
             suggestName={address} onShow={onShowSignal} />
           {last && (
             <p className={"send-result " + (last.ok ? "ok" : "err")} role="status">
-              <span>{last.ok ? "✓" : "✕"} {last.error !== undefined ? describeError(last.error, t).text : last.text}</span>
+              <span><Icon name={last.ok ? "check" : "x"} /> {last.error !== undefined ? describeError(last.error, t).text : last.text}</span>
               {last.n > 1 && <b>×{last.n}</b>}
               <time>{fmtTime(last.ts).slice(0, 8)}</time>
             </p>
@@ -223,8 +224,8 @@ export function OscView({ onToExperiment, onWaitFor, load, onShowSignal }: {
                       {m.error ? t("osc.decodeError") : m.address}
                     </td>
                     <td>{m.error ? describeError(m.error, t).text : m.args.map(fmtArg).join("  ")}</td>
-                    {onWaitFor && <td>{!m.error && <button className="ghost xs" aria-label={t("osc.waitForThis")}
-                      data-tip={t("osc.waitForThisHint", { bind })} onClick={() => onWaitFor(waitForOscMessage(bind, m.address, m.args))}>⇠</button>}</td>}
+                    {onWaitFor && <td>{!m.error && <button className="ghost xs icon-only" aria-label={t("osc.waitForThis")}
+                      data-tip={t("osc.waitForThisHint", { bind })} onClick={() => onWaitFor(waitForOscMessage(bind, m.address, m.args))}><Icon name="eye" /></button>}</td>}
                   </tr>
                 ))}
                 {msgs.length === 0 && (

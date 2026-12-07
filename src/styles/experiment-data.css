@@ -55,12 +55,12 @@
 .experiment-profile-tabs button { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-dim); font-size: 11px; }
 .experiment-profile-tabs button.selected { border-color: var(--accent-deep); background: var(--accent-soft); color: var(--text); }
 .experiment-profile-tabs .experiment-profile-add { border-style: dashed; }
-.experiment-active-dot { margin-inline-end: 5px; color: var(--accent); font-size: 8px; vertical-align: 1px; }
+.experiment-active-dot { color: var(--accent); }
 .experiment-profile-warning { color: var(--amber); }
 .experiment-profile-head { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
 .experiment-profile-head input { flex: 1; min-width: 0; font-weight: 600; }
 .experiment-profile-head input.invalid { border-color: var(--red); }
-.experiment-profile-active { flex-shrink: 0; color: var(--accent); font-size: 11px; }
+.experiment-profile-active { flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--accent); font-size: 11px; }
 .experiment-profile-head .experiment-delete { color: var(--red); }
 .experiment-use-defaults { margin-bottom: var(--space-2); }
 .experiment-profile-issue { margin: 0 0 var(--space-2); padding: var(--space-2); border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); border-radius: var(--radius-xs); color: var(--amber); font: 11px/1.45 var(--mono); overflow-wrap: anywhere; }

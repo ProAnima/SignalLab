@@ -5,6 +5,7 @@ import { useT } from "../lib/i18n";
 import { usePersistentState } from "../lib/hooks";
 import { allFolders, ancestors, libraryRows, libraryTree, moveFolder, moveSignal, removeFolder, renameFolder, within, type FolderNode, type LibraryRow } from "../lib/library";
 import { signalTarget, transportKey } from "../lib/signals";
+import { Icon } from "./Icon";
 
 /** What is being dragged in the tree. */
 type Dragged = { kind: "signal" | "folder"; id: string };
@@ -191,15 +192,15 @@ export function SignalTree({ signals, searching, selectedId, onSelect, onFire, f
           : <button className="sig-folder" aria-expanded={open} draggable={!locked} data-folder={node.path}
             data-tip={t("sig.folderRowHint")} onDragStart={(event) => start(event, { kind: "folder", id: node.path })} onDragEnd={() => { setDragged(null); setDropAt(null); }}
             onClick={() => { if (!searching) toggle(node.path); onFolder(node.path); }} onKeyDown={(event) => folderKeys(event, node)}>
-            <span className="sig-folder-twist" aria-hidden="true">{open ? "▾" : "▸"}</span>
+            <Icon name={open ? "chevron-down" : "chevron-right"} flip className="sig-folder-twist" />
             <span className="sig-folder-name">{node.name}</span>
             <span className="sig-folder-count" aria-label={t("sig.count", { n: node.total })}>{node.total}</span>
           </button>}
         {renaming !== node.path && <span className="sig-folder-tools">
-          <button className="ghost xs" aria-label={`${t("sig.renameFolder")}: ${node.name}`} data-tip={`${t("sig.renameFolder")} · F2`} disabled={locked} onClick={() => setRenaming(node.path)}>✎</button>
-          <button className={`ghost xs ${confirming === node.path ? "danger" : ""}`} aria-label={`${t("sig.removeFolder")}: ${node.name}`} data-tip={`${t("sig.removeFolderHint")} · Delete`} disabled={locked}
+          <button className="ghost xs icon-only" aria-label={`${t("sig.renameFolder")}: ${node.name}`} data-tip={`${t("sig.renameFolder")} · F2`} disabled={locked} onClick={() => setRenaming(node.path)}><Icon name="pencil" /></button>
+          <button className={`ghost xs ${confirming === node.path ? "danger" : "icon-only"}`} aria-label={`${t("sig.removeFolder")}: ${node.name}`} data-tip={`${t("sig.removeFolderHint")} · Delete`} disabled={locked}
             onClick={() => confirming === node.path ? remove(node.path) : setConfirming(node.path)} onBlur={() => setConfirming((at) => at === node.path ? null : at)}>
-            {confirming === node.path ? t("sig.confirmRemoveFolder") : "×"}</button>
+            {confirming === node.path ? t("sig.confirmRemoveFolder") : <Icon name="x" />}</button>
         </span>}
       </div>;
   };
@@ -207,10 +208,10 @@ export function SignalTree({ signals, searching, selectedId, onSelect, onFire, f
   const everyFolder = allFolders(library, folders);
   return <>
     <div className="sig-tree-tools" role="group" aria-label={t("sig.library")}>
-      <button className="ghost xs" aria-label={t("sig.expandAll")} data-tip={t("sig.expandAll")} disabled={searching || collapsed.length === 0} onClick={() => setCollapsed([])}>⊞</button>
-      <button className="ghost xs" aria-label={t("sig.collapseAll")} data-tip={t("sig.collapseAll")} disabled={searching || everyFolder.length === 0} onClick={() => setCollapsed(everyFolder)}>⊟</button>
-      <button className="ghost xs" data-tip={t("sig.newFolderHint")} disabled={locked} onClick={onNewFolder}>＋ {t("sig.newFolder")}</button>
-      {folder && <button className="link-btn sig-current-folder" data-tip={t("sig.currentFolderHint")} onClick={() => onFolder("")}>{t("sig.inFolder", { folder: folder.split("/").join(" / ") })} ×</button>}
+      <button className="ghost xs icon-only" aria-label={t("sig.expandAll")} data-tip={t("sig.expandAll")} disabled={searching || collapsed.length === 0} onClick={() => setCollapsed([])}><Icon name="chevrons-up-down" /></button>
+      <button className="ghost xs icon-only" aria-label={t("sig.collapseAll")} data-tip={t("sig.collapseAll")} disabled={searching || everyFolder.length === 0} onClick={() => setCollapsed(everyFolder)}><Icon name="chevrons-down-up" /></button>
+      <button className="ghost xs" data-tip={t("sig.newFolderHint")} disabled={locked} onClick={onNewFolder}><Icon name="plus" />{t("sig.newFolder")}</button>
+      {folder && <button className="link-btn sig-current-folder" data-tip={t("sig.currentFolderHint")} onClick={() => onFolder("")}><span className="icon-text">{t("sig.inFolder", { folder: folder.split("/").join(" / ") })}</span><Icon name="x" /></button>}
     </div>
     <div ref={list} className={`sig-list sig-rows scroll-y ${dropAt === "" ? "drop" : ""}`}
       onDragOver={(event) => { if (!dragged) return; event.preventDefault(); setDropAt(""); }} onDragLeave={(event) => { if (event.target === event.currentTarget) setDropAt(null); }}

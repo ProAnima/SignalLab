@@ -10,6 +10,7 @@ import { EmulatorEditor } from "../components/EmulatorEditor";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { copyText, isDesktop } from "../lib/platform";
 import { blankEmulator, emulatorUrl, freeBind, makeEmulatorId, PROTOCOLS, protocolLabel } from "../lib/emulators";
+import { Icon } from "../components/Icon";
 
 /** How long after the last keystroke an emulator is checked again. */
 const CHECK_AFTER_MS = 300;
@@ -123,7 +124,7 @@ export function EmulatorsView({ reveal, onShowFrame }: { reveal?: { id: string; 
           <p className="section-label">{t("emu.library")}</p>
           <div className="emu-new" role="group" aria-label={t("emu.new")}>
             {PROTOCOLS.map((protocol) => <button key={protocol} className="ghost sm" data-tip={t(`emu.newHint.${protocol}` as TKey)} onClick={() => create(protocol)}>
-              ＋ {t(`emu.new.${protocol}` as TKey)}
+              <Icon name="plus" />{t(`emu.new.${protocol}` as TKey)}
             </button>)}
           </div>
           <div className="sig-list">
@@ -232,8 +233,8 @@ export function EmulatorsView({ reveal, onShowFrame }: { reveal?: { id: string; 
                     <td>{exchange.down && <span className="emu-was-down">{t("emu.wasDown")}</span>}{exchange.error ? describeError(exchange.error, t).text
                       : exchange.fault === "timeout" ? t("emu.held") : exchange.fault === "reset" ? t("emu.closed") : exchange.reply || (exchange.down ? "" : "—")}</td>
                     <td>{fmtNum(exchange.ms)}</td>
-                    {onShowFrame && <td>{exchange.frame !== undefined && <button className="ghost xs" aria-label={t("emu.inspectFrame")} data-tip={t("emu.inspectFrame")}
-                      onClick={() => onShowFrame(exchange.frame!)}>⌕</button>}</td>}
+                    {onShowFrame && <td>{exchange.frame !== undefined && <button className="ghost xs icon-only" aria-label={t("emu.inspectFrame")} data-tip={t("emu.inspectFrame")}
+                      onClick={() => onShowFrame(exchange.frame!)}><Icon name="search" /></button>}</td>}
                   </tr>)}
                   {exchanges.length === 0 && <tr><td colSpan={onShowFrame ? 7 : 6} className="empty-state">{job ? t("emu.nothingYet") : t("emu.notRunning")}</td></tr>}
                 </tbody>

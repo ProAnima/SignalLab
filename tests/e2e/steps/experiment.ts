@@ -322,7 +322,8 @@ export async function experimentLoad(expect: Expect, args: StepArgs) {
   const nameless = unnamed(properties);
   expect("the load's fields have names", nameless.length === 0, nameless.join(" | "));
   const badge = await until("the load badge", () => editor.querySelector(".experiment-node-load"));
-  expect("the node shows its rate", textOf(badge) === "⚡20/s", textOf(badge));
+  // The lightning is an icon now (no text): the badge reads as its rate.
+  expect("the node shows its rate", textOf(badge) === "20/s" && !!badge.querySelector("svg.pa-ui-icon"), textOf(badge));
 
   const { outcome, rows } = await runAndWait(editor);
   expect("the run under load passes its thresholds", outcome === T("exp.passed"), `${outcome} · ${rows.join(" | ")}`);
@@ -349,7 +350,9 @@ export async function experimentLoad(expect: Expect, args: StepArgs) {
   const table = await until("the comparison", () => compare.querySelector(".experiment-compare-step table"));
   expect("each metric before and after", [...table.querySelectorAll("tbody th")].map(textOf).includes(T("exp.metric.p95_ms")), textOf(table));
   const threshold = compare.querySelector(".experiment-compare-step .experiment-verdicts li");
-  expect("the first threshold held before and not after", textOf(threshold).includes("✓ → ✕"), textOf(threshold));
+  // The marks are icons; the verdict in words is the label of the pair.
+  const pair = threshold?.querySelector("b")?.getAttribute("aria-label") ?? "";
+  expect("the first threshold held before and not after", pair === `${T("exp.compareBefore")} ${T("exp.thresholdHeld")}, ${T("exp.compareAfter")} ${T("exp.thresholdBroken")}`, pair);
   const unnamedInDialog = unnamed(compare);
   expect("the dialog's controls have names", unnamedInDialog.length === 0, unnamedInDialog.join(" | "));
   await click(button(compare, T("exp.close")));

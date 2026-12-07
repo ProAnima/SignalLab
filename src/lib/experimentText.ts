@@ -8,9 +8,11 @@ import { portOf, validPortsFor, type Anchor, type NodeType, type Port } from "./
 import { NODE_CATALOG, type NodeGroup } from "./experimentCatalog.ts";
 import { describeError, messageParams } from "./errors.ts";
 import type { Translate } from "./i18n";
+import type { IconName } from "../brand/pa-icons.js";
 import { impairNotation, profileLabel } from "./impairments.ts";
 
-export const GROUP_GLYPH: Record<NodeGroup, string> = { action: "↗", observe: "⇠", emulate: "⧉", fault: "⚡", data: "{}", check: "✓", flow: "◇" };
+/** The brand icon of each group of nodes, in the add menu. */
+export const GROUP_ICON: Record<NodeGroup, IconName> = { action: "send", observe: "eye", emulate: "server-cog", fault: "zap", data: "braces", check: "check", flow: "workflow" };
 /** `:9001` from `127.0.0.1:9001`: the port is what tells waits apart on the canvas. */
 const bindPort = (bind: string) => { const at = bind.lastIndexOf(":"); return at >= 0 ? bind.slice(at) : bind; };
 export const isWait = (node: ExperimentNode) => node.type === "wait_osc" || node.type === "wait_udp" || node.type === "wait_mqtt" || node.type === "wait_http" || node.type === "wait_ws";

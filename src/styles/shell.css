@@ -75,7 +75,7 @@
 }
 .lang-menu-button:active { transform: none; }
 .lang-menu-button:hover, .lang-menu-button[aria-expanded="true"] { color: var(--text); border-color: var(--border-strong); }
-.lang-menu-caret { font-size: 9px; color: var(--text-faint); }
+.lang-menu-caret { color: var(--text-faint); }
 .lang-menu-list {
   position: fixed;
   inset: auto;
@@ -94,7 +94,7 @@
 .lang-menu-list:popover-open { display: flex; flex-direction: column; gap: 2px; }
 .lang-menu-list button {
   display: grid;
-  grid-template-columns: 20px 1fr 14px;
+  grid-template-columns: 20px 1fr var(--icon-sm);
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -111,7 +111,7 @@
 .lang-menu-list button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
 /* At the list's start, not its own: العربية lines up with the names above it. */
 .lang-menu-name { justify-self: start; }
-.lang-menu-check { color: var(--accent); font-size: 12px; text-align: center; }
+.lang-menu-check { color: var(--accent); justify-self: center; }
 
 /* ---------- sidebar ---------- */
 
@@ -194,14 +194,12 @@
   box-shadow: 0 0 10px var(--accent);
 }
 .nav-item .glyph {
-  font-family: var(--mono);
-  font-size: 15px;
-  width: 18px;
-  text-align: center;
   color: var(--text-faint);
   transition: color var(--pa-dur-fast) var(--ease);
 }
-.nav-item.active .glyph, .nav-item:hover .glyph { color: var(--accent); }
+/* The accent marks the screen that is open; hovering only brightens to the text. */
+.nav-item:hover .glyph { color: var(--text); }
+.nav-item.active .glyph { color: var(--accent); }
 .nav-item .label { font-weight: 500; font-size: 12.5px; }
 .nav-item .badge {
   margin-inline-start: auto;

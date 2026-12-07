@@ -6,6 +6,7 @@ import { usePersistentState } from "../lib/hooks";
 import { allFolders, canonicalBody, normalizeFolder, signalPlace } from "../lib/library";
 import { makeId } from "../lib/signals";
 import { describeError } from "../lib/errors";
+import { Icon } from "./Icon";
 
 /**
  * Ctrl+S inside a sender saves it, as the Save button there would: an update
@@ -53,11 +54,11 @@ export function SaveSignal({ body, signalId, onSignalId, suggestName, onShow }: 
   return <span className="save-signal">
     {bound
       ? <button className="ghost" disabled={!changed || !!blocked} data-tip={blocked ?? (changed ? `${t("sig.saveHint", { name: signalPlace(bound) })} · Ctrl+S` : t("sig.savedHint"))} onClick={update} data-save-signal>
-        {changed ? t("sig.save") : `✓ ${t("sig.savedState")}`}</button>
+        {changed ? t("sig.save") : <><Icon name="check" />{t("sig.savedState")}</>}</button>
       : <button className="ghost" disabled={!!blocked} data-tip={blocked ?? `${t("sig.saveNewHint")} · Ctrl+S`} onClick={() => setAsking(true)} data-save-signal>{t("sig.saveNew")}</button>}
     {bound && <button className="ghost sm" disabled={!!blocked} data-tip={blocked ?? t("sig.saveAsHint")} onClick={() => setAsking(true)}>{t("sig.saveAs")}</button>}
     {bound && <button className="link-btn save-signal-chip" data-tip={t("sig.showInLibrary")} aria-label={`${t("sig.showInLibrary")}: ${signalPlace(bound)}`}
-      onClick={() => onShow?.(bound.id)}>❖ {signalPlace(bound)}{changed && <em> · {t("sig.changed")}</em>}</button>}
+      onClick={() => onShow?.(bound.id)}><Icon name="bookmark" /><span className="icon-text">{signalPlace(bound)}{changed && <em> · {t("sig.changed")}</em>}</span></button>}
     {asking && <SaveDialog body={body} suggestName={bound?.name ?? suggestName} folder={bound?.group}
       onClose={() => setAsking(false)} onSaved={(signal) => { setAsking(false); onSignalId(signal.id); }} />}
   </span>;

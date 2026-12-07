@@ -21,6 +21,12 @@ release notes — so what is written here is what users read. See
 - **ProAnima Studio.** The studio's name is written as two words in the window's title,
   About and the copyright; the line under the product's name reads "by ProAnima" in
   every language.
+- **Icons instead of symbols.** The sidebar, toolbars, the experiment canvas and every
+  add, remove, expand and status mark now use the brand's line icons (Lucide) in place
+  of Unicode symbols, which every system drew differently. They take the colour of the
+  text beside them, keep buttons the same height with or without one, and the ones that
+  point along the reading turn round in Arabic. Their licence ships with the app, next
+  to the fonts' (`THIRD-PARTY-NOTICES.md`).
 
 ## [1.2.0] - 2026-10-25
 

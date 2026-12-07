@@ -6,7 +6,7 @@
 .app.sidebar-compact .nav-item { justify-content: center; padding-inline: 0; }
 .app.sidebar-compact .nav-item .glyph { margin: 0; }
 .app.sidebar-compact .nav-item .badge { position: absolute; inset-inline-end: 3px; top: 3px; min-width: 12px; height: 12px; padding: 0 2px; font-size: 8px; }
-.nav-toggle { flex: 0 0 auto; font-size: 16px; }
+.nav-toggle { flex: 0 0 auto; }
 .app.experiment-active .main { overflow: hidden; padding: 0; }
 .app.experiment-focus { display: block; height: 100vh; }
 .app.experiment-focus .sidebar, .app.experiment-focus .header, .app.experiment-focus .console { display: none; }
@@ -146,10 +146,10 @@
 /* Frames the run's waits matched, each opening the Inspector on it. */
 .experiment-frame-links { display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); }
 /* How many attempts a step may make: ↻3 next to its type; how often it sends: ×10 or 5s. */
-.experiment-node-retry { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); }
+.experiment-node-retry { display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); }
 .experiment-node-repeat { padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 /* Its load: ⚡0→100/s 30s. */
-.experiment-node-load { flex: none; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
+.experiment-node-load { flex: none; display: inline-flex; align-items: center; gap: 2px; max-width: 92px; padding: 0 5px; border-radius: 4px; font: 600 10px var(--mono); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 @keyframes pulseDot {
   0% { transform: scale(0.85); opacity: 0.6; }
   100% { transform: scale(1.15); opacity: 1; }

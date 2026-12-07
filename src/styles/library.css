@@ -96,7 +96,7 @@
 .sig-folder { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; padding: 5px 6px; border: 0; background: transparent; color: var(--text-dim); font: inherit; font-size: 12px; font-weight: 600; text-align: start; cursor: pointer; }
 .sig-folder:hover { color: var(--text); background: transparent; }
 .sig-folder:active { transform: none; }
-.sig-folder-twist { width: 10px; color: var(--text-faint); font-family: var(--mono); }
+.sig-folder-twist { color: var(--text-faint); }
 .sig-folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sig-folder-count { margin-inline-start: auto; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-faint); font: 9.5px var(--mono); }
 .sig-folder-tools { display: flex; gap: 2px; opacity: 0; transition: opacity var(--pa-dur-fast) var(--ease); }

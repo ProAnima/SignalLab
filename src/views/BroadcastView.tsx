@@ -9,6 +9,7 @@ import { useT, type TKey, type Translate } from "../lib/i18n";
 import { useFieldIds, useJobStream } from "../lib/hooks";
 import { OscArgsEditor, toOscArg, type ArgRow } from "../components/OscArgs";
 import { fmtBytes, fmtNum } from "../lib/format";
+import { Icon } from "../components/Icon";
 
 // ---------------------------------------------------------------------------
 // Payload editing (shared by the emitter and the discovery auto-reply)
@@ -351,7 +352,7 @@ export function BroadcastView() {
           <PayloadEditor value={payload} onChange={setPayload} t={t} />
 
           <button className="ghost sm" style={{ marginTop: 4 }} onClick={() => setShowAdvanced(!showAdvanced)}>
-            {showAdvanced ? "▾" : "▸"} {t("bc.socketOptions")}
+            <Icon name={showAdvanced ? "chevron-down" : "chevron-right"} flip />{t("bc.socketOptions")}
           </button>
           {showAdvanced && (
             <div style={{ marginTop: 10 }}>

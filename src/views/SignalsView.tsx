@@ -9,6 +9,7 @@ import { OscArgsEditor, fromOscArg, toOscArg, type ArgRow } from "../components/
 import { HttpAuthFields } from "../components/HttpAuthFields";
 import { SignalTree } from "../components/SignalTree";
 import { addFolder, allFolders, freeFolderName, joinFolder, normalizeFolder } from "../lib/library";
+import { Icon } from "../components/Icon";
 import {
   TRANSPORTS, blankBody, makeId, signalSummary, signalTarget, transportKey,
   type Transport,
@@ -459,13 +460,13 @@ function HttpEditor({
             <input aria-label={t("http.headerName")} placeholder={t("http.headerName")} value={h[0]} onChange={(e) => setHeader(i, [e.target.value, h[1]])} />
             <input aria-label={t("http.headerValue")} placeholder={t("http.headerValue")} value={h[1]} onChange={(e) => setHeader(i, [h[0], e.target.value])} />
             <button
-              className="ghost sm"
+              className="ghost sm icon-only"
               style={{ flex: "0 0 auto" }}
               aria-label={t("exp.removeHeader")}
               data-tip={t("exp.removeHeader")}
               onClick={() => patch({ headers: request.headers.filter((_, j) => j !== i) })}
             >
-              ✕
+              <Icon name="x" />
             </button>
           </div>
         ))}

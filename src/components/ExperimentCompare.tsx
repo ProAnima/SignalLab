@@ -7,6 +7,7 @@ import { nodeLabel } from "../lib/experimentText";
 import { OP_SYMBOL } from "../lib/load";
 import { ErrorMessage } from "./ErrorMessage";
 import { useMetricValue } from "./ExperimentLoad";
+import { Icon } from "./Icon";
 
 /** A run in the pickers: when it started, how it ended, its seed. */
 function runLabel(run: RunSummary, t: ReturnType<typeof useT>) {
@@ -74,7 +75,7 @@ export function ExperimentCompare({ doc, latest, onClose }: { doc: Experiment; l
     onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="experiment-documents-content">
       <header><div><h2 id="experiment-compare-title" data-tip={t("exp.compareHint")}>{t("exp.compare")}</h2></div>
-        <button className="ghost sm" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}>×</button>
+        <button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button>
       </header>
       {runs && runs.length < 2 ? <p className="experiment-empty">{t("exp.compareNone")}</p> : <div className="experiment-compare-pick">
         {picker("exp.compareBefore", a, setA)}
@@ -97,7 +98,7 @@ export function ExperimentCompare({ doc, latest, onClose }: { doc: Experiment; l
           {(step.thresholds_b.length ? step.thresholds_b : step.thresholds_a).map((verdict, index) => {
             const before = step.thresholds_a[index];
             const after = step.thresholds_b[index];
-            const mark = (held: boolean | undefined) => held === undefined ? "—" : held ? "✓" : "✕";
+            const mark = (held: boolean | undefined) => held === undefined ? "—" : <Icon name={held ? "check" : "x"} />;
             return <li key={index} className={after && !after.held ? "broken" : "held"}>
               <span />
               <span>{t(`exp.metric.${verdict.metric}` as TKey)} {OP_SYMBOL[verdict.op]} {value(verdict.metric, verdict.value)}</span>

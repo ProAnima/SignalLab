@@ -76,6 +76,15 @@
   --radius-sm: var(--pa-radius-md);
   --radius-xs: var(--pa-radius-sm);
 
+  /* Interface icons (components/Icon.tsx), the brand's sizes: 24 on its own,
+     20 in roomy buttons and rows, 16 in dense panels and beside small text,
+     which is most of this app. 12 only inside the 16 px badges on a node. The
+     line stays the brand's 2 on the 24 grid at every size. */
+  --icon-xs: 12px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
   /* Depth is the surfaces; a shadow only under what is lifted. */
   --shadow-sm: var(--pa-elevation-1);
   --shadow-md: var(--pa-elevation-2);
@@ -86,4 +95,14 @@
   --ring: 0 0 0 var(--pa-focus-offset) var(--pa-canvas), 0 0 0 calc(var(--pa-focus-offset) + var(--pa-focus-width)) var(--pa-accent);
 
   --ease: var(--pa-ease-standard);
+}
+
+/* The light theme mixes the other way: its ground is the light end, so the
+   dark-theme mixes would wash out. The faint text takes less of the ground
+   (4.9:1 on every surface, 78% gives 4.1), and the deep accent is the light
+   accent itself, already deep enough (4.8:1); mixed with the ground it falls
+   to 2.8. */
+:root[data-theme="light"] {
+  --text-faint: color-mix(in srgb, var(--pa-muted) 86%, var(--pa-canvas));
+  --accent-deep: var(--pa-accent);
 }

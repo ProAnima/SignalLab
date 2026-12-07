@@ -4,6 +4,7 @@ import { addProfile, isIdent, removeParam, removeProfile, renameParam, renamePro
 import { useT } from "../lib/i18n";
 import type { Failure } from "../lib/errors";
 import { ExperimentSecrets } from "./ExperimentSecrets";
+import { Icon } from "./Icon";
 
 const MAX_SEED = 2 ** 53 - 1;
 
@@ -63,17 +64,17 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
       style={{ left: Math.max(8, Math.min(anchor.left, window.innerWidth - 448)), top: anchor.top }}
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
-      <header><strong data-tip={`${t("exp.paramsHint")}\n${t("exp.profilesHint")}`}>{t("exp.params")}</strong><button className="ghost sm" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}>×</button></header>
+      <header><strong data-tip={`${t("exp.paramsHint")}\n${t("exp.profilesHint")}`}>{t("exp.params")}</strong><button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button></header>
       <div className="experiment-profile-tabs" role="tablist" aria-label={t("exp.profile")}>
         {[null, ...doc.profiles.map((item) => item.name)].map((name) => {
           const issue = issueOf(name);
           return <button key={name ?? ""} role="tab" aria-selected={tab === name} className={tab === name ? "selected" : ""}
             data-tip={issue ? t("exp.profileIssue", { error: describe(issue.error) }) : name !== null ? t("exp.profileHint") : undefined} onClick={() => setTab(name)}>
-            {doc.profile === name && <span className="experiment-active-dot" aria-label={t("exp.activeProfile")}>●</span>}
-            {name ?? t("exp.noProfile")}{issue && <span className="experiment-profile-warning" aria-hidden="true"> ⚠</span>}
+            {doc.profile === name && <Icon name="circle-dot" className="experiment-active-dot" label={t("exp.activeProfile")} />}
+            {name ?? t("exp.noProfile")}{issue && <Icon name="triangle-exclamation-point" className="experiment-profile-warning" />}
           </button>;
         })}
-        <button className="experiment-profile-add" disabled={disabled} onClick={newProfile}>＋ {t("exp.addProfile")}</button>
+        <button className="experiment-profile-add" disabled={disabled} onClick={newProfile}><Icon name="plus" />{t("exp.addProfile")}</button>
       </div>
       <fieldset disabled={disabled}>
         {profile && <div className="experiment-profile-head">
@@ -81,7 +82,7 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
             className={!profile.name.trim() || profileNameTaken(profile.name) ? "invalid" : undefined}
             onChange={(event) => { const name = event.target.value; onEdit((current) => renameProfile(current, profile.name, name)); setTab(name); }} />
           {doc.profile === profile.name
-            ? <span className="experiment-profile-active">● {t("exp.activeProfile")}</span>
+            ? <span className="experiment-profile-active"><Icon name="circle-dot" /> {t("exp.activeProfile")}</span>
             : <button className="ghost sm" onClick={() => onEdit((current) => ({ ...current, profile: profile.name }))}>{t("exp.makeActive")}</button>}
           <button className="ghost sm experiment-delete" onClick={() => { onEdit((current) => removeProfile(current, profile.name)); setTab(null); }}>{t("exp.removeProfile")}</button>
         </div>}
@@ -96,8 +97,8 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
               <input aria-label={param.name} value={profile.values[param.name] ?? ""}
                 placeholder={param.value ? t("exp.inherit", { value: param.value }) : t("exp.inheritEmpty")}
                 onChange={(event) => { const value = event.target.value; onEdit((current) => setParamValue(current, profile.name, param.name, value === "" ? null : value)); }} />
-              <button className="ghost sm" aria-label={t("exp.resetToDefault")} data-tip={t("exp.resetToDefault")} disabled={!overridden}
-                onClick={() => onEdit((current) => setParamValue(current, profile.name, param.name, null))}>↺</button>
+              <button className="ghost sm icon-only" aria-label={t("exp.resetToDefault")} data-tip={t("exp.resetToDefault")} disabled={!overridden}
+                onClick={() => onEdit((current) => setParamValue(current, profile.name, param.name, null))}><Icon name="rotate-ccw" /></button>
             </div>;
           }
           const invalid = !isIdent(param.name) || duplicate(param.name);
@@ -108,10 +109,10 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
             <input aria-label={t("exp.paramValue")} placeholder={t("exp.paramValue")} value={param.value}
               onChange={(event) => { const value = event.target.value; onEdit((current) => ({ ...current, params: current.params.map((item, i) => i === index ? { ...item, value } : item) })); }}
               onKeyDown={(event) => { if (event.key === "Enter" && index === doc.params.length - 1) { event.preventDefault(); addParam(); } }} />
-            <button className="ghost sm" aria-label={t("exp.removeParam")} data-tip={t("exp.removeParam")} onClick={() => onEdit((current) => removeParam(current, index))}>×</button>
+            <button className="ghost sm icon-only" aria-label={t("exp.removeParam")} data-tip={t("exp.removeParam")} onClick={() => onEdit((current) => removeParam(current, index))}><Icon name="x" /></button>
           </div>;
         })}
-        {tab === null && <button className="ghost sm" onClick={addParam}>＋ {t("exp.addParam")}</button>}
+        {tab === null && <button className="ghost sm" onClick={addParam}><Icon name="plus" />{t("exp.addParam")}</button>}
         <label className="experiment-seed" data-tip={t("exp.seedHint")}>{t("exp.seed")}
           <input inputMode="numeric" placeholder={t("exp.seedRandom")} value={doc.seed ?? ""}
             onChange={(event) => {
