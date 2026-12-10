@@ -12,6 +12,9 @@ the generated files and records which version it is. Copies, as they are:
   src/brand/signal-lab-small.svg the same for small sizes (the sidebar), and public/favicon.svg
   src/brand/pa-mark.svg          the studio's mark (About, beside the studio's name)
   src/brand/pa-icons.js, .d.ts   the interface icons: Lucide's drawings as data (components/Icon.tsx draws them)
+  src/brand/pa-lang.js           the studio's languages and how an app picks one (lib/locales, lib/i18n)
+  src/brand/l10n/                the shared strings in every language (proanima-common.<code>.json):
+                                 the dictionaries carry them as they are (scripts/brand-strings.mjs, a test)
   src/brand/LICENSE-lucide.txt   their licence (ISC; the icons from Feather, MIT), also public/licenses/lucide.txt
   src/brand/fonts/               Inter, Sora, JetBrains Mono and their licences (also in public/licenses/)
   src/brand/brand.json           the version and date of the brand the copy was taken from
@@ -43,8 +46,11 @@ shutil.copyfile(brand / "logo/pa-mark-themed.svg", ui / "pa-mark.svg")
 
 # The icons and their licence. The licence also goes to public/, so every build of the
 # interface (the app, the server's page) carries it next to the icons it draws.
-for name in ("pa-icons.js", "pa-icons.d.ts"):
+for name in ("pa-icons.js", "pa-icons.d.ts", "pa-lang.js"):
     shutil.copyfile(brand / "dist/web" / name, ui / name)
+(ui / "l10n").mkdir(exist_ok=True)
+for file in sorted((brand / "dist/l10n").glob("*.json")):
+    shutil.copyfile(file, ui / "l10n" / file.name)
 shutil.copyfile(brand / "vendor/lucide/LICENSE", ui / "LICENSE-lucide.txt")
 (root / "public" / "licenses").mkdir(exist_ok=True)
 shutil.copyfile(brand / "vendor/lucide/LICENSE", root / "public" / "licenses" / "lucide.txt")
@@ -73,4 +79,4 @@ for source, target in ((f"png/{PRODUCT}-32.png", "32x32.png"), (f"png/{PRODUCT}-
 meta = json.loads((brand / "dist/json/brand.json").read_text(encoding="utf-8"))["meta"]
 record = {"name": meta["name"], "version": meta["version"], "date": meta["date"], "product": PRODUCT}
 (ui / "brand.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
-print(f"{meta['name']} {meta['version']}: styles, fonts, marks and icons written; now run scripts/gen-installer-art.py")
+print(f"{meta['name']} {meta['version']}: styles, fonts, marks, icons, languages and shared strings written; now run node scripts/brand-strings.mjs --write and scripts/gen-installer-art.py")

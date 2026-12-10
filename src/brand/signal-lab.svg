@@ -1,6 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="168" fill="#05070A"/>
-  <rect x="3" y="3" width="1018" height="1018" rx="165" fill="none" stroke="rgba(232,241,255,0.16)" stroke-width="6"/>
-  <path d="M 224 560 H 344 L 432 344 L 576 776 L 656 560 H 680" fill="none" stroke="#F7F8FB" stroke-width="72" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt"/>
+  <defs>
+  <linearGradient id="pa-signal-lab-b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="1024">
+  <stop offset="0" stop-color="#122E2D"/>
+  <stop offset="0.6" stop-color="#081213"/>
+  <stop offset="1" stop-color="#05070A"/>
+  </linearGradient>
+  <radialGradient id="pa-signal-lab-g" gradientUnits="userSpaceOnUse" cx="748" cy="560" r="492">
+  <stop offset="0" stop-color="#3CEABF" stop-opacity="0.22"/>
+  <stop offset="0.5" stop-color="#3CEABF" stop-opacity="0.055"/>
+  <stop offset="1" stop-color="#3CEABF" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="pa-signal-lab-c">
+  <rect width="1024" height="1024" rx="168"/>
+  </clipPath>
+  <linearGradient id="pa-signal-lab-t" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.11"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="pa-signal-lab-e" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/>
+  <stop offset=".35" stop-color="#3CEABF" stop-opacity=".18"/>
+  <stop offset="1" stop-color="#3CEABF" stop-opacity=".06"/>
+  </linearGradient>
+  </defs>
+  <g clip-path="url(#pa-signal-lab-c)">
+  <rect width="1024" height="1024" fill="url(#pa-signal-lab-b)"/>
+  <rect width="1024" height="1024" fill="url(#pa-signal-lab-g)"/>
+  <path d="M64 0V1024M0 64H1024M128 0V1024M0 128H1024M192 0V1024M0 192H1024M256 0V1024M0 256H1024M320 0V1024M0 320H1024M384 0V1024M0 384H1024M448 0V1024M0 448H1024M512 0V1024M0 512H1024M576 0V1024M0 576H1024M640 0V1024M0 640H1024M704 0V1024M0 704H1024M768 0V1024M0 768H1024M832 0V1024M0 832H1024M896 0V1024M0 896H1024M960 0V1024M0 960H1024" fill="none" stroke="url(#pa-signal-lab-t)" stroke-width="3"/>
+  </g>
+  <rect x="4" y="4" width="1016" height="1016" rx="164" fill="none" stroke="url(#pa-signal-lab-e)" stroke-width="8"/>
+  <circle cx="748" cy="560" r="98" fill="none" stroke="#3CEABF" stroke-opacity="0.55" stroke-width="8"/>
+  <path d="M 224 560 H 344 L 432 344 L 576 776 L 656 560 H 680" fill="none" stroke="#F7F8FB" stroke-width="74" stroke-linejoin="miter" stroke-miterlimit="4" stroke-linecap="butt"/>
+  <defs>
+  <radialGradient id="pa-signal-lab-h" gradientUnits="userSpaceOnUse" cx="748" cy="560" r="146">
+  <stop offset="0" stop-color="#3CEABF" stop-opacity="0.5"/>
+  <stop offset="1" stop-color="#3CEABF" stop-opacity="0"/>
+  </radialGradient>
+  </defs>
+  <circle cx="748" cy="560" r="146" fill="url(#pa-signal-lab-h)"/>
   <circle cx="748" cy="560" r="56" fill="#3CEABF"/>
 </svg>
