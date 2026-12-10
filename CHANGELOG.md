@@ -31,7 +31,7 @@ release notes — so what is written here is what users read. See
   ProAnima Hub until you answer: the first launch ends with the question, with
   *Send statistics* and *Do not send* side by side. Installs updated from an earlier
   version are asked once; if you had turned the statistics off, that answer is kept.
-  The switch, *Send usage statistics*, moved to a new Privacy section in About, takes
+  The switch, *Send usage statistics*, is in Settings → Privacy, takes
   effect at once, and turning it off gives the install a new random number.
 - **The studio's languages, under its codes.** The language list starts with *Same as
   system*, the default: Signal Lab follows your system's language, and changes with it.
@@ -40,6 +40,15 @@ release notes — so what is written here is what users read. See
   *简体中文* (`zh-Hans`). A choice made in an earlier version is kept. The command line
   and the GitHub Action take `--lang pt-BR` and `--lang zh-Hans`; `pt` and `zh` still
   work. The documentation keeps its addresses (`/pt/`, `/zh/`).
+- **Settings.** A settings window, the same in every ProAnima product, opens from the
+  gear in the header or with Ctrl+,: General (the language, the introduction tour),
+  Keyboard shortcuts, Updates, Privacy (the statistics' switch, moved there from
+  About), Advanced (*Reset settings*) and About. Changes apply at once.
+- **About**, now the last section of the settings, shows the version with its build,
+  "by ProAnima" and the studio's copyright, with links to the product's page, what is
+  new in this version, feedback, third-party licences, what Signal Lab sends and the
+  source code; *Copy details* puts the version, build, system and language on the
+  clipboard. The ? in the header opens it.
 - **The studio's shared texts.** Words every ProAnima product uses (*Check for
   updates*, *Update*, *Feedback* and others) read the same as in the studio's other
   products, in every language.

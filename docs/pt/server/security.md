@@ -200,8 +200,8 @@ ser alcançado.
 ### Verificação de atualizações {#update-check}
 
 Só o **aplicativo de desktop** procura atualizações; um servidor e um navegador nunca o fazem. Com
-a opção [[ui:update.auto]] ativada (na janela [[ui:about.open]]), uma vez por dia, e sempre que
-você pressiona [[ui:update.check]], o aplicativo consulta o hub do estúdio (`hub.proanima.net`) —
+a opção [[ui:settings.updates.auto.label]] ativada (na janela [[ui:app.settings]]), uma vez por dia, e sempre que
+você pressiona [[ui:settings.updates.check]], o aplicativo consulta o hub do estúdio (`hub.proanima.net`) —
 e a versão mais recente do GitHub só quando o hub não pode ser alcançado. A consulta leva:
 
 - a versão do aplicativo;
@@ -221,7 +221,7 @@ comando nunca o fazem, e o aplicativo de desktop só se você concordar. O últi
 sua primeira execução pergunta isso, e nada é enviado antes da sua resposta; uma instalação
 atualizada de uma versão anterior também pergunta uma vez e mantém um não dado antes.
 Depois de [[ui:consent.yes]], ou com a opção [[ui:settings.statistics.enabled.label]]
-marcada (em [[ui:settings.section.privacy]], na janela [[ui:about.open]]; desmarcada até
+marcada (em [[ui:settings.section.privacy]], na janela [[ui:app.settings]]; desmarcada até
 você concordar), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
 5 minutos enquanto está em execução, de que continua rodando. Cada mensagem leva:
 
@@ -242,7 +242,7 @@ de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 
 ### Comentários {#feedback}
 
-[[ui:feedback.open]] (o ✉ do cabeçalho, também na janela [[ui:about.open]]) envia uma mensagem aos
+[[ui:feedback.open]] (o ✉ do cabeçalho, também na janela [[ui:app.settings]]) envia uma mensagem aos
 desenvolvedores pelo hub do estúdio, que a encaminha por e-mail; o aplicativo não guarda senha
 nenhuma para isso. Ele envia só o que o formulário mostra: a sua mensagem, o seu e-mail, se você
 informar um, as capturas de tela que você anexar e — em [[ui:feedback.logs]] — o log do console e

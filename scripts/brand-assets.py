@@ -13,6 +13,7 @@ the generated files and records which version it is. Copies, as they are:
   src/brand/pa-mark.svg          the studio's mark (About, beside the studio's name)
   src/brand/pa-icons.js, .d.ts   the interface icons: Lucide's drawings as data (components/Icon.tsx draws them)
   src/brand/pa-lang.js           the studio's languages and how an app picks one (lib/locales, lib/i18n)
+  src/brand/standard.json        the product standard's shared names (settings sections and keys), for the tests
   src/brand/l10n/                the shared strings in every language (proanima-common.<code>.json):
                                  the dictionaries carry them as they are (scripts/brand-strings.mjs, a test)
   src/brand/LICENSE-lucide.txt   their licence (ISC; the icons from Feather, MIT), also public/licenses/lucide.txt
@@ -48,6 +49,8 @@ shutil.copyfile(brand / "logo/pa-mark-themed.svg", ui / "pa-mark.svg")
 # interface (the app, the server's page) carries it next to the icons it draws.
 for name in ("pa-icons.js", "pa-icons.d.ts", "pa-lang.js"):
     shutil.copyfile(brand / "dist/web" / name, ui / name)
+# The standard's shared names (sections, setting keys, events): the tests hold the code to them.
+shutil.copyfile(brand / "dist/json/standard.json", ui / "standard.json")
 (ui / "l10n").mkdir(exist_ok=True)
 for file in sorted((brand / "dist/l10n").glob("*.json")):
     shutil.copyfile(file, ui / "l10n" / file.name)

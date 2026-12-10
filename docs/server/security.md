@@ -211,8 +211,8 @@ update check goes to GitHub, when the hub cannot be reached.
 ### Update checks {#update-check}
 
 Only the **desktop app** looks for updates; a server and a browser never do.
-With [[ui:update.auto]] on (in [[ui:about.open]]), once a day, and whenever you
-press [[ui:update.check]], the app asks the studio's hub
+With [[ui:settings.updates.auto.label]] on (in [[ui:app.settings]]), once a day, and whenever you
+press [[ui:settings.updates.check]], the app asks the studio's hub
 (`hub.proanima.net`) — and GitHub's latest release only when the hub cannot be
 reached. The question carries:
 
@@ -234,7 +234,7 @@ do, and the desktop app only if you agree. The last step of its first launch ask
 nothing is sent before you answer; an install updated from an earlier version asks once
 too, and keeps a no given there. After [[ui:consent.yes]], or with
 [[ui:settings.statistics.enabled.label]] on (under [[ui:settings.section.privacy]] in
-[[ui:about.open]]; off until you agree), the app tells the hub that it has started, then
+[[ui:app.settings]]; off until you agree), the app tells the hub that it has started, then
 every 5 minutes while it runs that it is still running. Each message carries:
 
 - the same random number of this install that the update check sends;
@@ -252,7 +252,7 @@ at the next tick, without a word. Development builds never send, nor does an app
 
 ### Feedback {#feedback}
 
-[[ui:feedback.open]] (the ✉ in the header, also in [[ui:about.open]]) sends a message to the
+[[ui:feedback.open]] (the ✉ in the header, also in [[ui:app.settings]]) sends a message to the
 developers through the studio's hub, which mails it on; the app holds no
 password for it. It sends only what the form shows: your message, your e-mail if
 you give one, the screenshots you add, and — under [[ui:feedback.logs]] — the

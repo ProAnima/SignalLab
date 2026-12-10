@@ -213,8 +213,8 @@ ist.
 ### Update-Prüfungen {#update-check}
 
 Nur die **Desktop-App** sucht nach Updates; ein Server und ein Browser tun es nie.
-Ist [[ui:update.auto]] an (unter [[ui:about.open]]), fragt die App einmal am Tag und jedes Mal,
-wenn Sie [[ui:update.check]] drücken, beim Hub des Studios
+Ist [[ui:settings.updates.auto.label]] an (unter [[ui:app.settings]]), fragt die App einmal am Tag und jedes Mal,
+wenn Sie [[ui:settings.updates.check]] drücken, beim Hub des Studios
 (`hub.proanima.net`) nach — und beim neuesten Release auf GitHub nur dann, wenn der Hub nicht
 erreichbar ist. Die Anfrage enthält:
 
@@ -236,7 +236,7 @@ es nie, und die Desktop-App nur, wenn Sie zustimmen. Der letzte Schritt ihres er
 Starts fragt danach, und vor Ihrer Antwort wird nichts gesendet; eine Installation, die von
 einer früheren Version aktualisiert wurde, fragt ebenfalls einmal und behält ein dort
 gegebenes Nein. Nach [[ui:consent.yes]] oder wenn [[ui:settings.statistics.enabled.label]]
-an ist (unter [[ui:settings.section.privacy]] in [[ui:about.open]]; aus, bis Sie zustimmen),
+an ist (unter [[ui:settings.section.privacy]] in [[ui:app.settings]]; aus, bis Sie zustimmen),
 meldet die App dem Hub, dass sie gestartet ist, und danach alle
 5 Minuten, solange sie läuft, dass sie noch läuft. Jede Meldung enthält:
 
@@ -256,7 +256,7 @@ App die Startmeldung beim nächsten Takt still erneut. Entwicklungs-Builds sende
 
 ### Feedback {#feedback}
 
-[[ui:feedback.open]] (das ✉ in der Kopfzeile, auch unter [[ui:about.open]]) sendet eine Nachricht an die
+[[ui:feedback.open]] (das ✉ in der Kopfzeile, auch unter [[ui:app.settings]]) sendet eine Nachricht an die
 Entwickler über den Hub des Studios, der sie per E-Mail weiterleitet; die App enthält dafür
 kein Passwort. Sie sendet nur, was das Formular zeigt: Ihre Nachricht, Ihre E-Mail-Adresse, wenn
 Sie eine angeben, die Screenshots, die Sie hinzufügen, und — unter [[ui:feedback.logs]] — das

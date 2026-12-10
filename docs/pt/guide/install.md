@@ -214,12 +214,14 @@ A imagem Docker do servidor também a contém. Como usá-la: [A linha de comando
 O aplicativo de desktop se atualiza apenas a partir de versões publicadas, e apenas quando você
 mandar.
 
-- **Ele verifica uma vez por dia.** Com a opção [[ui:update.auto]] marcada (ela vem marcada) o
+- **Ele verifica uma vez por dia.** Com a opção [[ui:settings.updates.auto.label]] marcada (ela vem marcada) o
   aplicativo procura uma versão mais nova logo depois de iniciar, quando a última verificação foi
-  há um dia ou mais, e de novo sempre que mais um dia passa com ele aberto. Desmarque-a na janela Sobre
-  para que ele pare de verificar por conta própria.
-- **Você pode verificar agora.** Abra a janela Sobre — o **?** no cabeçalho — e pressione
-  [[ui:update.check]] em [[ui:update.title]].
+  há um dia ou mais, e de novo sempre que mais um dia passa com ele aberto. Desmarque-a nas
+  configurações, em [[ui:settings.section.updates]], para que ele pare de verificar por conta
+  própria.
+- **Você pode verificar agora.** Abra as configurações (a engrenagem no cabeçalho, ou
+  <kbd>Ctrl</kbd>+<kbd>,</kbd>) e pressione [[ui:settings.updates.check]] em
+  [[ui:settings.section.updates]].
 - **O que a verificação envia.** Ela pergunta ao serviço de atualizações do estúdio
   (`hub.proanima.net`) qual versão esta instalação deve receber, e só recorre à versão mais recente
   do GitHub quando esse serviço não pode ser alcançado. A requisição leva a versão do aplicativo, o
@@ -227,7 +229,7 @@ mandar.
   que uma versão nova chegue primeiro a uma parte das instalações. Nada que identifique você ou
   este computador é enviado.
 - **Quando uma versão é encontrada**, o console avisa e o cabeçalho mostra um botão de atualização
-  que abre a janela Sobre. Ali, [[ui:update.notes]] mostra as notas da versão.
+  que abre as configurações em [[ui:settings.section.updates]]. Ali, [[ui:update.whats_new]] mostra as notas da versão.
 - **Nada é instalado até você clicar.** Pressione [[ui:update.install]] (quando há tarefas em
   execução, o botão avisa que vai pará-las). O Signal Lab salva tudo o que ainda estiver pendente,
   para todas as tarefas em execução, baixa a atualização e verifica a assinatura dela com a chave
@@ -241,13 +243,13 @@ no caso de um pacote, o sistema pede antes a sua senha.
 Versões prévias e rascunhos nunca são oferecidos. Para impedir que todas as instalações de uma
 máquina verifiquem por conta própria — quando a TI implanta as atualizações ela mesma, por exemplo
 —, defina a variável de ambiente `SIGNALLAB_NO_UPDATE_CHECK` com qualquer valor;
-[[ui:update.check]] continua funcionando quando pressionado. Builds de desenvolvimento nunca
+[[ui:settings.updates.check]] continua funcionando quando pressionado. Builds de desenvolvimento nunca
 verificam por conta própria.
 
 O aplicativo só envia estatísticas de uso anônimas se você concordar. O último passo da
 primeira execução pergunta isso, com [[ui:consent.yes]] e [[ui:consent.no]], e nada é
 enviado antes da sua resposta. Mude a resposta com [[ui:settings.statistics.enabled.label]]
-em [[ui:settings.section.privacy]], na janela [[ui:about.open]]; o que as estatísticas
+em [[ui:settings.section.privacy]], na janela [[ui:app.settings]]; o que as estatísticas
 contêm está
 em [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` também as desativa.
@@ -255,7 +257,8 @@ em [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats)
 ### Um servidor {#updates-server}
 
 Um servidor, e a página que um navegador mostra a partir dele, se atualiza com a sua imagem
-Docker, nunca por conta própria: a janela Sobre informa isso. Como atualizar um servidor:
+Docker, nunca por conta própria: as configurações informam isso em
+[[ui:settings.section.updates]]. Como atualizar um servidor:
 [O servidor](../server/index.md).
 
 ## Desinstalação {#uninstall}

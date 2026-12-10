@@ -237,10 +237,10 @@ longest a run can take. A shorter limit can be given to a run through the API
 ## The app does not update {#updates}
 
 - The desktop app looks for a new version once a day while
-  [[ui:update.auto]] is on, and when you press [[ui:update.check]] in
-  [[ui:about.open]].
+  [[ui:settings.updates.auto.label]] is on, and when you press [[ui:settings.updates.check]] in
+  [[ui:app.settings]].
 - It asks the studio's hub first and GitHub when the hub cannot be reached.
-  When a network blocks both, [[ui:update.check]] gives
+  When a network blocks both, [[ui:settings.updates.check]] gives
   [[ui:update.checkFailed]]; the daily look fails without a word.
 - It is offered only published releases, never drafts or pre-releases.
 - A new release reaches the app when the hub offers it, which can be some time

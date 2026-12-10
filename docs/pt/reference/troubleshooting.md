@@ -222,10 +222,10 @@ levar. Um limite menor pode ser dado a uma execução pela API (`timeout` de
 
 ## O aplicativo não atualiza {#updates}
 
-- O aplicativo de desktop procura uma nova versão uma vez por dia enquanto [[ui:update.auto]]
-  está ligado, e quando você pressiona [[ui:update.check]] em [[ui:about.open]].
+- O aplicativo de desktop procura uma nova versão uma vez por dia enquanto [[ui:settings.updates.auto.label]]
+  está ligado, e quando você pressiona [[ui:settings.updates.check]] em [[ui:app.settings]].
 - Ele pergunta primeiro ao hub do estúdio e ao GitHub quando o hub não pode ser alcançado.
-  Quando uma rede bloqueia os dois, [[ui:update.check]] dá [[ui:update.checkFailed]]; a
+  Quando uma rede bloqueia os dois, [[ui:settings.updates.check]] dá [[ui:update.checkFailed]]; a
   verificação diária falha sem uma palavra.
 - Só lhe são oferecidas versões publicadas, nunca rascunhos nem pré-lançamentos.
 - Uma nova versão chega ao aplicativo quando o hub a oferece, o que pode levar algum tempo

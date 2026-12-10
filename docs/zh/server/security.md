@@ -137,7 +137,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 更新检查 {#update-check}
 
-只有**桌面应用**会查找更新；服务器和浏览器从不查找。在 [[ui:update.auto]] 开启时（位于 [[ui:about.open]] 中），每天一次，以及每当您按 [[ui:update.check]] 时，应用会询问工作室的 Hub（`hub.proanima.net`）——只有在无法连接 Hub 时才询问 GitHub 上的最新发布版本。询问中包含：
+只有**桌面应用**会查找更新；服务器和浏览器从不查找。在 [[ui:settings.updates.auto.label]] 开启时（位于 [[ui:app.settings]] 中），每天一次，以及每当您按 [[ui:settings.updates.check]] 时，应用会询问工作室的 Hub（`hub.proanima.net`）——只有在无法连接 Hub 时才询问 GitHub 上的最新发布版本。询问中包含：
 
 - 应用的版本；
 - 操作系统和处理器架构；
@@ -147,7 +147,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 使用统计 {#stats}
 
-只有**桌面应用**会发送使用统计；服务器、浏览器和命令行从不发送，桌面应用也只在您同意时发送。首次启动的最后一步会询问您，在您回答之前不会发送任何内容；从早期版本更新而来的安装也会询问一次，并保留您之前作出的拒绝。在您选择 [[ui:consent.yes]] 之后，或在 [[ui:settings.statistics.enabled.label]] 开启时（位于 [[ui:about.open]] 的 [[ui:settings.section.privacy]] 部分，在您同意之前保持关闭），应用会在启动时告知 Hub，之后在运行期间每 5 分钟告知一次它仍在运行。每条消息包含：
+只有**桌面应用**会发送使用统计；服务器、浏览器和命令行从不发送，桌面应用也只在您同意时发送。首次启动的最后一步会询问您，在您回答之前不会发送任何内容；从早期版本更新而来的安装也会询问一次，并保留您之前作出的拒绝。在您选择 [[ui:consent.yes]] 之后，或在 [[ui:settings.statistics.enabled.label]] 开启时（位于 [[ui:app.settings]] 的 [[ui:settings.section.privacy]] 部分，在您同意之前保持关闭），应用会在启动时告知 Hub，之后在运行期间每 5 分钟告知一次它仍在运行。每条消息包含：
 
 - 与更新检查发送的相同的本次安装的随机编号；
 - 应用的版本；
@@ -157,4 +157,4 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 反馈 {#feedback}
 
-[[ui:feedback.open]]（顶栏中的 ✉，在 [[ui:about.open]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。
+[[ui:feedback.open]]（顶栏中的 ✉，在 [[ui:app.settings]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。

@@ -123,7 +123,7 @@ test("the wiring: the shell hears both the answer and the switch, and 1.2's defa
   const onboarding = read("src/components/Onboarding.tsx");
   assert.match(onboarding, /t\("consent\.no"\)/);
   assert.match(onboarding, /t\("consent\.yes"\)/);
-  const about = read("src/components/AboutDialog.tsx");
-  assert.match(about, /settings\.section\.privacy[\s\S]*settings\.statistics\.enabled\.label/);
-  assert.ok(about.indexOf('t("update.title")') < about.indexOf('t("settings.section.privacy")'), "Updates, then Privacy (set-order)");
+  // The switch sits in the settings window's Privacy, after Updates (set-order; tests/settings.test.mjs).
+  const settings = read("src/components/SettingsDialog.tsx");
+  assert.match(settings, /const privacy = <label[^]*settings\.statistics\.enabled\.label/);
 });

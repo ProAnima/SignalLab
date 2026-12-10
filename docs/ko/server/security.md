@@ -191,8 +191,8 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 ### 업데이트 확인 {#update-check}
 
 업데이트를 찾는 것은 **데스크톱 앱**뿐이며, 서버와 브라우저는 절대 찾지 않습니다.
-([[ui:about.open]]에 있는) [[ui:update.auto]] 옵션이 켜져 있으면 하루에 한 번, 그리고
-[[ui:update.check]] 버튼을 누를 때마다 앱은 스튜디오의 허브(`hub.proanima.net`)에 묻고, 허브에
+([[ui:app.settings]]에 있는) [[ui:settings.updates.auto.label]] 옵션이 켜져 있으면 하루에 한 번, 그리고
+[[ui:settings.updates.check]] 버튼을 누를 때마다 앱은 스튜디오의 허브(`hub.proanima.net`)에 묻고, 허브에
 연결할 수 없을 때만 GitHub의 최신 릴리스에 묻습니다. 요청에는 다음이 담깁니다.
 
 - 앱의 버전.
@@ -210,7 +210,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 동의한 경우에만 보냅니다. 첫 실행의 마지막 단계에서 묻고, 답하기 전에는 아무것도 보내지 않습니다.
 이전 버전에서 업데이트한 설치도 한 번 묻고, 그 전에 통계를 꺼 두었다면 거절로 유지합니다.
 [[ui:consent.yes]]를 고른 뒤나 [[ui:settings.statistics.enabled.label]]가 켜져 있으면
-([[ui:about.open]]의 [[ui:settings.section.privacy]]에 있으며 동의하기 전까지는 꺼짐) 앱은 시작했음을
+([[ui:app.settings]]의 [[ui:settings.section.privacy]]에 있으며 동의하기 전까지는 꺼짐) 앱은 시작했음을
 허브에 알리고, 그 뒤로 실행되는 동안 5분마다 아직 실행 중임을 알립니다. 각 메시지에는
 다음이 담깁니다.
 
@@ -228,7 +228,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 피드백 {#feedback}
 
-[[ui:feedback.open]] 기능(헤더의 ✉ 버튼이며, [[ui:about.open]]에도 있습니다)은 스튜디오의 허브를 거쳐
+[[ui:feedback.open]] 기능(헤더의 ✉ 버튼이며, [[ui:app.settings]]에도 있습니다)은 스튜디오의 허브를 거쳐
 개발자에게 메시지를 보내고, 허브가 이를 메일로 전달합니다. 앱에는 이를 위한 비밀번호가 없습니다.
 양식에 표시되는 것만 보냅니다. 입력한 메시지, 입력했다면 이메일, 첨부한 스크린샷, 그리고
 [[ui:feedback.logs]] 아래의 콘솔 로그와 [[ui:feedback.systemInfo]] 정보이며, 이 둘은 보내기 전에 열어

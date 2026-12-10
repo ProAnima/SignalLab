@@ -19,6 +19,7 @@ Mac의 브라우저에서는 아래에 <kbd>Ctrl</kbd>이라고 쓰인 곳마다
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | 아무 화면에서나 신호 팔레트인 [[ui:sig.paletteTitle]]을 엽니다 — 필드에 입력하는 중에도. 다시 누르면 닫힙니다 |
 | <kbd>F1</kbd> | [[ui:app.docs]]처럼, 지금 있는 화면의 페이지에서 이 문서를 엽니다 |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:app.settings]]을 엽니다 |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | 컨트롤 사이를 이동합니다. 컨트롤의 팁은 포커스를 받을 때 표시되며, 다른 키를 누르면 숨겨집니다 |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | 포커스가 있는 버튼을 누릅니다 — 클릭할 수 있는 모든 것은 버튼입니다 |
 | <kbd>Esc</kbd> | 열려 있는 대화 상자를 닫습니다 |

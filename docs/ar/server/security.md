@@ -185,7 +185,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 ### التحقق من التحديثات {#update-check}
 
 التطبيق **المكتبي** وحده يبحث عن التحديثات؛ أما الخادم والمتصفح فلا يفعلان ذلك أبدًا. فحين يكون
-الخيار [[ui:update.auto]] مفعّلًا (في [[ui:about.open]])، مرة في اليوم، وكلما ضُغط [[ui:update.check]]،
+الخيار [[ui:settings.updates.auto.label]] مفعّلًا (في [[ui:app.settings]])، مرة في اليوم، وكلما ضُغط [[ui:settings.updates.check]]،
 يسأل التطبيق مركز الاستوديو (`hub.proanima.net`) — ولا يلجأ إلى أحدث إصدار على GitHub إلا إذا
 تعذّر الوصول إلى المركز. ويحمل السؤال:
 
@@ -204,7 +204,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 يرسلها التطبيق المكتبي إلا إذا وافقت. تسأل عن ذلك الخطوة الأخيرة من تشغيله الأول، ولا يُرسل شيء
 قبل أن تجيب؛ والتثبيت المحدَّث من إصدار سابق يسأل مرة واحدة أيضًا، ويحتفظ برفض سبق أن أبديته.
 بعد [[ui:consent.yes]]، أو حين يكون الخيار [[ui:settings.statistics.enabled.label]] مفعّلًا (في
-قسم [[ui:settings.section.privacy]] ضمن [[ui:about.open]]؛ وهو معطّل حتى توافق)، يُبلغ
+قسم [[ui:settings.section.privacy]] ضمن [[ui:app.settings]]؛ وهو معطّل حتى توافق)، يُبلغ
 التطبيق المركز بأنه بدأ التشغيل، ثم كل 5 دقائق ما دام يعمل بأنه ما زال يعمل. تحمل كل رسالة:
 
 - الرقم العشوائي نفسه الخاص بهذا التثبيت الذي يرسله التحقق من التحديثات؛
@@ -221,7 +221,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### الملاحظات {#feedback}
 
-يرسل الزر [[ui:feedback.open]] (علامة ✉ في الشريط العلوي، وهي أيضًا في [[ui:about.open]]) رسالة إلى
+يرسل الزر [[ui:feedback.open]] (علامة ✉ في الشريط العلوي، وهي أيضًا في [[ui:app.settings]]) رسالة إلى
 المطوّرين عبر مركز الاستوديو، الذي يرسلها بالبريد الإلكتروني؛ ولا يحمل التطبيق أي كلمة مرور لذلك.
 ولا يرسل إلا ما يعرضه النموذج: رسالتك، وبريدك الإلكتروني إن أعطيته، ولقطات الشاشة التي تضيفها،
 وفي قسم [[ui:feedback.logs]] — سجل وحدة التحكم و[[ui:feedback.systemInfo]]، ويمكن فتح كلٍّ منهما

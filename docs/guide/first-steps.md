@@ -17,7 +17,7 @@ computer, so no device, network or firewall rule is involved. You will:
 If you have not installed Signal Lab yet, see [Installing and updating](install.md).
 Not sure where something is in the window? See [The window](interface.md). The
 [introduction tour](interface.md#tour) shows its main parts in a minute;
-[[ui:about.tour]] in About brings it back.
+[[ui:about.tour]] in the settings brings it back.
 
 ## Send an OSC message and watch it arrive {#osc}
 

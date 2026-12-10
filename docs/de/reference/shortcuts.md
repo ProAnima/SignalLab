@@ -20,6 +20,7 @@ Template-Feld.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Öffnet [[ui:sig.paletteTitle]], die Signalpalette, auf jeder Ansicht — sogar während Sie in ein Feld tippen. Erneut schließt sie |
 | <kbd>F1</kbd> | Öffnet diese Dokumentation auf der Seite der Ansicht, in der Sie sind, wie [[ui:app.docs]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Öffnet [[ui:app.settings]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Wechselt zwischen Steuerelementen. Der Hinweis eines Steuerelements erscheint, sobald es den Fokus erhält; jede andere Taste blendet ihn aus |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Drückt die Schaltfläche, die den Fokus hat — jedes anklickbare Element ist eine Schaltfläche |
 | <kbd>Esc</kbd> | Schließt den offenen Dialog |

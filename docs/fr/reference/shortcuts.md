@@ -20,6 +20,7 @@ est écrit ci-dessous, sauf <kbd>Ctrl</kbd>+<kbd>Space</kbd> dans un champ de mo
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Ouvre [[ui:sig.paletteTitle]], la palette de signaux, sur n’importe quel écran — même pendant la saisie dans un champ. Un nouvel appui la ferme |
 | <kbd>F1</kbd> | Ouvre cette documentation à la page de l’écran où vous êtes, comme [[ui:app.docs]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Ouvre [[ui:app.settings]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Se déplace entre les contrôles. L’info-bulle d’un contrôle apparaît lorsqu’il prend le focus ; toute autre touche la masque |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Active le bouton qui a le focus — toute chose cliquable est un bouton |
 | <kbd>Esc</kbd> | Ferme la fenêtre de dialogue ouverte |

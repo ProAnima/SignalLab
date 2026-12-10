@@ -22,10 +22,11 @@ function files(dir, extensions) {
 /**
  * Not addresses anything is sent to: an XML namespace, a placeholder that
  * shows the format, and the project's pages, which About and the documentation
- * button open in the browser (the repository, and the published documentation
- * that a build without the documentation inside falls back to).
+ * button open in the browser (the repository, the product's page on the studio's
+ * site, and the published documentation that a build without the documentation
+ * inside falls back to).
  */
-const NOT_TARGETS = new Set(["www.w3.org", "...", "github.com", "proanima.github.io"]);
+const NOT_TARGETS = new Set(["www.w3.org", "...", "github.com", "proanima.github.io", "proanima.net"]);
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 test("default URLs in the interface and the templates are loopback", () => {

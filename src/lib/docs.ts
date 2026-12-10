@@ -29,13 +29,16 @@ export const START_PAGE = "guide/index";
 export const DOCS_ONLINE = "https://proanima.github.io/SignalLab/";
 
 /**
- * A page's path inside the documentation, in `lang`: `ru/protocols/osc.html`.
+ * A page's path inside the documentation, in `lang`: `ru/protocols/osc.html`,
+ * with its section after `#` when one is named.
  * English is at the root; a language's folder is its code, apart from the two
  * that keep their earlier addresses (`pt-BR` in `pt/`, `zh-Hans` in `zh/`).
  */
 export function docsPath(page: string, lang: string): string {
   const folder = docsFolderOf(lang);
-  return `${folder ? `${folder}/` : ""}${page}.html`;
+  // A section of a page: `server/security#outside` → `server/security.html#outside`.
+  const [path, section] = page.split("#");
+  return `${folder ? `${folder}/` : ""}${path}.html${section ? `#${section}` : ""}`;
 }
 
 /** The page F1 opens on `screen`. */

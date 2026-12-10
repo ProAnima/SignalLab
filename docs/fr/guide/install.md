@@ -208,12 +208,14 @@ L’image Docker du serveur la contient aussi. Pour l’utiliser : [La ligne de
 
 L’application de bureau se met à jour à partir des versions publiées uniquement, et seulement quand vous le décidez.
 
-- **Elle vérifie une fois par jour.** Avec la case [[ui:update.auto]] cochée (elle l’est par défaut), l’application
+- **Elle vérifie une fois par jour.** Avec la case [[ui:settings.updates.auto.label]] cochée (elle l’est par défaut), l’application
   cherche une version plus récente peu après son démarrage si la dernière recherche date d’un jour ou
-  plus, puis à nouveau chaque fois qu’un jour s’est écoulé pendant qu’elle tourne. Décochez-la dans À propos pour
-  que l’application cesse de chercher d’elle-même.
-- **Vous pouvez vérifier tout de suite.** Ouvrez À propos — le **?** de l’en-tête — et appuyez sur
-  [[ui:update.check]] sous [[ui:update.title]].
+  plus, puis à nouveau chaque fois qu’un jour s’est écoulé pendant qu’elle tourne. Décochez-la dans les
+  paramètres, sous [[ui:settings.section.updates]], pour que l’application cesse de chercher
+  d’elle-même.
+- **Vous pouvez vérifier tout de suite.** Ouvrez les paramètres (l’engrenage de l’en-tête, ou
+  <kbd>Ctrl</kbd>+<kbd>,</kbd>) et appuyez sur [[ui:settings.updates.check]] sous
+  [[ui:settings.section.updates]].
 - **Ce qu’envoie la vérification.** Elle demande au service de mise à jour du studio (`hub.proanima.net`)
   quelle version cette installation doit recevoir, et ne va voir la dernière version publiée sur GitHub que lorsque
   ce service est injoignable. La requête contient la version de l’application, le système
@@ -221,7 +223,7 @@ L’application de bureau se met à jour à partir des versions publiées unique
   version d’atteindre d’abord une partie des installations. Rien qui vous désigne, vous ou cet ordinateur, n’est
   envoyé.
 - **Quand une version est trouvée**, la console le signale et l’en-tête affiche un bouton de mise à jour
-  qui ouvre À propos. Là, [[ui:update.notes]] affiche les notes de version.
+  qui ouvre les paramètres à [[ui:settings.section.updates]]. Là, [[ui:update.whats_new]] affiche les notes de version.
 - **Rien ne s’installe tant que vous ne cliquez pas.** Appuyez sur [[ui:update.install]] (quand des tâches sont
   en cours, le bouton indique qu’il va les arrêter). Signal Lab enregistre tout ce qui est encore
   en attente, arrête toutes les tâches en cours, télécharge la mise à jour et vérifie sa signature
@@ -234,21 +236,22 @@ et vos règles de pare-feu. Sous Linux, elle remplace l’AppImage, ou installe 
 
 Les préversions et les brouillons ne sont jamais proposés. Pour qu’aucune installation d’une machine ne
 cherche d’elle-même — quand le service informatique déploie lui-même les mises à jour, par exemple —, définissez la variable d’environnement
-`SIGNALLAB_NO_UPDATE_CHECK` avec n’importe quelle valeur ; [[ui:update.check]] fonctionne toujours quand on appuie dessus.
+`SIGNALLAB_NO_UPDATE_CHECK` avec n’importe quelle valeur ; [[ui:settings.updates.check]] fonctionne toujours quand on appuie dessus.
 Les versions de développement ne cherchent jamais d’elles-mêmes.
 
 L’application n’envoie des statistiques d’utilisation anonymes que si vous l’acceptez. La
 dernière étape du premier lancement vous le demande, avec [[ui:consent.yes]] et
 [[ui:consent.no]], et rien n’est envoyé avant votre réponse. Changez votre réponse avec
 [[ui:settings.statistics.enabled.label]] sous [[ui:settings.section.privacy]] dans
-[[ui:about.open]] ; leur contenu
+[[ui:app.settings]] ; leur contenu
 est décrit dans [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` les désactive aussi.
 
 ### Un serveur {#updates-server}
 
 Un serveur, et la page qu’un navigateur affiche depuis celui-ci, se mettent à jour avec leur image Docker, jamais
-d’eux-mêmes : À propos l’indique. Pour en mettre un à jour : [Le serveur](../server/index.md).
+d’eux-mêmes : les paramètres l’indiquent sous [[ui:settings.section.updates]]. Pour en mettre
+un à jour : [Le serveur](../server/index.md).
 
 ## Désinstallation {#uninstall}
 

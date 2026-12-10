@@ -5,12 +5,13 @@ import { choose, readConsent, type Consent } from "./consent";
 import { flushAll } from "./flush";
 import { usePersistentState } from "./hooks";
 import { useStore } from "./store";
+import { migrateSettings, UPDATES_AUTO_KEY } from "./settings";
 
 /**
  * Updates of the desktop app, from the project's published GitHub releases
  * only — as the studio's hub offers them (its channel, its rollout), or
  * straight from GitHub when the hub cannot be reached: looked for once a day
- * (and when asked in About), installed when a person says so — after every
+ * (and when asked in Settings → Updates), installed when a person says so — after every
  * pending write is made and every job stopped — then the app starts again as
  * the new version. The updater checks each download's signature against the
  * key built into the app before it runs anything. A browser never updates
@@ -87,7 +88,9 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   const { jobs, pushLog, refreshJobs } = useStore();
   const [state, setState] = useState<UpdateState>({ phase: "idle" });
   const [release, setRelease] = useState<Release | null>(null);
-  const [auto, setAuto] = usePersistentState("signal-lab.updates.auto", true);
+  // 1.x's key moves to the shared one before it is read.
+  useState(() => { try { migrateSettings(localStorage); } catch { /* no storage: the default */ } });
+  const [auto, setAuto] = usePersistentState(UPDATES_AUTO_KEY, true);
   const [stats, setConsent] = useState<Consent>(() => readConsent(consentStorage()));
   const setStats = useCallback((enabled: boolean) => setConsent(choose(consentStorage(), enabled, new Date())), []);
   const [allowed, setAllowed] = useState(false);

@@ -18,7 +18,7 @@ então nenhum dispositivo, rede ou regra de firewall entra em jogo. Você vai:
 Se ainda não instalou o Signal Lab, veja [Instalação e atualização](install.md). Não sabe onde
 fica alguma coisa na janela? Veja [A janela](interface.md). O
 [tour de introdução](interface.md#tour) mostra as partes principais dela em um minuto;
-[[ui:about.tour]] na janela Sobre o traz de volta.
+[[ui:about.tour]] nas configurações o traz de volta.
 
 ## Enviar uma mensagem OSC e vê-la chegar {#osc}
 

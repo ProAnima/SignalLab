@@ -36,7 +36,8 @@ merkt sich Ihre Wahl.
 
 Eine Zahl am Eintrag einer Ansicht zählt die Jobs, die von dort aus laufen, etwa einen Monitor oder einen
 Emulator, sodass Sie sehen, was noch läuft, ohne die Ansicht zu öffnen. Am unteren Ende der
-Seitenleiste öffnet die Version „Über Signal Lab“, und die Zeile darunter zählt alle laufenden Jobs.
+Seitenleiste öffnet die Version „Über“ in den Einstellungen, und die Zeile darunter zählt alle
+laufenden Jobs.
 
 Signal Lab öffnet sich in der Ansicht, die Sie zuletzt verwendet haben.
 
@@ -48,10 +49,11 @@ Von links nach rechts:
 | --- | --- |
 | **☰** | Zeigt die Seitenleiste schmal oder als vollständige Liste. |
 | Der Host | [[ui:app.host]], dann Name und Netzwerkadresse des Computers, auf dem die Engine läuft: dieser Computer in der Desktop-App, der Server im Browser. Im Browser steht dort außerdem [[ui:app.server]] — fahren Sie mit der Maus darüber, um zu sehen, wo der Server seine Dateien ablegt —, und der Punkt daneben ändert sich, wenn die Seite ihre Verbindung verliert. |
-| Die Update-Schaltfläche | Erscheint in der Desktop-App, wenn ein neueres Release gefunden wurde, und öffnet „Über Signal Lab“, um es zu installieren. Siehe [Updates](install.md#updates). |
+| Die Update-Schaltfläche | Erscheint in der Desktop-App, wenn ein neueres Release gefunden wurde, und öffnet die Einstellungen bei [[ui:settings.section.updates]], um es zu installieren. Siehe [Updates](install.md#updates). |
 | Das Buch | [[ui:app.docs]]: diese Dokumentation, auf der Seite der Ansicht, in der Sie gerade sind. <kbd>F1</kbd> tut dasselbe von überall. |
 | **✉** | [[ui:feedback.open]]: eine Nachricht an die Entwickler. Siehe [An die Entwickler schreiben](#feedback). |
-| **?** | [[ui:about.open]]: die Version, wer Signal Lab macht, wie Sie die Entwickler erreichen, und Updates. |
+| Das Zahnrad | [[ui:app.settings]]: die Sprache, Updates, Datenschutz und mehr. Siehe [Einstellungen](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> öffnet sie von überall. |
+| **?** | [[ui:about.open]]: die Einstellungen bei [[ui:settings.section.about]]. Siehe [Über](#about). |
 | Die Flagge | [[ui:settings.language.label]]: die Sprache der Oberfläche. Siehe [Sprachen](#languages). |
 | [[ui:app.signOut]] | Im Browser, wenn der Server ein Zugriffstoken verlangt: beendet die Sitzung dieses Browsers. |
 | [[ui:app.stopAll]] | Stoppt alle laufenden Jobs auf einmal: Monitore, Generatoren, Beacons, Emulatoren, Relais, Stürme, Scans, Durchläufe. Ist ausgegraut, solange nichts läuft. |
@@ -62,22 +64,33 @@ Die Dokumentation ist in die App und in den Server eingebaut, daher ist sie ohne
 Internetverbindung verfügbar, in der Sprache der Oberfläche. Die Desktop-App zeigt sie in einem eigenen
 Fenster — drücken Sie die Schaltfläche erneut in einer anderen Ansicht, springt dieses Fenster zur Seite
 dieser Ansicht — und öffnet Links, die die Dokumentation verlassen, in Ihrem Browser. Im
-Browser öffnet sie sich in einem eigenen Tab. Auch „Über Signal Lab“ hat eine Schaltfläche [[ui:app.docs]], die
-[Was ist Signal Lab](index.md) öffnet.
+Browser öffnet sie sich in einem eigenen Tab. Auch „Über“ in den Einstellungen hat einen Link
+[[ui:app.docs]], der [Was ist Signal Lab](index.md) öffnet.
 
-### Über Signal Lab {#about}
+### Einstellungen {#settings}
 
-„Über Signal Lab“ zeigt die Version, den Entwickler, die Kontaktadresse (mit einer Schaltfläche, die sie
-kopiert), den Quellcode und die Lizenz. In der Desktop-App sucht der Abschnitt [[ui:update.title]]
-nach Updates, zeigt sie an und installiert sie — siehe [Updates](install.md#updates). Im Browser
-steht dort [[ui:update.server]]. [[ui:about.writeUs]] öffnet das Feedback-Formular, und
-[[ui:about.tour]] schließt „Über Signal Lab“ und startet [die Einführungstour](#tour) erneut.
+Die Einstellungen sind ein Fenster, in jedem Produkt von ProAnima dasselbe: Das Zahnrad in der
+Kopfzeile oder <kbd>Ctrl</kbd>+<kbd>,</kbd> öffnet es. Seine Abschnitte stehen links in der
+Reihenfolge des Studios, und eine Änderung gilt sofort; zu speichern gibt es nichts.
 
-In der Desktop-App enthält der Abschnitt [[ui:settings.section.privacy]] darunter
-[[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer
-Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt
-sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe
-[Was Signal Lab nach außen sendet](../server/security.md#stats).
+| Abschnitt | Was er enthält |
+| --- | --- |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] oder eine der Sprachen; die Flagge in der Kopfzeile ändert dieselbe Einstellung) und [[ui:about.tour]], das die Einstellungen schließt und [die Einführungstour](#tour) erneut startet. |
+| [[ui:settings.section.hotkeys]] | Die Tasten, die überall wirken, und [[ui:prefs.allShortcuts]]: [Tastenkürzel](../reference/shortcuts.md). |
+| [[ui:settings.section.updates]] | In der Desktop-App: die Version, [[ui:settings.updates.check]], ein gefundenes Release und seine Installation sowie [[ui:settings.updates.auto.label]]. Siehe [Updates](install.md#updates). Im Browser steht dort [[ui:update.server]]. |
+| [[ui:settings.section.privacy]] | In der Desktop-App: [[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe [Was Signal Lab nach außen sendet](../server/security.md#stats). |
+| [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: Die Sprache folgt wieder dem System, und nach Updates wird wieder von selbst gesucht. Ihre Signale, Experimente und Emulatoren sowie Ihre Antwort zu den Statistiken bleiben, wie sie sind. |
+| [[ui:settings.section.about]] | Siehe [Über](#about). |
+
+### Über {#about}
+
+„Über“, der letzte Abschnitt der Einstellungen, zeigt die Kachel von Signal Lab, seinen Namen,
+„by ProAnima“, die Version und den Build, aus dem sie stammt, sowie das Copyright. Seine Links
+öffnen [[ui:about.site]] (die Seite des Produkts auf der Website des Studios),
+[[ui:update.whats_new]] (die Versionshinweise dieser Version), [[ui:feedback.title]] (das Formular
+unten), [[ui:about.licences]], [[ui:about.privacy]] (was Signal Lab irgendwohin sendet), den
+Quellcode und diese Dokumentation. [[ui:about.copy]] legt die Version, den Build, das System
+und die Sprache in die Zwischenablage, um sie in eine Nachricht einzufügen.
 
 ### An die Entwickler schreiben {#feedback}
 
@@ -222,7 +235,8 @@ Die Seite eines [Servers](../server/index.md) ist dieselbe Oberfläche, mit weni
   [[ui:app.connectionLost]], bis sie wieder besteht; die Konsole vermerkt beides.
 - Berichte der Durchläufe, Exporte und Mitschnitte des Inspektors lädt der Browser herunter, statt
   einen Pfad anzuzeigen.
-- „Über Signal Lab“ hat keine Updates: Der Server wird mit seinem Image aktualisiert.
+- Die Einstellungen haben keinen Abschnitt Datenschutz, und [[ui:settings.section.updates]]
+  sagt, dass der Server mit seinem Image aktualisiert wird.
 
 Alles, was die Seite eines Servers tut, geschieht auf dem Server: Der Verkehr geht von ihm aus, Monitore
 empfangen auf seinen Ports, Dateien landen in seinem Datenordner. Siehe
@@ -267,8 +281,9 @@ Dokumentation und „Über Signal Lab“.
 
 Solange die Tour offen ist, nimmt das Fenster dahinter weder Klicks noch Tasten an. Haben Sie sie
 beendet oder übersprungen, kommt sie nicht von selbst wieder — im Browser für diesen Browser. Um sie
-erneut zu sehen, öffnen Sie „Über Signal Lab“ (**?** in der Kopfzeile) und drücken Sie
-[[ui:about.tour]].
+erneut zu sehen, öffnen Sie die Einstellungen (das Zahnrad in der Kopfzeile oder
+<kbd>Ctrl</kbd>+<kbd>,</kbd>) und drücken Sie [[ui:about.tour]] unter
+[[ui:settings.section.general]].
 
 In der Desktop-App endet der erste Start mit einer weiteren Karte, ob die Tour beendet
 oder übersprungen wurde: ob Signal Lab anonyme Nutzungsstatistiken senden darf. Sie sagt,

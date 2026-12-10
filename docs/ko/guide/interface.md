@@ -34,8 +34,8 @@ Signal Lab의 창은 네 부분으로 이루어져 있습니다. 왼쪽의 **사
 기억합니다.
 
 화면 항목에 표시되는 숫자는 모니터나 에뮬레이터처럼 그 화면에서 실행 중인 작업의 수이므로, 화면을
-열지 않아도 무엇이 아직 동작 중인지 알 수 있습니다. 사이드바 맨 아래의 버전을 누르면 Signal Lab
-정보가 열리며, 그 아래 줄에는 실행 중인 모든 작업의 수가 표시됩니다.
+열지 않아도 무엇이 아직 동작 중인지 알 수 있습니다. 사이드바 맨 아래의 버전을 누르면 설정의
+정보 섹션이 열리며, 그 아래 줄에는 실행 중인 모든 작업의 수가 표시됩니다.
 
 Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 
@@ -47,10 +47,11 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 | --- | --- |
 | **☰** | 사이드바를 좁은 막대나 전체 목록으로 표시합니다. |
 | 호스트 | [[ui:app.host]] 다음에 엔진이 실행되는 컴퓨터의 이름과 네트워크 주소가 표시됩니다. 데스크톱 앱에서는 이 컴퓨터, 브라우저에서는 서버입니다. 브라우저에서는 [[ui:app.server]] 표시도 함께 나오며(포인터를 올리면 서버가 파일을 보관하는 위치가 보입니다), 페이지의 연결이 끊어지면 옆의 점이 바뀝니다. |
-| 업데이트 버튼 | 데스크톱 앱에서 새 릴리스를 찾았을 때 나타나며, 설치할 수 있도록 Signal Lab 정보를 엽니다. [업데이트](install.md#updates)를 참고하십시오. |
+| 업데이트 버튼 | 데스크톱 앱에서 새 릴리스를 찾았을 때 나타나며, 설치할 수 있도록 설정의 [[ui:settings.section.updates]] 섹션을 엽니다. [업데이트](install.md#updates)를 참고하십시오. |
 | 책 아이콘 | [[ui:app.docs]]: 지금 있는 화면에 해당하는 페이지로 이 문서를 엽니다. 어디서든 <kbd>F1</kbd>을 눌러도 같습니다. |
 | **✉** | [[ui:feedback.open]]: 개발자에게 메시지를 보냅니다. [개발자에게 문의하기](#feedback)를 참고하십시오. |
-| **?** | [[ui:about.open]]: 버전, Signal Lab을 만드는 곳과 연락 방법, 업데이트. |
+| 톱니바퀴 | [[ui:app.settings]]: 언어, 업데이트, 개인정보 보호 등. [설정](#settings)을 참고하십시오. 어디서든 <kbd>Ctrl</kbd>+<kbd>,</kbd>를 눌러 열 수 있습니다. |
+| **?** | [[ui:about.open]]: 설정의 [[ui:settings.section.about]] 섹션을 엽니다. [Signal Lab 정보](#about)를 참고하십시오. |
 | 국기 | [[ui:settings.language.label]]: 인터페이스의 언어. [언어](#languages)를 참고하십시오. |
 | [[ui:app.signOut]] | 브라우저에서 서버가 액세스 토큰을 요구할 때 표시되며, 이 브라우저의 세션을 끝냅니다. |
 | [[ui:app.stopAll]] | 모니터, 발생기, 비컨, 에뮬레이터, 릴레이, 스톰, 스캔, 실행 등 실행 중인 모든 작업을 한꺼번에 중지합니다. 실행 중인 것이 없으면 비활성화됩니다. |
@@ -60,20 +61,31 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 문서는 앱과 서버에 내장되어 있으므로 인터넷 연결 없이도 인터페이스 언어로 볼 수 있습니다.
 데스크톱 앱은 문서를 별도의 창에 표시하며(다른 화면에서 버튼을 다시 누르면 그 창이 해당 화면의
 페이지로 바뀝니다), 문서 밖으로 나가는 링크는 브라우저로 엽니다. 브라우저에서는 별도의 탭으로
-열립니다. Signal Lab 정보에도 [[ui:app.docs]] 버튼이 있으며, [Signal Lab 소개](index.md)를 엽니다.
+열립니다. 설정의 정보 섹션에도 [[ui:app.docs]] 링크가 있으며, [Signal Lab 소개](index.md)를 엽니다.
+
+### 설정 {#settings}
+
+설정은 하나의 창이며, 모든 ProAnima 제품에서 같습니다. 헤더의 톱니바퀴나 <kbd>Ctrl</kbd>+<kbd>,</kbd>로
+엽니다. 섹션은 스튜디오의 순서대로 왼쪽에 나열되며, 변경은 바로 적용되므로 따로 저장할 것이
+없습니다.
+
+| 섹션 | 내용 |
+| --- | --- |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:about.tour]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. |
+| [[ui:settings.section.hotkeys]] | 어디서나 동작하는 키와 [[ui:prefs.allShortcuts]]: [키보드 단축키](../reference/shortcuts.md). |
+| [[ui:settings.section.updates]] | 데스크톱 앱에서: 버전, [[ui:settings.updates.check]], 찾은 릴리스와 그 설치, [[ui:settings.updates.auto.label]]. [업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가 표시됩니다. |
+| [[ui:settings.section.privacy]] | 데스크톱 앱에서: [[ui:settings.statistics.enabled.label]]. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를 보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가 부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요. |
+| [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 언어가 다시 시스템을 따르고, 업데이트도 다시 자동으로 확인합니다. 신호, 실험, 에뮬레이터, 그리고 통계에 대한 답은 그대로 남습니다. |
+| [[ui:settings.section.about]] | [Signal Lab 정보](#about)를 참고하십시오. |
 
 ### Signal Lab 정보 {#about}
 
-Signal Lab 정보에는 버전, 개발자, 연락처 주소(복사 버튼 포함), 소스 코드, 라이선스가 표시됩니다.
-데스크톱 앱에서는 [[ui:update.title]] 섹션에서 업데이트를 찾고, 보여 주고, 설치합니다.
-[업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가
-표시됩니다. [[ui:about.writeUs]] 버튼은 피드백 양식을 열고, [[ui:about.tour]] 버튼은
-Signal Lab 정보를 닫고 [소개 둘러보기](#tour)를 다시 시작합니다.
-
-데스크톱 앱에서는 그 아래의 [[ui:settings.section.privacy]] 섹션에
-[[ui:settings.statistics.enabled.label]]가 있습니다. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를
-보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가
-부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요.
+설정의 마지막 섹션인 정보에는 Signal Lab의 타일, 이름, "by ProAnima", 버전과 그 바탕이 된 빌드,
+저작권이 표시됩니다. 링크로는 [[ui:about.site]](스튜디오 사이트의 제품 페이지),
+[[ui:update.whats_new]](이 버전의 릴리스 노트), [[ui:feedback.title]](아래의 양식),
+[[ui:about.licences]], [[ui:about.privacy]](Signal Lab이 어디로든 보내는 것), 소스 코드, 이 문서를
+열 수 있습니다. [[ui:about.copy]] 버튼은 버전, 빌드, 시스템, 언어를 클립보드에 복사하므로 메시지에
+붙여 넣을 수 있습니다.
 
 ### 개발자에게 문의하기 {#feedback}
 
@@ -210,7 +222,8 @@ Windows Defender 방화벽은 프로그램별로 다른 컴퓨터의 접근을 �
 - 페이지가 서버와의 연결을 잃으면 연결이 돌아올 때까지 [[ui:app.connectionLost]] 막대가
   표시되며, 콘솔에 두 가지 모두 기록됩니다.
 - 실행 보고서, 내보낸 파일, 인스펙터 캡처는 경로로 표시되는 대신 브라우저가 다운로드합니다.
-- Signal Lab 정보에 업데이트 항목이 없습니다. 서버는 이미지와 함께 업데이트됩니다.
+- 설정에 개인정보 보호 섹션이 없으며, [[ui:settings.section.updates]] 섹션에는 서버가 이미지와 함께
+  업데이트된다고 표시됩니다.
 
 서버 페이지에서 하는 모든 일은 서버에서 일어납니다. 트래픽은 서버에서 출발하고, 모니터는 서버의
 포트에서 수신하며, 파일은 서버의 데이터 폴더에 저장됩니다. [개념](concepts.md#desktop-and-server)을
@@ -252,7 +265,8 @@ Signal Lab을 처음 시작하면(데스크톱 앱이든 브라우저에서 연 
 
 둘러보기가 열려 있는 동안에는 뒤의 창이 클릭이나 키 입력을 받지 않습니다. 둘러보기를 끝내거나
 건너뛰면 저절로 다시 나타나지 않습니다. 브라우저에서는 그 브라우저에 대해 그렇습니다. 다시 보려면
-Signal Lab 정보(헤더의 **?**)를 열고 [[ui:about.tour]] 버튼을 누르십시오.
+설정(헤더의 톱니바퀴 또는 <kbd>Ctrl</kbd>+<kbd>,</kbd>)을 열고 [[ui:settings.section.general]]에서
+[[ui:about.tour]] 버튼을 누르십시오.
 
 데스크톱 앱에서는 둘러보기를 끝냈든 건너뛰었든 첫 실행의 마지막에 카드가 한 장 더 나옵니다.
 Signal Lab이 익명 사용 통계를 보내도 되는지 묻는 카드입니다. 무엇을 보낼지와 업데이트 확인은 따로

@@ -87,12 +87,12 @@ export async function onboarding(expect: Expect, args: { mode?: string }) {
   }
   if (!byItself) {
     expect("the tour was finished before, so it stays closed", localStorage.getItem(DONE_KEY) !== null);
-    await click(button(document.querySelector(".header")!, words()["about.open"]));
-    const about = await until("About", () => document.querySelector<HTMLDialogElement>("dialog.about-dialog[open]"));
-    await click(button(about, words()["about.tour"]));
-    await until("the tour from About", () => tour());
+    await click(button(document.querySelector(".header")!, words()["app.settings"]));
+    const settings = await until("the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
+    await click(button(settings, words()["about.tour"]));
+    await until("the tour from the settings", () => tour());
   }
-  expect(`the tour opens on the first launch (${args.mode ?? "?"})`, byItself, "it had to be started from About");
+  expect(`the tour opens on the first launch (${args.mode ?? "?"})`, byItself, "it had to be started from the settings");
   const dialog = card()!;
   expect("the card is a modal dialog named by its title", dialog.getAttribute("aria-modal") === "true" && !!dialog.getAttribute("aria-labelledby") && !!dialog.getAttribute("aria-describedby"));
   expect("the app behind it is inert", document.getElementById("root")?.inert === true);
@@ -185,11 +185,11 @@ export async function onboardingEnd(expect: Expect) {
   else expect("a server's page asks nothing about statistics", !tour(), stepId() ?? "");
   expect("…and the app takes clicks again", document.getElementById("root")?.inert === false);
 
-  await click(button(document.querySelector(".header")!, words()["about.open"]));
-  const about = await until("About", () => document.querySelector<HTMLDialogElement>("dialog.about-dialog[open]"));
-  await click(button(about, words()["about.tour"]));
+  await click(button(document.querySelector(".header")!, words()["app.settings"]));
+  const settings = await until("the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
+  await click(button(settings, words()["about.tour"]));
   await until("the tour again", () => tour());
-  expect("Show the introduction tour closes About and starts the tour", !document.querySelector("dialog.about-dialog[open]") && stepId() === "welcome");
+  expect("Show the introduction tour closes the settings and starts the tour", !document.querySelector("dialog.settings-dialog[open]") && stepId() === "welcome");
   await checkCard(expect, "welcome");
   await click(button(card()!, words()["onboarding.skipShort"]));
   await until("Skip closes it", () => !tour());

@@ -250,10 +250,10 @@ commande (`signallab run --timeout`).
 ## L’application ne se met pas à jour {#updates}
 
 - L’application de bureau cherche une nouvelle version une fois par jour tant
-  qu’[[ui:update.auto]] est activé, et lorsque vous appuyez sur
-  [[ui:update.check]] dans [[ui:about.open]].
+  qu’[[ui:settings.updates.auto.label]] est activé, et lorsque vous appuyez sur
+  [[ui:settings.updates.check]] dans [[ui:app.settings]].
 - Elle interroge d’abord le hub du studio et GitHub lorsque le hub est injoignable.
-  Quand un réseau bloque les deux, [[ui:update.check]] donne
+  Quand un réseau bloque les deux, [[ui:settings.updates.check]] donne
   [[ui:update.checkFailed]] ; la recherche quotidienne échoue sans un mot.
 - Seules les versions publiées lui sont proposées, jamais les brouillons ni les
   préversions.

@@ -8,7 +8,7 @@ import { Palette } from "./components/Palette";
 import { TooltipLayer } from "./components/TooltipLayer";
 import { Splitter } from "./components/Splitter";
 import { FirewallBanner } from "./components/FirewallBanner";
-import { AboutDialog } from "./components/AboutDialog";
+import { SettingsDialog, type SectionId } from "./components/SettingsDialog";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { Onboarding } from "./components/Onboarding";
 import { UpdatesProvider, useUpdates } from "./lib/updates";
@@ -154,8 +154,8 @@ function Shell() {
   useEffect(() => { serverNeedsSignIn().then(setSignedIn); }, []);
   const { t, lang } = useI18n();
   const updates = useUpdates();
-  // About (with updates) and Feedback: one dialog at a time, over everything.
-  const [dialog, setDialog] = useState<"about" | "feedback" | null>(null);
+  // Settings (About is its last section) and Feedback: one dialog at a time, over everything.
+  const [dialog, setDialog] = useState<SectionId | "feedback" | null>(null);
   // The introduction tour, asked for again from About (it opens by itself on the first launch).
   const [tourRequest, setTourRequest] = useState(0);
   // A job as the engine describes it (`job.<kind>` with its values); the English label for a kind without a text.
@@ -263,8 +263,15 @@ function Shell() {
       event.preventDefault();
       showDocsRef.current();
     };
+    // Ctrl+, (Cmd+, on a Mac): the settings, as in every ProAnima product (ProAnima Brand `set-shortcut`).
+    const settings = (event: KeyboardEvent) => {
+      if (event.key !== "," || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      setDialog((open) => open === "feedback" ? open : "general");
+    };
     window.addEventListener("keydown", help);
-    return () => window.removeEventListener("keydown", help);
+    window.addEventListener("keydown", settings);
+    return () => { window.removeEventListener("keydown", help); window.removeEventListener("keydown", settings); };
   }, []);
 
   return (
@@ -312,7 +319,7 @@ function Shell() {
           </div>
         )}
         {updates.found && updates.state.phase !== "current" && (
-          <button className="update-chip" onClick={() => setDialog("about")} data-tip={t("update.chipHint", { version: updates.found.version })}>
+          <button className="update-chip" onClick={() => setDialog("updates")} data-tip={t("update.chipHint", { version: updates.found.version })}>
             {t("update.chip", { version: updates.found.version })}
           </button>
         )}
@@ -320,6 +327,7 @@ function Shell() {
           <Icon name="book-open" />
         </button>
         <button className="ghost sm icon-only header-icon" aria-label={t("feedback.open")} data-tip={t("feedback.open")} onClick={() => setDialog("feedback")}><Icon name="mail" /></button>
+        <button className="ghost sm icon-only header-icon" data-tour="settings" aria-label={t("app.settings")} data-tip={t("app.settingsHint")} onClick={() => setDialog("general")}><Icon name="settings" /></button>
         <button className="ghost sm icon-only header-icon" data-tour="about" aria-label={t("about.open")} data-tip={t("about.open")} onClick={() => setDialog("about")}><Icon name="circle-question-mark" /></button>
         <LanguageMenu />
         {signedIn && <button className="ghost sm" onClick={() => void signOut()}>{t("app.signOut")}</button>}
@@ -398,7 +406,7 @@ function Shell() {
       </section>
 
       <Palette />
-      {dialog === "about" && <AboutDialog onClose={() => setDialog(null)} onFeedback={() => setDialog("feedback")}
+      {dialog && dialog !== "feedback" && <SettingsDialog section={dialog} onClose={() => setDialog(null)} onFeedback={() => setDialog("feedback")}
         onTour={() => { setDialog(null); setTourRequest((count) => count + 1); }} />}
       {dialog === "feedback" && <FeedbackDialog onClose={() => setDialog(null)} />}
       <TooltipLayer />

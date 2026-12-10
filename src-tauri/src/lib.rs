@@ -55,11 +55,16 @@ fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), Strin
     if webview.label() != MAIN {
         return Err("only the interface opens the documentation".into());
     }
-    if !page.starts_with("docs/") || page.contains("..") || page.contains(':') || page.contains('\\') {
+    // A section of the page may follow `#`: letters, digits and dashes, as the headings' ids are.
+    let (path, section) = page.split_once('#').unwrap_or((page.as_str(), ""));
+    if !path.starts_with("docs/") || path.contains("..") || path.contains(':') || path.contains('\\') || !section.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
         return Err(format!("{page} is not a page of the documentation"));
     }
     let app_url = webview.url().map_err(|error| error.to_string())?;
-    let url = app_url.join(&format!("/{page}")).map_err(|error| error.to_string())?;
+    let mut url = app_url.join(&format!("/{path}")).map_err(|error| error.to_string())?;
+    if !section.is_empty() {
+        url.set_fragment(Some(section));
+    }
     if let Some(window) = app.get_webview_window(DOCS) {
         window.navigate(url).map_err(|error| error.to_string())?;
         let _ = window.unminimize();
@@ -68,7 +73,7 @@ fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), Strin
     }
     let ours = move |url: &Url| url.origin() == app_url.origin();
     let (outside, opened) = (app.clone(), app.clone());
-    WebviewWindowBuilder::new(&app, DOCS, WebviewUrl::App(page.into()))
+    let window = WebviewWindowBuilder::new(&app, DOCS, WebviewUrl::App(path.into()))
         .title("Signal Lab")
         .inner_size(1180.0, 820.0)
         .min_inner_size(480.0, 360.0)
@@ -84,8 +89,12 @@ fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), Strin
             NewWindowResponse::Deny
         })
         .build()
-        .map(|_| ())
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+    // A section: the page, then turned to it (the window is opened at the page alone).
+    if !section.is_empty() {
+        window.navigate(url).map_err(|error| error.to_string())?;
+    }
+    Ok(())
 }
 
 /// A link out of the documentation, in the system's browser or mail program.

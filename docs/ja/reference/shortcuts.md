@@ -17,6 +17,7 @@ Mac のブラウザーでは、以下で <kbd>Ctrl</kbd> と書かれている�
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | どの画面でも、フィールドに入力中でも、シグナルパレットの [[ui:sig.paletteTitle]] を開きます。もう一度押すと閉じます |
 | <kbd>F1</kbd> | [[ui:app.docs]] と同じく、いま開いている画面のページで、このドキュメントを開きます |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:app.settings]] を開きます |
 | <kbd>Tab</kbd>、<kbd>Shift</kbd>+<kbd>Tab</kbd> | コントロール間を移動します。コントロールにフォーカスが移るとそのツールチップが表示され、ほかのキーを押すと隠れます |
 | <kbd>Space</kbd>、<kbd>Enter</kbd> | フォーカスのあるボタンを押します。クリックできるものはすべてボタンです |
 | <kbd>Esc</kbd> | 開いているダイアログを閉じます |

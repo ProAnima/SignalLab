@@ -204,8 +204,8 @@ acceder al hub.
 ### Búsqueda de actualizaciones {#update-check}
 
 Solo la **aplicación de escritorio** busca actualizaciones; un servidor y un navegador nunca lo
-hacen. Con la casilla [[ui:update.auto]] marcada (en [[ui:about.open]]), una vez al día, y cada vez que
-pulsas [[ui:update.check]], la aplicación pregunta al hub del estudio (`hub.proanima.net`), y a la
+hacen. Con la casilla [[ui:settings.updates.auto.label]] marcada (en [[ui:app.settings]]), una vez al día, y cada vez que
+pulsas [[ui:settings.updates.check]], la aplicación pregunta al hub del estudio (`hub.proanima.net`), y a la
 última versión de GitHub solo cuando no puede llegar al hub. La consulta lleva:
 
 - la versión de la aplicación;
@@ -226,7 +226,7 @@ paso de su primer inicio lo pregunta, y no se envía nada antes de que respondas
 instalación actualizada desde una versión anterior también pregunta una vez, y conserva el
 no que hubieras dado allí. Tras [[ui:consent.yes]], o con la casilla
 [[ui:settings.statistics.enabled.label]] marcada (en [[ui:settings.section.privacy]], dentro
-de [[ui:about.open]]; desmarcada hasta que aceptas), la aplicación avisa al hub de que se ha
+de [[ui:app.settings]]; desmarcada hasta que aceptas), la aplicación avisa al hub de que se ha
 iniciado y, después, cada 5 minutos mientras se ejecuta, de que sigue en marcha. Cada
 mensaje lleva:
 
@@ -246,7 +246,7 @@ una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
 ### Comentarios {#feedback}
 
-[[ui:feedback.open]] (el ✉ de la cabecera, también en [[ui:about.open]]) envía un mensaje a los
+[[ui:feedback.open]] (el ✉ de la cabecera, también en [[ui:app.settings]]) envía un mensaje a los
 desarrolladores a través del hub del estudio, que lo reenvía por correo; la aplicación no guarda
 ninguna contraseña para ello. Solo envía lo que muestra el formulario: tu mensaje, tu correo si lo
 indicas, las capturas de pantalla que añadas y, bajo [[ui:feedback.logs]], el registro de la consola

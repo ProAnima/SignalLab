@@ -192,8 +192,8 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### अपडेट जाँच {#update-check}
 
-केवल **डेस्कटॉप ऐप** अपडेट खोजता है; सर्वर और ब्राउज़र कभी नहीं। [[ui:about.open]] में
-[[ui:update.auto]] चालू होने पर, दिन में एक बार, और जब भी आप [[ui:update.check]] दबाते हैं, ऐप
+केवल **डेस्कटॉप ऐप** अपडेट खोजता है; सर्वर और ब्राउज़र कभी नहीं। [[ui:app.settings]] में
+[[ui:settings.updates.auto.label]] चालू होने पर, दिन में एक बार, और जब भी आप [[ui:settings.updates.check]] दबाते हैं, ऐप
 स्टूडियो के हब (`hub.proanima.net`) से पूछता है — और GitHub की नवीनतम रिलीज़ से केवल तब, जब हब तक न
 पहुँचा जा सके। सवाल में होता है:
 
@@ -212,7 +212,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 भी केवल आपकी सहमति से। उसके पहली बार शुरू होने का आख़िरी चरण यह पूछता है, और आपके जवाब से पहले कुछ
 नहीं भेजा जाता; पिछले संस्करण से अपडेट हुआ इंस्टॉलेशन भी एक बार पूछता है, और वहाँ दिया गया इनकार
 बनाए रखता है। [[ui:consent.yes]] के बाद, या [[ui:settings.statistics.enabled.label]] चालू होने पर
-([[ui:about.open]] में [[ui:settings.section.privacy]] के नीचे; सहमति तक बंद), ऐप हब को
+([[ui:app.settings]] में [[ui:settings.section.privacy]] के नीचे; सहमति तक बंद), ऐप हब को
 बताता है कि वह शुरू हुआ, फिर चलते रहने तक हर 5 मिनट में बताता है कि वह अब भी चल रहा है।
 हर संदेश में होता है:
 
@@ -231,7 +231,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### फ़ीडबैक {#feedback}
 
-[[ui:feedback.open]] (हेडर में ✉, और [[ui:about.open]] में भी) स्टूडियो के हब के ज़रिए डेवलपर्स को
+[[ui:feedback.open]] (हेडर में ✉, और [[ui:app.settings]] में भी) स्टूडियो के हब के ज़रिए डेवलपर्स को
 संदेश भेजता है, जो उसे ई-मेल से आगे भेजता है; ऐप में इसके लिए कोई पासवर्ड नहीं होता। यह केवल वही
 भेजता है जो फ़ॉर्म दिखाता है: आपका संदेश, आपका ई-मेल अगर आप दें, आपके जोड़े गए स्क्रीनशॉट, और —
 [[ui:feedback.logs]] के नीचे — कंसोल लॉग और [[ui:feedback.systemInfo]], जिनमें से हर एक को आप भेजने

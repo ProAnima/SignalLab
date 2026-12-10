@@ -213,12 +213,13 @@ La imagen de Docker del servidor también la contiene. Cómo usarla: [La línea 
 La aplicación de escritorio se actualiza solo a partir de versiones publicadas, y solo cuando tú
 lo indicas.
 
-- **Busca una vez al día.** Con la casilla [[ui:update.auto]] marcada (lo está por defecto), la
+- **Busca una vez al día.** Con la casilla [[ui:settings.updates.auto.label]] marcada (lo está por defecto), la
   aplicación busca una versión más reciente poco después de iniciarse, si la última búsqueda fue
   hace un día o más, y otra vez cada vez que pasa otro día mientras está abierta. Desmárcala en
-  Acerca de para que deje de buscar por su cuenta.
-- **Puedes buscar ahora.** Abre Acerca de (el **?** de la cabecera) y pulsa
-  [[ui:update.check]] en la sección [[ui:update.title]].
+  los ajustes, en [[ui:settings.section.updates]], para que deje de buscar por su cuenta.
+- **Puedes buscar ahora.** Abre los ajustes (el engranaje de la cabecera, o
+  <kbd>Ctrl</kbd>+<kbd>,</kbd>) y pulsa [[ui:settings.updates.check]] en la sección
+  [[ui:settings.section.updates]].
 - **Qué envía la búsqueda.** Pregunta al servicio de actualizaciones del estudio
   (`hub.proanima.net`) qué versión debe recibir esta instalación, y solo acude a la última versión
   de GitHub cuando no puede llegar a ese servicio. La solicitud lleva la versión de la aplicación,
@@ -226,7 +227,7 @@ lo indicas.
   permite que una nueva versión llegue primero a una parte de las instalaciones. No se envía nada
   que te identifique a ti ni a este equipo.
 - **Cuando se encuentra una versión**, la consola lo indica y la cabecera muestra un botón de
-  actualización que abre Acerca de. Allí, [[ui:update.notes]] muestra las notas de la versión.
+  actualización que abre los ajustes en [[ui:settings.section.updates]]. Allí, [[ui:update.whats_new]] muestra las notas de la versión.
 - **No se instala nada hasta que haces clic.** Pulsa [[ui:update.install]] (si hay tareas en
   curso, el botón avisa de que las detendrá). Signal Lab guarda todo lo que aún está pendiente,
   detiene todas las tareas en curso, descarga la actualización y comprueba su firma con la clave
@@ -239,13 +240,13 @@ y las reglas de firewall. En Linux sustituye el AppImage o instala el nuevo paqu
 
 Nunca se ofrecen versiones preliminares ni borradores. Para que ninguna instalación de un equipo
 busque por su cuenta (cuando TI despliega las actualizaciones por sí mismo, por ejemplo), define la
-variable de entorno `SIGNALLAB_NO_UPDATE_CHECK` con cualquier valor; [[ui:update.check]] sigue
+variable de entorno `SIGNALLAB_NO_UPDATE_CHECK` con cualquier valor; [[ui:settings.updates.check]] sigue
 funcionando al pulsarlo. Las compilaciones de desarrollo nunca buscan por su cuenta.
 
 La aplicación envía estadísticas de uso anónimas solo si estás de acuerdo. El último paso
 del primer inicio lo pregunta, con [[ui:consent.yes]] y [[ui:consent.no]], y no se envía
 nada antes de que respondas. Cambia tu respuesta con [[ui:settings.statistics.enabled.label]]
-en [[ui:settings.section.privacy]], dentro de [[ui:about.open]]; lo que contienen las
+en [[ui:settings.section.privacy]], dentro de [[ui:app.settings]]; lo que contienen las
 estadísticas está en
 [Qué envía Signal Lab al exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` también las desactiva.
@@ -253,7 +254,8 @@ estadísticas está en
 ### Un servidor {#updates-server}
 
 Un servidor, y la página que un navegador muestra desde él, se actualiza con su imagen de Docker,
-nunca por su cuenta: Acerca de lo indica. Cómo actualizar uno: [El servidor](../server/index.md).
+nunca por su cuenta: los ajustes lo indican en [[ui:settings.section.updates]]. Cómo actualizar
+uno: [El servidor](../server/index.md).
 
 ## Desinstalar {#uninstall}
 

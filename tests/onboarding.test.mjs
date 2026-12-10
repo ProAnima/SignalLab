@@ -58,7 +58,7 @@ test("a step whose element is missing or hidden is passed over, both ways, and c
 test("the step on show losing its element moves on, never to a dead end", () => {
   assert.equal(settle(TOUR_STEPS, at("dock"), all), at("dock"), "still there: stays");
   assert.equal(settle(TOUR_STEPS, at("dock"), without("dock")), at("jobs"), "gone: the next one");
-  assert.equal(settle(TOUR_STEPS, at("about"), without("about")), at("finish"));
+  assert.equal(settle(TOUR_STEPS, at("about"), without("settings")), at("finish"));
   const onlyMiddle = () => false;
   for (let index = 0; index < TOUR_STEPS.length; index++) {
     const settled = settle(TOUR_STEPS, index, onlyMiddle);

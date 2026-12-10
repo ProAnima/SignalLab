@@ -17,6 +17,7 @@ Signal Lab 应答的每一个按键，按生效的位置分组。单个字母或
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | 在任意界面打开 [[ui:sig.paletteTitle]]，即信号面板——即使在字段中输入时也可以。再次按下则关闭 |
 | <kbd>F1</kbd> | 打开本文档中您当前界面所在的页面，与 [[ui:app.docs]] 相同 |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | 打开 [[ui:app.settings]] |
 | <kbd>Tab</kbd>、<kbd>Shift</kbd>+<kbd>Tab</kbd> | 在控件之间移动。控件获得焦点时会显示其提示；按下其他按键则隐藏 |
 | <kbd>Space</kbd>、<kbd>Enter</kbd> | 按下拥有焦点的按钮——每个可点击的东西都是按钮 |
 | <kbd>Esc</kbd> | 关闭当前打开的对话框 |

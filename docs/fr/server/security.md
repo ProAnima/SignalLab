@@ -210,8 +210,8 @@ d’utilisation anonymes et les retours. Seule la vérification de mises à jour
 ### Recherche de mises à jour {#update-check}
 
 Seule l’**application de bureau** recherche des mises à jour ; un serveur et un navigateur ne le font jamais.
-Avec la case [[ui:update.auto]] cochée (dans [[ui:about.open]]), une fois par jour, et chaque fois que vous
-appuyez sur [[ui:update.check]], l’application interroge le hub du studio
+Avec la case [[ui:settings.updates.auto.label]] cochée (dans [[ui:app.settings]]), une fois par jour, et chaque fois que vous
+appuyez sur [[ui:settings.updates.check]], l’application interroge le hub du studio
 (`hub.proanima.net`) — et la dernière version publiée sur GitHub seulement quand le hub est
 injoignable. La demande contient :
 
@@ -234,7 +234,7 @@ dernière étape de son premier lancement vous le demande, et rien n’est envoy
 réponse ; une installation mise à jour depuis une version antérieure le demande aussi une
 fois, et garde un refus donné auparavant. Après [[ui:consent.yes]], ou avec la case
 [[ui:settings.statistics.enabled.label]] cochée (sous [[ui:settings.section.privacy]] dans
-[[ui:about.open]] ; décochée tant que vous n’avez pas accepté), l’application signale au
+[[ui:app.settings]] ; décochée tant que vous n’avez pas accepté), l’application signale au
 hub qu’elle a
 démarré, puis toutes les 5 minutes tant qu’elle tourne qu’elle fonctionne encore. Chaque
 message contient :
@@ -255,7 +255,7 @@ lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
 ### Retours {#feedback}
 
-Le formulaire [[ui:feedback.open]] (le ✉ de l’en-tête, également dans [[ui:about.open]]) envoie un message aux
+Le formulaire [[ui:feedback.open]] (le ✉ de l’en-tête, également dans [[ui:app.settings]]) envoie un message aux
 développeurs via le hub du studio, qui le transmet par e-mail ; l’application ne détient aucun
 mot de passe pour cela. Il n’envoie que ce que montre le formulaire : votre message, votre e-mail si
 vous en donnez un, les captures d’écran que vous ajoutez et — sous [[ui:feedback.logs]] — le

@@ -208,12 +208,13 @@ The server's Docker image contains it too. How to use it: [The command line](../
 
 The desktop app updates itself from published releases only, and only when you say so.
 
-- **It looks once a day.** With [[ui:update.auto]] ticked (it is, by default) the app
+- **It looks once a day.** With [[ui:settings.updates.auto.label]] ticked (it is, by default) the app
   looks for a newer release soon after it starts when the last look was a day or more
-  ago, and again whenever another day has passed while it runs. Untick it in About to
-  stop looking on its own.
-- **You can look now.** Open About — the **?** in the header — and press
-  [[ui:update.check]] under [[ui:update.title]].
+  ago, and again whenever another day has passed while it runs. Untick it in the
+  settings, under [[ui:settings.section.updates]], to stop looking on its own.
+- **You can look now.** Open the settings (the gear in the header, or
+  <kbd>Ctrl</kbd>+<kbd>,</kbd>) and press [[ui:settings.updates.check]] under
+  [[ui:settings.section.updates]].
 - **What the check sends.** It asks the studio's update service (`hub.proanima.net`)
   which release this install should get, and goes to GitHub's latest release only when
   that service cannot be reached. The request carries the app's version, the system
@@ -221,7 +222,8 @@ The desktop app updates itself from published releases only, and only when you s
   release reach a share of installs first. Nothing that names you or this computer is
   sent.
 - **When a release is found**, the console says so and the header shows an update
-  button that opens About. There, [[ui:update.notes]] shows the release notes.
+  button that opens the settings at [[ui:settings.section.updates]]. There,
+  [[ui:update.whats_new]] shows the release notes.
 - **Nothing installs until you click.** Press [[ui:update.install]] (when jobs are
   running, the button says it will stop them). Signal Lab saves everything still
   pending, stops every running job, downloads the update and checks its signature
@@ -234,20 +236,21 @@ and firewall rules. On Linux it replaces the AppImage, or installs the new `.deb
 
 Pre-releases and drafts are never offered. To keep every install of a machine from
 looking on its own — when IT deploys updates itself, say — set the environment variable
-`SIGNALLAB_NO_UPDATE_CHECK` to any value; [[ui:update.check]] still works when pressed.
+`SIGNALLAB_NO_UPDATE_CHECK` to any value; [[ui:settings.updates.check]] still works when pressed.
 Development builds never look on their own.
 
 The app sends anonymous usage statistics only if you agree. The last step of the first
 launch asks, with [[ui:consent.yes]] and [[ui:consent.no]], and nothing is sent before
 you answer. Change your answer with [[ui:settings.statistics.enabled.label]] under
-[[ui:settings.section.privacy]] in [[ui:about.open]]; what the statistics carry is in
+[[ui:settings.section.privacy]] in [[ui:app.settings]]; what the statistics carry is in
 [What Signal Lab sends to the outside world](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` turns them off too.
 
 ### A server {#updates-server}
 
 A server, and the page a browser shows from it, updates with its Docker image, never on
-its own: About says so. How to update one: [The server](../server/index.md).
+its own: the settings say so under [[ui:settings.section.updates]]. How to update one:
+[The server](../server/index.md).
 
 ## Uninstalling {#uninstall}
 

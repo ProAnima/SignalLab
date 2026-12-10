@@ -147,8 +147,8 @@ Signal Lab 使用纯 TCP 上的 MQTT 3.1.1。它会连接并等待 broker 的应
 
 ## 应用不更新 {#updates}
 
-- 桌面应用在 [[ui:update.auto]] 开启时每天查找一次新版本，在您于 [[ui:about.open]] 中按 [[ui:update.check]] 时也会查找。
-- 它先询问工作室的 Hub，无法访问 Hub 时再询问 GitHub。当网络同时阻断两者时，[[ui:update.check]] 会给出 [[ui:update.checkFailed]]；每日查找则悄无声息地失败。
+- 桌面应用在 [[ui:settings.updates.auto.label]] 开启时每天查找一次新版本，在您于 [[ui:app.settings]] 中按 [[ui:settings.updates.check]] 时也会查找。
+- 它先询问工作室的 Hub，无法访问 Hub 时再询问 GitHub。当网络同时阻断两者时，[[ui:settings.updates.check]] 会给出 [[ui:update.checkFailed]]；每日查找则悄无声息地失败。
 - 它只会收到已发布的版本，绝不会是草稿或预发布版本。
 - 新版本在 Hub 提供它时才会到达应用，这可能是在它出现在 GitHub 上一段时间之后：Hub 会把一个版本一次推送给一部分安装。
 - 只有在您按 [[ui:update.install]] 时它才会安装——正在运行的作业会先被停止——而且只会安装签名验证通过的版本：否则给出 [[ui:update.installFailed]]。

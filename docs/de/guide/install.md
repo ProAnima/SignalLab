@@ -208,12 +208,13 @@ Das Docker-Image des Servers enthält sie ebenfalls. Wie Sie sie verwenden: [Die
 
 Die Desktop-App aktualisiert sich nur aus veröffentlichten Releases und nur, wenn Sie es veranlassen.
 
-- **Sie sucht einmal täglich.** Ist [[ui:update.auto]] angehakt (das ist die Voreinstellung), sucht die App
+- **Sie sucht einmal täglich.** Ist [[ui:settings.updates.auto.label]] angehakt (das ist die Voreinstellung), sucht die App
   kurz nach dem Start nach einem neueren Release, wenn die letzte Suche einen Tag oder länger
-  zurückliegt, und erneut jedes Mal, wenn im laufenden Betrieb ein weiterer Tag vergangen ist. Entfernen Sie den Haken unter „Über Signal Lab“,
-  damit sie nicht mehr von selbst sucht.
-- **Sie können sofort suchen.** Öffnen Sie „Über Signal Lab“ — das **?** in der Kopfzeile — und drücken Sie
-  unter [[ui:update.title]] auf [[ui:update.check]].
+  zurückliegt, und erneut jedes Mal, wenn im laufenden Betrieb ein weiterer Tag vergangen ist. Entfernen Sie den Haken in den
+  Einstellungen unter [[ui:settings.section.updates]], damit sie nicht mehr von selbst sucht.
+- **Sie können sofort suchen.** Öffnen Sie die Einstellungen (das Zahnrad in der Kopfzeile oder
+  <kbd>Ctrl</kbd>+<kbd>,</kbd>) und drücken Sie unter [[ui:settings.section.updates]] auf
+  [[ui:settings.updates.check]].
 - **Was die Prüfung sendet.** Sie fragt beim Update-Dienst des Studios (`hub.proanima.net`) an,
   welches Release diese Installation erhalten soll, und wendet sich nur dann an das neueste Release auf GitHub, wenn
   dieser Dienst nicht erreichbar ist. Die Anfrage übermittelt die Version der App, das System
@@ -221,7 +222,7 @@ Die Desktop-App aktualisiert sich nur aus veröffentlichten Releases und nur, we
   Release zunächst einen Teil der Installationen erreichen kann. Nichts, was Sie oder diesen Computer benennt, wird
   gesendet.
 - **Wird ein Release gefunden**, meldet die Konsole es, und die Kopfzeile zeigt eine Update-Schaltfläche,
-  die „Über Signal Lab“ öffnet. Dort zeigt [[ui:update.notes]] die Versionshinweise.
+  die die Einstellungen bei [[ui:settings.section.updates]] öffnet. Dort zeigt [[ui:update.whats_new]] die Versionshinweise.
 - **Nichts wird installiert, bevor Sie klicken.** Drücken Sie [[ui:update.install]] (laufen gerade
   Jobs, sagt die Schaltfläche, dass sie sie stoppt). Signal Lab speichert alles, was noch
   aussteht, stoppt jeden laufenden Job, lädt das Update herunter und prüft seine Signatur
@@ -234,21 +235,22 @@ und die Firewall-Regeln bei. Unter Linux ersetzt es das AppImage oder installier
 
 Vorabversionen und Entwürfe werden nie angeboten. Damit keine Installation eines Rechners
 von selbst sucht — etwa wenn die IT Updates selbst verteilt —, setzen Sie die Umgebungsvariable
-`SIGNALLAB_NO_UPDATE_CHECK` auf einen beliebigen Wert; die Schaltfläche [[ui:update.check]] funktioniert weiterhin.
+`SIGNALLAB_NO_UPDATE_CHECK` auf einen beliebigen Wert; die Schaltfläche [[ui:settings.updates.check]] funktioniert weiterhin.
 Entwicklungs-Builds suchen nie von selbst.
 
 Anonyme Nutzungsstatistiken sendet die App nur, wenn Sie zustimmen. Der letzte Schritt
 des ersten Starts fragt danach, mit [[ui:consent.yes]] und [[ui:consent.no]], und vor Ihrer
 Antwort wird nichts gesendet. Ändern können Sie Ihre Antwort mit
 [[ui:settings.statistics.enabled.label]] unter [[ui:settings.section.privacy]] in
-[[ui:about.open]]; was sie
+[[ui:app.settings]]; was sie
 enthalten, steht unter [Was Signal Lab nach außen sendet](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` schaltet auch sie ab.
 
 ### Ein Server {#updates-server}
 
 Ein Server und die Seite, die ein Browser von ihm anzeigt, werden mit seinem Docker-Image aktualisiert, nie von
-selbst: „Über Signal Lab“ weist darauf hin. Wie Sie einen Server aktualisieren: [Der Server](../server/index.md).
+selbst: Die Einstellungen weisen unter [[ui:settings.section.updates]] darauf hin. Wie Sie einen
+Server aktualisieren: [Der Server](../server/index.md).
 
 ## Deinstallieren {#uninstall}
 

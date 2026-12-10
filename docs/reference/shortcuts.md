@@ -19,6 +19,7 @@ below, except <kbd>Ctrl</kbd>+<kbd>Space</kbd> in a template field.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Opens [[ui:sig.paletteTitle]], the signal palette, on any screen — even while typing in a field. Again closes it |
 | <kbd>F1</kbd> | Opens this documentation at the page of the screen you are on, like [[ui:app.docs]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Opens [[ui:app.settings]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between controls. A control's tip shows as it takes the focus; any other key hides it |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Presses the button that has the focus — every clickable thing is a button |
 | <kbd>Esc</kbd> | Closes the dialog that is open |

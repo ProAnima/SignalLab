@@ -36,7 +36,8 @@ y Signal Lab recuerda lo que elegiste.
 
 Un número en la entrada de una pantalla cuenta las tareas en curso que salen de ella, como un
 monitor o un emulador, para que veas qué sigue funcionando sin abrirla. En la parte inferior de la
-barra lateral, la versión abre Acerca de, y la línea de debajo cuenta todas las tareas en curso.
+barra lateral, la versión abre Acerca de en los ajustes, y la línea de debajo cuenta todas las
+tareas en curso.
 
 Signal Lab se abre en la última pantalla que usaste.
 
@@ -48,10 +49,11 @@ De izquierda a derecha:
 | --- | --- |
 | **☰** | Muestra la barra lateral como riel o como lista completa. |
 | El host | [[ui:app.host]] y, a continuación, el nombre y la dirección de red del equipo en el que funciona el motor: este en la aplicación de escritorio, el servidor en un navegador. En un navegador también indica [[ui:app.server]] (pasa el puntero por encima para ver dónde guarda el servidor sus archivos), y el punto de al lado cambia cuando la página pierde la conexión. |
-| El botón de actualización | Aparece en la aplicación de escritorio cuando se ha encontrado una versión más reciente, y abre Acerca de para instalarla. Consulta [Actualizaciones](install.md#updates). |
+| El botón de actualización | Aparece en la aplicación de escritorio cuando se ha encontrado una versión más reciente, y abre los ajustes en [[ui:settings.section.updates]] para instalarla. Consulta [Actualizaciones](install.md#updates). |
 | El libro | [[ui:app.docs]]: esta documentación, en la página de la pantalla en la que estás. <kbd>F1</kbd> hace lo mismo desde cualquier lugar. |
 | **✉** | [[ui:feedback.open]]: un mensaje para los desarrolladores. Consulta [Escribir a los desarrolladores](#feedback). |
-| **?** | [[ui:about.open]]: la versión, quién hace Signal Lab, cómo contactar con ellos y las actualizaciones. |
+| El engranaje | [[ui:app.settings]]: el idioma, las actualizaciones, la privacidad y más. Consulta [Ajustes](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> los abre desde cualquier lugar. |
+| **?** | [[ui:about.open]]: los ajustes en [[ui:settings.section.about]]. Consulta [Acerca de](#about). |
 | La bandera | [[ui:settings.language.label]]: el idioma de la interfaz. Consulta [Idiomas](#languages). |
 | [[ui:app.signOut]] | En un navegador, cuando el servidor pide un token de acceso: termina la sesión de este navegador. |
 | [[ui:app.stopAll]] | Detiene a la vez todas las tareas en curso: monitores, generadores, balizas, emuladores, relés, tormentas, escaneos, ejecuciones. Está atenuado mientras no hay nada en marcha. |
@@ -62,23 +64,33 @@ La documentación está integrada en la aplicación y en el servidor, así que e
 conexión a internet, en el idioma de la interfaz. La aplicación de escritorio la muestra en una
 ventana propia (si vuelves a pulsar el botón desde otra pantalla, esa ventana pasa a la página de
 la otra pantalla) y envía a tu navegador los enlaces que salen de la documentación. En un navegador
-se abre en una pestaña propia. Acerca de también tiene un botón [[ui:app.docs]], que abre
-[Qué es Signal Lab](index.md).
+se abre en una pestaña propia. Acerca de, en los ajustes, también tiene un enlace
+[[ui:app.docs]], que abre [Qué es Signal Lab](index.md).
+
+### Ajustes {#settings}
+
+Los ajustes son una sola ventana, la misma en todos los productos de ProAnima: la abre el
+engranaje de la cabecera o <kbd>Ctrl</kbd>+<kbd>,</kbd>. Sus secciones aparecen a la izquierda
+en el orden del estudio, y un cambio se aplica al instante; no hay nada que guardar.
+
+| Sección | Qué contiene |
+| --- | --- |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] o uno de los idiomas; la bandera de la cabecera cambia el mismo ajuste) y [[ui:about.tour]], que cierra los ajustes y vuelve a iniciar [el recorrido de introducción](#tour). |
+| [[ui:settings.section.hotkeys]] | Las teclas que funcionan en cualquier lugar, y [[ui:prefs.allShortcuts]]: [Atajos de teclado](../reference/shortcuts.md). |
+| [[ui:settings.section.updates]] | En la aplicación de escritorio: la versión, [[ui:settings.updates.check]], una versión encontrada y su instalación, y [[ui:settings.updates.auto.label]]. Consulta [Actualizaciones](install.md#updates). En un navegador indica [[ui:update.server]]. |
+| [[ui:settings.section.privacy]] | En la aplicación de escritorio: [[ui:settings.statistics.enabled.label]]. Está desactivada hasta que aceptas enviar estadísticas de uso anónimas, al final del primer inicio o aquí. Un cambio surte efecto al instante, y al desactivarla esta instalación recibe un nuevo número aleatorio; consulta [Qué envía Signal Lab al exterior](../server/security.md#stats). |
+| [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: el idioma vuelve a seguir al sistema y las actualizaciones se vuelven a buscar por su cuenta. Tus señales, experimentos y emuladores, y tu respuesta sobre las estadísticas, se quedan como están. |
+| [[ui:settings.section.about]] | Consulta [Acerca de](#about). |
 
 ### Acerca de {#about}
 
-Acerca de muestra la versión, el desarrollador, la dirección de contacto (con un botón que la
-copia), el código fuente y la licencia. En la aplicación de escritorio, su sección
-[[ui:update.title]] busca, muestra e instala actualizaciones; consulta
-[Actualizaciones](install.md#updates). En un navegador indica [[ui:update.server]].
-[[ui:about.writeUs]] abre el formulario de comentarios, y [[ui:about.tour]] cierra Acerca de y
-vuelve a iniciar [el recorrido de introducción](#tour).
-
-En la aplicación de escritorio, la sección [[ui:settings.section.privacy]], debajo de ella,
-contiene [[ui:settings.statistics.enabled.label]]. Está desactivada hasta que aceptas enviar
-estadísticas de uso anónimas, al final del primer inicio o aquí. Un cambio surte efecto al
-instante, y al desactivarla esta instalación recibe un nuevo número aleatorio; consulta
-[Qué envía Signal Lab al exterior](../server/security.md#stats).
+Acerca de, la última sección de los ajustes, muestra el icono de Signal Lab, su nombre,
+"by ProAnima", la versión y la compilación de la que procede, y el copyright. Sus enlaces abren
+[[ui:about.site]] (la página del producto en el sitio del estudio), [[ui:update.whats_new]]
+(las notas de esta versión), [[ui:feedback.title]] (el formulario de abajo),
+[[ui:about.licences]], [[ui:about.privacy]] (lo que Signal Lab envía a cualquier sitio), el
+código fuente y esta documentación. [[ui:about.copy]] copia en el portapapeles la versión, la
+compilación, el sistema y el idioma, para pegarlos en un mensaje.
 
 ### Escribir a los desarrolladores {#feedback}
 
@@ -226,7 +238,8 @@ La página de un [servidor](../server/index.md) es la misma interfaz, con alguna
   hasta que vuelve; la consola anota ambas cosas.
 - Los informes de ejecución, las exportaciones y las capturas del Inspector los descarga el
   navegador en lugar de mostrarse como una ruta.
-- Acerca de no tiene actualizaciones: el servidor se actualiza con su imagen.
+- Los ajustes no tienen Privacidad, y [[ui:settings.section.updates]] indica que el servidor
+  se actualiza con su imagen.
 
 Todo lo que hace la página de un servidor ocurre en el servidor: el tráfico sale de él, los
 monitores escuchan en sus puertos, los archivos van a su carpeta de datos. Consulta
@@ -271,7 +284,8 @@ pantallas de la barra lateral, [[ui:nav.experiment]], [[ui:nav.signals]] con
 
 Mientras el recorrido está abierto, la ventana que hay detrás no responde a clics ni a teclas. Una
 vez que lo terminas o lo saltas, no vuelve a aparecer por sí solo (en un navegador, para ese
-navegador). Para verlo de nuevo, abre Acerca de (**?** en la cabecera) y pulsa [[ui:about.tour]].
+navegador). Para verlo de nuevo, abre los ajustes (el engranaje de la cabecera, o
+<kbd>Ctrl</kbd>+<kbd>,</kbd>) y pulsa [[ui:about.tour]] en [[ui:settings.section.general]].
 
 En la aplicación de escritorio, el primer inicio termina con una tarjeta más, tanto si
 terminaste el recorrido como si lo saltaste: si Signal Lab puede enviar estadísticas de uso

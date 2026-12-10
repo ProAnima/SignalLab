@@ -1,12 +1,13 @@
 /**
- * About and the feedback form: who makes the app, a screenshot pasted with
+ * The settings window, About in it, and the feedback form: who makes the app, a screenshot pasted with
  * Ctrl+V and shown, the logs attached and shown — with the data folder left
  * out — and the form sent to the tour's stand-in for the studio's hub, which
  * the runner then reads. Against a server the tour did not start (the image),
  * nothing is sent: that server would send to the real hub.
  */
 import { ASKED_KEY, ENABLED_KEY, INSTALL_KEY } from "../../../src/lib/consent";
-import { T, button, checkbox, click, control, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type StepArgs } from "../dsl";
+import { sectionsFor, type SectionId } from "../../../src/lib/settings";
+import { T, button, checkbox, click, closeOverlays, control, key, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type Key, type StepArgs } from "../dsl";
 
 /** A small PNG made here, as a screenshot tool would put it on the clipboard. */
 async function screenshotFile(): Promise<File> {
@@ -20,21 +21,26 @@ async function screenshotFile(): Promise<File> {
   return new File([blob], "image.png", { type: "image/png" });
 }
 
+/** The settings window open on `section`: its page shown, under its heading. */
+async function turnTo(settings: HTMLElement, section: SectionId) {
+  const item = settings.querySelector<HTMLButtonElement>(`.settings-nav [data-section="${section}"]`);
+  if (!item) throw new Error(`no ${section} in the settings`);
+  if (item.getAttribute("aria-current") !== "page") await click(item, `the settings' ${section}`);
+  return until(`the ${section} page`, () => settings.querySelector<HTMLElement>(`.settings-page[data-section="${section}"]`));
+}
+
 /**
- * Privacy, after Updates: the statistics' switch, off after the tour's no; on
- * and off again it acts at once, and off makes a new install id. A server's
- * page sends no statistics and has no Privacy.
+ * Privacy: the statistics' switch, off after the tour's no; on and off again it
+ * acts at once, and off makes a new install id. A server's page sends no
+ * statistics and has no Privacy.
  */
-async function privacy(expect: Expect, about: HTMLElement, args: StepArgs) {
-  const section = about.querySelector<HTMLElement>(".about-privacy");
+async function privacy(expect: Expect, settings: HTMLElement, args: StepArgs) {
   if (args.mode !== "desktop") {
-    expect("a server's About has no Privacy: it sends no statistics", !section);
+    expect("a server's settings have no Privacy: it sends no statistics", !settings.querySelector('.settings-nav [data-section="privacy"]'));
     return;
   }
-  const sections = [...about.querySelectorAll("section")].map((element) => element.className);
-  expect("Privacy comes after Updates", !!section && sections.indexOf("about-privacy") === sections.indexOf("about-updates") + 1, sections.join(", "));
-  expect("…under its heading", textOf(section!.querySelector("h3")) === T("settings.section.privacy"));
-  const box = checkbox(section!, T("settings.statistics.enabled.label"));
+  const page = await turnTo(settings, "privacy");
+  const box = checkbox(page, T("settings.statistics.enabled.label"));
   expect("the switch is off after the tour's no", !box.checked && localStorage.getItem(ENABLED_KEY) === "false");
   const id = localStorage.getItem(INSTALL_KEY);
   await setChecked(box, true);
@@ -45,23 +51,63 @@ async function privacy(expect: Expect, about: HTMLElement, args: StepArgs) {
   expect("off again: kept at once, with a new install id", localStorage.getItem(ENABLED_KEY) === "false" && !!after && after !== id, `${id} → ${after}`);
 }
 
-export async function feedback(expect: Expect, args: StepArgs) {
+/**
+ * The settings window (ProAnima Brand set-order): Ctrl+, and the header's gear
+ * open it on General, the ? on About; its sections in the studio's order, each
+ * with named controls; the language there is the setting the header's menu
+ * shows; About as the brand writes it, with no person's name or address.
+ */
+async function settingsWindow(expect: Expect, args: StepArgs) {
   const header = document.querySelector<HTMLElement>(".header")!;
-  await click(button(header, T("about.open")));
-  const about = await until("About", () => document.querySelector<HTMLDialogElement>("dialog.about-dialog[open]"));
-  const facts = textOf(about);
-  expect("About names the studio, the author and how to reach them",
-    facts.includes(T("about.studio")) && facts.includes(T("about.authorName")) && facts.includes("info@proanima.net"), facts);
-  expect("…and the version", facts.includes(T("about.version", { version: args.version })), facts);
-  expect(args.mode === "desktop" ? "…and its updates" : "…and that a server updates with its image",
-    args.mode === "desktop" ? !!about.querySelector(".about-updates button") : facts.includes(T("update.server")), facts);
-  const nameless = [...unnamed(about), ...untipped(about)];
-  expect("every control of About has a name", nameless.length === 0, nameless.join(" | "));
-  await privacy(expect, about, args);
+  key(document.body, { key: ",", code: "Comma", ctrlKey: true });
+  let settings = await until("Ctrl+, opens the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
+  expect("…on General", settings.querySelector(".settings-page")?.getAttribute("data-section") === "general");
+  const order = [...settings.querySelectorAll<HTMLButtonElement>(".settings-nav [data-section]")];
+  expect("the sections in the studio's order, the empty ones left out", order.map((item) => item.dataset.section).join() === sectionsFor(args.mode === "desktop").join(), order.map((item) => item.dataset.section).join());
+  expect("…each named as the brand names it", order.every((item) => textOf(item) === T(`settings.section.${item.dataset.section}` as Key)));
+  const misses: string[] = [];
+  for (const item of order) {
+    const page = await turnTo(settings, item.dataset.section as SectionId);
+    if (textOf(page.querySelector("h3")) !== textOf(item)) misses.push(`${item.dataset.section}: heading`);
+    for (const nameless of [...unnamed(page), ...untipped(page)]) misses.push(`${item.dataset.section}: ${nameless}`);
+  }
+  expect("every section has its heading and every control a name", misses.length === 0, misses.join(" | "));
 
-  await click(button(about, T("about.writeUs")));
+  const general = await turnTo(settings, "general");
+  const language = control(general, T("settings.language.label")) as HTMLSelectElement;
+  expect("the language is the shared setting, following the system", language.value === localStorage.getItem("language") || (language.value === "system" && localStorage.getItem("language") === null), language.value);
+  closeOverlays();
+  await until("Escape closes it", () => !document.querySelector("dialog.settings-dialog[open]"));
+
+  await click(button(header, T("app.settings")));
+  settings = await until("the gear opens the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
+  closeOverlays();
+  await until("closed", () => !document.querySelector("dialog.settings-dialog[open]"));
+
+  await click(button(header, T("about.open")));
+  settings = await until("the ? opens About", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
+  const about = await until("About", () => settings.querySelector<HTMLElement>('.settings-page[data-section="about"]'));
+  const facts = textOf(about);
+  expect("About: the name, by ProAnima, the version and the studio's copyright",
+    facts.includes("Signal Lab") && facts.includes(T("app.by")) && facts.includes(T("about.version", { version: args.version })) && facts.includes("© 2026 ProAnima Studio"), facts);
+  expect("…and no person's name or e-mail address", !/Ian Panaev|@proanima\.net/.test(facts), facts);
+  for (const link of ["about.site", "update.whats_new", "feedback.title", "about.licences", "about.privacy"] as const) {
+    expect(`…a link: ${T(link)}`, !!button(about, T(link)));
+  }
+  expect("…and Copy details", !!button(about, T("about.copy")));
+  const updates = await turnTo(settings, "updates");
+  expect(args.mode === "desktop" ? "Updates: Check for updates and the daily look" : "Updates: a server updates with its image",
+    args.mode === "desktop" ? !!button(updates, T("settings.updates.check")) && !!checkbox(updates, T("settings.updates.auto.label")) : textOf(updates).includes(T("update.server")), textOf(updates));
+  await privacy(expect, settings, args);
+  return settings;
+}
+
+export async function feedback(expect: Expect, args: StepArgs) {
+  const settings = await settingsWindow(expect, args);
+  const about = await turnTo(settings, "about");
+  await click(button(about, T("feedback.title")));
   const form = await until("the feedback form", () => document.querySelector<HTMLDialogElement>("dialog.feedback-dialog[open]"));
-  expect("About gives way to the form", !document.querySelector("dialog.about-dialog[open]"));
+  expect("the settings give way to the form", !document.querySelector("dialog.settings-dialog[open]"));
   const message = "E2E: the form reaches the developers";
   await type(control(form, T("feedback.message")), message);
   await type(control(form, T("feedback.email")), "tour@example.com");

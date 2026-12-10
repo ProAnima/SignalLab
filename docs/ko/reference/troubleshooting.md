@@ -215,10 +215,10 @@ Signal Lab은 평문 TCP로 MQTT 3.1.1을 사용합니다. 성공을 보고하�
 
 ## 앱이 업데이트되지 않음 {#updates}
 
-- 데스크톱 앱은 [[ui:update.auto]]가 켜져 있는 동안 하루에 한 번, 그리고 [[ui:about.open]]에서
-  [[ui:update.check]]를 누를 때 새 버전을 찾습니다.
+- 데스크톱 앱은 [[ui:settings.updates.auto.label]]가 켜져 있는 동안 하루에 한 번, 그리고 [[ui:app.settings]]에서
+  [[ui:settings.updates.check]]를 누를 때 새 버전을 찾습니다.
 - 스튜디오의 허브에 먼저 묻고, 허브에 닿을 수 없으면 GitHub에 묻습니다. 네트워크가 둘 다
-  막으면 [[ui:update.check]]가 [[ui:update.checkFailed]]를 냅니다. 매일의 확인은 아무 말 없이
+  막으면 [[ui:settings.updates.check]]가 [[ui:update.checkFailed]]를 냅니다. 매일의 확인은 아무 말 없이
   실패합니다.
 - 게시된 릴리스만 제안되며, 초안이나 사전 릴리스는 절대 안 됩니다.
 - 새 릴리스는 허브가 제안할 때 앱에 닿으며, GitHub에 나타난 뒤 한참 뒤일 수 있습니다. 허브는

@@ -252,10 +252,10 @@ die Kommandozeile (`signallab run --timeout`) gegeben werden.
 ## Die App aktualisiert sich nicht {#updates}
 
 - Die Desktop-App sucht einmal am Tag nach einer neuen Version, solange
-  [[ui:update.auto]] an ist, und wenn Sie [[ui:update.check]] in
-  [[ui:about.open]] drücken.
+  [[ui:settings.updates.auto.label]] an ist, und wenn Sie [[ui:settings.updates.check]] in
+  [[ui:app.settings]] drücken.
 - Sie fragt zuerst beim Hub des Studios und bei GitHub, wenn der Hub nicht
-  erreichbar ist. Blockiert ein Netzwerk beide, gibt [[ui:update.check]]
+  erreichbar ist. Blockiert ein Netzwerk beide, gibt [[ui:settings.updates.check]]
   [[ui:update.checkFailed]]; die tägliche Suche schlägt wortlos fehl.
 - Es werden nur veröffentlichte Releases angeboten, nie Entwürfe oder
   Vorabversionen.

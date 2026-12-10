@@ -79,7 +79,7 @@ src/                      React UI
   components/Scope.tsx    canvas oscilloscope (no chart library)
   components/OscArgs.tsx  typed OSC argument editor (OSC + Broadcast + Signals share it)
   components/Palette.tsx  Ctrl+K signal palette, mounted once in the shell
-  components/Onboarding.tsx  the introduction tour, mounted once: spotlight + card; About shows it again
+  components/Onboarding.tsx  the introduction tour, mounted once: spotlight + card; Settings → General shows it again
   lib/onboarding.ts       its steps (data-tour targets), moves, skipping a missing target, the done key (pure)
   components/TooltipLayer.tsx  the one tooltip: any `data-tip`, hover + keyboard focus (placement: lib/tooltip.ts)
   components/Splitter.tsx the pane handle (console, properties, timeline): drag or arrow keys, sizes kept
@@ -117,7 +117,9 @@ src/                      React UI
   lib/consent.ts          the statistics' answer: statistics.enabled/asked, install_id, 1.2's key moved (pure)
   lib/flush.ts            debounced writes made now (library, emulators, experiment) before an update restarts
   lib/feedback.ts         the feedback form's limits, screenshots, attached logs scrubbed (pure)
-  components/AboutDialog.tsx, FeedbackDialog.tsx   the header's ? and ✉
+  components/SettingsDialog.tsx  the settings window (gear, Ctrl+,; the ? opens it at About): the brand's
+                          sections in its order (lib/settings.ts), About last (lib/about.ts: links, copyright)
+  components/FeedbackDialog.tsx  the header's ✉
 engine/src/               signal-lab-engine — no Tauri, no window
   service.rs              THE command table: Service::invoke(name, json) for both front doors
   host.rs                 Host = EventSink + capture bus; Recorder for tests
@@ -362,7 +364,7 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   shared keys (`src/lib/consent.ts`, which moves 1.2's `signal-lab.stats.enabled`:
   an unticked box stays a no, its default of on is no answer). `Stats::sending_as`
   needs both `asked` and `enabled`; `engine/tests/stats.rs` pins no call before the
-  answer and none after a no. The switch is in About → Privacy, acts at once (a
+  answer and none after a no. The switch is in Settings → Privacy, acts at once (a
   change wakes the sender), and off drops `install_id`, so on again is a new
   install with its own launch. The shell starts it only where
   `update_checks` is true (`hub::automatic_here`: never a debug build or the tour);
@@ -412,6 +414,12 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   (`htmlFor` / `id` from `useFieldIds()`, unique per mounted screen) or wraps
   it; a control without a visible label, and an icon-only button, gets an
   `aria-label`. The e2e tour fails a screen that has a nameless control.
+- **Settings are one window, in the studio's order.** `SettingsDialog` shows the
+  brand's sections (`standard.sections`) in its order, leaving out those with
+  nothing in them (`sectionsFor`, a test against `src/brand/standard.json`); About
+  is its last section, with the studio's copyright and no person's name or address.
+  Shared settings use the brand's keys (`language`, `updates.auto`,
+  `statistics.*`); a change applies at once, Ctrl+, opens it.
 - **No explanatory captions on screen.** Labels, values, states and errors only;
   any help, shortcut or "0 = …" goes in a localized `data-tip` on the control or
   its label, shown by the one `TooltipLayer` (hover + keyboard focus, top layer,
@@ -489,7 +497,7 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   or hidden one is passed over, so the tour can always be finished — never add a step
   it cannot get past. Finished or skipped sets `signal-lab.onboarding.done` (without
   storage: once a session); it opens by itself only on the first launch and from
-  About's *Show the introduction tour*. The e2e tour walks it first.
+  Settings → General, *Show the introduction tour*. The e2e tour walks it first.
 - **Screens stay mounted.** `App.tsx` mounts a view on first visit and only
   hides it afterwards, so nothing typed or received is lost on a tab switch. A
   view must therefore not assume it is visible (a canvas measures 0 wide while

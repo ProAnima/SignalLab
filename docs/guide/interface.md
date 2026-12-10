@@ -36,7 +36,8 @@ remembers which you chose.
 
 A number on a screen's entry counts the jobs running from it, such as a monitor or an
 emulator, so you can see what is still going without opening it. At the bottom of the
-sidebar, the version opens About, and the line under it counts every running job.
+sidebar, the version opens About in the settings, and the line under it counts every
+running job.
 
 Signal Lab opens on the screen you used last.
 
@@ -48,10 +49,11 @@ From left to right:
 | --- | --- |
 | **☰** | Shows the sidebar as a rail or as a full list. |
 | The host | [[ui:app.host]], then the name and network address of the computer the engine runs on: this one in the desktop app, the server in a browser. In a browser it also says [[ui:app.server]] — hover it to see where the server keeps its files — and the dot beside it changes when the page loses its connection. |
-| The update button | Appears in the desktop app when a newer release has been found, and opens About to install it. See [Updates](install.md#updates). |
+| The update button | Appears in the desktop app when a newer release has been found, and opens the settings at [[ui:settings.section.updates]] to install it. See [Updates](install.md#updates). |
 | The book | [[ui:app.docs]]: this documentation, at the page of the screen you are on. <kbd>F1</kbd> does the same from anywhere. |
 | **✉** | [[ui:feedback.open]]: a message to the developers. See [Writing to the developers](#feedback). |
-| **?** | [[ui:about.open]]: the version, who makes Signal Lab, how to reach them, and updates. |
+| The gear | [[ui:app.settings]]: the language, updates, privacy and more. See [Settings](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> opens them from anywhere. |
+| **?** | [[ui:about.open]]: the settings at [[ui:settings.section.about]]. See [About](#about). |
 | The flag | [[ui:settings.language.label]]: the language of the interface. See [Languages](#languages). |
 | [[ui:app.signOut]] | In a browser, when the server asks for an access token: ends this browser's session. |
 | [[ui:app.stopAll]] | Stops every running job at once: monitors, generators, beacons, emulators, relays, storms, scans, runs. It is greyed out while nothing runs. |
@@ -62,22 +64,33 @@ The documentation is built into the app and into the server, so it is there with
 internet connection, in the interface's language. The desktop app shows it in a window
 of its own — pressing the button again from another screen turns that window to the
 other screen's page — and sends links that leave the documentation to your browser. In
-a browser it opens in a tab of its own. About has an [[ui:app.docs]] button too, which
-opens [What is Signal Lab](index.md).
+a browser it opens in a tab of its own. About, in the settings, has an [[ui:app.docs]]
+link too, which opens [What is Signal Lab](index.md).
+
+### Settings {#settings}
+
+The settings are one window, the same in every ProAnima product: the gear in the
+header or <kbd>Ctrl</kbd>+<kbd>,</kbd> opens it. Its sections are listed on the left in
+the studio's order, and a change applies at once; there is nothing to save.
+
+| Section | What is in it |
+| --- | --- |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:about.tour]], which closes the settings and starts [the introduction tour](#tour) again. |
+| [[ui:settings.section.hotkeys]] | The keys that work anywhere, and [[ui:prefs.allShortcuts]]: [Keyboard shortcuts](../reference/shortcuts.md). |
+| [[ui:settings.section.updates]] | In the desktop app: the version, [[ui:settings.updates.check]], a release found and installing it, and [[ui:settings.updates.auto.label]]. See [Updates](install.md#updates). In a browser it says [[ui:update.server]]. |
+| [[ui:settings.section.privacy]] | In the desktop app: [[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous usage statistics, at the end of the first launch or here. A change takes effect at once, and turning it off gives this install a new random number; see [What Signal Lab sends to the outside world](../server/security.md#stats). |
+| [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: the language follows the system again and updates are looked for on their own again. Your signals, experiments and emulators, and your answer about statistics, stay as they are. |
+| [[ui:settings.section.about]] | See [About](#about). |
 
 ### About {#about}
 
-About shows the version, the developer, the contact address (with a button that copies
-it), the source code and the license. In the desktop app its [[ui:update.title]] section
-looks for, shows and installs updates — see [Updates](install.md#updates). In a browser
-it says [[ui:update.server]]. [[ui:about.writeUs]] opens the feedback form, and
-[[ui:about.tour]] closes About and starts [the introduction tour](#tour) again.
-
-In the desktop app, the [[ui:settings.section.privacy]] section below it holds
-[[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous
-usage statistics, at the end of the first launch or here. A change takes effect at once,
-and turning it off gives this install a new random number; see
-[What Signal Lab sends to the outside world](../server/security.md#stats).
+About, the last section of the settings, shows Signal Lab's tile, its name, "by
+ProAnima", the version and the build it was made from, and the copyright. Its links open
+[[ui:about.site]] (the product's page on the studio's site), [[ui:update.whats_new]]
+(this version's release notes), [[ui:feedback.title]] (the form below),
+[[ui:about.licences]], [[ui:about.privacy]] (what Signal Lab sends anywhere), the
+source code and this documentation. [[ui:about.copy]] puts the version, the build,
+the system and the language on the clipboard, to paste into a message.
 
 ### Writing to the developers {#feedback}
 
@@ -222,7 +235,8 @@ A [server](../server/index.md)'s page is the same interface, with a few differen
   [[ui:app.connectionLost]] until it is back; the console notes both.
 - Run reports, exports and Inspector captures are downloaded by the browser instead of
   shown as a path.
-- About has no updates: the server is updated with its image.
+- The settings have no Privacy, and [[ui:settings.section.updates]] says the server is
+  updated with its image.
 
 Everything a server's page does happens on the server: traffic starts from it, monitors
 listen on its ports, files land in its data folder. See
@@ -266,7 +280,8 @@ sidebar's screens, [[ui:nav.experiment]], [[ui:nav.signals]] with
 
 While the tour is open, the window behind it takes no clicks or keys. Once you have
 finished or skipped it, it does not come back by itself — in a browser, for that browser.
-To see it again, open About (**?** in the header) and press [[ui:about.tour]].
+To see it again, open the settings (the gear in the header, or <kbd>Ctrl</kbd>+<kbd>,</kbd>)
+and press [[ui:about.tour]] under [[ui:settings.section.general]].
 
 In the desktop app the first launch ends with one more card, finished or skipped tour
 alike: whether Signal Lab may send anonymous usage statistics. It says what would be

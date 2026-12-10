@@ -248,10 +248,10 @@ la línea de comandos (`signallab run --timeout`).
 ## La aplicación no se actualiza {#updates}
 
 - La aplicación de escritorio busca una versión nueva una vez al día mientras
-  [[ui:update.auto]] está activado, y cuando pulsas [[ui:update.check]] en
-  [[ui:about.open]].
+  [[ui:settings.updates.auto.label]] está activado, y cuando pulsas [[ui:settings.updates.check]] en
+  [[ui:app.settings]].
 - Pregunta primero al hub del estudio y a GitHub cuando no se puede alcanzar el
-  hub. Cuando una red bloquea ambos, [[ui:update.check]] da
+  hub. Cuando una red bloquea ambos, [[ui:settings.updates.check]] da
   [[ui:update.checkFailed]]; la búsqueda diaria falla sin decir nada.
 - Solo se le ofrecen versiones publicadas, nunca borradores ni versiones previas.
 - Una versión nueva llega a la aplicación cuando el hub la ofrece, lo que puede
