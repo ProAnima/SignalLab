@@ -6,6 +6,9 @@
  */
 import { LANGUAGE_KEY } from "./language.ts";
 
+/** `sound.signals` (the shared key): a run's outcome heard, on by default (lib/system.tsx reads it). */
+export const SOUND_SIGNALS_KEY = "sound.signals";
+
 /**
  * The studio's sections, in its order (`standard.sections`). Signal Lab leaves
  * out what it has nothing to show in: Appearance (one palette, dark only),
@@ -35,6 +38,10 @@ export function sectionsFor(desktop: boolean): SectionId[] {
 
 /** `updates.auto` (the shared key): look for updates on its own, once a day. */
 export const UPDATES_AUTO_KEY = "updates.auto";
+/** `updates.channel` (the shared key): the release channel looked on, `stable` by default. */
+export const UPDATES_CHANNEL_KEY = "updates.channel";
+export type Channel = "stable" | "beta";
+
 /** Where Signal Lab 1.x kept it. */
 export const LEGACY_UPDATES_AUTO_KEY = "signal-lab.updates.auto";
 
@@ -50,11 +57,12 @@ export function migrateSettings(storage: Storage): void {
 
 /**
  * The settings *Reset settings* (Advanced) puts back to the studio's defaults:
- * the language follows the system, updates are looked for on their own. It
+ * the language follows the system, updates are looked for on their own, on the
+ * stable channel, and the sound signals are on. It
  * leaves the person's data alone (signals, experiments, emulators) and their
  * answer about statistics, which is a privacy decision, not a preference.
  */
-export const RESET_KEYS = [LANGUAGE_KEY, UPDATES_AUTO_KEY] as const;
+export const RESET_KEYS = [LANGUAGE_KEY, UPDATES_AUTO_KEY, UPDATES_CHANNEL_KEY, SOUND_SIGNALS_KEY] as const;
 
 export function resetSettings(storage: Storage): void {
   for (const key of RESET_KEYS) storage.removeItem(key);

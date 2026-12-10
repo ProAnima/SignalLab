@@ -79,9 +79,14 @@ export function systemText({ info, lang, jobs, connection }: Surroundings): stri
   return JSON.stringify(system, null, 2) + "\n";
 }
 
-/** The form's `meta`: what the mail's subject and footer say about the app. */
-export function metaOf({ info, lang }: Surroundings): FeedbackForm["meta"] {
-  const meta: Record<string, string> = { version: info?.version ?? __APP_VERSION__, lang, screen: `${window.screen.width}x${window.screen.height}` };
+/**
+ * The form's `meta`: what the mail's subject and footer say about the app —
+ * the version, the system, the language and the name of the screen the form
+ * was opened on (ProAnima Brand `fb-meta`; the display's size is in the
+ * attached system log).
+ */
+export function metaOf({ info, lang }: Surroundings, screen: string): FeedbackForm["meta"] {
+  const meta: Record<string, string> = { version: info?.version ?? __APP_VERSION__, lang, screen };
   if (info) Object.assign(meta, { os: info.os, arch: info.arch, mode: info.mode });
   return meta;
 }

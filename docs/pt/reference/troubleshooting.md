@@ -240,7 +240,7 @@ levar. Um limite menor pode ser dado a uma execução pela API (`timeout` de
 ## Onde ficam os registros {#logs}
 
 - **Aplicativo de desktop**: não grava arquivos de registro. A aba [[ui:console.title]] no
-  painel inferior lista o que cada ferramenta fez e o que deu errado, e [[ui:feedback.open]] a
+  painel inferior lista o que cada ferramenta fez e o que deu errado, e [[ui:feedback.title]] a
   anexa a uma mensagem aos desenvolvedores (sem o nome deste computador, o endereço dele nem as
   suas pastas). O relatório de cada execução está em `runs/` na pasta de dados.
 - **Servidor**: registra na saída padrão e na saída de erro — `docker logs signallab` no

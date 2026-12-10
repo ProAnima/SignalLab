@@ -24,7 +24,7 @@ export const SECTIONS: Section[] = [
 /** For contributors, in English only: building, checking, delivering, the design. */
 export const DEVELOP: Section = {
   id: "develop",
-  pages: ["index", "building", "writing-docs", "delivery", "localization", "hub", "roadmap", "design-data", "design-reactive", "design-load", "design-declarations"],
+  pages: ["index", "building", "writing-docs", "delivery", "localization", "hub", "system", "roadmap", "design-data", "design-reactive", "design-load", "design-declarations"],
 };
 
 /** Pages written by `scripts/docs.mjs` before a build, from the interface's dictionaries (not in git). */

@@ -34,8 +34,14 @@ use crate::hub;
 pub const BEAT: Duration = Duration::from_secs(5 * 60);
 /// How long one request may take.
 pub const TIMEOUT: Duration = Duration::from_secs(20);
-/// The release channel the app is on: the one its update check asks.
+/// The release channel the app is on unless the person chose another
+/// (`updates.channel`): the one its update check asks.
 pub const CHANNEL: &str = "stable";
+
+/// A channel the hub knows: `beta`, else `stable` (ProAnima Brand `upd-channels`).
+pub fn channel_of(name: &str) -> &'static str {
+    if name == "beta" { "beta" } else { CHANNEL }
+}
 
 /// Where the events go: Signal Lab's `events` on the hub.
 pub fn endpoint() -> String {
@@ -81,13 +87,13 @@ impl Kind {
 }
 
 /// The body of one request: the install, the app, and one event.
-pub fn payload(install_id: &str, version: &str, kind: Kind) -> Value {
+pub fn payload(install_id: &str, version: &str, channel: &str, kind: Kind) -> Value {
     json!({
         "install_id": install_id,
         "version": version,
         "os": os(),
         "arch": arch(),
-        "channel": CHANNEL,
+        "channel": channel_of(channel),
         "events": [{ "kind": kind.as_str() }],
     })
 }
@@ -149,6 +155,8 @@ struct Settings {
     enabled: bool,
     asked: bool,
     configured: bool,
+    /// On the beta channel (`updates.channel`), else stable.
+    beta: bool,
 }
 
 /// The setting, shared between the shell's command and the sender.
@@ -170,12 +178,28 @@ impl Stats {
     /// would not take counts as none.
     pub fn configure(&self, install_id: Option<&str>, enabled: bool, asked: bool) {
         let install_id = install_id.map(str::trim).filter(|id| valid_install(id)).map(str::to_string);
-        let next = Settings { install_id, enabled, asked, configured: true };
+        let beta = self.settings.borrow().beta;
+        let next = Settings { install_id, enabled, asked, configured: true, beta };
         self.settings.send_if_modified(|settings| {
             let changed = *settings != next;
             *settings = next;
             changed
         });
+    }
+
+    /// The release channel the person chose: said in the events that follow. It
+    /// wakes nothing: the next event carries it.
+    pub fn set_channel(&self, channel: &str) {
+        let beta = channel_of(channel) == "beta";
+        self.settings.send_if_modified(|settings| {
+            settings.beta = beta;
+            false
+        });
+    }
+
+    /// The channel events say.
+    pub fn channel(&self) -> &'static str {
+        if self.settings.borrow().beta { "beta" } else { CHANNEL }
     }
 
     /// The id to send as: only once the person has answered yes, and only with an id.
@@ -205,7 +229,7 @@ pub async fn run(stats: Arc<Stats>, url: String, version: String, beat: Duration
     loop {
         if let Some(install_id) = stats.sending_as() {
             let kind = sequence.next(&install_id);
-            let outcome = match client.post(&url).json(&payload(&install_id, &version, kind)).send().await {
+            let outcome = match client.post(&url).json(&payload(&install_id, &version, stats.channel(), kind)).send().await {
                 Ok(response) => Outcome::of_status(response.status().as_u16()),
                 Err(error) => {
                     tracing::debug!(%error, kind = kind.as_str(), "usage statistics not sent");
@@ -234,7 +258,7 @@ mod tests {
 
     #[test]
     fn a_request_says_the_install_the_app_and_one_event_and_nothing_else() {
-        let body = payload(ID, "1.2.3", Kind::Launch);
+        let body = payload(ID, "1.2.3", "stable", Kind::Launch);
         let object = body.as_object().unwrap();
         let mut keys: Vec<_> = object.keys().map(String::as_str).collect();
         keys.sort_unstable();
@@ -243,7 +267,9 @@ mod tests {
         assert_eq!(body["version"], "1.2.3");
         assert_eq!(body["channel"], "stable");
         assert_eq!(body["events"], json!([{ "kind": "launch" }]));
-        assert_eq!(payload(ID, "1.2.3", Kind::Heartbeat)["events"], json!([{ "kind": "heartbeat" }]));
+        assert_eq!(payload(ID, "1.2.3", "stable", Kind::Heartbeat)["events"], json!([{ "kind": "heartbeat" }]));
+        assert_eq!(payload(ID, "1.2.3", "beta", Kind::Heartbeat)["channel"], "beta", "the channel the person chose");
+        assert_eq!(payload(ID, "1.2.3", "nightly", Kind::Heartbeat)["channel"], "stable", "only the hub's channels");
     }
 
     #[test]
@@ -257,7 +283,7 @@ mod tests {
         assert_eq!(os(), "linux");
         #[cfg(target_arch = "x86_64")]
         assert_eq!(arch(), "x86_64");
-        let body = payload(ID, "1.0.0", Kind::Heartbeat);
+        let body = payload(ID, "1.0.0", "stable", Kind::Heartbeat);
         assert_eq!(body["os"], os());
         assert_eq!(body["arch"], arch());
     }

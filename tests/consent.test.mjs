@@ -113,10 +113,10 @@ test("without storage the answer holds for the session", () => {
 
 test("the wiring: the shell hears both the answer and the switch, and 1.2's default is gone", () => {
   const updates = read("src/lib/updates.tsx");
-  assert.match(updates, /configureStats\(stats\.enabled, stats\.asked !== null\)/, "the shell is told whether the person was asked");
+  assert.match(updates, /configureStats\(stats\.enabled, stats\.asked !== null, channel\)/, "the shell is told whether the person was asked, and the channel");
   assert.doesNotMatch(updates, /signal-lab\.stats\.enabled/, "no switch on by default");
   const platform = read("src/lib/platform.ts");
-  assert.match(platform, /tauriInvoke\("stats_configure", \{ installId: installId\(\), enabled, asked \}\)/);
+  assert.match(platform, /tauriInvoke\("stats_configure", \{ installId: installId\(\), enabled, asked, channel \}\)/);
   assert.match(read("src-tauri/src/lib.rs"), /stats\.configure\(install_id\.as_deref\(\), enabled, asked\)/);
   assert.match(read("engine/src/stats.rs"), /if settings\.asked && settings\.enabled \{/, "the engine sends only after a yes");
   // The question is the first launch's last card; the switch is in About's Privacy.

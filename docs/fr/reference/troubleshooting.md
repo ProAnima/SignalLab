@@ -270,7 +270,7 @@ commande (`signallab run --timeout`).
 
 - **Application de bureau** : elle n’écrit aucun fichier journal. L’onglet
   [[ui:console.title]] du panneau inférieur liste ce que chaque outil a fait et ce
-  qui a mal tourné, et [[ui:feedback.open]] le joint à un message aux développeurs
+  qui a mal tourné, et [[ui:feedback.title]] le joint à un message aux développeurs
   (sans le nom de cet ordinateur, son adresse ni vos dossiers). Le rapport de chaque
   exécution est dans `runs/` dans le dossier de données.
 - **Serveur** : il journalise sur sa sortie standard et sa sortie d’erreur —

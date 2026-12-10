@@ -113,10 +113,13 @@ test("CI runs the one list of checks, and a release runs CI first", () => {
   const hub = read("engine/src/hub.rs");
   const constant = (name) => new RegExp(`pub const ${name}: &str = "([^"]+)";`).exec(hub)[1];
   assert.deepEqual(updater.endpoints, [
-    `${constant("DEFAULT_URL")}/v1/${constant("PROJECT")}/update/{{target}}/{{arch}}/{{current_version}}`,
+    `${constant("DEFAULT_URL")}/v1/${constant("PROJECT")}/update/{{target}}/{{arch}}/{{current_version}}?channel=stable`,
     "https://github.com/ProAnima/SignalLab/releases/latest/download/latest.json",
   ]);
   assert.ok(updater.endpoints.every((url) => url.startsWith("https://")), "never in the clear");
+  // The interface looks on the person's channel (updates.channel) through the shell's update_check, with the
+  // same two places; tauri.conf.json's list is the stable one (ProAnima Brand upd-hub, upd-channels).
+  assert.match(hub, /pub fn update_endpoints\(channel: &str\)[^]*\{DEFAULT_URL\}\/v1\/\{PROJECT\}\/update\/[^]*\?channel=\{channel\}[^]*releases\/latest\/download\/latest\.json/);
   // The usage statistics go to the same hub's `events`, only from the desktop app, and only where it
   // looks for updates on its own (never a development build or the tour): one gate for both.
   assert.match(read("engine/src/stats.rs"), /pub fn endpoint\(\) -> String \{\s*hub::endpoint\("events"\)\s*\}/);

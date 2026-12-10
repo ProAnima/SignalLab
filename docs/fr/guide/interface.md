@@ -51,7 +51,7 @@ De gauche à droite :
 | L’hôte | [[ui:app.host]], puis le nom et l’adresse réseau de l’ordinateur sur lequel tourne le moteur : celui-ci dans l’application de bureau, le serveur dans un navigateur. Dans un navigateur, il indique aussi [[ui:app.server]] — survolez-le pour voir où le serveur conserve ses fichiers — et le point à côté change quand la page perd sa connexion. |
 | Le bouton de mise à jour | Apparaît dans l’application de bureau quand une version plus récente a été trouvée, et ouvre les paramètres à [[ui:settings.section.updates]] pour l’installer. Voir [Mises à jour](install.md#updates). |
 | Le livre | [[ui:app.docs]] : cette documentation, à la page de l’écran où vous êtes. <kbd>F1</kbd> fait de même depuis n’importe où. |
-| **✉** | [[ui:feedback.open]] : un message aux développeurs. Voir [Écrire aux développeurs](#feedback). |
+| **✉** | [[ui:feedback.title]] : un message aux développeurs. Voir [Écrire aux développeurs](#feedback). |
 | L’engrenage | [[ui:app.settings]] : la langue, les mises à jour, la confidentialité et plus encore. Voir [Paramètres](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> les ouvre depuis n’importe où. |
 | **?** | [[ui:about.open]] : les paramètres à [[ui:settings.section.about]]. Voir [À propos](#about). |
 | Le drapeau | [[ui:settings.language.label]] : la langue de l’interface. Voir [Langues](#languages). |
@@ -76,9 +76,9 @@ enregistrer.
 
 | Section | Ce qu’elle contient |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], ou l’une des langues ; le drapeau de l’en-tête change le même réglage) et [[ui:about.tour]], qui ferme les paramètres et relance [la visite guidée](#tour). |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], ou l’une des langues ; le drapeau de l’en-tête change le même réglage) et [[ui:about.tour]], qui ferme les paramètres et relance [la visite guidée](#tour). [[ui:settings.sound.signals.label]] : quand une exécution se termine alors que Signal Lab n’est pas au premier plan, un son bref dit si elle a réussi, et sa marque s’affiche sur le bouton de la barre des tâches. |
 | [[ui:settings.section.hotkeys]] | Les touches qui fonctionnent partout, et [[ui:prefs.allShortcuts]] : [Raccourcis clavier](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | Dans l’application de bureau : la version, [[ui:settings.updates.check]], une version trouvée et son installation, et [[ui:settings.updates.auto.label]]. Voir [Mises à jour](install.md#updates). Dans un navigateur, elle indique [[ui:update.server]]. |
+| [[ui:settings.section.updates]] | Dans l’application de bureau : la version, [[ui:settings.updates.check]], une version trouvée et son installation, et [[ui:settings.updates.auto.label]]. Voir [Mises à jour](install.md#updates). Dans un navigateur, elle indique [[ui:update.server]]. [[ui:settings.updates.channel.label]] : [[ui:settings.updates.stable]] ou [[ui:settings.updates.beta]], où le studio propose une version à essayer en premier ; À propos indique le canal à côté de la version quand ce n’est pas le stable. |
 | [[ui:settings.section.privacy]] | Dans l’application de bureau : [[ui:settings.statistics.enabled.label]]. Cette case reste décochée tant que vous n’avez pas accepté d’envoyer des statistiques d’utilisation anonymes, à la fin du premier lancement ou ici. Un changement s’applique aussitôt, et la décocher donne à cette installation un nouveau nombre aléatoire ; voir [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats). |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]] : la langue suit de nouveau le système et les mises à jour sont de nouveau recherchées d’elles-mêmes. Vos signaux, expériences et émulateurs, ainsi que votre réponse sur les statistiques, restent tels quels. |
 | [[ui:settings.section.about]] | Voir [À propos](#about). |
@@ -108,6 +108,8 @@ Les journaux joints omettent le nom de cet ordinateur, son adresse réseau et le
 les chemins de vos dossiers. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> envoie le formulaire ; une fois parti,
 vous recevez un numéro de référence, que la console conserve aussi. Le message transite par
 le service du studio, qui le transmet par e-mail ; l’application ne détient aucun mot de passe pour cela.
+
+Quand le formulaire ne peut pas partir, il indique [[ui:feedback.failed]] et garde votre texte pour un nouvel essai ; l’adresse du studio s’affiche à côté, avec [[ui:feedback.copyContact]], pour le cas où le formulaire ne parvient pas du tout à joindre le studio.
 
 ## Le panneau inférieur {#bottom-panel}
 

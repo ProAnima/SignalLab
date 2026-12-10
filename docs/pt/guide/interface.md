@@ -51,7 +51,7 @@ Da esquerda para a direita:
 | O host | [[ui:app.host]] e depois o nome e o endereço de rede do computador em que o motor roda: este, no aplicativo de desktop; o servidor, no navegador. No navegador também aparece [[ui:app.server]] — passe o ponteiro sobre ele para ver onde o servidor guarda seus arquivos —, e o ponto ao lado muda quando a página perde a conexão. |
 | O botão de atualização | Aparece no aplicativo de desktop quando uma versão mais nova foi encontrada e abre as configurações em [[ui:settings.section.updates]] para instalá-la. Veja [Atualizações](install.md#updates). |
 | O livro | [[ui:app.docs]]: esta documentação, na página da tela em que você está. <kbd>F1</kbd> faz o mesmo de qualquer lugar. |
-| **✉** | [[ui:feedback.open]]: uma mensagem para os desenvolvedores. Veja [Escrever aos desenvolvedores](#feedback). |
+| **✉** | [[ui:feedback.title]]: uma mensagem para os desenvolvedores. Veja [Escrever aos desenvolvedores](#feedback). |
 | A engrenagem | [[ui:app.settings]]: o idioma, as atualizações, a privacidade e mais. Veja [Configurações](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> as abre de qualquer lugar. |
 | **?** | [[ui:about.open]]: as configurações em [[ui:settings.section.about]]. Veja [Sobre](#about). |
 | A bandeira | [[ui:settings.language.label]]: o idioma da interface. Veja [Idiomas](#languages). |
@@ -75,9 +75,9 @@ ordem do estúdio, e uma mudança vale na hora; não há nada para salvar.
 
 | Seção | O que ela contém |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] ou um dos idiomas; a bandeira no cabeçalho muda a mesma configuração) e [[ui:about.tour]], que fecha as configurações e inicia de novo [o tour de introdução](#tour). |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] ou um dos idiomas; a bandeira no cabeçalho muda a mesma configuração) e [[ui:about.tour]], que fecha as configurações e inicia de novo [o tour de introdução](#tour). [[ui:settings.sound.signals.label]]: quando uma execução termina enquanto o Signal Lab não está em primeiro plano, um som curto diz se ela passou, e a marca dela aparece no botão da barra de tarefas. |
 | [[ui:settings.section.hotkeys]] | As teclas que funcionam em qualquer lugar, e [[ui:prefs.allShortcuts]]: [Atalhos de teclado](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | No aplicativo de desktop: a versão, [[ui:settings.updates.check]], uma versão encontrada e a sua instalação, e [[ui:settings.updates.auto.label]]. Veja [Atualizações](install.md#updates). No navegador, ela diz [[ui:update.server]]. |
+| [[ui:settings.section.updates]] | No aplicativo de desktop: a versão, [[ui:settings.updates.check]], uma versão encontrada e a sua instalação, e [[ui:settings.updates.auto.label]]. Veja [Atualizações](install.md#updates). No navegador, ela diz [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] ou [[ui:settings.updates.beta]], onde o estúdio oferece uma versão para experimentar antes; o Sobre mostra o canal ao lado da versão quando ele não é o estável. |
 | [[ui:settings.section.privacy]] | No aplicativo de desktop: [[ui:settings.statistics.enabled.label]]. Essa opção fica desmarcada até você concordar em enviar estatísticas de uso anônimas, no fim da primeira execução ou aqui. Uma mudança vale na hora, e desmarcá-la dá a esta instalação um novo número aleatório; veja [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats). |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: o idioma volta a seguir o sistema e as atualizações voltam a ser procuradas por conta própria. Seus sinais, experimentos e emuladores, e a sua resposta sobre as estatísticas, ficam como estão. |
 | [[ui:settings.section.about]] | Veja [Sobre](#about). |
@@ -107,6 +107,8 @@ Os logs anexados deixam de fora o nome deste computador, o endereço de rede del
 caminhos das suas pastas. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> envia o formulário; quando ele sai, você
 recebe um número de referência, que o console também guarda. A mensagem passa pelo serviço do
 próprio estúdio, que a encaminha por e-mail; o aplicativo não guarda senha nenhuma para isso.
+
+Quando o formulário não pode ser enviado, ele diz [[ui:feedback.failed]] e guarda o seu texto para outra tentativa; ao lado aparece o endereço do estúdio, com [[ui:feedback.copyContact]], para quando o formulário não conseguir chegar ao estúdio.
 
 ## O painel inferior {#bottom-panel}
 

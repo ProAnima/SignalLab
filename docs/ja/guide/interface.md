@@ -41,7 +41,7 @@ Signal Lab は、最後に使った画面で開きます。
 | ホスト | [[ui:app.host]] の後に、エンジンが動作しているコンピューターの名前とネットワークアドレスが表示されます。デスクトップアプリではこのコンピューター、ブラウザーではサーバーです。ブラウザーでは [[ui:app.server]] とも表示され (ポインターを合わせると、サーバーがファイルを保存している場所がわかります)、ページの接続が切れるとその横の点が変化します。 |
 | 更新ボタン | 新しいリリースが見つかったときにデスクトップアプリに現れ、インストールのために設定の [[ui:settings.section.updates]] を開きます。[更新](install.md#updates)を参照してください。 |
 | 本のアイコン | [[ui:app.docs]]: このドキュメントを、今いる画面のページで開きます。どこからでも <kbd>F1</kbd> で同じことができます。 |
-| **✉** | [[ui:feedback.open]]: 開発者へのメッセージです。[開発者への連絡](#feedback)を参照してください。 |
+| **✉** | [[ui:feedback.title]]: 開発者へのメッセージです。[開発者への連絡](#feedback)を参照してください。 |
 | 歯車のアイコン | [[ui:app.settings]]: 言語、更新、プライバシーなど。[設定](#settings)を参照してください。どこからでも <kbd>Ctrl</kbd>+<kbd>,</kbd> で開けます。 |
 | **?** | [[ui:about.open]]: 設定の [[ui:settings.section.about]] を開きます。[この製品について](#about)を参照してください。 |
 | 国旗 | [[ui:settings.language.label]]: インターフェイスの言語。[言語](#languages)を参照してください。 |
@@ -58,9 +58,9 @@ Signal Lab は、最後に使った画面で開きます。
 
 | セクション | 内容 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:about.tour]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:about.tour]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 [[ui:settings.sound.signals.label]]：Signal Lab が前面にないときに実行が終わると、合格したかどうかを短い音で知らせ、タスクバーのボタンにその印が表示されます。 |
 | [[ui:settings.section.hotkeys]] | どこでも使えるキーと [[ui:prefs.allShortcuts]]: [キーボードショートカット](../reference/shortcuts.md)。 |
-| [[ui:settings.section.updates]] | デスクトップアプリでは、バージョン、[[ui:settings.updates.check]]、見つかったリリースとそのインストール、[[ui:settings.updates.auto.label]]。[更新](install.md#updates)を参照してください。ブラウザーでは [[ui:update.server]] と表示されます。 |
+| [[ui:settings.section.updates]] | デスクトップアプリでは、バージョン、[[ui:settings.updates.check]]、見つかったリリースとそのインストール、[[ui:settings.updates.auto.label]]。[更新](install.md#updates)を参照してください。ブラウザーでは [[ui:update.server]] と表示されます。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] か [[ui:settings.updates.beta]]。ベータ版ではスタジオが先行して試せるリリースを提供します。安定版でないときは、「この製品について」のバージョンの横にチャンネルが表示されます。 |
 | [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。 |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 言語は再びシステムに従い、更新も再び自動で探すようになります。シグナル、実験、エミュレーター、そして利用統計についての答えはそのまま残ります。 |
 | [[ui:settings.section.about]] | [この製品について](#about)を参照してください。 |
@@ -81,6 +81,8 @@ Signal Lab は、最後に使った画面で開きます。
 | [[ui:feedback.logs]] | コンソールの行と [[ui:feedback.systemInfo]] が、それぞれ別のファイルとして添付されます。[[ui:feedback.show]] で送信される内容を正確に確認でき、チェックを外すとそれを除外できます。 |
 
 添付されるログからは、このコンピューターの名前、そのネットワークアドレス、フォルダーのパスに含まれる名前が除かれます。<kbd>Ctrl</kbd>+<kbd>Enter</kbd> でフォームを送信します。送信されると参照番号が表示され、コンソールにも記録されます。メッセージはスタジオ自身のサービスを経由し、そこからメールで転送されます。アプリはそのためのパスワードを持っていません。
+
+フォームを送信できないときは [[ui:feedback.failed]] と表示され、書いた文章は再試行のために残ります。その横にはスタジオのアドレスと [[ui:feedback.copyContact]] が表示されます。フォームがスタジオにまったく届かないときのためです。
 
 ## 下部パネル {#bottom-panel}
 

@@ -113,7 +113,8 @@ src/                      React UI
   lib/websocket.ts        subprotocol lists, JSON of a message (pure); views/WsView.tsx the screen,
                           components/ExperimentWsFields.tsx the four nodes' fields
   components/ImpairProfileFields.tsx  a profile's preset chips and values: the Impairment screen and the fault nodes
-  lib/updates.tsx         the desktop app's updates (UpdatesProvider): look daily, install when asked
+  lib/updates.tsx         the desktop app's updates (UpdatesProvider): look daily on updates.channel, install when asked
+  lib/system.tsx          a run's outcome told to the system: taskbar progress and mark, the brand's sounds (pa-sound.js)
   lib/consent.ts          the statistics' answer: statistics.enabled/asked, install_id, 1.2's key moved (pure)
   lib/flush.ts            debounced writes made now (library, emulators, experiment) before an update restarts
   lib/feedback.ts         the feedback form's limits, screenshots, attached logs scrubbed (pure)
@@ -342,7 +343,9 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   id (`ws.connection_unknown`, `ws.not_connected`). wss:// uses reqwest's TLS
   stack (native-tls), so it trusts what https:// does.
 - **Updates come only from published, signed releases.** The updater plugin
-  asks the studio's hub first (`/v1/signal-lab/update/…`: the release its stable
+  (through the shell's `update_check`, which puts the person's `updates.channel`
+  into the hub's address: `hub::update_endpoints`) asks the studio's hub first
+  (`/v1/signal-lab/update/…?channel=`: the release its stable
   channel offers this install, or `204` — then it looks no further, so a pause
   or a partial rollout holds), and GitHub's `releases/latest/download/latest.json`
   only when the hub cannot be reached (docs/develop/hub.md); `tests/delivery.test.mjs`

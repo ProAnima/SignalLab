@@ -228,9 +228,11 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 피드백 {#feedback}
 
-[[ui:feedback.open]] 기능(헤더의 ✉ 버튼이며, [[ui:app.settings]]에도 있습니다)은 스튜디오의 허브를 거쳐
+[[ui:feedback.title]] 기능(헤더의 ✉ 버튼이며, [[ui:app.settings]]에도 있습니다)은 스튜디오의 허브를 거쳐
 개발자에게 메시지를 보내고, 허브가 이를 메일로 전달합니다. 앱에는 이를 위한 비밀번호가 없습니다.
 양식에 표시되는 것만 보냅니다. 입력한 메시지, 입력했다면 이메일, 첨부한 스크린샷, 그리고
 [[ui:feedback.logs]] 아래의 콘솔 로그와 [[ui:feedback.systemInfo]] 정보이며, 이 둘은 보내기 전에 열어
 보고 선택을 해제할 수 있습니다. 여기서 이 컴퓨터의 이름, 주소, 사용자의 폴더는 빠집니다.
 브라우저에서는 서버가 양식을 보냅니다.
+
+메시지와 함께 앱 버전, 시스템, 언어, 양식을 연 화면의 이름이 전송되며, [[ui:common.send]]의 툴팁에도 그렇게 적혀 있습니다. 그 밖에는 아무것도 전송되지 않습니다.

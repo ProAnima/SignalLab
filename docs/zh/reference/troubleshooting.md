@@ -156,6 +156,6 @@ Signal Lab 使用纯 TCP 上的 MQTT 3.1.1。它会连接并等待 broker 的应
 
 ## 日志在哪里 {#logs}
 
-- **桌面应用**：它不写日志文件。底部面板中的 [[ui:console.title]] 标签页会列出每个工具做了什么、哪里出了错，[[ui:feedback.open]] 会把它附在发给开发者的消息中（不含这台计算机的名称、地址和您的文件夹）。每次运行的报告在数据文件夹的 `runs/` 中。
+- **桌面应用**：它不写日志文件。底部面板中的 [[ui:console.title]] 标签页会列出每个工具做了什么、哪里出了错，[[ui:feedback.title]] 会把它附在发给开发者的消息中（不含这台计算机的名称、地址和您的文件夹）。每次运行的报告在数据文件夹的 `runs/` 中。
 - **服务器**：它记录到自己的标准输出和错误——在 Docker 中是 `docker logs signallab`。每次作业启动都会连同发出请求的客户端地址一起记录。`--log`（或 `SIGNALLAB_LOG`）设置级别：`error`、`warn`、`info`（默认）或 `debug`；`--log-format json`（或 `SIGNALLAB_LOG_FORMAT`）每行写一个 JSON 对象。
 - **命令行**：`signallab` 把消息写到自己的错误输出；参见[命令行](../automation/cli.md)。

@@ -49,6 +49,20 @@ release notes — so what is written here is what users read. See
   new in this version, feedback, third-party licences, what Signal Lab sends and the
   source code; *Copy details* puts the version, build, system and language on the
   clipboard. The ? in the header opens it.
+- **Update channel.** Settings → Updates offers *Stable* or *Beta*; the desktop app
+  asks the studio's hub for the release of that channel (and says the channel in its
+  usage statistics). About names the channel beside the version when it is not the
+  stable one.
+- **Feedback** is called *Feedback* everywhere. The form says, in the tip of *Send*,
+  what goes with the message: the version, the system, the language and the name of
+  the screen you were on (it used to send the display's size there; that stays in the
+  attached system log). When the form cannot be sent it keeps your text and shows the
+  studio's address, with *Copy the address*.
+- **A run's outcome, heard and on the taskbar.** In the desktop app a running
+  experiment shows a moving bar on the taskbar button. When a run ends while Signal
+  Lab is not in front, a short sound from the studio's set says whether it passed and
+  its mark stays on the button until you come back (a pass's for 3 seconds). Settings
+  → General, *Sound signals*, turns the sound off.
 - **The studio's shared texts.** Words every ProAnima product uses (*Check for
   updates*, *Update*, *Feedback* and others) read the same as in the studio's other
   products, in every language.

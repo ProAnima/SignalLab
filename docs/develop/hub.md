@@ -99,7 +99,7 @@ stand-in on loopback.
 | --- | --- | --- |
 | `message` | required, the text | 20 000 characters |
 | `email` | optional, becomes Reply-To | one address |
-| `meta` | JSON: `version`, `os`, `arch`, `mode`, `lang`, `screen` | 16 KB |
+| `meta` | JSON: `version`, `os`, `arch`, `mode`, `lang`, `screen` (the screen the form was opened on: `osc`, `experiment`, …) | 16 KB |
 | `screenshot` | files; PNG, JPEG, WebP or GIF, known by their bytes | 6, 8 MB each |
 | `log` | files; UTF-8 text | 4, 2 MB each |
 | | everything together | 15 MB |

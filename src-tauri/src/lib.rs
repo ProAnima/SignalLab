@@ -19,6 +19,7 @@ use signal_lab_engine::{hub, Capture, EventSink, Failure, Host, Mode, Service};
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Emitter, Manager, State, Url, Webview, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
+use tauri_plugin_updater::UpdaterExt;
 
 /// The window of the interface (tauri.conf.json); the documentation's is `DOCS`.
 const MAIN: &str = "main";
@@ -121,12 +122,41 @@ fn update_checks() -> bool {
 /// send (`statistics.enabled`) — at start and whenever either changes. The
 /// sender heeds a change at once.
 #[tauri::command]
-fn stats_configure(webview: Webview, stats: State<'_, Arc<Stats>>, install_id: Option<String>, enabled: bool, asked: bool) -> Result<(), String> {
+fn stats_configure(webview: Webview, stats: State<'_, Arc<Stats>>, install_id: Option<String>, enabled: bool, asked: bool, channel: Option<String>) -> Result<(), String> {
     if webview.label() != MAIN {
         return Err("only the interface sets the statistics".into());
     }
+    stats.set_channel(channel.as_deref().unwrap_or(stats::CHANNEL));
     stats.configure(install_id.as_deref(), enabled, asked);
     Ok(())
+}
+
+/// Looks for a newer release on `channel` (ProAnima Brand `upd-hub`,
+/// `upd-channels`): the hub's answer for that channel, GitHub's latest release
+/// only when the hub cannot be reached; the install's id goes with it. The
+/// plugin's `check`, with the channel in the hub's address (its endpoints in
+/// tauri.conf.json know only stable). Every download is still checked against
+/// the key in tauri.conf.json before anything is installed.
+#[tauri::command]
+async fn update_check(webview: Webview, channel: String, install_id: Option<String>) -> Result<Option<Value>, String> {
+    if webview.label() != MAIN {
+        return Err("only the interface looks for updates".into());
+    }
+    let endpoints = hub::update_endpoints(&channel).iter().map(|url| url.parse::<Url>().map_err(|error| error.to_string())).collect::<Result<Vec<_>, _>>()?;
+    let mut builder = webview.updater_builder().endpoints(endpoints).map_err(|error| error.to_string())?.timeout(std::time::Duration::from_secs(30));
+    if let Some(id) = install_id.filter(|id| !id.is_empty()) {
+        builder = builder.header("X-Install-Id", id).map_err(|error| error.to_string())?;
+    }
+    let Some(update) = builder.build().map_err(|error| error.to_string())?.check().await.map_err(|error| error.to_string())? else {
+        return Ok(None);
+    };
+    // The manifest's own date, as written (RFC 3339 in latest.json).
+    let date = update.raw_json.get("pub_date").and_then(Value::as_str).map(str::to_string);
+    // The plugin's own shape (`Update` in @tauri-apps/plugin-updater reads it); the
+    // update is kept as the webview's resource for its download_and_install.
+    let (current, version, body, raw) = (update.current_version.clone(), update.version.clone(), update.body.clone(), update.raw_json.clone());
+    let rid = webview.resources_table().add(update);
+    Ok(Some(serde_json::json!({ "rid": rid, "currentVersion": current, "version": version, "date": date, "body": body, "rawJson": raw })))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -162,7 +192,7 @@ pub fn run() {
             window.build()?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![engine, update_checks, stats_configure, open_docs])
+        .invoke_handler(tauri::generate_handler![engine, update_checks, update_check, stats_configure, open_docs])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

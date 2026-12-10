@@ -272,7 +272,7 @@ die Kommandozeile (`signallab run --timeout`) gegeben werden.
 
 - **Desktop-App**: Sie schreibt keine Log-Dateien. Die Registerkarte
   [[ui:console.title]] im unteren Bereich listet auf, was jedes Werkzeug tat und
-  was schiefging, und [[ui:feedback.open]] hängt sie an eine Nachricht an die
+  was schiefging, und [[ui:feedback.title]] hängt sie an eine Nachricht an die
   Entwickler (ohne den Namen dieses Rechners, seine Adresse oder Ihre Ordner).
   Der Bericht jedes Durchlaufs liegt in `runs/` im Datenordner.
 - **Server**: Er protokolliert auf seine Standardausgabe und -fehlerausgabe — in

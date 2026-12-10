@@ -7,6 +7,8 @@ import type { AppInfo } from "./api";
 export const REPOSITORY = "https://github.com/ProAnima/SignalLab";
 /** Third-party components and their licences; the same texts ship in public/licenses/. */
 export const NOTICES = `${REPOSITORY}/blob/main/THIRD-PARTY-NOTICES.md`;
+/** `name.contact`: the studio's address, the feedback form's way out when it cannot send (fb-result). */
+export const CONTACT = "info@proanima.net";
 /** `name.copyright`: the studio, never a person's name or address. */
 export const COPYRIGHT = "© 2026 ProAnima Studio";
 /** What Signal Lab sends anywhere: update checks, statistics, feedback (the documentation's page). */

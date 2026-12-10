@@ -9,6 +9,7 @@ import { TooltipLayer } from "./components/TooltipLayer";
 import { Splitter } from "./components/Splitter";
 import { FirewallBanner } from "./components/FirewallBanner";
 import { SettingsDialog, type SectionId } from "./components/SettingsDialog";
+import { readSoundSignals, SOUND_SIGNALS_KEY, SystemSignals } from "./lib/system";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { Onboarding } from "./components/Onboarding";
 import { UpdatesProvider, useUpdates } from "./lib/updates";
@@ -156,6 +157,12 @@ function Shell() {
   const updates = useUpdates();
   // Settings (About is its last section) and Feedback: one dialog at a time, over everything.
   const [dialog, setDialog] = useState<SectionId | "feedback" | null>(null);
+  // `sound.signals`: a run's outcome heard when the window is not in front (lib/system.tsx).
+  const [soundSignals, setSoundSignalsState] = useState(readSoundSignals);
+  const setSoundSignals = (on: boolean) => {
+    try { localStorage.setItem(SOUND_SIGNALS_KEY, String(on)); } catch { /* this session only */ }
+    setSoundSignalsState(on);
+  };
   // The introduction tour, asked for again from About (it opens by itself on the first launch).
   const [tourRequest, setTourRequest] = useState(0);
   // A job as the engine describes it (`job.<kind>` with its values); the English label for a kind without a text.
@@ -326,7 +333,7 @@ function Shell() {
         <button className="ghost sm icon-only header-icon" data-tour="docs" aria-label={t("app.docs")} data-tip={t("app.docsHint")} onClick={showDocs}>
           <Icon name="book-open" />
         </button>
-        <button className="ghost sm icon-only header-icon" aria-label={t("feedback.open")} data-tip={t("feedback.open")} onClick={() => setDialog("feedback")}><Icon name="mail" /></button>
+        <button className="ghost sm icon-only header-icon" aria-label={t("feedback.title")} data-tip={t("feedback.title")} onClick={() => setDialog("feedback")}><Icon name="mail" /></button>
         <button className="ghost sm icon-only header-icon" data-tour="settings" aria-label={t("app.settings")} data-tip={t("app.settingsHint")} onClick={() => setDialog("general")}><Icon name="settings" /></button>
         <button className="ghost sm icon-only header-icon" data-tour="about" aria-label={t("about.open")} data-tip={t("about.open")} onClick={() => setDialog("about")}><Icon name="circle-question-mark" /></button>
         <LanguageMenu />
@@ -406,9 +413,11 @@ function Shell() {
       </section>
 
       <Palette />
+      <SystemSignals soundSignals={soundSignals} />
       {dialog && dialog !== "feedback" && <SettingsDialog section={dialog} onClose={() => setDialog(null)} onFeedback={() => setDialog("feedback")}
+        soundSignals={soundSignals} onSoundSignals={setSoundSignals}
         onTour={() => { setDialog(null); setTourRequest((count) => count + 1); }} />}
-      {dialog === "feedback" && <FeedbackDialog onClose={() => setDialog(null)} />}
+      {dialog === "feedback" && <FeedbackDialog screen={view} onClose={() => setDialog(null)} />}
       <TooltipLayer />
       <Onboarding request={tourRequest} />
     </div>

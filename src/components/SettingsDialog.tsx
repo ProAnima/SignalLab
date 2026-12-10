@@ -35,14 +35,16 @@ const SHORTCUTS: { keys: string[]; text: "sig.paletteTitle" | "app.docs" | "app.
 /**
  * The settings window (ProAnima Brand `set-order`): the studio's sections in
  * its order, each shown only when Signal Lab has something in it — General
- * (the language, the introduction tour), Keyboard shortcuts, Updates (the
+ * (the language, sound signals, the introduction tour), Keyboard shortcuts, Updates (the
  * desktop app's; a server says how it is updated), Privacy (the desktop app's
  * statistics), Advanced (*Reset settings*) and About. Every change applies at
  * once; there is no Save. Ctrl+, opens it, the header's gear too, and the ?
  * opens it at About. While an update installs, it cannot be closed.
  */
-export function SettingsDialog({ section: first, onClose, onFeedback, onTour }: {
+export function SettingsDialog({ section: first, onClose, onFeedback, onTour, soundSignals, onSoundSignals }: {
   section: SectionId;
+  soundSignals: boolean;
+  onSoundSignals: (on: boolean) => void;
   onClose: () => void;
   onFeedback: () => void;
   onTour: () => void;
@@ -79,6 +81,10 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour }: 
         {LANGS.map((item) => <option key={item.code} value={item.code} lang={item.code}>{item.label}</option>)}
       </select>
     </div>
+    <label className="checkbox" data-tip={t("prefs.soundSignalsHint")}>
+      <input type="checkbox" checked={soundSignals} onChange={(event) => onSoundSignals(event.target.checked)} />
+      {t("settings.sound.signals.label")}
+    </label>
     <div className="btn-row">
       <button type="button" className="ghost sm" onClick={onTour} disabled={working}>{t("about.tour")}</button>
     </div>
@@ -127,6 +133,13 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour }: 
           {jobs.length > 0 ? t("update.installStop", { n: jobs.length }) : t("update.install")}
         </button>
       </div>}
+      <div className="settings-row">
+        <span id={`${id}channel`}>{t("settings.updates.channel.label")}</span>
+        <div className="segmented" role="group" aria-labelledby={`${id}channel`}>
+          {(["stable", "beta"] as const).map((channel) => <button key={channel} type="button" aria-pressed={updates.channel === channel}
+            disabled={working} onClick={() => { if (updates.channel !== channel) updates.setChannel(channel); }}>{t(`settings.updates.${channel}`)}</button>)}
+        </div>
+      </div>
       <label className="checkbox" data-tip={t("update.autoHint")}>
         <input type="checkbox" checked={updates.auto} onChange={(event) => updates.setAuto(event.target.checked)} disabled={working} />
         {t("settings.updates.auto.label")}
@@ -144,6 +157,8 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour }: 
       try { resetSettings(localStorage); } catch { /* storage unavailable: the state below still resets */ }
       setLang("system");
       updates.setAuto(true);
+      if (updates.channel !== "stable") updates.setChannel("stable");
+      onSoundSignals(true);
       setReset(true);
     }}>{reset ? t("prefs.resetDone") : t("settings.data.reset")}</button>
   </div>;
@@ -164,7 +179,8 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour }: 
       <div>
         <h3 className="about-name">{t("app.name")}</h3>
         <p className="about-by">{t("app.by")}</p>
-        <p className="about-version"><code>{t("about.version", { version })} · {__APP_BUILD__}</code></p>
+        <p className="about-version"><code>{t("about.version", { version })} · {__APP_BUILD__}</code>
+          {updates.supported && updates.channel !== "stable" && <span className="about-channel">{t(`settings.updates.${updates.channel}`)}</span>}</p>
       </div>
     </header>
     <p className="about-tagline">{t("about.tagline")}</p>

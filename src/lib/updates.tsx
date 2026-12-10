@@ -5,7 +5,7 @@ import { choose, readConsent, type Consent } from "./consent";
 import { flushAll } from "./flush";
 import { usePersistentState } from "./hooks";
 import { useStore } from "./store";
-import { migrateSettings, UPDATES_AUTO_KEY } from "./settings";
+import { migrateSettings, UPDATES_AUTO_KEY, UPDATES_CHANNEL_KEY, type Channel } from "./settings";
 
 /**
  * Updates of the desktop app, from the project's published GitHub releases
@@ -43,6 +43,9 @@ interface Updates {
   /** Look once a day on its own. */
   auto: boolean;
   setAuto: (auto: boolean) => void;
+  /** The release channel looked on (`updates.channel`): stable, or beta. */
+  channel: Channel;
+  setChannel: (channel: Channel) => void;
   /**
    * The usage statistics (a launch, then a heartbeat every 5 minutes): sent only
    * once the person has answered yes. `asked` is null while the question is open.
@@ -91,10 +94,16 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   // 1.x's key moves to the shared one before it is read.
   useState(() => { try { migrateSettings(localStorage); } catch { /* no storage: the default */ } });
   const [auto, setAuto] = usePersistentState(UPDATES_AUTO_KEY, true);
+  // Kept as the bare word, like `language`: the same value in any product's storage (set-keys).
+  const [channel, setChannelState] = useState<Channel>(() => {
+    try { return localStorage.getItem(UPDATES_CHANNEL_KEY) === "beta" ? "beta" : "stable"; } catch { return "stable"; }
+  });
   const [stats, setConsent] = useState<Consent>(() => readConsent(consentStorage()));
   const setStats = useCallback((enabled: boolean) => setConsent(choose(consentStorage(), enabled, new Date())), []);
   const [allowed, setAllowed] = useState(false);
   const found = useRef<FoundUpdate | null>(null);
+  const channelRef = useRef(channel);
+  channelRef.current = channel;
   const busy = useRef(false);
   const jobCount = useRef(jobs.length);
   jobCount.current = jobs.length;
@@ -105,8 +114,8 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
 
   // The shell heeds it at once: a yes sends the launch, a no stops what would go next.
   useEffect(() => {
-    void configureStats(stats.enabled, stats.asked !== null);
-  }, [stats]);
+    void configureStats(stats.enabled, stats.asked !== null, channel);
+  }, [stats, channel]);
 
   /** `quiet`: an automatic look, which shows only what it finds. */
   const look = useCallback(async (quiet: boolean) => {
@@ -114,7 +123,7 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     busy.current = true;
     if (!quiet) setState({ phase: "checking" });
     try {
-      const update = await findUpdate();
+      const update = await findUpdate(channelRef.current);
       const at = Date.now();
       rememberCheck(at);
       found.current = update;
@@ -173,7 +182,18 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     }
   }, [pushLog, refreshJobs]);
 
-  const value: Updates = { supported: isDesktop, state, found: release, auto, setAuto, stats, setStats, check: () => look(false), install };
+  /** Another channel: what was found on the old one no longer applies; look on the new one. */
+  const setChannel = useCallback((next: Channel) => {
+    try { localStorage.setItem(UPDATES_CHANNEL_KEY, next); } catch { /* this session only */ }
+    setChannelState(next);
+    channelRef.current = next;
+    found.current = null;
+    setRelease(null);
+    setState({ phase: "idle" });
+    void look(false);
+  }, [setChannelState, look]);
+
+  const value: Updates = { supported: isDesktop, state, found: release, auto, setAuto, channel, setChannel, stats, setStats, check: () => look(false), install };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

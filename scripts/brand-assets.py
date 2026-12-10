@@ -13,6 +13,8 @@ the generated files and records which version it is. Copies, as they are:
   src/brand/pa-mark.svg          the studio's mark (About, beside the studio's name)
   src/brand/pa-icons.js, .d.ts   the interface icons: Lucide's drawings as data (components/Icon.tsx draws them)
   src/brand/pa-lang.js           the studio's languages and how an app picks one (lib/locales, lib/i18n)
+  src/brand/pa-sound.js          the brand's sounds, rendered in the webview (lib/system.tsx)
+  src/brand/status/              the taskbar marks for a run's outcome (live.svg, error.svg, drawn by the webview)
   src/brand/standard.json        the product standard's shared names (settings sections and keys), for the tests
   src/brand/l10n/                the shared strings in every language (proanima-common.<code>.json):
                                  the dictionaries carry them as they are (scripts/brand-strings.mjs, a test)
@@ -47,8 +49,12 @@ shutil.copyfile(brand / "logo/pa-mark-themed.svg", ui / "pa-mark.svg")
 
 # The icons and their licence. The licence also goes to public/, so every build of the
 # interface (the app, the server's page) carries it next to the icons it draws.
-for name in ("pa-icons.js", "pa-icons.d.ts", "pa-lang.js"):
+for name in ("pa-icons.js", "pa-icons.d.ts", "pa-lang.js", "pa-sound.js"):
     shutil.copyfile(brand / "dist/web" / name, ui / name)
+# The marks on the taskbar button for a run's outcome (lib/system.tsx).
+(ui / "status").mkdir(exist_ok=True)
+for state in ("live", "error"):
+    shutil.copyfile(brand / "icons/status/overlay" / f"{state}.svg", ui / "status" / f"{state}.svg")
 # The standard's shared names (sections, setting keys, events): the tests hold the code to them.
 shutil.copyfile(brand / "dist/json/standard.json", ui / "standard.json")
 (ui / "l10n").mkdir(exist_ok=True)

@@ -2,7 +2,7 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type DownloadEvent } from "@tauri-apps/plugin-updater";
+import { Update, type DownloadEvent } from "@tauri-apps/plugin-updater";
 import { INSTALL_KEY, migrate, type ConsentStorage } from "./consent";
 import { DOCS_ONLINE, docsPath } from "./docs";
 import { isDesktop } from "./transport";
@@ -202,26 +202,27 @@ function installId(): string | null {
  * looks for updates on its own; nothing is sent without an id. Never in a
  * browser: a server sends no statistics.
  */
-export async function configureStats(enabled: boolean, asked: boolean): Promise<void> {
+export async function configureStats(enabled: boolean, asked: boolean, channel: string): Promise<void> {
   if (!isDesktop) return;
   try {
-    await tauriInvoke("stats_configure", { installId: installId(), enabled, asked });
+    await tauriInvoke("stats_configure", { installId: installId(), enabled, asked, channel });
   } catch {
     // An older shell, or none: then nothing is sent.
   }
 }
 
 /**
- * The newest published release offered to this app, if it is newer; never in a
- * browser. The hub answers first (`plugins.updater.endpoints`): what its stable
- * channel offers this install, or nothing; GitHub's latest release only when
- * the hub cannot be reached.
+ * The newest published release offered to this app on `channel` (`stable` or
+ * `beta`, the setting `updates.channel`), if it is newer; never in a browser.
+ * The shell's `update_check` asks the hub for that channel first, GitHub's
+ * latest release only when the hub cannot be reached (`hub::update_endpoints`),
+ * and keeps what it found for the updater plugin to download, check and install.
  */
-export async function findUpdate(): Promise<FoundUpdate | null> {
+export async function findUpdate(channel: string): Promise<FoundUpdate | null> {
   if (!isDesktop) return null;
-  const id = installId();
-  const update = await check({ timeout: 30_000, headers: id ? { "X-Install-Id": id } : undefined });
-  if (!update) return null;
+  const found = await tauriInvoke<ConstructorParameters<typeof Update>[0] | null>("update_check", { channel, installId: installId() });
+  if (!found) return null;
+  const update = new Update({ ...found, date: found.date ?? undefined, body: found.body ?? undefined });
   return {
     version: update.version,
     date: update.date ?? undefined,

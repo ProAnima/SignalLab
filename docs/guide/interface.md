@@ -51,7 +51,7 @@ From left to right:
 | The host | [[ui:app.host]], then the name and network address of the computer the engine runs on: this one in the desktop app, the server in a browser. In a browser it also says [[ui:app.server]] — hover it to see where the server keeps its files — and the dot beside it changes when the page loses its connection. |
 | The update button | Appears in the desktop app when a newer release has been found, and opens the settings at [[ui:settings.section.updates]] to install it. See [Updates](install.md#updates). |
 | The book | [[ui:app.docs]]: this documentation, at the page of the screen you are on. <kbd>F1</kbd> does the same from anywhere. |
-| **✉** | [[ui:feedback.open]]: a message to the developers. See [Writing to the developers](#feedback). |
+| **✉** | [[ui:feedback.title]]: a message to the developers. See [Writing to the developers](#feedback). |
 | The gear | [[ui:app.settings]]: the language, updates, privacy and more. See [Settings](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> opens them from anywhere. |
 | **?** | [[ui:about.open]]: the settings at [[ui:settings.section.about]]. See [About](#about). |
 | The flag | [[ui:settings.language.label]]: the language of the interface. See [Languages](#languages). |
@@ -75,9 +75,9 @@ the studio's order, and a change applies at once; there is nothing to save.
 
 | Section | What is in it |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:about.tour]], which closes the settings and starts [the introduction tour](#tour) again. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:about.tour]], which closes the settings and starts [the introduction tour](#tour) again. [[ui:settings.sound.signals.label]]: when a run ends while Signal Lab is not in front, a short sound says whether it passed, and its mark shows on the taskbar button. |
 | [[ui:settings.section.hotkeys]] | The keys that work anywhere, and [[ui:prefs.allShortcuts]]: [Keyboard shortcuts](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | In the desktop app: the version, [[ui:settings.updates.check]], a release found and installing it, and [[ui:settings.updates.auto.label]]. See [Updates](install.md#updates). In a browser it says [[ui:update.server]]. |
+| [[ui:settings.section.updates]] | In the desktop app: the version, [[ui:settings.updates.check]], a release found and installing it, and [[ui:settings.updates.auto.label]]. See [Updates](install.md#updates). In a browser it says [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] or [[ui:settings.updates.beta]], where the studio offers a release to try first; About names the channel beside the version when it is not the stable one. |
 | [[ui:settings.section.privacy]] | In the desktop app: [[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous usage statistics, at the end of the first launch or here. A change takes effect at once, and turning it off gives this install a new random number; see [What Signal Lab sends to the outside world](../server/security.md#stats). |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: the language follows the system again and updates are looked for on their own again. Your signals, experiments and emulators, and your answer about statistics, stay as they are. |
 | [[ui:settings.section.about]] | See [About](#about). |
@@ -107,6 +107,8 @@ The attached logs leave out this computer's name, its network address and the na
 your folders' paths. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sends the form; when it has gone
 you get a reference number, which the console keeps too. The message travels through
 the studio's own service, which mails it on; the app holds no password for that.
+
+When the form cannot be sent, it says [[ui:feedback.failed]] and keeps your text for another try; the studio's address is shown beside it, with [[ui:feedback.copyContact]], for when the form cannot reach the studio at all.
 
 ## The bottom panel {#bottom-panel}
 

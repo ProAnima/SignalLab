@@ -157,4 +157,6 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 反馈 {#feedback}
 
-[[ui:feedback.open]]（顶栏中的 ✉，在 [[ui:app.settings]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。
+[[ui:feedback.title]]（顶栏中的 ✉，在 [[ui:app.settings]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。
+
+随消息一起发送的有应用版本、系统、语言以及打开表单时所在界面的名称，[[ui:common.send]] 的提示中也写明了这些；除此之外没有别的。

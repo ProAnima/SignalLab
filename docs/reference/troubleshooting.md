@@ -256,7 +256,7 @@ longest a run can take. A shorter limit can be given to a run through the API
 
 - **Desktop app**: it writes no log files. The [[ui:console.title]] tab in the
   bottom panel lists what each tool did and what went wrong, and
-  [[ui:feedback.open]] attaches it to a message to the developers (without
+  [[ui:feedback.title]] attaches it to a message to the developers (without
   this computer's name, its address or your folders). Each run's report is in
   `runs/` in the data folder.
 - **Server**: it logs to its standard output and error — `docker logs signallab`

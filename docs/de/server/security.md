@@ -256,10 +256,12 @@ App die Startmeldung beim nächsten Takt still erneut. Entwicklungs-Builds sende
 
 ### Feedback {#feedback}
 
-[[ui:feedback.open]] (das ✉ in der Kopfzeile, auch unter [[ui:app.settings]]) sendet eine Nachricht an die
+[[ui:feedback.title]] (das ✉ in der Kopfzeile, auch unter [[ui:app.settings]]) sendet eine Nachricht an die
 Entwickler über den Hub des Studios, der sie per E-Mail weiterleitet; die App enthält dafür
 kein Passwort. Sie sendet nur, was das Formular zeigt: Ihre Nachricht, Ihre E-Mail-Adresse, wenn
 Sie eine angeben, die Screenshots, die Sie hinzufügen, und — unter [[ui:feedback.logs]] — das
 Log der Konsole und [[ui:feedback.systemInfo]], die Sie beide vor dem Senden öffnen und
 abwählen können. Der Name dieses Computers, seine Adresse und Ihre Ordner sind darin weggelassen.
 Aus einem Browser sendet der Server das Formular.
+
+Mit der Nachricht gehen die Version der App, das System, die Sprache und der Name der Ansicht, auf der das Formular geöffnet wurde, wie der Tooltip von [[ui:common.send]] sagt; sonst nichts.

@@ -9,6 +9,8 @@ import type { HostInfo } from "../lib/api";
 import type { Failure } from "../lib/errors";
 import { ErrorMessage } from "./ErrorMessage";
 import { Icon } from "./Icon";
+import { copyText } from "../lib/platform";
+import { CONTACT } from "../lib/about";
 
 /** The console as text, one entry a line, in English whatever the interface speaks, scrubbed. */
 function consoleText(entries: LogEntry[], where: { host: HostInfo | null; dataDir?: string }): string {
@@ -24,7 +26,7 @@ function consoleText(entries: LogEntry[], where: { host: HostInfo | null; dataDi
  * that help, attached on their own, each shown and removable before sending.
  * The text and the address are kept while it is not sent.
  */
-export function FeedbackDialog({ onClose }: { onClose: () => void }) {
+export function FeedbackDialog({ onClose, screen }: { onClose: () => void; screen: string }) {
   const { t, lang } = useI18n();
   const { info, host, jobs, connection, pushLog } = useStore();
   const { log } = useLog();
@@ -41,6 +43,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   // The logs as they are when the dialog opens: what is shown is what is sent.
   const surroundings = { info, lang, jobs, connection };
@@ -88,7 +91,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
       const answer = await api.feedbackSend({
         message: message.trim(),
         email: email.trim() || undefined,
-        meta: metaOf(surroundings),
+        meta: metaOf(surroundings, screen),
         screenshots: pictures.map((picked) => ({ name: picked.name, data: picked.data })),
         logs,
       });
@@ -177,10 +180,19 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
           {shown === "system" && <pre className="feedback-preview" tabIndex={0} aria-label={t("feedback.systemInfo")}>{system}</pre>}
         </div>
 
-        {failure !== null && <ErrorMessage error={failure} />}
+        {failure !== null && <div className="feedback-failed" role="alert">
+          <p>{t("feedback.failed")}</p>
+          <ErrorMessage error={failure} />
+          <p className="feedback-contact">
+            <span data-tip={t("feedback.contactHint")}>{CONTACT}</span>
+            <button type="button" className="ghost sm" onClick={() => void copyText(CONTACT).then(setCopied)}>
+              <Icon name={copied ? "check" : "copy"} />{copied ? t("about.copied") : t("feedback.copyContact")}
+            </button>
+          </p>
+        </div>}
         <footer className="btn-row">
           <button type="button" className="ghost" onClick={onClose} disabled={sending}>{t("common.cancel")}</button>
-          <button type="submit" className="primary" disabled={sending || !message.trim()} data-tip={`${t("common.send")} · Ctrl+Enter`}>
+          <button type="submit" className="primary" disabled={sending || !message.trim()} data-tip={`${t("feedback.meta")} Ctrl+Enter`}>
             {sending ? t("common.sending") : t("common.send")}
           </button>
         </footer>

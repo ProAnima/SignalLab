@@ -49,7 +49,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 | 호스트 | [[ui:app.host]] 다음에 엔진이 실행되는 컴퓨터의 이름과 네트워크 주소가 표시됩니다. 데스크톱 앱에서는 이 컴퓨터, 브라우저에서는 서버입니다. 브라우저에서는 [[ui:app.server]] 표시도 함께 나오며(포인터를 올리면 서버가 파일을 보관하는 위치가 보입니다), 페이지의 연결이 끊어지면 옆의 점이 바뀝니다. |
 | 업데이트 버튼 | 데스크톱 앱에서 새 릴리스를 찾았을 때 나타나며, 설치할 수 있도록 설정의 [[ui:settings.section.updates]] 섹션을 엽니다. [업데이트](install.md#updates)를 참고하십시오. |
 | 책 아이콘 | [[ui:app.docs]]: 지금 있는 화면에 해당하는 페이지로 이 문서를 엽니다. 어디서든 <kbd>F1</kbd>을 눌러도 같습니다. |
-| **✉** | [[ui:feedback.open]]: 개발자에게 메시지를 보냅니다. [개발자에게 문의하기](#feedback)를 참고하십시오. |
+| **✉** | [[ui:feedback.title]]: 개발자에게 메시지를 보냅니다. [개발자에게 문의하기](#feedback)를 참고하십시오. |
 | 톱니바퀴 | [[ui:app.settings]]: 언어, 업데이트, 개인정보 보호 등. [설정](#settings)을 참고하십시오. 어디서든 <kbd>Ctrl</kbd>+<kbd>,</kbd>를 눌러 열 수 있습니다. |
 | **?** | [[ui:about.open]]: 설정의 [[ui:settings.section.about]] 섹션을 엽니다. [Signal Lab 정보](#about)를 참고하십시오. |
 | 국기 | [[ui:settings.language.label]]: 인터페이스의 언어. [언어](#languages)를 참고하십시오. |
@@ -71,9 +71,9 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 
 | 섹션 | 내용 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:about.tour]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:about.tour]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. [[ui:settings.sound.signals.label]]: Signal Lab이 앞에 있지 않을 때 실행이 끝나면 통과 여부를 짧은 소리로 알리고, 작업 표시줄 단추에 그 표시가 나타납니다. |
 | [[ui:settings.section.hotkeys]] | 어디서나 동작하는 키와 [[ui:prefs.allShortcuts]]: [키보드 단축키](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | 데스크톱 앱에서: 버전, [[ui:settings.updates.check]], 찾은 릴리스와 그 설치, [[ui:settings.updates.auto.label]]. [업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가 표시됩니다. |
+| [[ui:settings.section.updates]] | 데스크톱 앱에서: 버전, [[ui:settings.updates.check]], 찾은 릴리스와 그 설치, [[ui:settings.updates.auto.label]]. [업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가 표시됩니다. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] 또는 [[ui:settings.updates.beta]]이며, 베타에서는 스튜디오가 먼저 써 볼 릴리스를 제공합니다. 안정 버전이 아니면 정보에서 버전 옆에 채널을 표시합니다. |
 | [[ui:settings.section.privacy]] | 데스크톱 앱에서: [[ui:settings.statistics.enabled.label]]. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를 보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가 부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요. |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 언어가 다시 시스템을 따르고, 업데이트도 다시 자동으로 확인합니다. 신호, 실험, 에뮬레이터, 그리고 통계에 대한 답은 그대로 남습니다. |
 | [[ui:settings.section.about]] | [Signal Lab 정보](#about)를 참고하십시오. |
@@ -102,6 +102,8 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르면 양식이 전송되며, 전송되면 참조 번호를 받습니다. 이
 번호는 콘솔에도 남습니다. 메시지는 스튜디오 자체 서비스를 거쳐 메일로 전달되며, 앱에는 이를 위한
 암호가 들어 있지 않습니다.
+
+양식을 보낼 수 없으면 [[ui:feedback.failed]]라고 알리고, 다시 시도할 수 있도록 작성한 글을 보관합니다. 양식이 스튜디오에 전혀 닿지 않을 때를 위해 그 옆에 스튜디오 주소와 [[ui:feedback.copyContact]]가 표시됩니다.
 
 ## 하단 패널 {#bottom-panel}
 

@@ -271,7 +271,6 @@ export const en = {
   "update.serverHint": "On the server: docker compose pull && docker compose up -d (deploy/compose.yaml)",
   "update.chip": "Update {version}",
   "update.chipHint": "Version {version} is available — install it from About",
-  "feedback.open": "Write to the developers",
   "feedback.title": "Feedback",
   "feedback.message": "What happened or what could be better",
   "feedback.messageHint": "What happened, and what you expected instead; Ctrl+Enter sends",
@@ -2057,6 +2056,15 @@ export const en = {
   "about.privacy": "Privacy",
   "about.copy": "Copy details",
   "settings.section.updates": "Updates",
+  "settings.updates.channel.label": "Update channel",
+  "settings.updates.stable": "Stable",
+  "settings.updates.beta": "Beta",
+  "feedback.copyContact": "Copy the address",
+  "feedback.contactHint": "The studio's address: write there when the form cannot reach the studio",
+  "feedback.failed": "Could not send. Your text is saved, try again.",
+  "feedback.meta": "The message is sent with the version, system, language and screen name.",
+  "prefs.soundSignalsHint": "When a run ends while Signal Lab is not in front: a short sound, success or failure",
+  "settings.sound.signals.label": "Sound signals",
 } as const;
 
 /** Every locale must provide exactly these keys. */

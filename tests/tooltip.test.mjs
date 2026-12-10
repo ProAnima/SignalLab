@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { placeTip, TIP_GAP, TIP_MARGIN } from "../src/lib/tooltip.ts";
+import { common } from "../scripts/brand-strings.mjs";
 
 const view = { width: 1200, height: 800 };
 const tip = { width: 200, height: 40 };
@@ -78,7 +79,7 @@ test("every tooltip has a text of its own in every language", async () => {
     if (/^exp\.description\.|^exp\.template.*Hint$|^exp\.(fork|join)Hint$|^exp\.missing(Values|Secrets)Hint$/.test(key)) keys.add(key);
   }
   assert.ok(keys.size > 60, `found ${keys.size} tooltip texts`);
-  // A key combination reads the same in every language.
+  // A key combination reads the same in every language; a shared string of the brand reads as the brand writes it there.
   const SAME_EVERYWHERE = new Set(["sig.fireHint"]);
   // A language in a script of its own writes its tooltips in it; one in Latin letters, not as English does.
   const SCRIPT = { ru: /[а-яё]/i, "zh-Hans": /\p{Script=Han}/u, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, ko: /\p{Script=Hangul}/u, hi: /\p{Script=Devanagari}/u, ar: /\p{Script=Arabic}/u };
@@ -87,7 +88,7 @@ test("every tooltip has a text of its own in every language", async () => {
   for (const { code, dict } of LOCALES) {
     if (code === "en") continue;
     // Units are notation: `ms` reads the same in most languages.
-    const untranslated = [...keys].filter((key) => !SAME_EVERYWHERE.has(key) && !key.startsWith("unit.") && (!dict[key] || dict[key] === en[key] || (SCRIPT[code] && !SCRIPT[code].test(dict[key]))));
+    const untranslated = [...keys].filter((key) => !SAME_EVERYWHERE.has(key) && !key.startsWith("unit.") && (!dict[key] || dict[key] === en[key] || (SCRIPT[code] && !SCRIPT[code].test(dict[key]))) && dict[key] !== common(code)[key]);
     assert.deepEqual(untranslated, [], `${code}: a tooltip is in the language`);
     assert.deepEqual([...keys].filter((key) => placeholders(en[key]) !== placeholders(dict[key])), [], `${code}: the same values as English`);
   }

@@ -267,7 +267,7 @@ la línea de comandos (`signallab run --timeout`).
 
 - **Aplicación de escritorio**: no escribe archivos de registro. La pestaña
   [[ui:console.title]] en el panel inferior lista lo que hizo cada herramienta y
-  lo que salió mal, y [[ui:feedback.open]] lo adjunta a un mensaje a los
+  lo que salió mal, y [[ui:feedback.title]] lo adjunta a un mensaje a los
   desarrolladores (sin el nombre de este equipo, su dirección ni tus carpetas). El
   informe de cada ejecución está en `runs/` en la carpeta de datos.
 - **Servidor**: registra en su salida y error estándar — `docker logs signallab`

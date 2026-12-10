@@ -252,10 +252,12 @@ at the next tick, without a word. Development builds never send, nor does an app
 
 ### Feedback {#feedback}
 
-[[ui:feedback.open]] (the ✉ in the header, also in [[ui:app.settings]]) sends a message to the
+[[ui:feedback.title]] (the ✉ in the header, also in [[ui:app.settings]]) sends a message to the
 developers through the studio's hub, which mails it on; the app holds no
 password for it. It sends only what the form shows: your message, your e-mail if
 you give one, the screenshots you add, and — under [[ui:feedback.logs]] — the
 console log and [[ui:feedback.systemInfo]], each of which you can open before
 sending and untick. This computer's name, its address and your folders are left
 out of them. From a browser, the server sends the form.
+
+With the message go the app's version, the system, the language and the name of the screen the form was opened on, as the tip of [[ui:common.send]] says; nothing else.

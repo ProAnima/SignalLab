@@ -255,10 +255,12 @@ lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
 ### Retours {#feedback}
 
-Le formulaire [[ui:feedback.open]] (le ✉ de l’en-tête, également dans [[ui:app.settings]]) envoie un message aux
+Le formulaire [[ui:feedback.title]] (le ✉ de l’en-tête, également dans [[ui:app.settings]]) envoie un message aux
 développeurs via le hub du studio, qui le transmet par e-mail ; l’application ne détient aucun
 mot de passe pour cela. Il n’envoie que ce que montre le formulaire : votre message, votre e-mail si
 vous en donnez un, les captures d’écran que vous ajoutez et — sous [[ui:feedback.logs]] — le
 journal de la console et [[ui:feedback.systemInfo]], que vous pouvez chacun ouvrir avant
 l’envoi et décocher. Le nom de cet ordinateur, son adresse et vos dossiers en sont
 exclus. Depuis un navigateur, c’est le serveur qui envoie le formulaire.
+
+Avec le message partent la version de l’application, le système, la langue et le nom de l’écran où le formulaire a été ouvert, comme le dit l’info-bulle de [[ui:common.send]] ; rien d’autre.

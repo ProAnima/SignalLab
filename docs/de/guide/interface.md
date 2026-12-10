@@ -51,7 +51,7 @@ Von links nach rechts:
 | Der Host | [[ui:app.host]], dann Name und Netzwerkadresse des Computers, auf dem die Engine läuft: dieser Computer in der Desktop-App, der Server im Browser. Im Browser steht dort außerdem [[ui:app.server]] — fahren Sie mit der Maus darüber, um zu sehen, wo der Server seine Dateien ablegt —, und der Punkt daneben ändert sich, wenn die Seite ihre Verbindung verliert. |
 | Die Update-Schaltfläche | Erscheint in der Desktop-App, wenn ein neueres Release gefunden wurde, und öffnet die Einstellungen bei [[ui:settings.section.updates]], um es zu installieren. Siehe [Updates](install.md#updates). |
 | Das Buch | [[ui:app.docs]]: diese Dokumentation, auf der Seite der Ansicht, in der Sie gerade sind. <kbd>F1</kbd> tut dasselbe von überall. |
-| **✉** | [[ui:feedback.open]]: eine Nachricht an die Entwickler. Siehe [An die Entwickler schreiben](#feedback). |
+| **✉** | [[ui:feedback.title]]: eine Nachricht an die Entwickler. Siehe [An die Entwickler schreiben](#feedback). |
 | Das Zahnrad | [[ui:app.settings]]: die Sprache, Updates, Datenschutz und mehr. Siehe [Einstellungen](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> öffnet sie von überall. |
 | **?** | [[ui:about.open]]: die Einstellungen bei [[ui:settings.section.about]]. Siehe [Über](#about). |
 | Die Flagge | [[ui:settings.language.label]]: die Sprache der Oberfläche. Siehe [Sprachen](#languages). |
@@ -75,9 +75,9 @@ Reihenfolge des Studios, und eine Änderung gilt sofort; zu speichern gibt es ni
 
 | Abschnitt | Was er enthält |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] oder eine der Sprachen; die Flagge in der Kopfzeile ändert dieselbe Einstellung) und [[ui:about.tour]], das die Einstellungen schließt und [die Einführungstour](#tour) erneut startet. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] oder eine der Sprachen; die Flagge in der Kopfzeile ändert dieselbe Einstellung) und [[ui:about.tour]], das die Einstellungen schließt und [die Einführungstour](#tour) erneut startet. [[ui:settings.sound.signals.label]]: Endet ein Lauf, während Signal Lab nicht im Vordergrund ist, sagt ein kurzer Ton, ob er bestanden hat, und seine Markierung erscheint auf der Taskleistenschaltfläche. |
 | [[ui:settings.section.hotkeys]] | Die Tasten, die überall wirken, und [[ui:prefs.allShortcuts]]: [Tastenkürzel](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | In der Desktop-App: die Version, [[ui:settings.updates.check]], ein gefundenes Release und seine Installation sowie [[ui:settings.updates.auto.label]]. Siehe [Updates](install.md#updates). Im Browser steht dort [[ui:update.server]]. |
+| [[ui:settings.section.updates]] | In der Desktop-App: die Version, [[ui:settings.updates.check]], ein gefundenes Release und seine Installation sowie [[ui:settings.updates.auto.label]]. Siehe [Updates](install.md#updates). Im Browser steht dort [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] oder [[ui:settings.updates.beta]], wo das Studio eine Version zum frühen Ausprobieren anbietet; „Über“ nennt den Kanal neben der Version, wenn er nicht der stabile ist. |
 | [[ui:settings.section.privacy]] | In der Desktop-App: [[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe [Was Signal Lab nach außen sendet](../server/security.md#stats). |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: Die Sprache folgt wieder dem System, und nach Updates wird wieder von selbst gesucht. Ihre Signale, Experimente und Emulatoren sowie Ihre Antwort zu den Statistiken bleiben, wie sie sind. |
 | [[ui:settings.section.about]] | Siehe [Über](#about). |
@@ -107,6 +107,8 @@ Die angehängten Logs lassen den Namen dieses Computers, seine Netzwerkadresse u
 den Pfaden Ihrer Ordner weg. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sendet das Formular; ist es abgeschickt,
 erhalten Sie eine Referenznummer, die auch die Konsole festhält. Die Nachricht läuft über
 den eigenen Dienst des Studios, der sie per E-Mail weiterleitet; die App enthält dafür kein Passwort.
+
+Kann das Formular nicht gesendet werden, sagt es [[ui:feedback.failed]] und behält Ihren Text für einen neuen Versuch; daneben steht die Adresse des Studios mit [[ui:feedback.copyContact]], für den Fall, dass das Formular das Studio gar nicht erreicht.
 
 ## Der untere Bereich {#bottom-panel}
 

@@ -246,10 +246,12 @@ una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
 ### Comentarios {#feedback}
 
-[[ui:feedback.open]] (el ✉ de la cabecera, también en [[ui:app.settings]]) envía un mensaje a los
+[[ui:feedback.title]] (el ✉ de la cabecera, también en [[ui:app.settings]]) envía un mensaje a los
 desarrolladores a través del hub del estudio, que lo reenvía por correo; la aplicación no guarda
 ninguna contraseña para ello. Solo envía lo que muestra el formulario: tu mensaje, tu correo si lo
 indicas, las capturas de pantalla que añadas y, bajo [[ui:feedback.logs]], el registro de la consola
 y [[ui:feedback.systemInfo]], cada uno de los cuales puedes abrir antes de enviar y desmarcar. El
 nombre de este equipo, su dirección y tus carpetas se omiten. Desde un navegador, el formulario lo
 envía el servidor.
+
+Con el mensaje van la versión de la aplicación, el sistema, el idioma y el nombre de la pantalla en la que se abrió el formulario, como dice la descripción de [[ui:common.send]]; nada más.

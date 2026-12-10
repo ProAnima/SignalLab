@@ -41,7 +41,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 | 主机 | [[ui:app.host]]，后面是引擎所在计算机的名称和网络地址：在桌面应用中是本机，在浏览器中是服务器。在浏览器中还会显示 [[ui:app.server]]（将指针悬停在其上可查看服务器存放文件的位置），旁边的圆点会在页面失去连接时变化。 |
 | 更新按钮 | 桌面应用找到新版本时出现，点击可打开设置中的 [[ui:settings.section.updates]] 进行安装。参见[更新](install.md#updates)。 |
 | 书本图标 | [[ui:app.docs]]：本文档，定位到您所在界面的页面。在任何地方按 <kbd>F1</kbd> 效果相同。 |
-| **✉** | [[ui:feedback.open]]：给开发者发消息。参见[给开发者留言](#feedback)。 |
+| **✉** | [[ui:feedback.title]]：给开发者发消息。参见[给开发者留言](#feedback)。 |
 | 齿轮图标 | [[ui:app.settings]]：语言、更新、隐私等。参见[设置](#settings)。在任何地方按 <kbd>Ctrl</kbd>+<kbd>,</kbd> 都可以打开。 |
 | **?** | [[ui:about.open]]：打开设置中的 [[ui:settings.section.about]]。参见[关于](#about)。 |
 | 旗帜 | [[ui:settings.language.label]]：界面的语言。参见[语言](#languages)。 |
@@ -58,9 +58,9 @@ Signal Lab 启动时会打开您上次使用的界面。
 
 | 部分 | 内容 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]]（[[ui:settings.language.system]]，或其中一种语言；顶栏中的旗帜修改的是同一项设置）以及 [[ui:about.tour]]，它会关闭设置并重新开始[入门导览](#tour)。 |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]]（[[ui:settings.language.system]]，或其中一种语言；顶栏中的旗帜修改的是同一项设置）以及 [[ui:about.tour]]，它会关闭设置并重新开始[入门导览](#tour)。 [[ui:settings.sound.signals.label]]：Signal Lab 不在前台时运行结束，会有一声短音说明是否通过，任务栏按钮上也会显示相应标记。 |
 | [[ui:settings.section.hotkeys]] | 在任何地方都有效的按键，以及 [[ui:prefs.allShortcuts]]：[键盘快捷键](../reference/shortcuts.md)。 |
-| [[ui:settings.section.updates]] | 在桌面应用中：版本、[[ui:settings.updates.check]]、找到的新版本及其安装，以及 [[ui:settings.updates.auto.label]]。参见[更新](install.md#updates)。在浏览器中，它显示 [[ui:update.server]]。 |
+| [[ui:settings.section.updates]] | 在桌面应用中：版本、[[ui:settings.updates.check]]、找到的新版本及其安装，以及 [[ui:settings.updates.auto.label]]。参见[更新](install.md#updates)。在浏览器中，它显示 [[ui:update.server]]。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] 或 [[ui:settings.updates.beta]]，工作室会在后者提供可抢先试用的版本；不是稳定通道时，“关于”会在版本旁注明通道。 |
 | [[ui:settings.section.privacy]] | 在桌面应用中：[[ui:settings.statistics.enabled.label]]。在您同意发送匿名使用统计之前（在首次启动结束时或在这里），它保持关闭。更改立即生效，关闭它会为本次安装生成一个新的随机编号；参见 [Signal Lab 向外界发送什么](../server/security.md#stats)。 |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]：语言重新跟随系统，并重新自动检查更新。您的信号、实验和模拟器，以及您对统计的回答，都保持不变。 |
 | [[ui:settings.section.about]] | 参见[关于](#about)。 |
@@ -81,6 +81,8 @@ Signal Lab 启动时会打开您上次使用的界面。
 | [[ui:feedback.logs]] | 控制台的内容和 [[ui:feedback.systemInfo]]，各自作为单独的文件附加。[[ui:feedback.show]] 会准确显示将要发送的内容；取消勾选任一项即可不发送它。 |
 
 附加的日志不包含这台计算机的名称、网络地址以及您文件夹路径中的名称。<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 发送表单；发送成功后您会得到一个编号，控制台也会记下它。消息经由工作室自己的服务转发为邮件；应用中不保存任何相关密码。
+
+表单无法发送时，会显示 [[ui:feedback.failed]]，并保留您的文字以便重试；旁边会显示工作室的地址和 [[ui:feedback.copyContact]] 按钮，以备表单完全无法送达时使用。
 
 ## 底部面板 {#bottom-panel}
 

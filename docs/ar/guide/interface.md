@@ -48,7 +48,7 @@ description: التعرّف على نافذة Signal Lab — شاشات الشر
 | المضيف | [[ui:app.host]]، ثم اسم الكمبيوتر الذي يعمل عليه المحرك وعنوانه على الشبكة: هذا الكمبيوتر في التطبيق المكتبي، والخادم في المتصفح. وفي المتصفح يظهر أيضًا [[ui:app.server]] — ويُعرف بتمرير المؤشر فوقه أين يحفظ الخادم ملفاته — وتتغير النقطة بجانبه حين تفقد الصفحة اتصالها. |
 | زر التحديث | يظهر في التطبيق المكتبي عند العثور على إصدار أحدث، ويفتح الإعدادات على قسم [[ui:settings.section.updates]] لتثبيته. انظر [التحديثات](install.md#updates). |
 | الكتاب | [[ui:app.docs]]: هذا التوثيق، على صفحة الشاشة المفتوحة. ويفعل <kbd>F1</kbd> الشيء نفسه من أي مكان. |
-| **✉** | [[ui:feedback.open]]: رسالة إلى المطوّرين. انظر [مراسلة المطوّرين](#feedback). |
+| **✉** | [[ui:feedback.title]]: رسالة إلى المطوّرين. انظر [مراسلة المطوّرين](#feedback). |
 | الترس | [[ui:app.settings]]: اللغة، والتحديثات، والخصوصية، وغيرها. انظر [الإعدادات](#settings). ويفتحها <kbd>Ctrl</kbd>+<kbd>,</kbd> من أي مكان. |
 | **?** | [[ui:about.open]]: الإعدادات على قسم [[ui:settings.section.about]]. انظر [قسم «حول»](#about). |
 | العلم | [[ui:settings.language.label]]: لغة الواجهة. انظر [اللغات](#languages). |
@@ -71,9 +71,9 @@ description: التعرّف على نافذة Signal Lab — شاشات الشر
 
 | القسم | ما فيه |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]]، أو إحدى اللغات؛ والعلم في الشريط العلوي يغيّر الإعداد نفسه) والزر [[ui:about.tour]]، الذي يغلق الإعدادات ويبدأ [الجولة التعريفية](#tour) من جديد. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]]، أو إحدى اللغات؛ والعلم في الشريط العلوي يغيّر الإعداد نفسه) والزر [[ui:about.tour]]، الذي يغلق الإعدادات ويبدأ [الجولة التعريفية](#tour) من جديد. [[ui:settings.sound.signals.label]]: حين ينتهي تشغيل وSignal Lab ليس في المقدمة، يقول صوت قصير هل نجح، وتظهر علامته على زر شريط المهام. |
 | [[ui:settings.section.hotkeys]] | المفاتيح التي تعمل في أي مكان، والرابط [[ui:prefs.allShortcuts]]: [اختصارات لوحة المفاتيح](../reference/shortcuts.md). |
-| [[ui:settings.section.updates]] | في التطبيق المكتبي: الإصدار، والزر [[ui:settings.updates.check]]، والإصدار الذي عُثر عليه وتثبيته، والخيار [[ui:settings.updates.auto.label]]. انظر [التحديثات](install.md#updates). وفي المتصفح تظهر فيه العبارة [[ui:update.server]]. |
+| [[ui:settings.section.updates]] | في التطبيق المكتبي: الإصدار، والزر [[ui:settings.updates.check]]، والإصدار الذي عُثر عليه وتثبيته، والخيار [[ui:settings.updates.auto.label]]. انظر [التحديثات](install.md#updates). وفي المتصفح تظهر فيه العبارة [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] أو [[ui:settings.updates.beta]]، حيث يقدم الاستوديو إصدارًا للتجربة أولًا؛ ويذكر قسم «حول» القناة بجانب الإصدار حين لا تكون المستقرة. |
 | [[ui:settings.section.privacy]] | في التطبيق المكتبي: الخيار [[ui:settings.statistics.enabled.label]]. ويبقى معطّلًا حتى توافق على إرسال إحصاءات استخدام مجهولة، في نهاية التشغيل الأول أو هنا. ويسري أي تغيير فورًا، وتعطيله يمنح هذا التثبيت رقمًا عشوائيًا جديدًا؛ راجع [ما يرسله Signal Lab إلى العالم الخارجي](../server/security.md#stats). |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: تعود اللغة إلى اتباع النظام، ويعود البحث عن التحديثات تلقائيًا. أما إشاراتك وتجاربك ومحاكياتك، وإجابتك عن الإحصاءات، فتبقى كما هي. |
 | [[ui:settings.section.about]] | انظر [قسم «حول»](#about). |
@@ -102,6 +102,8 @@ description: التعرّف على نافذة Signal Lab — شاشات الشر
 مجلدات المستخدم. ويُرسل النموذج بـ <kbd>Ctrl</kbd>+<kbd>Enter</kbd>؛ وبعد إرساله يظهر رقم مرجعي
 تحتفظ به وحدة التحكم أيضًا. وتمر الرسالة عبر خدمة الاستوديو الخاصة، التي تُرسلها بالبريد
 الإلكتروني؛ ولا يحمل التطبيق أي كلمة مرور لذلك.
+
+حين يتعذر إرسال النموذج يقول [[ui:feedback.failed]] ويحتفظ بنصك لمحاولة أخرى، ويظهر بجانبه عنوان الاستوديو مع [[ui:feedback.copyContact]]، لحالة لا يصل فيها النموذج إلى الاستوديو أبدًا.
 
 ## اللوحة السفلية {#bottom-panel}
 

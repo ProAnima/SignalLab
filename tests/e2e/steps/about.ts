@@ -75,6 +75,7 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
 
   const general = await turnTo(settings, "general");
   const language = control(general, T("settings.language.label")) as HTMLSelectElement;
+  expect("sound signals are on by default (sound.signals)", checkbox(general, T("settings.sound.signals.label")).checked && localStorage.getItem("sound.signals") !== "false");
   expect("the language is the shared setting, following the system", language.value === localStorage.getItem("language") || (language.value === "system" && localStorage.getItem("language") === null), language.value);
   closeOverlays();
   await until("Escape closes it", () => !document.querySelector("dialog.settings-dialog[open]"));
@@ -98,6 +99,10 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
   const updates = await turnTo(settings, "updates");
   expect(args.mode === "desktop" ? "Updates: Check for updates and the daily look" : "Updates: a server updates with its image",
     args.mode === "desktop" ? !!button(updates, T("settings.updates.check")) && !!checkbox(updates, T("settings.updates.auto.label")) : textOf(updates).includes(T("update.server")), textOf(updates));
+  if (args.mode === "desktop") {
+    const pressed = updates.querySelector<HTMLButtonElement>('.segmented [aria-pressed="true"]');
+    expect("…and the channel, stable by default", textOf(pressed) === T("settings.updates.stable"), textOf(pressed));
+  }
   await privacy(expect, settings, args);
   return settings;
 }

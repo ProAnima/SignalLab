@@ -242,10 +242,12 @@ de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 
 ### Comentários {#feedback}
 
-[[ui:feedback.open]] (o ✉ do cabeçalho, também na janela [[ui:app.settings]]) envia uma mensagem aos
+[[ui:feedback.title]] (o ✉ do cabeçalho, também na janela [[ui:app.settings]]) envia uma mensagem aos
 desenvolvedores pelo hub do estúdio, que a encaminha por e-mail; o aplicativo não guarda senha
 nenhuma para isso. Ele envia só o que o formulário mostra: a sua mensagem, o seu e-mail, se você
 informar um, as capturas de tela que você anexar e — em [[ui:feedback.logs]] — o log do console e
 [[ui:feedback.systemInfo]], cada um dos quais você pode abrir antes de enviar e desmarcar. O nome
 deste computador, o endereço dele e as suas pastas ficam de fora deles. A partir de um navegador,
 quem envia o formulário é o servidor.
+
+Com a mensagem vão a versão do app, o sistema, o idioma e o nome da tela em que o formulário foi aberto, como diz a dica de [[ui:common.send]]; nada mais.
