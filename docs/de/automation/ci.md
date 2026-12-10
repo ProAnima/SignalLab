@@ -75,7 +75,7 @@ warum es fehlschlug.
 | `timeout` | Sekunden, die ein Durchlauf dauern darf, 1 bis 300. | `300` |
 | `version` | Der Tag des Images. | `latest` |
 | `image` | Eine andere Registry oder ein lokal gebautes Image; `version` ist sein Tag. | `ghcr.io/proanima/signallab` |
-| `lang` | Die Sprache der Nachrichten und des Berichts: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` oder `ar`. | `en` |
+| `lang` | Die Sprache der Nachrichten und des Berichts: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` oder `ar`. | `en` |
 | `fail-on-error` | `"false"`: Den Schritt nicht scheitern lassen; stattdessen `exit-code` lesen. | `"true"` |
 
 Pfade (`experiments`, `matrix-file`, `junit`) sind relativ zum Arbeitsverzeichnis

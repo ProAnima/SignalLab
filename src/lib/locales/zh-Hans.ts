@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 /** Chinese (Simplified) locale. Typed against `en`, so a missing key breaks the build. */
-export const zh: Dict = {
+export const zhHans: Dict = {
   "exp.node.start": "开始",
   "exp.description.start": "入口点",
   "exp.node.end": "结束",
@@ -229,7 +229,7 @@ export const zh: Dict = {
   "fw.network.private": "专用",
   "fw.network.domain": "域",
   "log.firewallAllowed": "Windows 防火墙已允许其他计算机在{networks}网络上访问 Signal Lab",
-  "app.language": "语言",
+  "settings.language.label": "语言",
   "app.host": "主机",
   "app.activeJobs": "{n} 个活动",
   "app.version": "v{version}",
@@ -260,9 +260,9 @@ export const zh: Dict = {
   "update.check": "检查更新",
   "update.checking": "正在检查…",
   "update.current": "已是最新版本",
-  "update.available": "新版本 {version} 可用",
+  "update.available": "版本 {version} 已推出",
   "update.notes": "更新内容",
-  "update.install": "安装并重启",
+  "update.install": "更新",
   "update.installStop": "停止 {n, plural, other {# 个任务}}，安装并重启",
   "update.downloading": "正在下载… {percent}%",
   "update.downloadingBytes": "正在下载… {size}",
@@ -276,10 +276,10 @@ export const zh: Dict = {
   "update.chip": "更新 {version}",
   "update.chipHint": "版本 {version} 可用——请在“关于”中安装",
   "feedback.open": "联系开发者",
-  "feedback.title": "联系开发者",
-  "feedback.message": "留言",
+  "feedback.title": "反馈",
+  "feedback.message": "发生了什么，或有哪些可以改进",
   "feedback.messageHint": "发生了什么，以及原本期望的结果；Ctrl+Enter 发送",
-  "feedback.email": "用于回复的电子邮箱",
+  "feedback.email": "回复地址（可选）",
   "feedback.emailHint": "可选；仅开发者可见",
   "feedback.screenshots": "截图",
   "feedback.screenshotsHint": "Ctrl+V 可从剪贴板粘贴截图；也可以将文件拖放到此窗口。最多 {n} 张图片，每张不超过 {mb} MB",
@@ -291,7 +291,7 @@ export const zh: Dict = {
   "feedback.systemInfo": "版本与系统",
   "feedback.show": "显示",
   "feedback.hide": "隐藏",
-  "feedback.sent": "已发送，谢谢！编号 {id}",
+  "feedback.sent": "消息已发送。编号：{id}。",
   "feedback.notImage": "{name} 不是 PNG、JPEG、WebP 或 GIF 图片",
   "feedback.imageTooLarge": "{name} 超过 {mb} MB",
   "feedback.tooManyImages": "最多 {n, plural, other {# 张截图}}",
@@ -2039,4 +2039,5 @@ export const zh: Dict = {
   "err.netsim.not_running": "中继 {id} 已不在运行",
   "err.emulators.encode": "无法将模拟器库写为 JSON",
   "err.emulators.json_invalid": "{path} 不是有效的模拟器文件：第 {line} 行第 {column} 列有 JSON 错误——请修复该文件或将其移除",
+  "settings.language.system": "跟随系统",
 };

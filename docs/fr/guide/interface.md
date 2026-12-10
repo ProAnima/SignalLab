@@ -52,7 +52,7 @@ De gauche à droite :
 | Le livre | [[ui:app.docs]] : cette documentation, à la page de l’écran où vous êtes. <kbd>F1</kbd> fait de même depuis n’importe où. |
 | **✉** | [[ui:feedback.open]] : un message aux développeurs. Voir [Écrire aux développeurs](#feedback). |
 | **?** | [[ui:about.open]] : la version, qui fait Signal Lab, comment joindre ses auteurs, et les mises à jour. |
-| Le drapeau | [[ui:app.language]] : la langue de l’interface. Voir [Langues](#languages). |
+| Le drapeau | [[ui:settings.language.label]] : la langue de l’interface. Voir [Langues](#languages). |
 | [[ui:app.signOut]] | Dans un navigateur, quand le serveur demande un jeton d’accès : met fin à la session de ce navigateur. |
 | [[ui:app.stopAll]] | Arrête d’un coup toutes les tâches en cours : moniteurs, générateurs, balises, émulateurs, relais, tempêtes, scans, exécutions. Il est grisé tant que rien ne tourne. |
 
@@ -237,10 +237,12 @@ la liste, <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> et <kbd>End</kbd> dép
 saute à la langue suivante qui commence par elle — dans son propre nom ou en anglais, si bien que
 <kbd>g</kbd> trouve Deutsch —, <kbd>Enter</kbd> choisit et <kbd>Esc</kbd> ferme la liste.
 
-L’interface change aussitôt, sans redémarrage : chaque écran, chaque info-bulle et chaque erreur, et
-aussi les lignes précédentes de la console. Au premier démarrage, Signal Lab choisit la première des
-langues de votre système qu’il connaît, ou l’anglais, puis conserve votre choix — dans
-un navigateur, pour ce navigateur.
+L’interface change aussitôt, sans redémarrage : chaque écran, chaque info-bulle et chaque erreur, et
+aussi les lignes précédentes de la console. La première entrée de la liste, [[ui:settings.language.system]],
+est choisie au départ : Signal Lab prend la première des langues de votre système qu’il connaît (tout
+portugais se lit comme celui du Brésil, tout chinois comme le chinois simplifié), sinon l’anglais, et
+suit le système quand sa langue change. Une langue que vous choisissez est conservée ; dans un
+navigateur, pour ce navigateur.
 
 L’arabe fait passer toute la fenêtre de droite à gauche. Ce qui relève des données reste de gauche à droite, tel qu’il est
 écrit : les adresses, les vidages hexadécimaux, le code et le canevas des expériences.

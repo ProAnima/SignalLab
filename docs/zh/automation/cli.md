@@ -62,7 +62,7 @@ signallab version
 
 | 选项 | 作用 | 默认值 |
 | --- | --- | --- |
-| `--lang <code>` | 消息所用的语言：`en`、`ru`、`es`、`fr`、`de`、`pt`、`zh`、`ja`、`ko`、`hi` 或 `ar`。 | `SIGNALLAB_LANG`，否则为系统区域设置，否则为 `en` |
+| `--lang <code>` | 消息所用的语言：`en`、`ru`、`es`、`fr`、`de`、`pt-BR`、`zh-Hans`、`ja`、`ko`、`hi` 或 `ar`。 | `SIGNALLAB_LANG`，否则为系统区域设置，否则为 `en` |
 | `--json` | 在标准输出上输出给机器用的内容，而不是文本（参见[输出](#output)）。 | 关 |
 | `-h`, `--help` | 该命令的帮助。 | |
 | `-V`, `--version` | 版本；可放在任何命令之前，写作 `signallab --version`。 | |

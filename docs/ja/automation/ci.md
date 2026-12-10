@@ -68,7 +68,7 @@ jobs:
 | `timeout` | 1 回の実行にかけてよい秒数。1〜300。 | `300` |
 | `version` | イメージのタグ。 | `latest` |
 | `image` | 別のレジストリ、またはローカルでビルドしたイメージ。`version` がそのタグになります。 | `ghcr.io/proanima/signallab` |
-| `lang` | メッセージとレポートの言語: `en`、`ru`、`es`、`fr`、`de`、`pt`、`zh`、`ja`、`ko`、`hi`、`ar`。 | `en` |
+| `lang` | メッセージとレポートの言語: `en`、`ru`、`es`、`fr`、`de`、`pt-BR`、`zh-Hans`、`ja`、`ko`、`hi`、`ar`。 | `en` |
 | `fail-on-error` | `"false"`: ステップを失敗させません。代わりに `exit-code` を読んでください。 | `"true"` |
 
 パス（`experiments`、`matrix-file`、`junit`）は、ステップの作業ディレクトリからの相対パスです。

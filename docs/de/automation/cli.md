@@ -72,7 +72,7 @@ eines Befehls aus.
 
 | Option | Was sie tut | Standard |
 | --- | --- | --- |
-| `--lang <code>` | Die Sprache der Nachrichten: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` oder `ar`. | `SIGNALLAB_LANG`, sonst die Locale, sonst `en` |
+| `--lang <code>` | Die Sprache der Nachrichten: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` oder `ar`. | `SIGNALLAB_LANG`, sonst die Locale, sonst `en` |
 | `--json` | Ausgabe für Maschinen auf der Standardausgabe statt Text (siehe [Ausgabe](#output)). | aus |
 | `-h`, `--help` | Die Hilfe des Befehls. | |
 | `-V`, `--version` | Die Version; vor jedem Befehl, als `signallab --version`. | |

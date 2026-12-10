@@ -71,7 +71,7 @@ options.
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| `--lang <code>` | The language of messages: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` or `ar`. | `SIGNALLAB_LANG`, else the locale, else `en` |
+| `--lang <code>` | The language of messages: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` or `ar`. | `SIGNALLAB_LANG`, else the locale, else `en` |
 | `--json` | Output for machines on stdout instead of text (see [Output](#output)). | off |
 | `-h`, `--help` | The command's help. | |
 | `-V`, `--version` | The version; before any command, as `signallab --version`. | |

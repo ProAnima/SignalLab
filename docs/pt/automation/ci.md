@@ -74,7 +74,7 @@ da etapa que falhou, com o experimento e o motivo da falha.
 | `timeout` | Segundos que uma execução pode levar, 1 a 300. | `300` |
 | `version` | A tag da imagem. | `latest` |
 | `image` | Outro registro ou uma imagem construída localmente; `version` é a tag dela. | `ghcr.io/proanima/signallab` |
-| `lang` | O idioma das mensagens e do relatório: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` ou `ar`. | `en` |
+| `lang` | O idioma das mensagens e do relatório: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` ou `ar`. | `en` |
 | `fail-on-error` | `"false"`: não reprova a etapa; leia `exit-code` em vez disso. | `"true"` |
 
 Os caminhos (`experiments`, `matrix-file`, `junit`) são relativos ao diretório de trabalho

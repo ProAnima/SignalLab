@@ -67,7 +67,7 @@ inputs:
     required: false
     default: ghcr.io/proanima/signallab
   lang:
-    description: Language of the messages and the report - en, ru, es, fr, de, pt, zh, ja, ko, hi or ar.
+    description: Language of the messages and the report - ru, en, de, fr, es, pt-BR, zh-Hans, ja, ko, hi or ar.
     required: false
     default: en
   fail-on-error:

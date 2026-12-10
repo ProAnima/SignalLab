@@ -172,7 +172,7 @@ export const TEXT: Record<string, SiteText> = {
       name: "Name",
     },
   },
-  pt: {
+  "pt-BR": {
     description: "Documentação do Signal Lab: testes de OSC, UDP/TCP, HTTP, WebSocket e MQTT, emuladores, degradação de rede, experimentos, automação e a API.",
     sections: { guide: "Primeiros passos", protocols: "Protocolos", tools: "Ferramentas", experiments: "Experimentos", automation: "Automação", server: "Servidor", api: "API HTTP", reference: "Referência", develop: "Para colaboradores" },
     englishOnly: "em inglês",
@@ -201,7 +201,7 @@ export const TEXT: Record<string, SiteText> = {
       name: "Nome",
     },
   },
-  zh: {
+  "zh-Hans": {
     description: "Signal Lab 文档：OSC、UDP/TCP、HTTP、WebSocket 与 MQTT 测试，模拟器，网络劣化，实验，自动化与 API。",
     sections: { guide: "入门", protocols: "协议", tools: "工具", experiments: "实验", automation: "自动化", server: "服务器", api: "HTTP API", reference: "参考", develop: "面向贡献者" },
     englishOnly: "英文",

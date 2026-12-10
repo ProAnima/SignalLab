@@ -33,6 +33,16 @@ release notes — so what is written here is what users read. See
   version are asked once; if you had turned the statistics off, that answer is kept.
   The switch, *Send usage statistics*, moved to a new Privacy section in About, takes
   effect at once, and turning it off gives the install a new random number.
+- **The studio's languages, under its codes.** The language list starts with *Same as
+  system*, the default: Signal Lab follows your system's language, and changes with it.
+  Then come the eleven languages in the order every ProAnima product uses, each named
+  as the studio names it: Portuguese is *Português (Brasil)* (`pt-BR`), Chinese is
+  *简体中文* (`zh-Hans`). A choice made in an earlier version is kept. The command line
+  and the GitHub Action take `--lang pt-BR` and `--lang zh-Hans`; `pt` and `zh` still
+  work. The documentation keeps its addresses (`/pt/`, `/zh/`).
+- **The studio's shared texts.** Words every ProAnima product uses (*Check for
+  updates*, *Update*, *Feedback* and others) read the same as in the studio's other
+  products, in every language.
 
 ## [1.2.0] - 2026-10-25
 

@@ -67,7 +67,7 @@ signallab version
 
 | الخيار | ما يفعله | الافتراضي |
 | --- | --- | --- |
-| `--lang <code>` | لغة الرسائل: `en` أو `ru` أو `es` أو `fr` أو `de` أو `pt` أو `zh` أو `ja` أو `ko` أو `hi` أو `ar`. | `SIGNALLAB_LANG`، وإلا لغة النظام، وإلا `en` |
+| `--lang <code>` | لغة الرسائل: `en` أو `ru` أو `es` أو `fr` أو `de` أو `pt-BR` أو `zh-Hans` أو `ja` أو `ko` أو `hi` أو `ar`. | `SIGNALLAB_LANG`، وإلا لغة النظام، وإلا `en` |
 | `--json` | مخرجات للآلات على stdout بدل النص (انظر [المخرجات](#output)). | معطل |
 | `-h`، `--help` | مساعدة الأمر. | |
 | `-V`، `--version` | الإصدار؛ قبل أي أمر، مثل `signallab --version`. | |

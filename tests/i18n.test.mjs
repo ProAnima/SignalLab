@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { format, formatNumber, pickLanguage, placeholders, plurals } from "../src/lib/translate.ts";
+import { format, formatNumber, placeholders, plurals } from "../src/lib/translate.ts";
+import { chooseLanguage, LANGUAGE_KEY, LEGACY_LANGUAGE_KEY, migrateLanguage, parseLanguageChoice } from "../src/lib/language.ts";
+import { LANGUAGES, NAMES, RTL } from "../src/brand/pa-lang.js";
+import { sync } from "../scripts/brand-strings.mjs";
 import { LOCALES, SOURCE } from "../src/lib/locales/index.ts";
 import { en } from "../src/lib/locales/en.ts";
 import { SEED_IDS, localizeSeed } from "../src/lib/library.ts";
@@ -41,16 +44,52 @@ test("anything else in braces is text", () => {
   assert.equal(format("no params {x}", undefined, "en"), "no params {x}");
 });
 
-test("the language a person prefers, by base language", () => {
-  const codes = LOCALES.map((locale) => locale.code);
-  assert.equal(pickLanguage(["nl-NL", "ru-RU", "en"], codes, SOURCE), "ru");
-  assert.equal(pickLanguage(["de-DE", "ru-RU"], codes, SOURCE), "de");
-  assert.equal(pickLanguage(["en-GB"], codes, SOURCE), "en");
-  assert.equal(pickLanguage(["ja", "fr"], codes, SOURCE), "ja");
-  assert.equal(pickLanguage(["zh-Hans-CN"], codes, SOURCE), "zh");
-  assert.equal(pickLanguage(["pt-PT"], codes, SOURCE), "pt", "Portuguese of Portugal gets the Brazilian one rather than English");
-  assert.equal(pickLanguage(["sv", "nl"], codes, SOURCE), "en");
-  assert.equal(pickLanguage([], codes, SOURCE), "en");
+test("the languages are the studio's set, in its order, under its codes and own names", () => {
+  assert.deepEqual(LOCALES.map((locale) => locale.code), [...LANGUAGES], "src/lib/locales/index.ts against ProAnima Brand standard.languages");
+  for (const locale of LOCALES) {
+    assert.equal(locale.name, NAMES[locale.code], `${locale.code}: named on itself as the brand names it`);
+    assert.equal(locale.dir === "rtl", RTL.includes(locale.code), `${locale.code}: direction`);
+  }
+});
+
+test("the language: the person's choice, else the system's, matched the brand's way, else English", () => {
+  assert.equal(chooseLanguage("system", ["nl-NL", "ru-RU", "en"]), "ru");
+  assert.equal(chooseLanguage("system", ["de-DE", "ru-RU"]), "de");
+  assert.equal(chooseLanguage("system", ["en-GB"]), "en");
+  assert.equal(chooseLanguage("system", ["ja", "fr"]), "ja");
+  for (const tag of ["zh-CN", "zh-TW", "zh-HK", "zh-Hans-CN", "zh"]) assert.equal(chooseLanguage("system", [tag]), "zh-Hans", tag);
+  for (const tag of ["pt", "pt-PT", "pt-BR"]) assert.equal(chooseLanguage("system", [tag]), "pt-BR", tag);
+  assert.equal(chooseLanguage("system", ["es-MX"]), "es");
+  assert.equal(chooseLanguage("system", ["sv", "nl"]), "en", "none of the set: English");
+  assert.equal(chooseLanguage("system", []), "en");
+  assert.equal(chooseLanguage("fr", ["ru-RU"]), "fr", "a choice beats the system");
+  assert.equal(parseLanguageChoice("ko"), "ko");
+  assert.equal(parseLanguageChoice("system"), "system");
+  assert.equal(parseLanguageChoice(null), "system", "the default follows the system");
+  assert.equal(parseLanguageChoice("pt"), "system", "only the set's codes are a choice");
+});
+
+test("1.x's choice moves to the shared key once, its old codes read the brand's way", () => {
+  const store = (entries) => {
+    const map = new Map(Object.entries(entries));
+    return { map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
+  };
+  for (const [old, now] of [["pt", "pt-BR"], ["zh", "zh-Hans"], ["ru", "ru"], ["en", "en"]]) {
+    const storage = store({ [LEGACY_LANGUAGE_KEY]: old });
+    migrateLanguage(storage);
+    assert.equal(storage.map.get(LANGUAGE_KEY), now, old);
+    assert.ok(!storage.map.has(LEGACY_LANGUAGE_KEY), `${old}: the old key is gone`);
+  }
+  const kept = store({ [LEGACY_LANGUAGE_KEY]: "de", [LANGUAGE_KEY]: "system" });
+  migrateLanguage(kept);
+  assert.equal(kept.map.get(LANGUAGE_KEY), "system", "a choice under the shared key wins");
+  const junk = store({ [LEGACY_LANGUAGE_KEY]: "xx" });
+  migrateLanguage(junk);
+  assert.ok(!junk.map.has(LANGUAGE_KEY), "an unreadable old value is no choice");
+});
+
+test("the studio's shared strings read exactly as the brand writes them (node scripts/brand-strings.mjs --write)", () => {
+  assert.deepEqual(sync(false), []);
 });
 
 test("numbers and sizes follow the language", () => {

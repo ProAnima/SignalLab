@@ -21,7 +21,7 @@ npm test             # tests/docs.test.mjs among them
 | Path | What |
 | --- | --- |
 | `docs/<section>/<page>.md` | English, the source of every other language |
-| `docs/<code>/<section>/<page>.md` | the same page in `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi`, `ar` |
+| `docs/<folder>/<section>/<page>.md` | the same page in `ru`, `de`, `fr`, `es`, `pt` (`pt-BR`), `zh` (`zh-Hans`), `ja`, `ko`, `hi`, `ar`: the folder is the language's code, apart from the two that keep their published addresses (`docsFolderOf` in `src/lib/locales/codes.ts`) |
 | `docs/develop/` | for contributors, English only |
 | `docs/.vitepress/structure.ts` | the sections and their pages, in order; which page F1 opens on each screen |
 | `docs/.vitepress/i18n.ts` | what the site itself says (section names, buttons) in every language |

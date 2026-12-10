@@ -52,7 +52,7 @@ Da esquerda para a direita:
 | O livro | [[ui:app.docs]]: esta documentação, na página da tela em que você está. <kbd>F1</kbd> faz o mesmo de qualquer lugar. |
 | **✉** | [[ui:feedback.open]]: uma mensagem para os desenvolvedores. Veja [Escrever aos desenvolvedores](#feedback). |
 | **?** | [[ui:about.open]]: a versão, quem faz o Signal Lab, como falar com eles e as atualizações. |
-| A bandeira | [[ui:app.language]]: o idioma da interface. Veja [Idiomas](#languages). |
+| A bandeira | [[ui:settings.language.label]]: o idioma da interface. Veja [Idiomas](#languages). |
 | [[ui:app.signOut]] | No navegador, quando o servidor pede um token de acesso: encerra a sessão deste navegador. |
 | [[ui:app.stopAll]] | Para de uma vez todas as tarefas em execução: monitores, geradores, beacons, emuladores, retransmissores, tempestades, varreduras, execuções. Fica acinzentado enquanto nada está rodando. |
 
@@ -236,9 +236,11 @@ próximo idioma que começa com ela — no nome próprio dele ou em inglês, ent
 Deutsch —, <kbd>Enter</kbd> escolhe e <kbd>Esc</kbd> fecha a lista.
 
 A interface muda na hora, sem reiniciar: todas as telas, dicas e erros, e também as linhas
-anteriores do console. Na primeira vez que o Signal Lab inicia, ele escolhe o primeiro dos idiomas
-do seu sistema que ele tem, ou o inglês, e daí em diante mantém a sua escolha — no navegador, para
-aquele navegador.
+anteriores do console. A primeira opção da lista, [[ui:settings.language.system]], vem escolhida de
+início: o Signal Lab usa o primeiro dos idiomas do seu sistema que ele tem (qualquer português é lido
+como o do Brasil, qualquer chinês como chinês simplificado), ou o inglês, e acompanha o sistema
+quando o idioma dele muda. O idioma que você escolher fica guardado; no navegador, para aquele
+navegador.
 
 O árabe vira a janela inteira da direita para a esquerda. O que é dado continua da esquerda para a
 direita, como está escrito: endereços, dumps hexadecimais, código e o canvas do experimento.

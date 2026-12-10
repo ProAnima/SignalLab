@@ -72,7 +72,7 @@ jobs:
 | `timeout` | الثواني التي يجوز أن يستغرقها تشغيل، من 1 إلى 300. | `300` |
 | `version` | وسم الصورة. | `latest` |
 | `image` | سجل آخر أو صورة مبنية محليًّا؛ و`version` هو وسمها. | `ghcr.io/proanima/signallab` |
-| `lang` | لغة الرسائل والتقرير: `en` أو `ru` أو `es` أو `fr` أو `de` أو `pt` أو `zh` أو `ja` أو `ko` أو `hi` أو `ar`. | `en` |
+| `lang` | لغة الرسائل والتقرير: `en` أو `ru` أو `es` أو `fr` أو `de` أو `pt-BR` أو `zh-Hans` أو `ja` أو `ko` أو `hi` أو `ar`. | `en` |
 | `fail-on-error` | `"false"`: عدم إفشال الخطوة؛ وتُقرأ `exit-code` بدلًا من ذلك. | `"true"` |
 
 المسارات (`experiments` و`matrix-file` و`junit`) نسبية إلى مجلد عمل الخطوة.

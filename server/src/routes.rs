@@ -309,7 +309,7 @@ const GERMAN: LoginText = LoginText {
 };
 
 const PORTUGUESE: LoginText = LoginText {
-    lang: "pt",
+    lang: "pt-BR",
     dir: "ltr",
     title: "Entrar",
     label: "Token de acesso",
@@ -319,7 +319,7 @@ const PORTUGUESE: LoginText = LoginText {
 };
 
 const CHINESE: LoginText = LoginText {
-    lang: "zh",
+    lang: "zh-Hans",
     dir: "ltr",
     title: "登录",
     label: "访问令牌",
@@ -369,18 +369,23 @@ const ARABIC: LoginText = LoginText {
 };
 
 /// The sign-in page in every language the interface has (src/lib/locales/index.ts, in its order).
-const LOGIN_TEXTS: [&LoginText; 11] = [&ENGLISH, &RUSSIAN, &SPANISH, &FRENCH, &GERMAN, &PORTUGUESE, &CHINESE, &JAPANESE, &KOREAN, &HINDI, &ARABIC];
+const LOGIN_TEXTS: [&LoginText; 11] = [&RUSSIAN, &ENGLISH, &GERMAN, &FRENCH, &SPANISH, &PORTUGUESE, &CHINESE, &JAPANESE, &KOREAN, &HINDI, &ARABIC];
 
 /// The language of the sign-in page: the most preferred one of
-/// `Accept-Language` (by its `q` weights, then order) that the page has, by
-/// base language (`ru-RU` is `ru`); English when none matches.
+/// `Accept-Language` (by its `q` weights, then order) that the page has,
+/// matched as the brand's `matchLanguage` does (`src/brand/pa-lang.js`): the
+/// code itself, then the base language (`ru-RU` is `ru`, any Portuguese
+/// `pt-BR`, any Chinese `zh-Hans`); English when none matches.
 fn login_text(headers: &HeaderMap) -> &'static LoginText {
     let accept = headers.get(header::ACCEPT_LANGUAGE).and_then(|value| value.to_str().ok()).unwrap_or("");
     preferred_languages(accept)
         .iter()
         .find_map(|tag| {
             let base = tag.split('-').next().unwrap_or("");
-            LOGIN_TEXTS.into_iter().find(|text| text.lang == base)
+            LOGIN_TEXTS
+                .into_iter()
+                .find(|text| text.lang.eq_ignore_ascii_case(tag))
+                .or_else(|| LOGIN_TEXTS.into_iter().find(|text| text.lang.split('-').next().is_some_and(|code| code.eq_ignore_ascii_case(base))))
         })
         .unwrap_or(&ENGLISH)
 }

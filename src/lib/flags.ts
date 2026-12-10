@@ -18,7 +18,7 @@ import kr from "flag-icons/flags/4x3/kr.svg";
 import sa from "flag-icons/flags/4x3/sa.svg";
 import es from "../assets/flags/es.svg";
 
-const FLAGS: Record<string, string> = { en: gb, ru, es, fr, de, zh: cn, ja: jp, hi: india, pt: br, ko: kr, ar: sa };
+const FLAGS: Record<string, string> = { ru, en: gb, de, fr, es, "pt-BR": br, "zh-Hans": cn, ja: jp, ko: kr, hi: india, ar: sa };
 
 /** The flag of a language of the interface (its code), as an image URL. */
 export const flagOf = (code: string): string => FLAGS[code] ?? "";

@@ -68,7 +68,7 @@ jobs:
 | `timeout` | 一次运行可以花费的秒数，1 到 300。 | `300` |
 | `version` | 镜像的标签。 | `latest` |
 | `image` | 另一个注册表或本地构建的镜像；`version` 是它的标签。 | `ghcr.io/proanima/signallab` |
-| `lang` | 消息和报告所用的语言：`en`、`ru`、`es`、`fr`、`de`、`pt`、`zh`、`ja`、`ko`、`hi` 或 `ar`。 | `en` |
+| `lang` | 消息和报告所用的语言：`en`、`ru`、`es`、`fr`、`de`、`pt-BR`、`zh-Hans`、`ja`、`ko`、`hi` 或 `ar`。 | `en` |
 | `fail-on-error` | `"false"`：不让该步骤失败；改为读取 `exit-code`。 | `"true"` |
 
 路径（`experiments`、`matrix-file`、`junit`）相对于该步骤的工作目录。

@@ -81,7 +81,7 @@ test("every tooltip has a text of its own in every language", async () => {
   // A key combination reads the same in every language.
   const SAME_EVERYWHERE = new Set(["sig.fireHint"]);
   // A language in a script of its own writes its tooltips in it; one in Latin letters, not as English does.
-  const SCRIPT = { ru: /[а-яё]/i, zh: /\p{Script=Han}/u, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, ko: /\p{Script=Hangul}/u, hi: /\p{Script=Devanagari}/u, ar: /\p{Script=Arabic}/u };
+  const SCRIPT = { ru: /[а-яё]/i, "zh-Hans": /\p{Script=Han}/u, ja: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, ko: /\p{Script=Hangul}/u, hi: /\p{Script=Devanagari}/u, ar: /\p{Script=Arabic}/u };
   // {name} is filled in; {{name}} is template syntax shown as it is.
   const placeholders = (text) => [...text.matchAll(/(?<!\{)\{(\w+)\}(?!\})/g)].map((found) => found[1]).sort().join();
   for (const { code, dict } of LOCALES) {

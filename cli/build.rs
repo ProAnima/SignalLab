@@ -10,7 +10,7 @@ mod extract;
 
 /// The languages of the interface, as in `src/lib/locales/index.ts` (a test in
 /// `src/i18n.rs` keeps the two lists equal).
-const LANGUAGES: [&str; 11] = ["en", "ru", "es", "fr", "de", "pt", "zh", "ja", "ko", "hi", "ar"];
+const LANGUAGES: [&str; 11] = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"];
 
 fn main() {
     let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("..");
@@ -18,7 +18,8 @@ fn main() {
 
     let locales = root.join("src/lib/locales");
     let mut english: Vec<String> = Vec::new();
-    for lang in LANGUAGES {
+    // English first: every other dictionary is checked against its keys.
+    for lang in std::iter::once("en").chain(LANGUAGES.into_iter().filter(|lang| *lang != "en")) {
         let path = locales.join(format!("{lang}.ts"));
         println!("cargo:rerun-if-changed={}", path.display());
         let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
@@ -30,7 +31,7 @@ fn main() {
         } else if keys != english {
             panic!("{}: not the same keys as en.ts", path.display());
         }
-        writeln!(out, "pub static {}: &[(&str, &str)] = &[", lang.to_uppercase()).unwrap();
+        writeln!(out, "pub static {}: &[(&str, &str)] = &[", lang.to_uppercase().replace('-', "_")).unwrap();
         for (key, text) in &entries {
             writeln!(out, "    ({key:?}, {text:?}),").unwrap();
         }

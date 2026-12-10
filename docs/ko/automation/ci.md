@@ -72,7 +72,7 @@ jobs:
 | `timeout` | 실행에 허용되는 초, 1~300. | `300` |
 | `version` | 이미지의 태그. | `latest` |
 | `image` | 다른 레지스트리 또는 로컬에서 빌드한 이미지. `version`이 그 태그입니다. | `ghcr.io/proanima/signallab` |
-| `lang` | 메시지와 보고서의 언어: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` 또는 `ar`. | `en` |
+| `lang` | 메시지와 보고서의 언어: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` 또는 `ar`. | `en` |
 | `fail-on-error` | `"false"`: 단계를 실패시키지 않고 대신 `exit-code`를 읽습니다. | `"true"` |
 
 경로(`experiments`, `matrix-file`, `junit`)는 단계의 작업 디렉터리를 기준으로 합니다.

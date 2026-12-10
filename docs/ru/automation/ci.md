@@ -74,7 +74,7 @@ jobs:
 | `timeout` | Сколько секунд может длиться запуск, от 1 до 300. | `300` |
 | `version` | Тег образа. | `latest` |
 | `image` | Другой реестр или образ, собранный локально; `version` — его тег. | `ghcr.io/proanima/signallab` |
-| `lang` | Язык сообщений и отчёта: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` или `ar`. | `en` |
+| `lang` | Язык сообщений и отчёта: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` или `ar`. | `en` |
 | `fail-on-error` | `"false"`: не проваливать шаг; вместо этого читайте `exit-code`. | `"true"` |
 
 Пути (`experiments`, `matrix-file`, `junit`) отсчитываются от рабочей папки шага.

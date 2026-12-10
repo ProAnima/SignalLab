@@ -71,7 +71,9 @@ src/                      React UI
   lib/i18n.tsx            language provider, detection, t()
   lib/translate.ts        {placeholder} and ICU {n, plural, …} filling, numbers per language (pure)
   lib/locales/index.ts    LOCALES: the languages; adding one = a dictionary + a line (docs/develop/localization.md)
-  lib/locales/en.ts       source of truth for every string; ru, es, fr, de, pt, zh, ja, ko, hi, ar are typed against it
+  lib/locales/en.ts       source of truth for every string; ru, de, fr, es, pt-BR, zh-Hans, ja, ko, hi, ar are typed against it
+  lib/locales/codes.ts    the brand's set (src/brand/pa-lang.js) and each language's docs folder (pt-BR in pt/, zh-Hans in zh/)
+  lib/language.ts         the setting `language` (system or a code), the brand's picker, 1.x's signal-lab.lang moved
   lib/flags.ts            each language's flag (flag-icons, MIT; Spain's civil flag drawn in assets/flags)
   components/LanguageMenu.tsx  the header's language switch: flag + letters, a popover list, arrows/letters/Enter/Escape
   components/Scope.tsx    canvas oscilloscope (no chart library)
@@ -381,6 +383,11 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   to `engine::inspect`. Capture is armed explicitly; while disarmed the publish
   path is a single atomic load. High-rate sources go through the rate gate and
   report what wasn't drawn as *"N not shown"*.
+- **The languages are the brand's set.** `LOCALES` lists ProAnima Brand's
+  `standard.languages` in its order, under its codes and own names (a test);
+  the setting is `language` (`system` by default). Shared strings
+  (`src/brand/l10n/proanima-common.<code>.json`) are copied, never reworded:
+  `node scripts/brand-strings.mjs --write` sets them, a test fails otherwise.
 - **`en.ts` defines the `Dict` type.** A key missing from another dictionary is
   a compile error, so `npm run build` is the translation check; `tests/i18n.test.mjs`
   adds that every language asks for the same values, has every plural form its

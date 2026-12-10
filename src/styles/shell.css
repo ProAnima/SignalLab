@@ -60,6 +60,8 @@
 
 /* the language: a flag and two letters, opening the list of every language */
 .flag { flex: none; width: 20px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
+/* "Same as system" has no flag: the system's own icon in its place. */
+.flag.flag-system { box-shadow: none; color: var(--text-dim); }
 .lang-menu-button {
   display: inline-flex;
   align-items: center;

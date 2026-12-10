@@ -71,7 +71,7 @@ comando.
 
 | Opção | O que faz | Padrão |
 | --- | --- | --- |
-| `--lang <code>` | O idioma das mensagens: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` ou `ar`. | `SIGNALLAB_LANG`, senão o idioma do sistema, senão `en` |
+| `--lang <code>` | O idioma das mensagens: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` ou `ar`. | `SIGNALLAB_LANG`, senão o idioma do sistema, senão `en` |
 | `--json` | Saída para máquinas em stdout em vez de texto (veja [Saída](#output)). | desligado |
 | `-h`, `--help` | A ajuda do comando. | |
 | `-V`, `--version` | A versão; antes de qualquer comando, como `signallab --version`. | |

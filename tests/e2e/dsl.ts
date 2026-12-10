@@ -273,11 +273,12 @@ export const logLines = () => [...document.querySelectorAll(".log-list .log-line
 export async function chooseLanguage(code: string) {
   const opener = document.querySelector<HTMLButtonElement>(".lang-menu-button");
   if (!opener) throw new Error("no language menu in the header");
-  if (document.documentElement.lang === code) return;
+  const chosen = () => document.querySelector(`.lang-menu-list [data-lang="${code}"][aria-checked="true"]`);
+  if (chosen() && (code === "system" || document.documentElement.lang === code)) return;
   await click(opener, "the language menu");
   const item = await until(`${code} in the language menu`, () => document.querySelector<HTMLButtonElement>(`.lang-menu-list:popover-open [data-lang="${code}"]`));
   await click(item, `the language ${code}`);
-  await until(`the interface in ${code}`, () => document.documentElement.lang === code);
+  await until(`the interface in ${code}`, () => chosen() && (code === "system" || document.documentElement.lang === code));
 }
 
 export function closeOverlays() {

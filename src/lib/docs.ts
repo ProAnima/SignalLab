@@ -5,6 +5,8 @@
  * which takes this list too; tests/docs.test.mjs checks every page exists.
  */
 
+import { docsFolderOf } from "./locales/codes.ts";
+
 /** The page of each screen (the keys of `NAV` in App.tsx), as `section/page`. */
 export const SCREEN_PAGES: Record<string, string> = {
   experiment: "experiments/index",
@@ -26,9 +28,14 @@ export const START_PAGE = "guide/index";
 /** The published documentation, for builds that have none inside (`npm run dev`). */
 export const DOCS_ONLINE = "https://proanima.github.io/SignalLab/";
 
-/** A page's path inside the documentation, in `lang`: `ru/protocols/osc.html`. English is at the root. */
+/**
+ * A page's path inside the documentation, in `lang`: `ru/protocols/osc.html`.
+ * English is at the root; a language's folder is its code, apart from the two
+ * that keep their earlier addresses (`pt-BR` in `pt/`, `zh-Hans` in `zh/`).
+ */
 export function docsPath(page: string, lang: string): string {
-  return `${lang === "en" ? "" : `${lang}/`}${page}.html`;
+  const folder = docsFolderOf(lang);
+  return `${folder ? `${folder}/` : ""}${page}.html`;
 }
 
 /** The page F1 opens on `screen`. */

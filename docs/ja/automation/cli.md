@@ -62,7 +62,7 @@ signallab version
 
 | オプション | 動作 | 既定値 |
 | --- | --- | --- |
-| `--lang <code>` | メッセージの言語: `en`、`ru`、`es`、`fr`、`de`、`pt`、`zh`、`ja`、`ko`、`hi`、`ar`。 | `SIGNALLAB_LANG`、なければロケール、なければ `en` |
+| `--lang <code>` | メッセージの言語: `en`、`ru`、`es`、`fr`、`de`、`pt-BR`、`zh-Hans`、`ja`、`ko`、`hi`、`ar`。 | `SIGNALLAB_LANG`、なければロケール、なければ `en` |
 | `--json` | テキストの代わりに、機械向けの出力を stdout に出します（[出力](#output)を参照）。 | オフ |
 | `-h`, `--help` | コマンドのヘルプ。 | |
 | `-V`, `--version` | バージョン。コマンドの前に `signallab --version` として使います。 | |

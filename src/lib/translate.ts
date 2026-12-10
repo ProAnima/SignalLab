@@ -153,19 +153,3 @@ export function plurals(text: string): Plural[] {
   }
   return found;
 }
-
-/**
- * The first language a person prefers that the interface has, by the base
- * language (`ru-RU` → `ru`), else `fallback`. `preferred` is in order of
- * preference, as `navigator.languages` gives it.
- */
-export function pickLanguage<T extends string>(preferred: readonly string[], supported: readonly T[], fallback: T): T {
-  for (const tag of preferred) {
-    const wanted = tag.trim().toLowerCase();
-    const exact = supported.find((code) => code.toLowerCase() === wanted);
-    if (exact) return exact;
-    const base = supported.find((code) => code.toLowerCase() === wanted.split("-")[0]);
-    if (base) return base;
-  }
-  return fallback;
-}

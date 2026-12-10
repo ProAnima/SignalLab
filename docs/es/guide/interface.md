@@ -52,7 +52,7 @@ De izquierda a derecha:
 | El libro | [[ui:app.docs]]: esta documentación, en la página de la pantalla en la que estás. <kbd>F1</kbd> hace lo mismo desde cualquier lugar. |
 | **✉** | [[ui:feedback.open]]: un mensaje para los desarrolladores. Consulta [Escribir a los desarrolladores](#feedback). |
 | **?** | [[ui:about.open]]: la versión, quién hace Signal Lab, cómo contactar con ellos y las actualizaciones. |
-| La bandera | [[ui:app.language]]: el idioma de la interfaz. Consulta [Idiomas](#languages). |
+| La bandera | [[ui:settings.language.label]]: el idioma de la interfaz. Consulta [Idiomas](#languages). |
 | [[ui:app.signOut]] | En un navegador, cuando el servidor pide un token de acceso: termina la sesión de este navegador. |
 | [[ui:app.stopAll]] | Detiene a la vez todas las tareas en curso: monitores, generadores, balizas, emuladores, relés, tormentas, escaneos, ejecuciones. Está atenuado mientras no hay nada en marcha. |
 
@@ -241,9 +241,11 @@ al siguiente idioma que empieza por ella (en su propio nombre o en inglés, así
 encuentra Deutsch), <kbd>Enter</kbd> elige y <kbd>Esc</kbd> cierra la lista.
 
 La interfaz cambia al instante, sin reiniciar: todas las pantallas, descripciones emergentes y
-errores, y también las líneas anteriores de la consola. La primera vez que Signal Lab se inicia,
-elige el primero de los idiomas de tu sistema que tenga, o el inglés, y a partir de entonces
-conserva tu elección; en un navegador, para ese navegador.
+errores, y también las líneas anteriores de la consola. La primera entrada de la lista,
+[[ui:settings.language.system]], es la de partida: Signal Lab toma el primero de los idiomas de tu
+sistema que tenga (cualquier portugués se lee como el de Brasil y cualquier chino como chino
+simplificado), o el inglés, y sigue al sistema cuando su idioma cambia. El idioma que elijas se
+conserva; en un navegador, para ese navegador.
 
 El árabe pone toda la ventana de derecha a izquierda. Lo que son datos se queda de izquierda a
 derecha, tal como se escribe: direcciones, volcados hexadecimales, código y el lienzo del

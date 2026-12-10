@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import MiniSearch from "minisearch";
 import { defineConfig, type DefaultTheme } from "vitepress";
+import { codeOfDocsFolder, docsFolderOf } from "../../src/lib/locales/codes";
 import { LOCALES } from "../../src/lib/locales/index";
 import { TEXT } from "./i18n";
 import { DEVELOP, SECTIONS } from "./structure";
@@ -46,11 +47,10 @@ const urlOf = (relativePath: string) => relativePath.replace(/(^|\/)index\.md$/,
 const pageOf = (url: string) => `${url.replace(/(^|\/)$/, "$1index").replace(/\.html$/, "")}.md`;
 
 const CODES: string[] = LOCALES.map((locale) => locale.code);
-/** A page's language: the first folder when it is one, English otherwise. */
-const languageOf = (relativePath: string) => {
-  const first = relativePath.split(/[\\/]/)[0];
-  return CODES.includes(first) && first !== "en" ? first : "en";
-};
+/** A page's language: the language of its first folder (`pt/…` is `pt-BR`), English otherwise. */
+const languageOf = (relativePath: string) => codeOfDocsFolder(relativePath.split(/[\\/]/)[0]);
+/** A language's folder on the site, with its slash: `pt/` for `pt-BR`, nothing for English. */
+const prefixOf = (code: string) => (code === "en" ? "" : `${docsFolderOf(code)}/`);
 
 /** A page's `title:` from its front matter: the sidebar says what the page says it is. */
 function titleOf(page: string): string {
@@ -65,7 +65,7 @@ function titleOf(page: string): string {
 const linkTo = (page: string) => `/${page.replace(/(^|\/)index$/, "$1")}`;
 
 function sidebar(code: string): DefaultTheme.SidebarItem[] {
-  const prefix = code === "en" ? "" : `${code}/`;
+  const prefix = prefixOf(code);
   const text = TEXT[code];
   return [
     ...SECTIONS.map((section) => ({
@@ -83,7 +83,7 @@ function sidebar(code: string): DefaultTheme.SidebarItem[] {
 
 function themeOf(code: string): DefaultTheme.Config {
   const text = TEXT[code];
-  const home = code === "en" ? "/" : `/${code}/`;
+  const home = `/${prefixOf(code)}`;
   return {
     nav: [
       { text: text.sections.guide, link: `${home}guide/` },
@@ -121,7 +121,8 @@ const searchText = (code: string) => {
   };
 };
 
-const key = (code: string) => (code === "en" ? "root" : code);
+/** VitePress names a locale by its folder. */
+const key = (code: string) => (code === "en" ? "root" : docsFolderOf(code));
 
 export default defineConfig({
   base,
@@ -171,7 +172,7 @@ export default defineConfig({
     label: locale.name,
     lang: locale.code,
     dir: "dir" in locale ? locale.dir : "ltr",
-    link: locale.code === "en" ? "/" : `/${locale.code}/`,
+    link: `/${prefixOf(locale.code)}`,
     description: TEXT[locale.code].description,
     themeConfig: themeOf(locale.code),
   }])),

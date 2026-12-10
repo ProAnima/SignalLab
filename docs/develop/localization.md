@@ -4,9 +4,12 @@ title: Localization
 
 # Localization: languages of the interface
 
-Status: 2026-10-04. Languages today: English (the source), Russian, Spanish,
-French, German, Portuguese (Brazilian), Chinese (Simplified), Japanese, Korean,
-Hindi and Arabic — Arabic right to left.
+Status: 2026-12-10. The languages are the studio's set, ProAnima Brand
+`standard.languages`, in its order and under its codes: Russian (`ru`), English
+(`en`, the source), German (`de`), French (`fr`), Spanish (`es`), Portuguese of
+Brazil (`pt-BR`), Simplified Chinese (`zh-Hans`), Japanese (`ja`), Korean (`ko`),
+Hindi (`hi`) and Arabic (`ar`, right to left). A language joins the set in the
+brand first.
 
 Everything a person reads in Signal Lab comes from one dictionary per language.
 This page says where texts live, how they are written, what is checked, how
@@ -19,7 +22,8 @@ to add a language, and how the documentation follows the interface.
 | Every text of the interface | `src/lib/locales/en.ts` — the source; it defines the `Dict` type |
 | A translation | `src/lib/locales/<code>.ts`, typed `Dict`: a missing or unknown key is a compile error |
 | The list of languages | `src/lib/locales/index.ts` — `LOCALES`: code, own name, two letters, direction, number tag, dictionary |
-| The switch | `src/components/LanguageMenu.tsx` — the header's flag and letters, opening the list; flags in `src/lib/flags.ts` |
+| The switch | `src/components/LanguageMenu.tsx` — the header's flag and letters, opening the list: *Same as system*, then every language; flags in `src/lib/flags.ts` |
+| The studio's shared strings | `src/brand/l10n/proanima-common.<code>.json` (copied from the brand by `scripts/brand-assets.py`): a key of theirs the interface uses is in every dictionary exactly as the brand writes it — `node scripts/brand-strings.mjs --write` sets them, a test fails on any other text. A better wording goes into the brand, never here |
 | Right to left | `<html dir>` (`lib/i18n.tsx`), logical CSS (`margin-inline-start`, …), `src/styles/rtl.css` for what stays left to right |
 | Filling in a text | `src/lib/translate.ts` — placeholders, plurals, numbers; pure and tested |
 | The current language | `src/lib/i18n.tsx` — `useT()`, `useI18n()`, the saved choice and detection |
@@ -30,9 +34,13 @@ to add a language, and how the documentation follows the interface.
 | The installer | `src-tauri/tauri.conf.json`, `nsis.languages`: NSIS's and Tauri's translations, picked from the system or the selector; ours where they lack one (`customLanguageFiles`): Tauri's messages in Hindi (`installer/Hindi.nsh`), and in Korean the page that asks who to install for, which NSIS has only in English (`installer/Korean.nsh`, Tauri's Korean and those five) |
 | The documentation | `docs/<code>/` — every page in that language (§5); what the site itself says in `docs/.vitepress/i18n.ts` |
 
-The language is the saved choice (`signal-lab.lang`), otherwise the first of the
-system's languages (`navigator.languages`) that Signal Lab has, by base language
-(`pt-BR` → `pt`), otherwise English. Switching re-renders everything at once:
+The language is the setting `language` (the studio's shared key; `system`, the
+default, or a code), otherwise the first of the system's languages
+(`navigator.languages`) the set has, matched by the brand's own picker
+(`pickLanguage` in `src/brand/pa-lang.js`: code, alias, base language, so `pt-PT`
+gives `pt-BR` and `zh-TW` gives `zh-Hans`), otherwise English (`src/lib/language.ts`).
+1.x's `signal-lab.lang` moves to `language` once, `pt` and `zh` read as the new
+codes. While it is `system`, a change of the system's language applies at once. Switching re-renders everything at once:
 console lines and failures are stored as a key with values, never as finished
 text.
 
@@ -94,6 +102,8 @@ and Linux.
 
 | Check | Where |
 |---|---|
+| The languages are the brand's set, in its order, under its codes and own names | `tests/i18n.test.mjs` |
+| The studio's shared strings read as the brand writes them | `tests/i18n.test.mjs` (`scripts/brand-strings.mjs`) |
 | Every language has every key and no other | `tsc` (`Dict`) and `tests/i18n.test.mjs` |
 | Every text asks for the same values as English, plurals included | `tests/i18n.test.mjs` |
 | Every plural has `other` and every form the language's rules need, and no form they do not have | `tests/i18n.test.mjs` |
@@ -114,12 +124,17 @@ and Linux.
 
 ## 4. Adding a language {#adding}
 
+0. The language joins the brand's set first (`standard.languages`, with its shared
+   strings); `python scripts/brand-assets.py` then brings `pa-lang.js` and
+   `src/brand/l10n/` with it.
 1. Copy `src/lib/locales/ru.ts` to `src/lib/locales/<code>.ts` (`it`, `tr`, …),
-   rename the export, translate every text. Keep placeholders as they are; write
+   rename the export, translate every text (`node scripts/brand-strings.mjs --write`
+   fills the shared ones). Keep placeholders as they are; write
    the plural forms your language has (`Intl.PluralRules("<code>")
    .resolvedOptions().pluralCategories` lists them).
-2. Add one line to `LOCALES` in `src/lib/locales/index.ts`: code, the
-   language's own name, two letters, the dictionary, and `dir: "rtl"` for a
+2. Add one line to `LOCALES` in `src/lib/locales/index.ts`, where the brand's
+   order puts it: code, the language's own name as the brand writes it, two
+   letters, the dictionary, and `dir: "rtl"` for a
    language read right to left. Detection, `<html lang>`/`dir`, plural rules
    and number formats follow from it.
 3. A flag for it in `src/lib/flags.ts`.
@@ -139,9 +154,7 @@ and Linux.
    `docs/.vitepress/structure.ts`, translated from English with the same heading
    ids, `[[ui:…]]` labels and code blocks; `develop/` stays English. The site's own
    texts, `TEXT.<code>` in `docs/.vitepress/i18n.ts` (sections, buttons, search,
-   the error page's words). The code in `LANGUAGES` in
-   `docs/.vitepress/theme/index.ts`, so a first visit to the start page turns to
-   it. Then `npm run docs:dev` and read it.
+   the error page's words). Then `npm run docs:dev` and read it.
 8. `npm run check`. The tests name every text that is missing, asks for other
    values or lacks a plural form, and every page, heading id or site text the
    documentation lacks in it.
@@ -158,14 +171,14 @@ are English only. How pages are written: [Writing the documentation](writing-doc
 | What | Where |
 | --- | --- |
 | A page in English, the source | `docs/<section>/<page>.md` |
-| The same page in another language | `docs/<code>/<section>/<page>.md`, with the same heading ids (`{#id}`), so links and the app's <kbd>F1</kbd> work in every language |
+| The same page in another language | `docs/<folder>/<section>/<page>.md`, with the same heading ids (`{#id}`), so links and the app's <kbd>F1</kbd> work in every language. The folder, which is also the page's address, is the language's code, apart from `pt-BR` and `zh-Hans`: they stay in `pt/` and `zh/`, where they were published before the codes changed, so saved links keep working (`docsFolderOf`, `src/lib/locales/codes.ts`); their pages still say `lang="pt-BR"` and `lang="zh-Hans"` |
 | The pages, in order; which page <kbd>F1</kbd> opens on each screen | `docs/.vitepress/structure.ts` (`SECTIONS`; `SCREEN_PAGES` from `src/lib/docs.ts`) |
 | The site's languages | `docs/.vitepress/config.mts`, from `LOCALES`: the name in the language menu, `lang`, and `dir` — Arabic's pages read right to left (`docs/.vitepress/theme/custom.css` keeps code left to right) |
 | What the site itself says | `docs/.vitepress/i18n.ts`, `TEXT`: section names, the theme's buttons, the search, the error page's words |
 | Names from the interface | `[[ui:key]]` in a page, replaced at build time with that key's text in the page's language (`docs/.vitepress/ui-labels.ts`): a page names a button exactly as the app shows it there, and a key that is renamed or removed, or has values to fill in, fails the build |
 | Error messages | `reference/errors.md` in every language, written from the dictionaries' `err.*` and `field.*` texts by `node scripts/docs.mjs generate` before every build — never by hand, not in git |
 | The search | words cut by `Intl.Segmenter` (`docs/.vitepress/tokenize.ts`), so Chinese and Japanese, which have no spaces, are found by a word |
-| The first visit | the start page turns once to the reader's language when the site has it (`LANGUAGES` in `docs/.vitepress/theme/index.ts`), as the app picks its language |
+| The first visit | the start page turns once to the reader's language when the site has it (`docs/.vitepress/theme/index.ts`), matched as the app matches it |
 
 A page that changes in English changes in every language in the same commit; the
 tests fail on a language that lacks a page, a heading id, a label or a code block

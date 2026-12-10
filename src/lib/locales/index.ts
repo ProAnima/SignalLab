@@ -1,25 +1,27 @@
 import { en, type Dict } from "./en.ts";
 import { ru } from "./ru.ts";
-import { es } from "./es.ts";
-import { fr } from "./fr.ts";
 import { de } from "./de.ts";
-import { pt } from "./pt.ts";
-import { zh } from "./zh.ts";
+import { fr } from "./fr.ts";
+import { es } from "./es.ts";
+import { ptBR } from "./pt-BR.ts";
+import { zhHans } from "./zh-Hans.ts";
 import { ja } from "./ja.ts";
 import { ko } from "./ko.ts";
 import { hi } from "./hi.ts";
 import { ar } from "./ar.ts";
 
 /**
- * The languages of the interface. Adding one is a dictionary typed `Dict`
- * (so a missing key is a compile error) and one line here — see
- * docs/develop/localization.md. Plural rules and number formats come from `Intl` for
- * the code, so nothing else needs to know the language.
+ * The languages of the interface: the studio's set (ProAnima Brand
+ * `standard.languages`, `src/brand/pa-lang.js`), in its order and under its
+ * codes. A language joins the set in the brand first; here it is a dictionary
+ * typed `Dict` (so a missing key is a compile error) and one line — see
+ * docs/develop/localization.md. Plural rules and number formats come from `Intl`
+ * for the code, so nothing else needs to know the language.
  */
 export interface Locale {
-  /** BCP 47 code: picks the dictionary, `<html lang>`, plural rules and number formats. */
+  /** BCP 47 code of the brand's set: picks the dictionary, `<html lang>`, plural rules and number formats. */
   code: string;
-  /** The language's own name for itself, as the switch shows it. */
+  /** The language's own name for itself, as the brand writes it (`NAMES`). */
   name: string;
   /** Two letters on the switch. */
   short: string;
@@ -31,13 +33,13 @@ export interface Locale {
 }
 
 export const LOCALES = [
-  { code: "en", name: "English", short: "EN", dict: en },
   { code: "ru", name: "Русский", short: "RU", dict: ru },
-  { code: "es", name: "Español", short: "ES", dict: es },
-  { code: "fr", name: "Français", short: "FR", dict: fr },
+  { code: "en", name: "English", short: "EN", dict: en },
   { code: "de", name: "Deutsch", short: "DE", dict: de },
-  { code: "pt", name: "Português", short: "PT", dict: pt },
-  { code: "zh", name: "中文", short: "ZH", dict: zh },
+  { code: "fr", name: "Français", short: "FR", dict: fr },
+  { code: "es", name: "Español", short: "ES", dict: es },
+  { code: "pt-BR", name: "Português (Brasil)", short: "PT", dict: ptBR },
+  { code: "zh-Hans", name: "简体中文", short: "ZH", dict: zhHans },
   { code: "ja", name: "日本語", short: "JA", dict: ja },
   { code: "ko", name: "한국어", short: "KO", dict: ko },
   { code: "hi", name: "हिन्दी", short: "HI", dict: hi },
@@ -51,12 +53,12 @@ export const SOURCE: Lang = "en";
 
 export const CODES: readonly Lang[] = LOCALES.map((locale) => locale.code);
 
-export function dictOf(lang: Lang): Dict {
-  return LOCALES.find((locale) => locale.code === lang)?.dict ?? en;
+function localeOf(lang: Lang): Locale {
+  return LOCALES.find((locale) => locale.code === lang) ?? LOCALES.find((locale) => locale.code === SOURCE)!;
 }
 
-function localeOf(lang: Lang): Locale {
-  return LOCALES.find((locale) => locale.code === lang) ?? LOCALES[0];
+export function dictOf(lang: Lang): Dict {
+  return localeOf(lang).dict;
 }
 
 /** The tag `Intl` formats this language's numbers and picks its plural forms with. */

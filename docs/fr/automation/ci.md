@@ -75,7 +75,7 @@ l'exécution, à côté de l'étape qui échoue, avec l'expérience et la raison
 | `timeout` | Secondes qu'une exécution peut prendre, de 1 à 300. | `300` |
 | `version` | L'étiquette de l'image. | `latest` |
 | `image` | Un autre registre ou une image construite localement ; `version` est son étiquette. | `ghcr.io/proanima/signallab` |
-| `lang` | La langue des messages et du rapport : `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` ou `ar`. | `en` |
+| `lang` | La langue des messages et du rapport : `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` ou `ar`. | `en` |
 | `fail-on-error` | `"false"` : ne fait pas échouer l'étape ; lisez plutôt `exit-code`. | `"true"` |
 
 Les chemins (`experiments`, `matrix-file`, `junit`) sont relatifs au répertoire

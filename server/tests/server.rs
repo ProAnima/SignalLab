@@ -126,7 +126,7 @@ async fn with_a_token_everything_but_health_and_sign_in_needs_it() {
     assert!(english.contains(r#"data-tip="The token is set where the server runs"#), "{english}");
     assert!(!english.contains("{{"), "every placeholder is filled in");
     // The most preferred language the page has, by weight — not just the first tag.
-    for (accept, lang) in [("de-DE,ru;q=0.9,en;q=0.8", "de"), ("nl-NL,ru;q=0.9", "ru"), ("en;q=0.5, ru", "ru"), ("ru;q=0, en", "en"), ("fr, ja", "fr"), ("sv, nl", "en"), ("zh-CN", "zh"), ("", "en")] {
+    for (accept, lang) in [("de-DE,ru;q=0.9,en;q=0.8", "de"), ("nl-NL,ru;q=0.9", "ru"), ("en;q=0.5, ru", "ru"), ("ru;q=0, en", "en"), ("fr, ja", "fr"), ("sv, nl", "en"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hans"), ("pt-PT", "pt-BR"), ("pt", "pt-BR"), ("", "en")] {
         let page = client().get(format!("{}/login", running.url)).header("accept-language", accept).send().await.unwrap().text().await.unwrap();
         assert!(page.contains(&format!(r#"<html lang="{lang}" dir="ltr">"#)), "{accept}: {lang}");
     }

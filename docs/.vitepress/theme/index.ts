@@ -1,6 +1,7 @@
 import MiniSearch from "minisearch";
 import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
+import { docsFolderOf, matchLanguage } from "../../../src/lib/locales/codes.ts";
 import { tokenize } from "../tokenize";
 import "./custom.css";
 
@@ -10,13 +11,12 @@ const load = MiniSearch.loadJSON.bind(MiniSearch);
 MiniSearch.loadJSON = ((json: string, options: Parameters<typeof MiniSearch.loadJSON>[1]) =>
   load(json, { ...options, tokenize, searchOptions: { ...options?.searchOptions, tokenize } })) as typeof MiniSearch.loadJSON;
 
-/** The documentation's languages, as the site's own folders. */
-const LANGUAGES = ["ru", "es", "fr", "de", "pt", "zh", "ja", "ko", "hi", "ar"];
 const CHECKED = "signal-lab-docs.language-checked";
 
 /**
  * The start page, opened for the first time, in the reader's language when the
- * documentation has it — as the app picks its language. Only once: whoever then
+ * documentation has it, matched as the app matches it (the brand's
+ * `matchLanguage`: `pt-PT` reads Portuguese, `zh-TW` Chinese). Only once: whoever then
  * chooses English stays in English.
  */
 function firstVisit() {
@@ -29,12 +29,10 @@ function firstVisit() {
     return;
   }
   for (const tag of navigator.languages ?? [navigator.language]) {
-    const code = tag.toLowerCase().split("-")[0];
-    if (code === "en") return;
-    if (LANGUAGES.includes(code)) {
-      location.replace(`${base}${code}/`);
-      return;
-    }
+    const code = matchLanguage(tag);
+    if (!code) continue;
+    if (code !== "en") location.replace(`${base}${docsFolderOf(code)}/`);
+    return;
   }
 }
 

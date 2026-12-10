@@ -2,6 +2,7 @@
 import { en } from "../../../src/lib/locales/en";
 import { ru } from "../../../src/lib/locales/ru";
 import { LOCALES } from "../../../src/lib/locales/index";
+import { chooseLanguage as chooseSystemLanguage } from "../../../src/lib/language";
 import { SCREEN_PAGES, docsPath } from "../../../src/lib/docs";
 import { format } from "../../../src/lib/translate";
 import { T, sleep, squash, textOf, numberIn, visible, until, control, button, buttonWith, panel, unnamed, untipped, click, NAV, TITLES, go, closeOverlays, openInspector, firewall, chooseLanguage, type Key, type Words, type StepArgs, type Expect } from "../dsl";
@@ -140,8 +141,9 @@ export async function languages(expect: Expect) {
   const opener = document.querySelector<HTMLButtonElement>(".lang-menu-button")!;
   await click(opener, "the language menu");
   const menu = await until("the language menu", () => document.querySelector<HTMLElement>(".lang-menu-list:popover-open"));
-  const items = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
-  expect("the menu lists every language, in the order of the dictionaries", items.map((item) => item.dataset.lang).join() === LOCALES.map((locale) => locale.code).join(), items.map((item) => item.dataset.lang).join());
+  const [system, ...items] = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')];
+  expect("the menu starts with “Same as system”", system?.dataset.lang === "system" && textOf(system).includes(T("settings.language.system")), textOf(system));
+  expect("…then every language of the studio's set, in its order", items.map((item) => item.dataset.lang).join() === LOCALES.map((locale) => locale.code).join(), items.map((item) => item.dataset.lang).join());
   const flags = [...menu.querySelectorAll<HTMLImageElement>("img.flag")];
   await until("the flags drawn", () => flags.every((flag) => flag.complete && flag.naturalWidth > 0));
   expect("…each with its flag and its own name", flags.length === LOCALES.length && items.every((item, index) => textOf(item).includes(LOCALES[index].name)));
@@ -181,6 +183,13 @@ export async function languages(expect: Expect) {
   await sleep(100);
   const stale = staleTip();
   expect("back in English from Arabic: a tooltip still showing is English, by its element", !stale, stale ?? "");
+
+  // The default again: the system's language, matched to the set the brand's way.
+  await chooseLanguage("system");
+  const expected = chooseSystemLanguage("system", navigator.languages?.length ? navigator.languages : [navigator.language]);
+  await until("the system's language", () => document.documentElement.lang === expected);
+  expect(`“Same as system” follows the system (${navigator.languages.join(", ")} → ${expected})`, document.documentElement.lang === expected);
+  await chooseLanguage("en");
 }
 
 /**

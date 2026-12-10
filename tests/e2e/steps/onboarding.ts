@@ -15,7 +15,7 @@ import { DONE_KEY, TOUR_STEPS } from "../../../src/lib/onboarding";
 import { button, click, describe, key, sleep, squash, textOf, unnamed, until, visible, type Expect, type Key, type Words } from "../dsl";
 
 /** The interface's dictionary: the tour opens in whatever language the app picked. */
-const words = (): Words => (LOCALES.find((locale) => locale.code === document.documentElement.lang)?.dict ?? LOCALES[0].dict) as Words;
+const words = (): Words => (LOCALES.find((locale) => locale.code === document.documentElement.lang)?.dict ?? LOCALES.find((locale) => locale.code === "en")!.dict) as Words;
 const tour = () => document.querySelector<HTMLElement>(".tour");
 const card = () => document.querySelector<HTMLElement>(".tour-card[role=dialog]");
 const stepId = () => tour()?.dataset.step ?? null;

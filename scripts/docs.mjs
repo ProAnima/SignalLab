@@ -19,6 +19,7 @@ import { fail, isMain, must, root, seconds } from "./lib.mjs";
 
 const DOCS = join(root, "docs");
 const { LOCALES } = await import("../src/lib/locales/index.ts");
+const { docsFolderOf } = await import("../src/lib/locales/codes.ts");
 
 /** `{n, plural, one {# x} other {# xs}}` → `{n} xs`: what a message reads in general. */
 export function general(text) {
@@ -87,7 +88,7 @@ export async function generate() {
     lines.push(`## ${words.fields} {#fields}`, "", words.fieldsIntro, "", `| ${words.field} | ${words.name} |`, "| --- | --- |");
     for (const key of fields) lines.push(`| \`${key.slice(6)}\` | ${cell(dict[key])} |`);
     lines.push("");
-    const folder = join(DOCS, ...(code === "en" ? [] : [code]), "reference");
+    const folder = join(DOCS, ...(code === "en" ? [] : [docsFolderOf(code)]), "reference");
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, "errors.md"), lines.join("\n"));
   }
@@ -156,7 +157,7 @@ export function lint(paths) {
       }
       if (anchor) {
         // Ids are the same in every language; a translation's links are checked against English.
-        const english = page.replace(new RegExp(`([\\\\/])docs[\\\\/](${LOCALES.map((locale) => locale.code).join("|")})[\\\\/]`), "$1docs$1");
+        const english = page.replace(new RegExp(`([\\\\/])docs[\\\\/](${LOCALES.filter((locale) => locale.code !== "en").map((locale) => docsFolderOf(locale.code)).join("|")})[\\\\/]`), "$1docs$1");
         const ids = headingIds(readFileSync(existsSync(english) ? english : page, "utf8"));
         if (!ids.includes(anchor) && !GENERATED_IDS(page, anchor)) problems.push(`${name}: link to ${target} — no heading has that id`);
       }

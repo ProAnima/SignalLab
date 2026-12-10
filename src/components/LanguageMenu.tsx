@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flagOf } from "../lib/flags";
 import { Icon } from "./Icon";
-import { LANGS, useI18n, type Lang } from "../lib/i18n";
+import { LANGS, useI18n, type LanguageChoice } from "../lib/i18n";
 
 /** A language's name in another language (`Intl.DisplayNames`), for finding it by a letter; empty where the system has none. */
 function nameIn(code: string, inLanguage: string): string {
@@ -17,21 +17,23 @@ function Flag({ code }: { code: string }) {
 }
 
 /**
- * The language of the interface: a button with the current one's flag and
- * letters, opening a list of every language by its flag and its own name — the
- * name a person who reads it looks for, whatever the page is in now. The arrows,
+ * The language of the interface (the setting `language`): a button with the
+ * current one's flag and letters, opening a list that starts with *Same as
+ * system* (the default) and then names every language of the studio's set by
+ * its flag and its own name, in the brand's order — the name a person who reads
+ * it looks for, whatever the page is in now. The arrows,
  * Home and End move in the list, a letter jumps to the next language it starts
  * (its own name, its letters, or its name here or in English: "g" finds Deutsch),
  * Enter or a click chooses; Escape or a click elsewhere closes it. The list is a
  * popover the button opens: above everything, clipped by nothing.
  */
 export function LanguageMenu() {
-  const { lang, setLang, t } = useI18n();
+  const { lang, choice, setLang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
-  const current = LANGS.find((item) => item.code === lang) ?? LANGS[0];
+  const current = LANGS.find((item) => item.code === lang) ?? LANGS.find((item) => item.code === "en")!;
 
   useEffect(() => {
     const menu = list.current;
@@ -69,7 +71,7 @@ export function LanguageMenu() {
     try { list.current?.hidePopover(); } catch { /* not shown */ }
     button.current?.focus();
   };
-  const choose = (code: Lang) => {
+  const choose = (code: LanguageChoice) => {
     setLang(code);
     close();
   };
@@ -97,7 +99,7 @@ export function LanguageMenu() {
 
   return <div className="lang-menu" data-tour="language">
     <button ref={button} className="lang-menu-button" popoverTarget={id} aria-haspopup="menu" aria-expanded={open}
-      aria-label={`${t("app.language")}: ${current.label}`} data-tip={`${t("app.language")} · ${current.label}`}
+      aria-label={`${t("settings.language.label")}: ${current.label}`} data-tip={`${t("settings.language.label")} · ${current.label}`}
       onKeyDown={(event) => {
         if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !open) {
           event.preventDefault();
@@ -108,14 +110,20 @@ export function LanguageMenu() {
       <span className="lang-menu-short">{current.short}</span>
       <Icon name="chevron-down" className="lang-menu-caret" />
     </button>
-    <div ref={list} id={id} popover="auto" className="lang-menu-list" role="menu" aria-label={t("app.language")} onKeyDown={onKeyDown}>
+    <div ref={list} id={id} popover="auto" className="lang-menu-list" role="menu" aria-label={t("settings.language.label")} onKeyDown={onKeyDown}>
+      <button role="menuitemradio" aria-checked={choice === "system"} tabIndex={-1} data-lang="system"
+        data-find={t("settings.language.system").toLocaleLowerCase()} onClick={() => choose("system")}>
+        <Icon name="laptop" className="flag flag-system" />
+        <span className="lang-menu-name">{t("settings.language.system")}</span>
+        {choice === "system" ? <Icon name="check" className="lang-menu-check" /> : <span />}
+      </button>
       {LANGS.map((item) => {
         const find = [item.label, item.short, nameIn(item.code, lang), nameIn(item.code, "en")].map((word) => word.toLocaleLowerCase()).join("|");
-        return <button key={item.code} role="menuitemradio" aria-checked={item.code === lang} tabIndex={-1} data-lang={item.code} data-find={find}
+        return <button key={item.code} role="menuitemradio" aria-checked={item.code === choice} tabIndex={-1} data-lang={item.code} data-find={find}
           onClick={() => choose(item.code)}>
           <Flag code={item.code} />
           <span className="lang-menu-name" lang={item.code} dir={item.dir}>{item.label}</span>
-          {item.code === lang ? <Icon name="check" className="lang-menu-check" /> : <span />}
+          {item.code === choice ? <Icon name="check" className="lang-menu-check" /> : <span />}
         </button>;
       })}
     </div>

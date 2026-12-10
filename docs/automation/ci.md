@@ -74,7 +74,7 @@ the failing step, with the experiment and why it failed.
 | `timeout` | Seconds a run may take, 1 to 300. | `300` |
 | `version` | The image's tag. | `latest` |
 | `image` | Another registry or a locally built image; `version` is its tag. | `ghcr.io/proanima/signallab` |
-| `lang` | The language of the messages and the report: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` or `ar`. | `en` |
+| `lang` | The language of the messages and the report: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` or `ar`. | `en` |
 | `fail-on-error` | `"false"`: do not fail the step; read `exit-code` instead. | `"true"` |
 
 Paths (`experiments`, `matrix-file`, `junit`) are relative to the step's

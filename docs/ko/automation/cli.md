@@ -68,7 +68,7 @@ signallab version
 
 | 옵션 | 하는 일 | 기본값 |
 | --- | --- | --- |
-| `--lang <code>` | 메시지의 언어: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` 또는 `ar`. | `SIGNALLAB_LANG`, 없으면 로캘, 그것도 없으면 `en` |
+| `--lang <code>` | 메시지의 언어: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` 또는 `ar`. | `SIGNALLAB_LANG`, 없으면 로캘, 그것도 없으면 `en` |
 | `--json` | 텍스트 대신 기계용 출력을 stdout에 씁니다([출력](#output) 참고). | 꺼짐 |
 | `-h`, `--help` | 명령의 도움말. | |
 | `-V`, `--version` | 버전. 명령 앞에, `signallab --version`처럼. | |

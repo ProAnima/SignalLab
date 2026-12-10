@@ -69,7 +69,7 @@ signallab version
 
 | Параметр | Что делает | По умолчанию |
 | --- | --- | --- |
-| `--lang <code>` | Язык сообщений: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` или `ar`. | `SIGNALLAB_LANG`, иначе локаль, иначе `en` |
+| `--lang <code>` | Язык сообщений: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` или `ar`. | `SIGNALLAB_LANG`, иначе локаль, иначе `en` |
 | `--json` | Вывод для машин в stdout вместо текста (см. [Вывод](#output)). | выкл. |
 | `-h`, `--help` | Справка по команде. | |
 | `-V`, `--version` | Версия; перед любой командой, как `signallab --version`. | |

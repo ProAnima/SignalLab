@@ -19,7 +19,8 @@ const { LOCALES } = await import("../src/lib/locales/index.ts");
 const CODES = LOCALES.map((locale) => locale.code);
 const PAGES = SECTIONS.flatMap((section) => section.pages.map((page) => `${section.id}/${page}`));
 const WRITTEN = PAGES.filter((page) => !GENERATED.includes(page));
-const file = (code, page) => join("docs", ...(code === "en" ? [] : [code]), `${page}.md`);
+const { docsFolderOf } = await import("../src/lib/locales/codes.ts");
+const file = (code, page) => join("docs", ...(code === "en" ? [] : [docsFolderOf(code)]), `${page}.md`);
 const read = (path) => readFileSync(path, "utf8");
 const slash = (path) => path.replace(/\\/g, "/");
 
@@ -44,8 +45,8 @@ const camelToKebab = (name) => camelToSnake(name).replace(/_/g, "-");
 test("every language has every page, and only those; contributors' pages stay English", () => {
   const expected = ["index", ...PAGES].sort();
   for (const code of CODES) {
-    const root = code === "en" ? "docs" : join("docs", code);
-    const skip = code === "en" ? [...CODES.filter((other) => other !== "en"), "develop"] : [];
+    const root = code === "en" ? "docs" : join("docs", docsFolderOf(code));
+    const skip = code === "en" ? [...CODES.filter((other) => other !== "en").map(docsFolderOf), "develop"] : [];
     const pages = pagesIn(root, skip);
     assert.deepEqual(pages, expected, `${code}: the pages of structure.ts`);
     assert.equal(frontMatter(read(file(code, "index"))).layout, "home", `${code}: a start page`);

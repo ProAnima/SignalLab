@@ -73,7 +73,7 @@ jobs:
 | `timeout` | एक रन में लग सकने वाले सेकंड, 1 से 300। | `300` |
 | `version` | इमेज का टैग। | `latest` |
 | `image` | कोई और रजिस्ट्री या स्थानीय रूप से बनी इमेज; `version` उसका टैग है। | `ghcr.io/proanima/signallab` |
-| `lang` | संदेशों और रिपोर्ट की भाषा: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` या `ar`। | `en` |
+| `lang` | संदेशों और रिपोर्ट की भाषा: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` या `ar`। | `en` |
 | `fail-on-error` | `"false"`: चरण को विफल न करें; इसके बजाय `exit-code` पढ़ें। | `"true"` |
 
 पथ (`experiments`, `matrix-file`, `junit`) चरण की कार्यशील निर्देशिका के सापेक्ष हैं।

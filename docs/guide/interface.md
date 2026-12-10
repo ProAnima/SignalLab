@@ -52,7 +52,7 @@ From left to right:
 | The book | [[ui:app.docs]]: this documentation, at the page of the screen you are on. <kbd>F1</kbd> does the same from anywhere. |
 | **✉** | [[ui:feedback.open]]: a message to the developers. See [Writing to the developers](#feedback). |
 | **?** | [[ui:about.open]]: the version, who makes Signal Lab, how to reach them, and updates. |
-| The flag | [[ui:app.language]]: the language of the interface. See [Languages](#languages). |
+| The flag | [[ui:settings.language.label]]: the language of the interface. See [Languages](#languages). |
 | [[ui:app.signOut]] | In a browser, when the server asks for an access token: ends this browser's session. |
 | [[ui:app.stopAll]] | Stops every running job at once: monitors, generators, beacons, emulators, relays, storms, scans, runs. It is greyed out while nothing runs. |
 
@@ -237,8 +237,10 @@ jumps to the next language starting with it — in its own name or in English, s
 <kbd>g</kbd> finds Deutsch — <kbd>Enter</kbd> chooses and <kbd>Esc</kbd> closes it.
 
 The interface switches at once, without a restart: every screen, tooltip and error, and
-the console's earlier lines too. The first time Signal Lab starts it picks the first of
-your system's languages it has, or English, and from then on it keeps your choice — in
+the console's earlier lines too. The first entry of the list, [[ui:settings.language.system]],
+is where Signal Lab starts: it takes the first of your system's languages it has (any
+Portuguese reads as Portuguese of Brazil, any Chinese as Simplified Chinese), or English,
+and follows the system when that changes. A language you choose is kept from then on; in
 a browser, for that browser.
 
 Arabic turns the whole window right to left. What is data stays left to right as it is

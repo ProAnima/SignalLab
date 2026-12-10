@@ -16,23 +16,27 @@ mod embedded {
 }
 pub use embedded::TEMPLATES;
 
-/// The languages of the interface (`src/lib/locales/index.ts`).
+/// The languages of the interface (`src/lib/locales/index.ts`): the studio's set
+/// (ProAnima Brand `standard.languages`), in its order and under its codes. `pt`
+/// and `zh`, the codes of Signal Lab 1.x, still name Portuguese and Chinese.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
 pub enum Lang {
-    En,
     Ru,
-    Es,
-    Fr,
+    En,
     De,
-    Pt,
-    Zh,
+    Fr,
+    Es,
+    #[value(name = "pt-BR", aliases = ["pt-br", "pt"])]
+    PtBr,
+    #[value(name = "zh-Hans", aliases = ["zh-hans", "zh"])]
+    ZhHans,
     Ja,
     Ko,
     Hi,
     Ar,
 }
 
-pub const LANGS: [Lang; 11] = [Lang::En, Lang::Ru, Lang::Es, Lang::Fr, Lang::De, Lang::Pt, Lang::Zh, Lang::Ja, Lang::Ko, Lang::Hi, Lang::Ar];
+pub const LANGS: [Lang; 11] = [Lang::Ru, Lang::En, Lang::De, Lang::Fr, Lang::Es, Lang::PtBr, Lang::ZhHans, Lang::Ja, Lang::Ko, Lang::Hi, Lang::Ar];
 
 impl Lang {
     pub fn code(self) -> &'static str {
@@ -42,8 +46,8 @@ impl Lang {
             Lang::Es => "es",
             Lang::Fr => "fr",
             Lang::De => "de",
-            Lang::Pt => "pt",
-            Lang::Zh => "zh",
+            Lang::PtBr => "pt-BR",
+            Lang::ZhHans => "zh-Hans",
             Lang::Ja => "ja",
             Lang::Ko => "ko",
             Lang::Hi => "hi",
@@ -51,10 +55,17 @@ impl Lang {
         }
     }
 
-    /// A language tag or locale (`ru`, `ru-RU`, `ru_RU.UTF-8`, `zh_CN`), by its base language.
+    /// A language tag or locale (`ru`, `ru-RU`, `ru_RU.UTF-8`, `zh_CN`), matched to
+    /// the set as the brand's `matchLanguage` does it (`src/brand/pa-lang.js`): the
+    /// code itself, then the base language — any Portuguese is `pt-BR`, any
+    /// Chinese `zh-Hans`, `es-MX` is `es`.
     fn from_tag(tag: &str) -> Option<Lang> {
-        let base: String = tag.trim().chars().take_while(|char| char.is_ascii_alphabetic()).collect::<String>().to_ascii_lowercase();
-        LANGS.into_iter().find(|lang| lang.code() == base)
+        let tag: String = tag.trim().split(['.', '@']).next().unwrap_or_default().replace('_', "-").to_ascii_lowercase();
+        if let Some(lang) = LANGS.into_iter().find(|lang| lang.code().to_ascii_lowercase() == tag) {
+            return Some(lang);
+        }
+        let base = tag.split('-').next().unwrap_or_default();
+        LANGS.into_iter().find(|lang| lang.code().split('-').next().is_some_and(|code| code.eq_ignore_ascii_case(base)))
     }
 
     /// The texts embedded for it.
@@ -65,8 +76,8 @@ impl Lang {
             Lang::Es => embedded::ES,
             Lang::Fr => embedded::FR,
             Lang::De => embedded::DE,
-            Lang::Pt => embedded::PT,
-            Lang::Zh => embedded::ZH,
+            Lang::PtBr => embedded::PT_BR,
+            Lang::ZhHans => embedded::ZH_HANS,
             Lang::Ja => embedded::JA,
             Lang::Ko => embedded::KO,
             Lang::Hi => embedded::HI,
@@ -232,10 +243,10 @@ pub fn format_number(number: f64, lang: Lang) -> String {
     // groups by two after the first three; Arabic (in Latin digits) marks a
     // minus left to right — each as `Intl.NumberFormat` writes it.
     let (group, decimal) = match lang {
-        Lang::En | Lang::Zh | Lang::Ja | Lang::Ko | Lang::Hi | Lang::Ar => (",", "."),
+        Lang::En | Lang::ZhHans | Lang::Ja | Lang::Ko | Lang::Hi | Lang::Ar => (",", "."),
         Lang::Ru => ("\u{a0}", ","),
         Lang::Fr => ("\u{202f}", ","),
-        Lang::Es | Lang::De | Lang::Pt => (".", ","),
+        Lang::Es | Lang::De | Lang::PtBr => (".", ","),
     };
     let count = int_digits.len();
     let grouped = count >= if lang == Lang::Es { 5 } else { 4 };
@@ -297,7 +308,7 @@ pub fn plural_category(number: f64, lang: Lang) -> &'static str {
         }
         // `one`: n = 1 (Spanish), the integer part 0 or 1 (French, Portuguese);
         // `many`: whole millions.
-        Lang::Es | Lang::Fr | Lang::Pt => {
+        Lang::Es | Lang::Fr | Lang::PtBr => {
             let one = if lang == Lang::Es { n == 1.0 } else { n.trunc() <= 1.0 };
             if one {
                 "one"
@@ -307,7 +318,7 @@ pub fn plural_category(number: f64, lang: Lang) -> &'static str {
                 "other"
             }
         }
-        Lang::Zh | Lang::Ja | Lang::Ko => "other",
+        Lang::ZhHans | Lang::Ja | Lang::Ko => "other",
         Lang::Hi => {
             if n.trunc() == 0.0 || n == 1.0 {
                 "one"
@@ -725,8 +736,8 @@ mod tests {
             (Lang::Es, ["1234", "12.345", "1.234.567,5", "-0,125", "123.456.789"]),
             (Lang::Fr, ["1\u{202f}234", "12\u{202f}345", "1\u{202f}234\u{202f}567,5", "-0,125", "123\u{202f}456\u{202f}789"]),
             (Lang::De, ["1.234", "12.345", "1.234.567,5", "-0,125", "123.456.789"]),
-            (Lang::Pt, ["1.234", "12.345", "1.234.567,5", "-0,125", "123.456.789"]),
-            (Lang::Zh, ["1,234", "12,345", "1,234,567.5", "-0.125", "123,456,789"]),
+            (Lang::PtBr, ["1.234", "12.345", "1.234.567,5", "-0,125", "123.456.789"]),
+            (Lang::ZhHans, ["1,234", "12,345", "1,234,567.5", "-0.125", "123,456,789"]),
             (Lang::Ja, ["1,234", "12,345", "1,234,567.5", "-0.125", "123,456,789"]),
             (Lang::Ko, ["1,234", "12,345", "1,234,567.5", "-0.125", "123,456,789"]),
             (Lang::Hi, ["1,234", "12,345", "12,34,567.5", "-0.125", "12,34,56,789"]),
@@ -743,8 +754,8 @@ mod tests {
             (Lang::Es, ["other", "other", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "many", "many", "other", "other"]),
             (Lang::Fr, ["one", "one", "one", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "many", "many", "other", "one"]),
             (Lang::De, ["other", "other", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other"]),
-            (Lang::Pt, ["one", "one", "one", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "many", "many", "other", "one"]),
-            (Lang::Zh, ["other"; 22]),
+            (Lang::PtBr, ["one", "one", "one", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "many", "many", "other", "one"]),
+            (Lang::ZhHans, ["other"; 22]),
             (Lang::Ja, ["other"; 22]),
             (Lang::Ko, ["other"; 22]),
             (Lang::Hi, ["one", "one", "one", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other", "other"]),
@@ -761,8 +772,15 @@ mod tests {
         let index = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/locales/index.ts")).unwrap();
         let listed: Vec<String> = index.split("{ code: \"").skip(1).map(|rest| rest.split('"').next().unwrap_or_default().to_string()).collect();
         assert_eq!(listed, LANGS.map(|lang| lang.code().to_string()), "the same languages, in the same order");
-        assert_eq!(Lang::choose(None, |name| (name == "LANG").then(|| "zh_CN.UTF-8".to_string())), Lang::Zh);
-        assert_eq!(Lang::choose(None, |name| (name == "LC_ALL").then(|| "pt_BR".to_string())), Lang::Pt);
+        let locale = |value: &'static str| Lang::choose(None, move |name| (name == "LANG").then(|| value.to_string()));
+        assert_eq!(locale("zh_CN.UTF-8"), Lang::ZhHans);
+        assert_eq!(locale("zh_TW.UTF-8"), Lang::ZhHans);
+        assert_eq!(Lang::choose(None, |name| (name == "LC_ALL").then(|| "pt_BR".to_string())), Lang::PtBr);
+        assert_eq!(locale("pt_PT.UTF-8"), Lang::PtBr);
+        assert_eq!(locale("es_MX"), Lang::Es);
+        assert_eq!(locale("C.UTF-8"), Lang::En, "no language: English");
+        assert_eq!(Lang::choose(None, |name| (name == "SIGNALLAB_LANG").then(|| "zh-Hans".to_string())), Lang::ZhHans);
+        assert_eq!(Lang::choose(None, |name| (name == "SIGNALLAB_LANG").then(|| "pt".to_string())), Lang::PtBr, "1.x's code");
     }
 
     #[test]

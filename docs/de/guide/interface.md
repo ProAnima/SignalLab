@@ -52,7 +52,7 @@ Von links nach rechts:
 | Das Buch | [[ui:app.docs]]: diese Dokumentation, auf der Seite der Ansicht, in der Sie gerade sind. <kbd>F1</kbd> tut dasselbe von überall. |
 | **✉** | [[ui:feedback.open]]: eine Nachricht an die Entwickler. Siehe [An die Entwickler schreiben](#feedback). |
 | **?** | [[ui:about.open]]: die Version, wer Signal Lab macht, wie Sie die Entwickler erreichen, und Updates. |
-| Die Flagge | [[ui:app.language]]: die Sprache der Oberfläche. Siehe [Sprachen](#languages). |
+| Die Flagge | [[ui:settings.language.label]]: die Sprache der Oberfläche. Siehe [Sprachen](#languages). |
 | [[ui:app.signOut]] | Im Browser, wenn der Server ein Zugriffstoken verlangt: beendet die Sitzung dieses Browsers. |
 | [[ui:app.stopAll]] | Stoppt alle laufenden Jobs auf einmal: Monitore, Generatoren, Beacons, Emulatoren, Relais, Stürme, Scans, Durchläufe. Ist ausgegraut, solange nichts läuft. |
 
@@ -237,9 +237,11 @@ springt zur nächsten Sprache, die mit ihm beginnt — im eigenen Namen oder auf
 <kbd>g</kbd> Deutsch findet —, <kbd>Enter</kbd> wählt aus und <kbd>Esc</kbd> schließt die Liste.
 
 Die Oberfläche wechselt sofort, ohne Neustart: jede Ansicht, jeder Tooltip und jeder Fehler, und
-auch die früheren Zeilen der Konsole. Beim ersten Start wählt Signal Lab die erste der
-Sprachen Ihres Systems, die es kennt, oder Englisch, und behält von da an Ihre Wahl — im
-Browser für diesen Browser.
+auch die früheren Zeilen der Konsole. Der erste Eintrag der Liste, [[ui:settings.language.system]],
+ist von Anfang an gewählt: Signal Lab nimmt die erste der Sprachen Ihres Systems, die es kennt
+(jedes Portugiesisch als brasilianisches, jedes Chinesisch als vereinfachtes), sonst Englisch, und
+folgt dem System, wenn sich dessen Sprache ändert. Eine Sprache, die Sie wählen, bleibt erhalten;
+im Browser für diesen Browser.
 
 Arabisch stellt das ganze Fenster auf rechts nach links um. Was Daten sind, bleibt so von links nach rechts, wie es
 geschrieben ist: Adressen, Hex-Dumps, Code und die Arbeitsfläche der Experimente.

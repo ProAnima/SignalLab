@@ -18,7 +18,7 @@ What works the same way in every product of the studio, whatever its design, is 
 - Product: `signal-lab` (Signal Lab). Kind: desktop app. Model: open source. Id in ProAnima Hub: `signal-lab`.
 - Applies here: localization (required), statistics and consent (required), feedback (required), cross-promotion (recommended), updates (required), about and legal (required), settings and first run (required). Does not apply: paywall and licence.
 - State of the code on 6 December 2026: localization — partly; statistics and consent — partly; feedback — follows the standard; cross-promotion — not used here; updates — partly; about and legal — partly; settings and first run — own solution. The checklist says what exactly is in the code.
-- Shared names (setting keys, statistics events, licence states, Hub routes) are in `dist/json/standard.json` of the brand and in the constants of the platform files; shared strings in Russian and English are in `dist/l10n/proanima-common.*.json`.
+- Shared names (setting keys, statistics events, licence states, Hub routes) are in `dist/json/standard.json` of the brand and in the constants of the platform files; shared strings in every language of the set are in `dist/l10n/proanima-common.<code>.json` (copied to `src/brand/l10n/`, put into the dictionaries by `node scripts/brand-strings.mjs --write`).
 - Rule: a shared setting, a statistics event or a shared string is added to the brand first. Statistics goes only to ProAnima Hub and only after consent; feedback goes through the Hub. When this code changes in one of the areas, update the product's row in `standard.products` of the brand.
 
 ## Security and stack

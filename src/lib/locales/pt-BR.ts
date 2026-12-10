@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 /** Portuguese (Brazilian) locale. Typed against `en`, so a missing key breaks the build. */
-export const pt: Dict = {
+export const ptBR: Dict = {
   "exp.node.start": "Início",
   "exp.description.start": "Ponto de entrada",
   "exp.node.end": "Fim",
@@ -229,7 +229,7 @@ export const pt: Dict = {
   "fw.network.private": "privada",
   "fw.network.domain": "de domínio",
   "log.firewallAllowed": "O Firewall do Windows permite que outras máquinas alcancem o Signal Lab nas redes: {networks}",
-  "app.language": "Idioma",
+  "settings.language.label": "Idioma",
   "app.host": "host",
   "app.activeJobs": "{n} ativas",
   "app.version": "v{version}",
@@ -262,7 +262,7 @@ export const pt: Dict = {
   "update.current": "Esta é a versão mais recente",
   "update.available": "A versão {version} está disponível",
   "update.notes": "Novidades",
-  "update.install": "Instalar e reiniciar",
+  "update.install": "Atualizar",
   "update.installStop": "Parar {n, plural, one {# tarefa} many {# de tarefas} other {# tarefas}}, instalar e reiniciar",
   "update.downloading": "Baixando… {percent}%",
   "update.downloadingBytes": "Baixando… {size}",
@@ -276,10 +276,10 @@ export const pt: Dict = {
   "update.chip": "Atualização {version}",
   "update.chipHint": "A versão {version} está disponível — instale-a em Sobre",
   "feedback.open": "Escrever aos desenvolvedores",
-  "feedback.title": "Escrever aos desenvolvedores",
-  "feedback.message": "Mensagem",
+  "feedback.title": "Feedback",
+  "feedback.message": "O que aconteceu ou o que poderia melhorar",
   "feedback.messageHint": "O que aconteceu e o que você esperava em vez disso; Ctrl+Enter envia",
-  "feedback.email": "Seu e-mail para a resposta",
+  "feedback.email": "Endereço para resposta, opcional",
   "feedback.emailHint": "Opcional; só os desenvolvedores o veem",
   "feedback.screenshots": "Capturas de tela",
   "feedback.screenshotsHint": "Ctrl+V cola uma da área de transferência; também é possível soltar arquivos nesta janela. No máximo {n} imagens, {mb} MB cada",
@@ -291,7 +291,7 @@ export const pt: Dict = {
   "feedback.systemInfo": "Versão e sistema",
   "feedback.show": "Mostrar",
   "feedback.hide": "Ocultar",
-  "feedback.sent": "Enviado — obrigado. Referência {id}",
+  "feedback.sent": "Mensagem enviada. Protocolo: {id}.",
   "feedback.notImage": "{name} não é uma imagem PNG, JPEG, WebP ou GIF",
   "feedback.imageTooLarge": "{name} tem mais de {mb} MB",
   "feedback.tooManyImages": "No máximo {n, plural, one {# captura de tela} many {# de capturas de tela} other {# capturas de tela}}",
@@ -2039,4 +2039,5 @@ export const pt: Dict = {
   "err.netsim.not_running": "O retransmissor {id} não está mais em execução",
   "err.emulators.encode": "Não foi possível gravar a biblioteca de emuladores como JSON",
   "err.emulators.json_invalid": "{path} não é um arquivo de emuladores válido: erro de JSON na linha {line}, coluna {column} — corrija o arquivo ou remova-o",
+  "settings.language.system": "Igual ao sistema",
 };

@@ -69,7 +69,7 @@ signallab version
 
 | विकल्प | यह क्या करता है | डिफ़ॉल्ट |
 | --- | --- | --- |
-| `--lang <code>` | संदेशों की भाषा: `en`, `ru`, `es`, `fr`, `de`, `pt`, `zh`, `ja`, `ko`, `hi` या `ar`। | `SIGNALLAB_LANG`, वरना लोकेल, वरना `en` |
+| `--lang <code>` | संदेशों की भाषा: `en`, `ru`, `es`, `fr`, `de`, `pt-BR`, `zh-Hans`, `ja`, `ko`, `hi` या `ar`। | `SIGNALLAB_LANG`, वरना लोकेल, वरना `en` |
 | `--json` | टेक्स्ट के बजाय stdout पर मशीनों के लिए आउटपुट (देखें [आउटपुट](#output))। | बंद |
 | `-h`, `--help` | कमांड की मदद। | |
 | `-V`, `--version` | संस्करण; किसी भी कमांड से पहले, `signallab --version` के रूप में। | |
