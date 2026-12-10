@@ -7,9 +7,15 @@
 //! hub takes both for one install. Nothing else: no address, no host or user
 //! name, nothing about what is sent or opened.
 //!
-//! The person turns it off in About (*Send anonymous usage statistics*); the
-//! interface hands the setting and the id to the shell, which calls
-//! [`Stats::configure`]. The shell starts [`run`] only when
+//! Nothing goes before the person has answered the question the interface asks
+//! once (ProAnima Brand, `stat-consent`), and nothing while the answer is no:
+//! [`Stats::sending_as`] needs both `asked` and `enabled`. The interface hands
+//! the answer, the switch in About → Privacy and the id to the shell, which calls
+//! [`Stats::configure`]; a change wakes the sender at once, so a yes sends the
+//! launch now and a no stops it before the next beat. Turned off, the interface
+//! makes a new install id, and a new id starts with a `launch` of its own. There
+//! is no queue: an event the hub did not take is not kept, except the launch,
+//! which the next tick sends again. The shell starts [`run`] only when
 //! `hub::automatic_here` says so — a release build without
 //! `SIGNALLAB_NO_UPDATE_CHECK` — so development and the end-to-end tour never
 //! reach the hub. A `launch` the hub did not take is sent again at the next
@@ -110,21 +116,22 @@ impl Outcome {
     }
 }
 
-/// Which event comes next: `launch` until the hub has taken one (or refused it
-/// for good), `heartbeat` after.
+/// Which event comes next for an install: `launch` until the hub has taken one
+/// for that id (or refused it for good), `heartbeat` after. A new id (the
+/// statistics turned off and on again) is a new install: it launches again.
 #[derive(Debug, Default)]
 pub struct Sequence {
-    launched: bool,
+    launched: Option<String>,
 }
 
 impl Sequence {
-    pub fn next(&self) -> Kind {
-        if self.launched { Kind::Heartbeat } else { Kind::Launch }
+    pub fn next(&self, install_id: &str) -> Kind {
+        if self.launched.as_deref() == Some(install_id) { Kind::Heartbeat } else { Kind::Launch }
     }
 
-    pub fn record(&mut self, kind: Kind, outcome: Outcome) {
+    pub fn record(&mut self, install_id: &str, kind: Kind, outcome: Outcome) {
         if kind == Kind::Launch && matches!(outcome, Outcome::Accepted | Outcome::Refused) {
-            self.launched = true;
+            self.launched = Some(install_id.to_string());
         }
     }
 }
@@ -134,12 +141,13 @@ pub fn valid_install(id: &str) -> bool {
     (8..=64).contains(&id.len()) && id.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
-/// What the interface said: the install's id (none where it cannot keep one)
-/// and whether the person lets the app send.
+/// What the interface said: the install's id (none where it cannot keep one),
+/// whether the person has answered the question, and whether they let the app send.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Settings {
     install_id: Option<String>,
     enabled: bool,
+    asked: bool,
     configured: bool,
 }
 
@@ -156,23 +164,31 @@ impl Default for Stats {
 }
 
 impl Stats {
-    /// The interface's setting, at start and whenever it changes; read at the next tick.
-    /// An id the hub would not take counts as none.
-    pub fn configure(&self, install_id: Option<&str>, enabled: bool) {
+    /// The interface's setting, at start and whenever it changes: `asked` once the
+    /// person has answered, `enabled` when the answer (or the switch) is yes. A
+    /// change wakes the sender; the same setting again does not. An id the hub
+    /// would not take counts as none.
+    pub fn configure(&self, install_id: Option<&str>, enabled: bool, asked: bool) {
         let install_id = install_id.map(str::trim).filter(|id| valid_install(id)).map(str::to_string);
-        self.settings.send_replace(Settings { install_id, enabled, configured: true });
+        let next = Settings { install_id, enabled, asked, configured: true };
+        self.settings.send_if_modified(|settings| {
+            let changed = *settings != next;
+            *settings = next;
+            changed
+        });
     }
 
-    /// The id to send as, when sending is allowed and there is one.
+    /// The id to send as: only once the person has answered yes, and only with an id.
     pub fn sending_as(&self) -> Option<String> {
         let settings = self.settings.borrow();
-        if settings.enabled { settings.install_id.clone() } else { None }
+        if settings.asked && settings.enabled { settings.install_id.clone() } else { None }
     }
 }
 
 /// Sends the events to `url` while the app runs: waits for the interface's
-/// first word, then one event per `beat` while it lets the app send. Never ends
-/// on its own; the shell drops it with the app.
+/// first word, then one event per `beat` while the person lets the app send,
+/// and one at once when the setting changes to a yes. Never ends on its own;
+/// the shell drops it with the app.
 pub async fn run(stats: Arc<Stats>, url: String, version: String, beat: Duration) {
     let client = match reqwest::Client::builder().timeout(TIMEOUT).user_agent(concat!("SignalLab/", env!("CARGO_PKG_VERSION"))).build() {
         Ok(client) => client,
@@ -188,7 +204,7 @@ pub async fn run(stats: Arc<Stats>, url: String, version: String, beat: Duration
     let mut sequence = Sequence::default();
     loop {
         if let Some(install_id) = stats.sending_as() {
-            let kind = sequence.next();
+            let kind = sequence.next(&install_id);
             let outcome = match client.post(&url).json(&payload(&install_id, &version, kind)).send().await {
                 Ok(response) => Outcome::of_status(response.status().as_u16()),
                 Err(error) => {
@@ -199,9 +215,13 @@ pub async fn run(stats: Arc<Stats>, url: String, version: String, beat: Duration
             if outcome != Outcome::Accepted {
                 tracing::debug!(?outcome, kind = kind.as_str(), "usage statistics not taken");
             }
-            sequence.record(kind, outcome);
+            sequence.record(&install_id, kind, outcome);
         }
-        tokio::time::sleep(beat).await;
+        // The next beat, or sooner: a yes sends now, a no is heeded before anything more goes.
+        tokio::select! {
+            _ = tokio::time::sleep(beat) => {}
+            changed = settings.changed() => if changed.is_err() { return },
+        }
     }
 }
 
@@ -210,6 +230,7 @@ mod tests {
     use super::*;
 
     const ID: &str = "0f8b3c2e-7d41-4a8e-9c3b-5e2d1a6f7b90";
+    const OTHER: &str = "6a1d0c4b-2e9f-4b7a-8c5d-3f0e9b8a7c61";
 
     #[test]
     fn a_request_says_the_install_the_app_and_one_event_and_nothing_else() {
@@ -250,19 +271,20 @@ mod tests {
     #[test]
     fn launch_until_the_hub_takes_it_then_heartbeats() {
         let mut sequence = Sequence::default();
-        assert_eq!(sequence.next(), Kind::Launch);
-        sequence.record(Kind::Launch, Outcome::Failed);
-        assert_eq!(sequence.next(), Kind::Launch, "a launch that failed goes again");
-        sequence.record(Kind::Launch, Outcome::Busy);
-        assert_eq!(sequence.next(), Kind::Launch, "so does one the hub asked to wait with");
-        sequence.record(Kind::Launch, Outcome::Accepted);
-        assert_eq!(sequence.next(), Kind::Heartbeat);
-        sequence.record(Kind::Heartbeat, Outcome::Failed);
-        assert_eq!(sequence.next(), Kind::Heartbeat, "a heartbeat lost is not a launch");
+        assert_eq!(sequence.next(ID), Kind::Launch);
+        sequence.record(ID, Kind::Launch, Outcome::Failed);
+        assert_eq!(sequence.next(ID), Kind::Launch, "a launch that failed goes again");
+        sequence.record(ID, Kind::Launch, Outcome::Busy);
+        assert_eq!(sequence.next(ID), Kind::Launch, "so does one the hub asked to wait with");
+        sequence.record(ID, Kind::Launch, Outcome::Accepted);
+        assert_eq!(sequence.next(ID), Kind::Heartbeat);
+        sequence.record(ID, Kind::Heartbeat, Outcome::Failed);
+        assert_eq!(sequence.next(ID), Kind::Heartbeat, "a heartbeat lost is not a launch");
+        assert_eq!(sequence.next(OTHER), Kind::Launch, "a new install id is a new install: it launches");
 
         let mut refused = Sequence::default();
-        refused.record(Kind::Launch, Outcome::Refused);
-        assert_eq!(refused.next(), Kind::Heartbeat, "a launch refused for good is not sent for ever");
+        refused.record(ID, Kind::Launch, Outcome::Refused);
+        assert_eq!(refused.next(ID), Kind::Heartbeat, "a launch refused for good is not sent for ever");
     }
 
     #[test]
@@ -280,13 +302,17 @@ mod tests {
     fn nothing_is_sent_without_an_id_or_without_consent() {
         let stats = Stats::default();
         assert_eq!(stats.sending_as(), None, "not configured yet");
-        stats.configure(Some(ID), true);
+        stats.configure(Some(ID), true, false);
+        assert_eq!(stats.sending_as(), None, "not answered yet: a yes without the question is no yes");
+        stats.configure(Some(ID), false, true);
+        assert_eq!(stats.sending_as(), None, "answered no");
+        stats.configure(Some(ID), true, true);
         assert_eq!(stats.sending_as().as_deref(), Some(ID));
-        stats.configure(Some(ID), false);
+        stats.configure(Some(ID), false, true);
         assert_eq!(stats.sending_as(), None, "turned off");
-        stats.configure(None, true);
+        stats.configure(None, true, true);
         assert_eq!(stats.sending_as(), None, "no id: nothing could be kept");
-        stats.configure(Some("not an id!"), true);
+        stats.configure(Some("not an id!"), true, true);
         assert_eq!(stats.sending_as(), None, "an id the hub would refuse");
         assert!(!valid_install("short"));
         assert!(valid_install(ID));

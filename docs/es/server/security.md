@@ -212,7 +212,8 @@ pulsas [[ui:update.check]], la aplicación pregunta al hub del estudio (`hub.pro
 - el sistema operativo y la arquitectura del procesador;
 - un número aleatorio de esta instalación (`X-Install-Id`), creado una vez y guardado con los
   ajustes de la aplicación, para que una nueva versión pueda llegar primero a una parte de las
-  instalaciones. No dice nada de ti ni del equipo.
+  instalaciones. No dice nada de ti ni del equipo, y se crea uno nuevo cuando desactivas las
+  estadísticas de uso.
 
 Solo se ofrecen versiones publicadas. Una descarga cuya firma no coincide con la clave integrada en
 la aplicación no se instala, y no se instala nada hasta que pulsas [[ui:update.install]].
@@ -220,8 +221,12 @@ la aplicación no se instala, y no se instala nada hasta que pulsas [[ui:update.
 ### Estadísticas de uso {#stats}
 
 Solo las envía la **aplicación de escritorio**; un servidor, un navegador y la línea de
-comandos nunca lo hacen. Con la casilla [[ui:about.stats]] marcada (en
-[[ui:about.open]]; lo está por defecto), la aplicación avisa al hub de que se ha
+comandos nunca lo hacen, y la aplicación de escritorio solo si estás de acuerdo. El último
+paso de su primer inicio lo pregunta, y no se envía nada antes de que respondas; una
+instalación actualizada desde una versión anterior también pregunta una vez, y conserva el
+no que hubieras dado allí. Tras [[ui:consent.yes]], o con la casilla
+[[ui:settings.statistics.enabled.label]] marcada (en [[ui:settings.section.privacy]], dentro
+de [[ui:about.open]]; desmarcada hasta que aceptas), la aplicación avisa al hub de que se ha
 iniciado y, después, cada 5 minutos mientras se ejecuta, de que sigue en marcha. Cada
 mensaje lleva:
 
@@ -232,9 +237,11 @@ mensaje lleva:
 Nada más: ni tu nombre, ni el nombre o la dirección del equipo, ni nada de lo que
 envías, abres o escribes. El hub usa la dirección de la que llega un mensaje solo para
 limitar la frecuencia con la que se escribe en él, y no guarda ninguna. Desmarca
-[[ui:about.stats]] y, desde el siguiente intervalo de cinco minutos, no se envía nada
-más. Si no se puede acceder al hub, la aplicación lo vuelve a intentar en el siguiente
-intervalo, sin avisar. Las compilaciones de desarrollo nunca envían nada, como tampoco
+[[ui:settings.statistics.enabled.label]] y, desde ese momento, no se envía nada más; la
+instalación recibe además un nuevo número aleatorio, así que lo que se envíe después de
+volver a activarla no puede relacionarse con lo enviado antes. Nada queda a la espera de
+envío: si no se puede acceder al hub, la aplicación vuelve a intentar el mensaje de inicio en
+el siguiente intervalo, sin avisar. Las compilaciones de desarrollo nunca envían nada, como tampoco
 una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
 ### Comentarios {#feedback}

@@ -237,8 +237,11 @@ cherche d’elle-même — quand le service informatique déploie lui-même les 
 `SIGNALLAB_NO_UPDATE_CHECK` avec n’importe quelle valeur ; [[ui:update.check]] fonctionne toujours quand on appuie dessus.
 Les versions de développement ne cherchent jamais d’elles-mêmes.
 
-Pendant qu’elle tourne, l’application envoie aussi des statistiques d’utilisation
-anonymes, sauf si vous décochez [[ui:about.stats]] dans [[ui:about.open]] ; leur contenu
+L’application n’envoie des statistiques d’utilisation anonymes que si vous l’acceptez. La
+dernière étape du premier lancement vous le demande, avec [[ui:consent.yes]] et
+[[ui:consent.no]], et rien n’est envoyé avant votre réponse. Changez votre réponse avec
+[[ui:settings.statistics.enabled.label]] sous [[ui:settings.section.privacy]] dans
+[[ui:about.open]] ; leur contenu
 est décrit dans [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` les désactive aussi.
 

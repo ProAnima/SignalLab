@@ -1,0 +1,129 @@
+// The usage statistics' consent (src/lib/consent.ts): the studio's shared keys,
+// the move from Signal Lab 1.2's switch, the answer, the switch, a new install
+// id after turning it off — and the wiring that keeps a hub call behind the
+// answer (the engine's own gate is engine/tests/stats.rs).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  ASKED_KEY, ENABLED_KEY, INSTALL_KEY, LEGACY_ENABLED_KEY, LEGACY_INSTALL_KEY, UNASKED, asksQuestion, choose, migrate, readConsent,
+} from "../src/lib/consent.ts";
+
+const NOW = new Date("2026-12-10T12:00:00.000Z");
+const LATER = new Date("2026-12-11T08:30:00.000Z");
+const ID = "0f8b3c2e-7d41-4a8e-9c3b-5e2d1a6f7b90";
+const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+
+/** localStorage, as far as the consent uses it. */
+function memory(entries = {}) {
+  const kept = new Map(Object.entries(entries));
+  return {
+    kept,
+    getItem: (key) => kept.has(key) ? kept.get(key) : null,
+    setItem: (key, value) => { kept.set(key, String(value)); },
+    removeItem: (key) => { kept.delete(key); },
+  };
+}
+
+test("the keys are ProAnima's shared ones (standard.settings), the same in every product", () => {
+  assert.equal(ENABLED_KEY, "statistics.enabled");
+  assert.equal(ASKED_KEY, "statistics.asked");
+  assert.equal(INSTALL_KEY, "install_id");
+});
+
+test("a fresh install: the question is open and nothing may be sent", () => {
+  const storage = memory();
+  migrate(storage, NOW);
+  assert.deepEqual(readConsent(storage), UNASKED);
+  assert.equal(asksQuestion(true, readConsent(storage)), true, "the desktop app asks");
+  assert.equal(asksQuestion(false, readConsent(storage)), false, "a server's page sends nothing, so it never asks");
+  assert.deepEqual(readConsent(null), UNASKED, "without storage, nothing is assumed");
+});
+
+test("1.2's switch, left on by default, is no answer: the question is asked", () => {
+  const storage = memory({ [LEGACY_ENABLED_KEY]: "true" });
+  migrate(storage, NOW);
+  assert.deepEqual(readConsent(storage), UNASKED);
+  assert.equal(storage.getItem(ENABLED_KEY), null, "an old default does not become a yes");
+  assert.equal(storage.getItem(LEGACY_ENABLED_KEY), null, "the old key is gone");
+});
+
+test("1.2's switch turned off stays a no, and is not asked again", () => {
+  const storage = memory({ [LEGACY_ENABLED_KEY]: "false" });
+  migrate(storage, NOW);
+  assert.deepEqual(readConsent(storage), { enabled: false, asked: NOW.toISOString() });
+  assert.equal(asksQuestion(true, readConsent(storage)), false);
+  assert.equal(storage.getItem(LEGACY_ENABLED_KEY), null);
+});
+
+test("an answer already under the new keys wins over a leftover old key", () => {
+  const storage = memory({ [LEGACY_ENABLED_KEY]: "false", [ENABLED_KEY]: "true", [ASKED_KEY]: NOW.toISOString() });
+  migrate(storage, LATER);
+  assert.deepEqual(readConsent(storage), { enabled: true, asked: NOW.toISOString() });
+});
+
+test("the install id keeps its value under its new name", () => {
+  const storage = memory({ [LEGACY_INSTALL_KEY]: ID });
+  migrate(storage, NOW);
+  assert.equal(storage.getItem(INSTALL_KEY), ID);
+  assert.equal(storage.getItem(LEGACY_INSTALL_KEY), null);
+  const both = memory({ [LEGACY_INSTALL_KEY]: "old", [INSTALL_KEY]: ID });
+  migrate(both, NOW);
+  assert.equal(both.getItem(INSTALL_KEY), ID, "one already there stays");
+});
+
+test("a yes is a yes only with the date of the answer", () => {
+  assert.deepEqual(readConsent(memory({ [ENABLED_KEY]: "true" })), UNASKED, "enabled without asked is no answer");
+  assert.deepEqual(readConsent(memory({ [ENABLED_KEY]: "true", [ASKED_KEY]: "" })), UNASKED);
+});
+
+test("the answer is kept at once, with its date", () => {
+  const yes = memory();
+  assert.deepEqual(choose(yes, true, NOW), { enabled: true, asked: NOW.toISOString() });
+  assert.equal(yes.getItem(ENABLED_KEY), "true");
+  assert.equal(yes.getItem(ASKED_KEY), NOW.toISOString());
+  assert.equal(asksQuestion(true, readConsent(yes)), false, "asked once");
+
+  const no = memory();
+  assert.deepEqual(choose(no, false, NOW), { enabled: false, asked: NOW.toISOString() });
+  assert.equal(no.getItem(ENABLED_KEY), "false");
+  assert.equal(asksQuestion(true, readConsent(no)), false, "a no is an answer too");
+});
+
+test("the switch: off drops the install id, so on again is a new install; the first answer's date stays", () => {
+  const storage = memory({ [INSTALL_KEY]: ID });
+  choose(storage, true, NOW);
+  assert.equal(storage.getItem(INSTALL_KEY), ID, "a yes keeps the id the update check already uses");
+  assert.deepEqual(choose(storage, false, LATER), { enabled: false, asked: NOW.toISOString() });
+  assert.equal(storage.getItem(INSTALL_KEY), null, "turned off, the id is gone; the next one made is new");
+  storage.setItem(INSTALL_KEY, "a-new-one-made-by-platform");
+  choose(storage, true, LATER);
+  assert.equal(storage.getItem(INSTALL_KEY), "a-new-one-made-by-platform");
+
+  const refused = memory({ [INSTALL_KEY]: ID });
+  choose(refused, false, NOW);
+  assert.equal(refused.getItem(INSTALL_KEY), ID, "a no to the question leaves the update check's id alone: none was sent as statistics");
+});
+
+test("without storage the answer holds for the session", () => {
+  assert.deepEqual(choose(null, true, NOW), { enabled: true, asked: NOW.toISOString() });
+  const broken = { getItem: () => null, setItem: () => { throw new Error("full"); }, removeItem: () => {} };
+  assert.deepEqual(choose(broken, false, NOW), { enabled: false, asked: NOW.toISOString() });
+});
+
+test("the wiring: the shell hears both the answer and the switch, and 1.2's default is gone", () => {
+  const updates = read("src/lib/updates.tsx");
+  assert.match(updates, /configureStats\(stats\.enabled, stats\.asked !== null\)/, "the shell is told whether the person was asked");
+  assert.doesNotMatch(updates, /signal-lab\.stats\.enabled/, "no switch on by default");
+  const platform = read("src/lib/platform.ts");
+  assert.match(platform, /tauriInvoke\("stats_configure", \{ installId: installId\(\), enabled, asked \}\)/);
+  assert.match(read("src-tauri/src/lib.rs"), /stats\.configure\(install_id\.as_deref\(\), enabled, asked\)/);
+  assert.match(read("engine/src/stats.rs"), /if settings\.asked && settings\.enabled \{/, "the engine sends only after a yes");
+  // The question is the first launch's last card; the switch is in About's Privacy.
+  const onboarding = read("src/components/Onboarding.tsx");
+  assert.match(onboarding, /t\("consent\.no"\)/);
+  assert.match(onboarding, /t\("consent\.yes"\)/);
+  const about = read("src/components/AboutDialog.tsx");
+  assert.match(about, /settings\.section\.privacy[\s\S]*settings\.statistics\.enabled\.label/);
+  assert.ok(about.indexOf('t("update.title")') < about.indexOf('t("settings.section.privacy")'), "Updates, then Privacy (set-order)");
+});

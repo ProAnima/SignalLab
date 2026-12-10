@@ -235,8 +235,10 @@ Windows पर अपडेट बिना सवालों के सेट�
 `SIGNALLAB_NO_UPDATE_CHECK` को कोई भी मान दें; दबाने पर [[ui:update.check]] तब भी काम करता है।
 डेवलपमेंट बिल्ड कभी अपने आप नहीं देखते।
 
-चलते समय ऐप गुमनाम उपयोग आँकड़े भी भेजता है, जब तक आप [[ui:about.open]] में
-[[ui:about.stats]] से टिक न हटा दें; उनमें क्या होता है, यह
+ऐप गुमनाम उपयोग आँकड़े केवल आपकी सहमति से भेजता है। पहली बार शुरू होने का आख़िरी चरण
+[[ui:consent.yes]] और [[ui:consent.no]] के साथ यह पूछता है, और आपके जवाब से पहले कुछ नहीं भेजा
+जाता। अपना जवाब [[ui:about.open]] में [[ui:settings.section.privacy]] के नीचे
+[[ui:settings.statistics.enabled.label]] से बदलें; आँकड़ों में क्या होता है, यह
 [Signal Lab बाहरी दुनिया को क्या भेजता है](../server/security.md#stats) में है।
 `SIGNALLAB_NO_UPDATE_CHECK` इन्हें भी बंद करता है।
 

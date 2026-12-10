@@ -222,7 +222,8 @@ erreichbar ist. Die Anfrage enthält:
 - das Betriebssystem und die Prozessorarchitektur;
 - eine Zufallszahl dieser Installation (`X-Install-Id`), einmal erzeugt und bei den
   Einstellungen der App aufbewahrt, damit ein neues Release zunächst einen Teil der Installationen erreichen kann. Sie sagt
-  nichts über Sie oder den Computer.
+  nichts über Sie oder den Computer, und wenn Sie die Nutzungsstatistik ausschalten, wird
+  eine neue erzeugt.
 
 Angeboten werden nur veröffentlichte Releases. Ein Download, dessen Signatur nicht zu dem
 in die App eingebauten Schlüssel passt, wird nicht installiert, und nichts wird installiert, bis Sie
@@ -231,8 +232,12 @@ in die App eingebauten Schlüssel passt, wird nicht installiert, und nichts wird
 ### Nutzungsstatistik {#stats}
 
 Nur die **Desktop-App** sendet sie; ein Server, ein Browser und die Kommandozeile tun
-es nie. Ist [[ui:about.stats]] an (unter [[ui:about.open]]; das ist die
-Voreinstellung), meldet die App dem Hub, dass sie gestartet ist, und danach alle
+es nie, und die Desktop-App nur, wenn Sie zustimmen. Der letzte Schritt ihres ersten
+Starts fragt danach, und vor Ihrer Antwort wird nichts gesendet; eine Installation, die von
+einer früheren Version aktualisiert wurde, fragt ebenfalls einmal und behält ein dort
+gegebenes Nein. Nach [[ui:consent.yes]] oder wenn [[ui:settings.statistics.enabled.label]]
+an ist (unter [[ui:settings.section.privacy]] in [[ui:about.open]]; aus, bis Sie zustimmen),
+meldet die App dem Hub, dass sie gestartet ist, und danach alle
 5 Minuten, solange sie läuft, dass sie noch läuft. Jede Meldung enthält:
 
 - dieselbe Zufallsnummer dieser Installation, die auch die Update-Prüfung sendet;
@@ -242,9 +247,11 @@ Voreinstellung), meldet die App dem Hub, dass sie gestartet ist, und danach alle
 Sonst nichts: weder Ihren Namen noch Name oder Adresse des Computers noch etwas, das
 Sie senden, öffnen oder eingeben. Die Adresse, von der eine Meldung kommt, nutzt der Hub
 nur, um zu begrenzen, wie oft in ihn geschrieben wird, und speichert keine. Entfernen
-Sie den Haken bei [[ui:about.stats]], geht ab dem nächsten Fünf-Minuten-Takt nichts mehr
-hinaus. Ist der Hub nicht erreichbar, versucht es die App beim nächsten Takt still
-erneut. Entwicklungs-Builds senden nie etwas, ebenso wenig eine App, die mit gesetztem
+Sie den Haken bei [[ui:settings.statistics.enabled.label]], geht von diesem Moment an
+nichts mehr hinaus; die Installation bekommt außerdem eine neue Zufallszahl, sodass sich
+das, was nach dem erneuten Einschalten gesendet wird, nicht mit dem Früheren verbinden
+lässt. Nichts wartet darauf, gesendet zu werden: Ist der Hub nicht erreichbar, schickt die
+App die Startmeldung beim nächsten Takt still erneut. Entwicklungs-Builds senden nie etwas, ebenso wenig eine App, die mit gesetztem
 `SIGNALLAB_NO_UPDATE_CHECK` gestartet wurde.
 
 ### Feedback {#feedback}

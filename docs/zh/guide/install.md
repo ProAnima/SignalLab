@@ -180,7 +180,7 @@ signallab version
 
 预发布版本和草稿永远不会被推送。若要让一台机器上的每个安装都不自动检查——例如由 IT 自行部署更新时——请将环境变量 `SIGNALLAB_NO_UPDATE_CHECK` 设为任意值；按下 [[ui:update.check]] 时仍会检查。开发版本从不自动检查。
 
-应用运行期间还会发送匿名使用统计，除非您在 [[ui:about.open]] 中取消勾选 [[ui:about.stats]]；其中包含的内容见 [Signal Lab 向外界发送什么](../server/security.md#stats)。`SIGNALLAB_NO_UPDATE_CHECK` 同样会将其关闭。
+只有在您同意时，应用才会发送匿名使用统计。首次启动的最后一步会询问您，提供 [[ui:consent.yes]] 和 [[ui:consent.no]] 两个按钮，在您回答之前不会发送任何内容。要更改您的回答，请使用 [[ui:about.open]] 中 [[ui:settings.section.privacy]] 部分的 [[ui:settings.statistics.enabled.label]]；统计包含的内容见 [Signal Lab 向外界发送什么](../server/security.md#stats)。`SIGNALLAB_NO_UPDATE_CHECK` 同样会将其关闭。
 
 ### 服务器 {#updates-server}
 

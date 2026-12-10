@@ -237,8 +237,10 @@ looking on its own — when IT deploys updates itself, say — set the environme
 `SIGNALLAB_NO_UPDATE_CHECK` to any value; [[ui:update.check]] still works when pressed.
 Development builds never look on their own.
 
-While it runs, the app also sends anonymous usage statistics, unless you untick
-[[ui:about.stats]] in [[ui:about.open]]; what they carry is in
+The app sends anonymous usage statistics only if you agree. The last step of the first
+launch asks, with [[ui:consent.yes]] and [[ui:consent.no]], and nothing is sent before
+you answer. Change your answer with [[ui:settings.statistics.enabled.label]] under
+[[ui:settings.section.privacy]] in [[ui:about.open]]; what the statistics carry is in
 [What Signal Lab sends to the outside world](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` turns them off too.
 

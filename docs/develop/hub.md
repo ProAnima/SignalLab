@@ -10,7 +10,7 @@ serves every app of ProAnimaStudio. Signal Lab is its project `signal-lab`.
 The hub does three things for it:
 
 - **Updates.** The desktop app's updater asks the hub which release to install.
-- **Usage statistics.** The desktop app says it started, then that it still runs.
+- **Usage statistics.** Once the person has agreed, the desktop app says it started, then that it still runs.
 - **Feedback.** The **✉** form goes to the hub, which mails it to the developers.
 
 The app holds no secret for any of them. Its code is open, so a secret could not be
@@ -62,7 +62,9 @@ the app stays as it is.
 ```
 
 - **Who.** `install_id` is the update check's `X-Install-Id` (`installId` in
-  `src/lib/platform.ts`), handed to the shell by `stats_configure`, and `os`/`arch`
+  `src/lib/platform.ts`, kept under the shared key `install_id`; dropped when the
+  statistics are turned off, so the next one is a new install that starts with its own
+  `launch`), handed to the shell by `stats_configure`, and `os`/`arch`
   are the updater's `{{target}}`/`{{arch}}` (`windows`, `linux`; `x86_64`, `aarch64`,
   …), so the hub counts one install for both. Without an id (nothing can be kept
   in the webview's storage) nothing is sent.
@@ -71,8 +73,14 @@ the app stays as it is.
   `launch` the hub did not take (no answer, `5xx`, `429`) goes again at the next
   tick instead of a heartbeat; a `429` just waits for the next tick; another `4xx`
   is final. Failures are a debug line, never shown. 20 s per request.
-- **Whether.** *Send anonymous usage statistics* in About (`signal-lab.stats.enabled`,
-  on by default), read at the next tick. The shell starts the sender only where the
+- **Whether.** Only after the person's answer (ProAnima Brand `stat-consent`): the
+  first launch's last card asks once (`components/Onboarding.tsx`), the switch is
+  *Send usage statistics* in About → Privacy, and both are kept under the studio's
+  shared keys `statistics.enabled` and `statistics.asked` (the answer's date;
+  `src/lib/consent.ts`, which also moves 1.2's `signal-lab.stats.enabled`: an unticked
+  box stays a no, the old default of on is no answer). `stats_configure` takes
+  `enabled` and `asked`; `Stats::sending_as` needs both, and a change wakes the sender
+  at once (a yes sends the launch now). The shell starts the sender only where the
   app looks for updates on its own (`hub::automatic_here`: a release build without
   `SIGNALLAB_NO_UPDATE_CHECK`), so development and the tour never reach the hub. A
   server and the command line have no sender.

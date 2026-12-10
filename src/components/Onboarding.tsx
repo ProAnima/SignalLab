@@ -4,6 +4,7 @@ import { useI18n } from "../lib/i18n";
 import { fmtNum } from "../lib/format";
 import { openDocs } from "../lib/platform";
 import { useUpdates } from "../lib/updates";
+import { asksQuestion } from "../lib/consent";
 import { placeCard, type Box, type ScreenSide } from "../lib/tooltip";
 import {
   FIRST_STEPS_PAGE, TOUR_STEPS, back, first, isFirst, isLast, keyAction, markDone, next, opensByItself, progress, settle,
@@ -46,20 +47,33 @@ const sameLayout = (a: Layout | null, b: Layout) => !!a && a.left === b.left && 
  * skips. Finishing or skipping keeps `signal-lab.onboarding.done`, so it does
  * not open by itself again.
  *
+ * In the desktop app the first launch ends with the usage statistics' question
+ * (ProAnima Brand, `stat-consent`): after the tour, however it was left, a card
+ * in the middle says what would be sent and that update checks are separate,
+ * with two answers of equal weight and no way past without one. An install
+ * whose tour was done before the question existed gets the card alone, once.
+ * Nothing is sent before the answer (`lib/consent.ts`).
+ *
  * Mounted once in the shell; drawn over everything in a layer of its own, with
  * the app behind it inert while it is open.
  */
 export function Onboarding({ request }: { request: number }) {
   const { t, lang } = useI18n();
-  const desktop = useUpdates().supported;
+  const updates = useUpdates();
+  const desktop = updates.supported;
+  const asks = asksQuestion(desktop, updates.stats);
+  const asksRef = useRef(asks);
+  asksRef.current = asks;
   const [index, setIndex] = useState<number | null>(null);
+  /** The statistics' question is on show. */
+  const [consent, setConsent] = useState(false);
   const [layout, setLayout] = useState<Layout | null>(null);
   // Off for the first placement, so the card does not fly in from the corner.
   const [moving, setMoving] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const open = index !== null;
+  const open = index !== null || consent;
 
   const start = () => {
     seenThisSession = true;
@@ -72,12 +86,21 @@ export function Onboarding({ request }: { request: number }) {
     markDone(storage());
     setIndex(null);
     setLayout(null);
+    // The question comes last, whether the tour was finished or skipped.
+    if (asksRef.current) setConsent(true);
+  };
+  const answer = (yes: boolean) => {
+    updates.setStats(yes);
+    setConsent(false);
   };
 
-  // The first launch: once the shell has drawn itself.
+  // The first launch: once the shell has drawn itself. Or, with the tour done
+  // before, the statistics' question alone while it is open.
   useEffect(() => {
-    if (!opensByItself(storage(), seenThisSession)) return;
-    const timer = window.setTimeout(() => { if (opensByItself(storage(), seenThisSession)) start(); }, START_DELAY);
+    const timer = window.setTimeout(() => {
+      if (opensByItself(storage(), seenThisSession)) start();
+      else if (asksRef.current) setConsent(true);
+    }, START_DELAY);
     return () => window.clearTimeout(timer);
   }, []);
   // Asked for (About): at once — a frame later, once the dialog that asked has closed.
@@ -162,12 +185,17 @@ export function Onboarding({ request }: { request: number }) {
   }, [open]);
 
   // Focus stays in the card: on the step's main button unless it is on another button there.
-  // Once placed — a card still hidden while it is measured cannot take focus.
+  // Once placed — a card still hidden while it is measured cannot take focus. The
+  // question's card itself takes it: neither answer is chosen for the person.
   const placed = layout !== null;
   useEffect(() => {
+    if (consent) {
+      if (!card.current?.contains(document.activeElement)) card.current?.focus({ preventScroll: true });
+      return;
+    }
     if (!open || !placed) return;
     if (!card.current?.contains(document.activeElement)) primary.current?.focus({ preventScroll: true });
-  }, [open, placed, index]);
+  }, [open, placed, index, consent]);
 
   // Keys: the tour's own, and nothing reaches the app behind it (F1, Ctrl+K, a screen's shortcuts).
   useEffect(() => {
@@ -186,6 +214,11 @@ export function Onboarding({ request }: { request: number }) {
         return;
       }
       if (event.key === "F1" || event.ctrlKey || event.metaKey || event.altKey) { event.preventDefault(); return; }
+      // The question has no way past but its two answers (Enter or Space on one of them).
+      if (box.dataset.consent !== undefined) {
+        if (!(document.activeElement instanceof HTMLButtonElement && box.contains(document.activeElement))) event.preventDefault();
+        return;
+      }
       const action = keyAction(event.key, document.documentElement.dir === "rtl");
       if (!action) return;
       // Enter on one of the card's buttons is that button's own press.
@@ -197,6 +230,26 @@ export function Onboarding({ request }: { request: number }) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open]);
 
+  if (consent) {
+    const product = { product: t("app.name") };
+    return createPortal(
+      <div className="tour consent" data-step="consent">
+        <div className="tour-hole none" aria-hidden="true" />
+        <div ref={card} className="tour-card consent-card placed" data-consent="" tabIndex={-1}
+          role="dialog" aria-modal="true" aria-labelledby={`${id}title`} aria-describedby={`${id}text ${id}updates`}>
+          <h2 id={`${id}title`} className="tour-title">{t("consent.title", product)}</h2>
+          <p id={`${id}text`} className="tour-text">{t("consent.body", product)}</p>
+          <p id={`${id}updates`} className="consent-updates">{t("consent.updates")}</p>
+          {/* Two answers of the same weight: the same look, the same size, side by side. */}
+          <div className="consent-buttons">
+            <button type="button" onClick={() => answer(false)}>{t("consent.no")}</button>
+            <button type="button" onClick={() => answer(true)}>{t("consent.yes")}</button>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
   if (index === null) return null;
   const step = TOUR_STEPS[index];
   const atStart = isFirst(TOUR_STEPS, index, shown);

@@ -4,9 +4,13 @@
  * visible element of the shell, the card's words the dictionary's, the card
  * inside the window — Back goes back, Esc skips, About brings it back, Skip
  * closes it, and afterwards nothing is in the way of the steps that follow.
+ * In the desktop app the tour ends with the usage statistics' question: two
+ * answers alike, no way past without one, the no kept, never asked again.
  * Split in three, so the runner's screenshots show the spotlight on its way.
  */
 import { LOCALES } from "../../../src/lib/locales/index";
+import { format } from "../../../src/lib/translate";
+import { ASKED_KEY, ENABLED_KEY } from "../../../src/lib/consent";
 import { DONE_KEY, TOUR_STEPS } from "../../../src/lib/onboarding";
 import { button, click, describe, key, sleep, squash, textOf, unnamed, until, visible, type Expect, type Key, type Words } from "../dsl";
 
@@ -15,6 +19,7 @@ const words = (): Words => (LOCALES.find((locale) => locale.code === document.do
 const tour = () => document.querySelector<HTMLElement>(".tour");
 const card = () => document.querySelector<HTMLElement>(".tour-card[role=dialog]");
 const stepId = () => tour()?.dataset.step ?? null;
+const desktop = () => "__TAURI_INTERNALS__" in window;
 
 /** The card and the cut-out where they settle: placed, and not moving between two looks. */
 async function settled(): Promise<{ card: DOMRect; hole: DOMRect }> {
@@ -74,7 +79,12 @@ async function next(expect: Expect, from: string) {
 /** Up by itself on fresh data; or started from About. The welcome card, then Next to Experiments. */
 export async function onboarding(expect: Expect, args: { mode?: string }) {
   await until("the sidebar", () => document.querySelector(".sidebar .nav-item"));
-  const byItself = await until("the tour up by itself", () => tour(), 4000).then(() => true, () => false);
+  const byItself = await until("the tour up by itself", () => tour(), 4000).then(() => stepId() !== "consent", () => false);
+  if (stepId() === "consent") {
+    // Data from a run before the question existed: it comes alone, once.
+    await click(button(card()!, words()["consent.no"]));
+    await until("the question answered", () => !tour());
+  }
   if (!byItself) {
     expect("the tour was finished before, so it stays closed", localStorage.getItem(DONE_KEY) !== null);
     await click(button(document.querySelector(".header")!, words()["about.open"]));
@@ -123,6 +133,44 @@ export async function onboardingWalk(expect: Expect) {
   }
 }
 
+/**
+ * The desktop app's last card: the usage statistics' question, in the middle,
+ * its words the dictionary's, two answers alike, focus on neither, Esc no way
+ * past; answered no, it is kept as asked and refused.
+ */
+async function consentCard(expect: Expect) {
+  const dict = words();
+  const product = { product: dict["app.name"] };
+  const said = (key: Key) => squash(format(dict[key], product, document.documentElement.lang));
+  await until("the statistics' question after the tour", () => stepId() === "consent");
+  const dialog = card()!;
+  expect("nothing was answered before the question", localStorage.getItem(ASKED_KEY) === null && localStorage.getItem(ENABLED_KEY) !== "true");
+  const title = document.getElementById(dialog.getAttribute("aria-labelledby") ?? "");
+  expect("the question is a modal dialog with the shared words", dialog.getAttribute("aria-modal") === "true"
+    && textOf(title) === said("consent.title") && textOf(dialog).includes(said("consent.body")) && textOf(dialog).includes(said("consent.updates")), textOf(dialog));
+  const no = button(dialog, dict["consent.no"]);
+  const yes = button(dialog, dict["consent.yes"]);
+  const [a, b] = [no.getBoundingClientRect(), yes.getBoundingClientRect()];
+  expect("two answers of equal weight: the same look and size, side by side",
+    no.className === yes.className && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1 && Math.abs(a.top - b.top) <= 1,
+    `“${no.className}” ${Math.round(a.width)}×${Math.round(a.height)} · “${yes.className}” ${Math.round(b.width)}×${Math.round(b.height)}`);
+  const box = dialog.getBoundingClientRect();
+  expect("the question is inside the window", box.left >= 0 && box.top >= 0 && box.right <= window.innerWidth && box.bottom <= window.innerHeight);
+  await until("focus in the question", () => document.activeElement === dialog, 2000).catch(() => null);
+  expect("focus is on the card, not on an answer", document.activeElement === dialog, describe(document.activeElement));
+  expect("the app behind it is inert", document.getElementById("root")?.inert === true);
+  const nameless = unnamed(dialog);
+  expect("every button of the question has a name", nameless.length === 0, nameless.join(" | "));
+  key(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
+  key(document.activeElement ?? document.body, { key: "Enter", code: "Enter" });
+  await sleep(300);
+  expect("Esc and Enter are no way past the question", stepId() === "consent" && localStorage.getItem(ASKED_KEY) === null);
+  await click(no);
+  await until("the question answered", () => !tour());
+  expect("Do not send is kept: asked, and refused", localStorage.getItem(ASKED_KEY) !== null && localStorage.getItem(ENABLED_KEY) === "false",
+    `${localStorage.getItem(ASKED_KEY)} · ${localStorage.getItem(ENABLED_KEY)}`);
+}
+
 /** The finish, Esc, About's Show the introduction tour, Skip — and the app free again. */
 export async function onboardingEnd(expect: Expect) {
   if (stepId() !== "about") throw new Error(`the tour is on ${stepId() ?? "nothing"}, not About`);
@@ -131,8 +179,10 @@ export async function onboardingEnd(expect: Expect) {
   const dialog = card()!;
   expect("the last card offers First steps and Finish", !!button(dialog, words()["onboarding.firstSteps"]) && !!button(dialog, words()["onboarding.finish"]));
   key(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
-  await until("Esc closes the tour", () => !tour());
+  await until("Esc closes the tour", () => stepId() !== "finish");
   expect("Esc skips: the tour is closed and kept as done", localStorage.getItem(DONE_KEY) !== null);
+  if (desktop()) await consentCard(expect);
+  else expect("a server's page asks nothing about statistics", !tour(), stepId() ?? "");
   expect("…and the app takes clicks again", document.getElementById("root")?.inert === false);
 
   await click(button(document.querySelector(".header")!, words()["about.open"]));
@@ -143,7 +193,7 @@ export async function onboardingEnd(expect: Expect) {
   await checkCard(expect, "welcome");
   await click(button(card()!, words()["onboarding.skipShort"]));
   await until("Skip closes it", () => !tour());
-  expect("Skip closes it", true);
+  expect("Skip closes it, and the question answered is not asked again", true);
 
   // Nothing left in the way: a sidebar item is what a click there meets.
   const item = document.querySelector<HTMLElement>(".sidebar .nav-item")!;

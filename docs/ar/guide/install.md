@@ -228,8 +228,10 @@ signallab version
 `SIGNALLAB_NO_UPDATE_CHECK` إلى أي قيمة؛ ويظل الزر [[ui:update.check]] يعمل عند الضغط عليه.
 ولا تبحث إصدارات التطوير عن تحديثات من تلقاء نفسها أبدًا.
 
-ما دام التطبيق يعمل، فإنه يرسل أيضًا إحصاءات استخدام مجهولة، ما لم تُلغِ تحديد
-[[ui:about.stats]] في [[ui:about.open]]؛ وما تحمله مشروح في
+لا يرسل التطبيق إحصاءات استخدام مجهولة إلا إذا وافقت. تسأل عن ذلك الخطوة الأخيرة من التشغيل
+الأول، بالزرين [[ui:consent.yes]] و[[ui:consent.no]]، ولا يُرسل شيء قبل أن تجيب. ويمكنك تغيير
+إجابتك بالخيار [[ui:settings.statistics.enabled.label]] في قسم [[ui:settings.section.privacy]]
+ضمن [[ui:about.open]]؛ وما تحمله الإحصاءات مشروح في
 [ما يرسله Signal Lab إلى العالم الخارجي](../server/security.md#stats).
 ويوقفها `SIGNALLAB_NO_UPDATE_CHECK` أيضًا.
 

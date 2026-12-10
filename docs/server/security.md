@@ -220,7 +220,8 @@ reached. The question carries:
 - the operating system and the processor architecture;
 - a random number of this install (`X-Install-Id`), made once and kept with the
   app's settings, so a new release can reach a share of installs first. It says
-  nothing about you or the computer.
+  nothing about you or the computer, and a new one is made when you turn usage
+  statistics off.
 
 Only published releases are offered. A download whose signature does not match
 the key built into the app is not installed, and nothing is installed until you
@@ -229,9 +230,12 @@ press [[ui:update.install]].
 ### Usage statistics {#stats}
 
 Only the **desktop app** sends them; a server, a browser and the command line never
-do. With [[ui:about.stats]] on (in [[ui:about.open]]; it is on by default), the app tells
-the hub that it has started, then every 5 minutes while it runs that it is still
-running. Each message carries:
+do, and the desktop app only if you agree. The last step of its first launch asks, and
+nothing is sent before you answer; an install updated from an earlier version asks once
+too, and keeps a no given there. After [[ui:consent.yes]], or with
+[[ui:settings.statistics.enabled.label]] on (under [[ui:settings.section.privacy]] in
+[[ui:about.open]]; off until you agree), the app tells the hub that it has started, then
+every 5 minutes while it runs that it is still running. Each message carries:
 
 - the same random number of this install that the update check sends;
 - the app's version;
@@ -239,9 +243,11 @@ running. Each message carries:
 
 Nothing else: not your name, the computer's name or address, nor anything you send,
 open or type. The hub uses the address a message comes from only to limit how often it
-is written to, and keeps none. Untick [[ui:about.stats]] and nothing more is sent from
-the next five-minute tick. When the hub cannot be reached, the app tries again at the
-next tick, without a word. Development builds never send, nor does an app started with
+is written to, and keeps none. Untick [[ui:settings.statistics.enabled.label]] and
+nothing more is sent from that moment; the install also gets a new random number, so
+what is sent after you turn it on again cannot be tied to what was sent before. Nothing
+waits to be sent: when the hub cannot be reached, the app tries the start message again
+at the next tick, without a word. Development builds never send, nor does an app started with
 `SIGNALLAB_NO_UPDATE_CHECK` set.
 
 ### Feedback {#feedback}

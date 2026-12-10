@@ -244,8 +244,11 @@ máquina verifiquem por conta própria — quando a TI implanta as atualizaçõe
 [[ui:update.check]] continua funcionando quando pressionado. Builds de desenvolvimento nunca
 verificam por conta própria.
 
-Enquanto está em execução, o aplicativo também envia estatísticas de uso anônimas, a
-menos que você desmarque [[ui:about.stats]] em [[ui:about.open]]; o que elas contêm está
+O aplicativo só envia estatísticas de uso anônimas se você concordar. O último passo da
+primeira execução pergunta isso, com [[ui:consent.yes]] e [[ui:consent.no]], e nada é
+enviado antes da sua resposta. Mude a resposta com [[ui:settings.statistics.enabled.label]]
+em [[ui:settings.section.privacy]], na janela [[ui:about.open]]; o que as estatísticas
+contêm está
 em [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` também as desativa.
 

@@ -73,8 +73,10 @@ mostra e instala atualizações — veja [Atualizações](install.md#updates). N
 [[ui:update.server]]. O botão [[ui:about.writeUs]] abre o formulário de comentários, e
 [[ui:about.tour]] fecha a janela Sobre e inicia de novo [o tour de introdução](#tour).
 
-Na mesma seção, [[ui:about.stats]] (ativada por padrão) permite que o aplicativo de
-desktop envie estatísticas de uso anônimas; veja
+No aplicativo de desktop, a seção [[ui:settings.section.privacy]], logo abaixo, contém
+[[ui:settings.statistics.enabled.label]]. Essa opção fica desmarcada até você concordar em
+enviar estatísticas de uso anônimas, no fim da primeira execução ou aqui. Uma mudança vale
+na hora, e desmarcá-la dá a esta instalação um novo número aleatório; veja
 [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats).
 
 ### Escrever aos desenvolvedores {#feedback}
@@ -263,3 +265,11 @@ documentação e a janela Sobre.
 Enquanto o tour está aberto, a janela por trás dele não recebe cliques nem teclas. Depois que você o
 termina ou pula, ele não volta sozinho — no navegador, para aquele navegador. Para vê-lo de novo,
 abra a janela Sobre (**?** no cabeçalho) e pressione [[ui:about.tour]].
+
+No aplicativo de desktop, a primeira execução termina com mais um cartão, tenha o tour
+sido concluído ou pulado: se o Signal Lab pode enviar estatísticas de uso anônimas. Ele diz
+o que seria enviado e que a verificação de atualização é separada, e oferece
+[[ui:consent.yes]] e [[ui:consent.no]] lado a lado. Nada é enviado antes da sua resposta, e
+o cartão não tem outra saída. Uma instalação atualizada de uma versão anterior também
+pergunta uma vez; se você tinha desativado as estatísticas lá, essa resposta é mantida e
+nada é perguntado.

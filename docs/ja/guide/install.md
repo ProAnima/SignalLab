@@ -180,7 +180,7 @@ Windows では、更新はセットアップを確認なしで実行し、フォ
 
 プレリリースと下書きが提示されることはありません。マシン上のすべてのインストールで自動確認を止めるには (たとえば IT 部門が自ら更新を展開する場合)、環境変数 `SIGNALLAB_NO_UPDATE_CHECK` に任意の値を設定します。その場合も [[ui:update.check]] は押せば動作します。開発ビルドが自動で確認することはありません。
 
-実行中のアプリは匿名の利用統計も送信します。[[ui:about.open]] で [[ui:about.stats]] のチェックを外すと送信しません。内容は [Signal Lab が外部に送信するもの](../server/security.md#stats) にあります。`SIGNALLAB_NO_UPDATE_CHECK` でも送信は止まります。
+アプリが匿名の利用統計を送信するのは、あなたが同意した場合だけです。初回起動の最後のステップで [[ui:consent.yes]] と [[ui:consent.no]] のどちらにするかを尋ね、答えるまでは何も送信しません。答えは [[ui:about.open]] の [[ui:settings.section.privacy]] にある [[ui:settings.statistics.enabled.label]] で変更できます。統計の内容は [Signal Lab が外部に送信するもの](../server/security.md#stats) にあります。`SIGNALLAB_NO_UPDATE_CHECK` でも送信は止まります。
 
 ### サーバー {#updates-server}
 

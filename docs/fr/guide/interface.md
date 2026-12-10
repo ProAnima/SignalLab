@@ -73,8 +73,11 @@ recherche, affiche et installe les mises à jour — voir [Mises à jour](instal
 elle indique [[ui:update.server]]. Le bouton [[ui:about.writeUs]] ouvre le formulaire de retour, et
 [[ui:about.tour]] ferme À propos et relance [la visite guidée](#tour).
 
-Dans la même section, [[ui:about.stats]] (activée par défaut) permet à l’application
-de bureau d’envoyer des statistiques d’utilisation anonymes ; voir
+Dans l’application de bureau, la section [[ui:settings.section.privacy]], juste en dessous,
+contient [[ui:settings.statistics.enabled.label]]. Cette case reste décochée tant que vous
+n’avez pas accepté d’envoyer des statistiques d’utilisation anonymes, à la fin du premier
+lancement ou ici. Un changement s’applique aussitôt, et la décocher donne à cette
+installation un nouveau nombre aléatoire ; voir
 [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats).
 
 ### Écrire aux développeurs {#feedback}
@@ -264,3 +267,11 @@ sert : les écrans de la barre latérale, [[ui:nav.experiment]], [[ui:nav.signa
 Tant que la visite est ouverte, la fenêtre derrière elle ne reçoit ni clics ni touches. Une fois la
 visite terminée ou passée, elle ne revient pas d’elle-même — dans un navigateur, pour ce navigateur.
 Pour la revoir, ouvrez À propos (**?** dans l’en-tête) et appuyez sur [[ui:about.tour]].
+
+Dans l’application de bureau, le premier lancement se termine par une carte de plus, que la
+visite ait été terminée ou passée : la question de savoir si Signal Lab peut envoyer des
+statistiques d’utilisation anonymes. Elle dit ce qui serait envoyé et que la vérification
+des mises à jour est à part, et propose [[ui:consent.yes]] et [[ui:consent.no]] côte à côte.
+Rien n’est envoyé avant votre réponse, et la carte n’offre pas d’autre issue. Une
+installation mise à jour depuis une version antérieure pose aussi la question une fois ; si
+vous y aviez désactivé les statistiques, cette réponse est conservée et rien n’est demandé.

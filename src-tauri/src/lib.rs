@@ -5,9 +5,9 @@
 //! (the updater plugin checks each update's signature against the key in
 //! tauri.conf.json before it installs anything), restarting, opening a link in
 //! the system's browser or mail program, showing the documentation built
-//! into the app in a window of its own, and the anonymous usage statistics a
-//! person may turn off in About (`signal_lab_engine::stats`; a server and the
-//! command line never send them).
+//! into the app in a window of its own, and the anonymous usage statistics,
+//! sent only after the person has said yes to them (`signal_lab_engine::stats`;
+//! a server and the command line never send them).
 
 use std::sync::Arc;
 
@@ -107,15 +107,16 @@ fn update_checks() -> bool {
 }
 
 /// The interface's setting for the usage statistics: this install's id (the one
-/// its update check sends; none where nothing can be kept) and whether the
-/// person lets the app send — at start and whenever *Send anonymous usage
-/// statistics* changes. Read at the sender's next tick.
+/// its update check sends; none where nothing can be kept), whether the person
+/// has answered the question (`statistics.asked`) and whether they let the app
+/// send (`statistics.enabled`) — at start and whenever either changes. The
+/// sender heeds a change at once.
 #[tauri::command]
-fn stats_configure(webview: Webview, stats: State<'_, Arc<Stats>>, install_id: Option<String>, enabled: bool) -> Result<(), String> {
+fn stats_configure(webview: Webview, stats: State<'_, Arc<Stats>>, install_id: Option<String>, enabled: bool, asked: bool) -> Result<(), String> {
     if webview.label() != MAIN {
         return Err("only the interface sets the statistics".into());
     }
-    stats.configure(install_id.as_deref(), enabled);
+    stats.configure(install_id.as_deref(), enabled, asked);
     Ok(())
 }
 

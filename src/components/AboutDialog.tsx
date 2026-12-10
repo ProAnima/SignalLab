@@ -17,7 +17,10 @@ export const NOTICES = `${REPOSITORY}/blob/main/THIRD-PARTY-NOTICES.md`;
  * Who makes Signal Lab and how to reach them, and — in the desktop app — its
  * updates: the newest published release, what is new in it, and installing
  * it, which saves what is pending, stops every job and restarts the app — and
- * whether it sends anonymous usage statistics; and the introduction tour, shown again.
+ * its Privacy: the usage statistics' switch, which acts at once (ProAnima Brand,
+ * `stat-switch`; Signal Lab has no settings window, so About holds its
+ * settings in the brand's order: Updates, then Privacy); and the introduction
+ * tour, shown again.
  */
 export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => void; onFeedback: () => void; onTour: () => void }) {
   const { t, lang } = useI18n();
@@ -101,15 +104,20 @@ export function AboutDialog({ onClose, onFeedback, onTour }: { onClose: () => vo
             <input type="checkbox" checked={updates.auto} onChange={(event) => updates.setAuto(event.target.checked)} disabled={working} />
             {t("update.auto")}
           </label>
-          <label className="checkbox" data-tip={t("about.statsHint")}>
-            <input type="checkbox" checked={updates.stats} onChange={(event) => updates.setStats(event.target.checked)} />
-            {t("about.stats")}
-          </label>
         </>}
-        <div className="btn-row about-tour">
-          <button type="button" className="ghost" onClick={onTour} disabled={working}>{t("about.tour")}</button>
-        </div>
       </section>
+
+      {updates.supported && <section className="about-privacy" aria-labelledby={`${id}privacy`}>
+        <h3 id={`${id}privacy`}>{t("settings.section.privacy")}</h3>
+        <label className="checkbox" data-tip={`${t("settings.statistics.hint")} ${t("consent.updates")}`}>
+          <input type="checkbox" checked={updates.stats.enabled} onChange={(event) => updates.setStats(event.target.checked)} />
+          {t("settings.statistics.enabled.label")}
+        </label>
+      </section>}
+
+      <div className="btn-row about-tour">
+        <button type="button" className="ghost" onClick={onTour} disabled={working}>{t("about.tour")}</button>
+      </div>
 
       <footer className="btn-row">
         <button type="button" className="ghost" onClick={() => void openDocs(START_PAGE, lang)} data-tip={t("app.docsHint")}>{t("app.docs")}</button>

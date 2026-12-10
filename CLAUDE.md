@@ -112,6 +112,7 @@ src/                      React UI
                           components/ExperimentWsFields.tsx the four nodes' fields
   components/ImpairProfileFields.tsx  a profile's preset chips and values: the Impairment screen and the fault nodes
   lib/updates.tsx         the desktop app's updates (UpdatesProvider): look daily, install when asked
+  lib/consent.ts          the statistics' answer: statistics.enabled/asked, install_id, 1.2's key moved (pure)
   lib/flush.ts            debounced writes made now (library, emulators, experiment) before an update restarts
   lib/feedback.ts         the feedback form's limits, screenshots, attached logs scrubbed (pure)
   components/AboutDialog.tsx, FeedbackDialog.tsx   the header's ? and ✉
@@ -353,8 +354,15 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `hub::endpoint("events")`: the update check's install id (`stats_configure` from
   the interface; no id, nothing sent), version, `os`/`arch` as the updater's
   `{{target}}`/`{{arch}}`, channel `stable` — nothing else. A launch not taken goes
-  again at the next tick; failures are silent. *Send anonymous usage statistics* in
-  About (on by default) stops it at the next tick. The shell starts it only where
+  again at the next tick; failures are silent. Nothing goes before the person's
+  answer (ProAnima Brand `stat-consent`): the first launch's last card asks once
+  (`Onboarding.tsx`), kept as `statistics.enabled` + `statistics.asked`, the brand's
+  shared keys (`src/lib/consent.ts`, which moves 1.2's `signal-lab.stats.enabled`:
+  an unticked box stays a no, its default of on is no answer). `Stats::sending_as`
+  needs both `asked` and `enabled`; `engine/tests/stats.rs` pins no call before the
+  answer and none after a no. The switch is in About → Privacy, acts at once (a
+  change wakes the sender), and off drops `install_id`, so on again is a new
+  install with its own launch. The shell starts it only where
   `update_checks` is true (`hub::automatic_here`: never a debug build or the tour);
   the server and the CLI never send (`tests/delivery.test.mjs`).
 - **The app carries no secret for feedback.** `feedback_send` posts to the

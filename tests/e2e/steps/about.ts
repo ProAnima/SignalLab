@@ -5,7 +5,8 @@
  * the runner then reads. Against a server the tour did not start (the image),
  * nothing is sent: that server would send to the real hub.
  */
-import { T, button, click, control, textOf, type, unnamed, untipped, until, type Expect, type StepArgs } from "../dsl";
+import { ASKED_KEY, ENABLED_KEY, INSTALL_KEY } from "../../../src/lib/consent";
+import { T, button, checkbox, click, control, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type StepArgs } from "../dsl";
 
 /** A small PNG made here, as a screenshot tool would put it on the clipboard. */
 async function screenshotFile(): Promise<File> {
@@ -17,6 +18,31 @@ async function screenshotFile(): Promise<File> {
   g.fillRect(0, 0, 240, 140);
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((made) => made ? resolve(made) : reject(new Error("no PNG from the canvas")), "image/png"));
   return new File([blob], "image.png", { type: "image/png" });
+}
+
+/**
+ * Privacy, after Updates: the statistics' switch, off after the tour's no; on
+ * and off again it acts at once, and off makes a new install id. A server's
+ * page sends no statistics and has no Privacy.
+ */
+async function privacy(expect: Expect, about: HTMLElement, args: StepArgs) {
+  const section = about.querySelector<HTMLElement>(".about-privacy");
+  if (args.mode !== "desktop") {
+    expect("a server's About has no Privacy: it sends no statistics", !section);
+    return;
+  }
+  const sections = [...about.querySelectorAll("section")].map((element) => element.className);
+  expect("Privacy comes after Updates", !!section && sections.indexOf("about-privacy") === sections.indexOf("about-updates") + 1, sections.join(", "));
+  expect("…under its heading", textOf(section!.querySelector("h3")) === T("settings.section.privacy"));
+  const box = checkbox(section!, T("settings.statistics.enabled.label"));
+  expect("the switch is off after the tour's no", !box.checked && localStorage.getItem(ENABLED_KEY) === "false");
+  const id = localStorage.getItem(INSTALL_KEY);
+  await setChecked(box, true);
+  expect("on: kept at once, the first answer's date kept", localStorage.getItem(ENABLED_KEY) === "true" && localStorage.getItem(ASKED_KEY) !== null);
+  await setChecked(box, false);
+  await sleep(50);
+  const after = localStorage.getItem(INSTALL_KEY);
+  expect("off again: kept at once, with a new install id", localStorage.getItem(ENABLED_KEY) === "false" && !!after && after !== id, `${id} → ${after}`);
 }
 
 export async function feedback(expect: Expect, args: StepArgs) {
@@ -31,6 +57,7 @@ export async function feedback(expect: Expect, args: StepArgs) {
     args.mode === "desktop" ? !!about.querySelector(".about-updates button") : facts.includes(T("update.server")), facts);
   const nameless = [...unnamed(about), ...untipped(about)];
   expect("every control of About has a name", nameless.length === 0, nameless.join(" | "));
+  await privacy(expect, about, args);
 
   await click(button(about, T("about.writeUs")));
   const form = await until("the feedback form", () => document.querySelector<HTMLDialogElement>("dialog.feedback-dialog[open]"));

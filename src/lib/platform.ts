@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type DownloadEvent } from "@tauri-apps/plugin-updater";
+import { INSTALL_KEY, migrate, type ConsentStorage } from "./consent";
 import { DOCS_ONLINE, docsPath } from "./docs";
 import { isDesktop } from "./transport";
 
@@ -146,18 +147,39 @@ export async function updateChecksEnabled(): Promise<boolean> {
   }
 }
 
-const INSTALL_ID = "signal-lab.installId";
+let migrated = false;
+
+/**
+ * Where the statistics' answer and the install id are kept: the app's
+ * localStorage, under the studio's shared keys, an older Signal Lab's settings
+ * moved there the first time it is asked for. Null where nothing can be kept.
+ */
+export function consentStorage(): ConsentStorage | null {
+  try {
+    const storage = window.localStorage;
+    if (!migrated) {
+      migrated = true;
+      migrate(storage, new Date());
+    }
+    return storage;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * This install's random number, which the update check gives the hub so that a
  * release can reach a share of installs first (the same ones, as the share
  * grows). Made once and kept with the app's other settings; it says nothing
- * about the person or the computer. Where nothing can be kept there is none,
- * and the hub offers only a release that reaches everyone.
+ * about the person or the computer. Turning the statistics off drops it
+ * (`consent.choose`), and the next one is new. Where nothing can be kept there
+ * is none, and the hub offers only a release that reaches everyone.
  */
 function installId(): string | null {
   try {
-    const kept = localStorage.getItem(INSTALL_ID);
+    const storage = consentStorage();
+    if (!storage) return null;
+    const kept = storage.getItem(INSTALL_KEY);
     if (kept && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(kept)) return kept;
     // A version 4 UUID, from the platform's random numbers.
     const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -165,7 +187,7 @@ function installId(): string | null {
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
     const made = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-    localStorage.setItem(INSTALL_ID, made);
+    storage.setItem(INSTALL_KEY, made);
     return made;
   } catch {
     return null;
@@ -175,14 +197,15 @@ function installId(): string | null {
 /**
  * The anonymous usage statistics' setting, handed to the desktop shell at start
  * and whenever it changes: this install's id (the update check's, so the hub
- * sees one install) and whether the person lets the app send. The shell sends
- * only in a release build that looks for updates on its own; nothing is sent
- * without an id. Never in a browser: a server sends no statistics.
+ * sees one install), whether the person has answered and whether they said
+ * yes. The shell sends only after a yes, and only in a release build that
+ * looks for updates on its own; nothing is sent without an id. Never in a
+ * browser: a server sends no statistics.
  */
-export async function configureStats(enabled: boolean): Promise<void> {
+export async function configureStats(enabled: boolean, asked: boolean): Promise<void> {
   if (!isDesktop) return;
   try {
-    await tauriInvoke("stats_configure", { installId: installId(), enabled });
+    await tauriInvoke("stats_configure", { installId: installId(), enabled, asked });
   } catch {
     // An older shell, or none: then nothing is sent.
   }

@@ -219,7 +219,8 @@ injoignable. La demande contient :
 - le système d’exploitation et l’architecture du processeur ;
 - un nombre aléatoire propre à cette installation (`X-Install-Id`), créé une fois et conservé avec les
   réglages de l’application, pour qu’une nouvelle version puisse atteindre d’abord une partie des installations. Il ne dit
-  rien de vous ni de l’ordinateur.
+  rien de vous ni de l’ordinateur, et un nouveau est créé quand vous désactivez les
+  statistiques d’utilisation.
 
 Seules les versions publiées sont proposées. Un téléchargement dont la signature ne correspond pas à
 la clé intégrée à l’application n’est pas installé, et rien n’est installé tant que vous
@@ -228,8 +229,13 @@ n’appuyez pas sur [[ui:update.install]].
 ### Statistiques d’utilisation {#stats}
 
 Seule l’**application de bureau** les envoie ; un serveur, un navigateur et la ligne de
-commande ne le font jamais. Avec la case [[ui:about.stats]] cochée (dans
-[[ui:about.open]] ; elle l’est par défaut), l’application signale au hub qu’elle a
+commande ne le font jamais, et l’application de bureau seulement si vous l’acceptez. La
+dernière étape de son premier lancement vous le demande, et rien n’est envoyé avant votre
+réponse ; une installation mise à jour depuis une version antérieure le demande aussi une
+fois, et garde un refus donné auparavant. Après [[ui:consent.yes]], ou avec la case
+[[ui:settings.statistics.enabled.label]] cochée (sous [[ui:settings.section.privacy]] dans
+[[ui:about.open]] ; décochée tant que vous n’avez pas accepté), l’application signale au
+hub qu’elle a
 démarré, puis toutes les 5 minutes tant qu’elle tourne qu’elle fonctionne encore. Chaque
 message contient :
 
@@ -240,9 +246,11 @@ message contient :
 Rien d’autre : ni votre nom, ni le nom ou l’adresse de l’ordinateur, ni rien de ce que
 vous envoyez, ouvrez ou saisissez. Le hub ne se sert de l’adresse d’où vient un message
 que pour limiter la fréquence des écritures, et n’en conserve aucune. Décochez
-[[ui:about.stats]] : plus rien ne part à partir de l’intervalle de cinq minutes suivant.
-Si le hub est injoignable, l’application réessaie à l’intervalle suivant, sans rien
-dire. Les versions de développement n’envoient jamais rien, pas plus qu’une application
+[[ui:settings.statistics.enabled.label]] : plus rien ne part à partir de ce moment, et
+l’installation reçoit aussi un nouveau nombre aléatoire, si bien que ce qui est envoyé après
+l’avoir réactivée ne peut pas être relié à ce qui l’a été avant. Rien n’attend d’être
+envoyé : si le hub est injoignable, l’application renvoie le message de démarrage à
+l’intervalle suivant, sans rien dire. Les versions de développement n’envoient jamais rien, pas plus qu’une application
 lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
 ### Retours {#feedback}

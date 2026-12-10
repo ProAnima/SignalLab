@@ -208,7 +208,8 @@ e a versão mais recente do GitHub só quando o hub não pode ser alcançado. A 
 - o sistema operacional e a arquitetura do processador;
 - um número aleatório desta instalação (`X-Install-Id`), criado uma vez e guardado com as
   configurações do aplicativo, para que uma versão nova possa chegar primeiro a uma parte das
-  instalações. Ele não diz nada sobre você nem sobre o computador.
+  instalações. Ele não diz nada sobre você nem sobre o computador, e um novo é criado
+  quando você desativa as estatísticas de uso.
 
 Só versões publicadas são oferecidas. Um download cuja assinatura não confere com a chave embutida
 no aplicativo não é instalado, e nada é instalado até você pressionar [[ui:update.install]].
@@ -216,8 +217,12 @@ no aplicativo não é instalado, e nada é instalado até você pressionar [[ui:
 ### Estatísticas de uso {#stats}
 
 Só o **aplicativo de desktop** as envia; um servidor, um navegador e a linha de
-comando nunca o fazem. Com a opção [[ui:about.stats]] marcada (em [[ui:about.open]];
-ela vem marcada), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
+comando nunca o fazem, e o aplicativo de desktop só se você concordar. O último passo da
+sua primeira execução pergunta isso, e nada é enviado antes da sua resposta; uma instalação
+atualizada de uma versão anterior também pergunta uma vez e mantém um não dado antes.
+Depois de [[ui:consent.yes]], ou com a opção [[ui:settings.statistics.enabled.label]]
+marcada (em [[ui:settings.section.privacy]], na janela [[ui:about.open]]; desmarcada até
+você concordar), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
 5 minutos enquanto está em execução, de que continua rodando. Cada mensagem leva:
 
 - o mesmo número aleatório desta instalação que a verificação de atualização envia;
@@ -226,9 +231,12 @@ ela vem marcada), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
 
 Nada mais: nem o seu nome, nem o nome ou o endereço do computador, nem nada do que você
 envia, abre ou digita. O hub usa o endereço de onde vem uma mensagem só para limitar a
-frequência com que se escreve nele, e não guarda nenhum. Desmarque [[ui:about.stats]] e,
-a partir do próximo intervalo de cinco minutos, nada mais é enviado. Quando o hub não
-pode ser alcançado, o aplicativo tenta de novo no próximo intervalo, sem avisar. Builds
+frequência com que se escreve nele, e não guarda nenhum. Desmarque
+[[ui:settings.statistics.enabled.label]] e, a partir desse momento, nada mais é enviado; a
+instalação também recebe um novo número aleatório, de modo que o que for enviado depois de
+reativá-la não pode ser ligado ao que foi enviado antes. Nada fica esperando para ser
+enviado: quando o hub não pode ser alcançado, o aplicativo tenta de novo a mensagem de
+início no próximo intervalo, sem avisar. Builds
 de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 `SIGNALLAB_NO_UPDATE_CHECK` definida.
 

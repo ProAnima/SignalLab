@@ -73,8 +73,10 @@ nach Updates, zeigt sie an und installiert sie — siehe [Updates](install.md#up
 steht dort [[ui:update.server]]. [[ui:about.writeUs]] öffnet das Feedback-Formular, und
 [[ui:about.tour]] schließt „Über Signal Lab“ und startet [die Einführungstour](#tour) erneut.
 
-Im selben Abschnitt erlaubt [[ui:about.stats]] (standardmäßig an) der Desktop-App,
-anonyme Nutzungsstatistiken zu senden; siehe
+In der Desktop-App enthält der Abschnitt [[ui:settings.section.privacy]] darunter
+[[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer
+Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt
+sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe
 [Was Signal Lab nach außen sendet](../server/security.md#stats).
 
 ### An die Entwickler schreiben {#feedback}
@@ -265,3 +267,11 @@ Solange die Tour offen ist, nimmt das Fenster dahinter weder Klicks noch Tasten 
 beendet oder übersprungen, kommt sie nicht von selbst wieder — im Browser für diesen Browser. Um sie
 erneut zu sehen, öffnen Sie „Über Signal Lab“ (**?** in der Kopfzeile) und drücken Sie
 [[ui:about.tour]].
+
+In der Desktop-App endet der erste Start mit einer weiteren Karte, ob die Tour beendet
+oder übersprungen wurde: ob Signal Lab anonyme Nutzungsstatistiken senden darf. Sie sagt,
+was gesendet würde und dass die Update-Prüfung davon getrennt ist, und bietet
+[[ui:consent.yes]] und [[ui:consent.no]] nebeneinander an. Vor Ihrer Antwort wird nichts
+gesendet, und die Karte lässt sich auf keine andere Weise schließen. Eine Installation, die
+von einer früheren Version aktualisiert wurde, fragt ebenfalls einmal; hatten Sie die
+Statistiken dort ausgeschaltet, bleibt diese Antwort erhalten und es wird nichts gefragt.

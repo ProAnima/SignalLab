@@ -74,8 +74,10 @@ copia), el código fuente y la licencia. En la aplicación de escritorio, su sec
 [[ui:about.writeUs]] abre el formulario de comentarios, y [[ui:about.tour]] cierra Acerca de y
 vuelve a iniciar [el recorrido de introducción](#tour).
 
-En la misma sección, [[ui:about.stats]] (activada por defecto) permite que la
-aplicación de escritorio envíe estadísticas de uso anónimas; consulta
+En la aplicación de escritorio, la sección [[ui:settings.section.privacy]], debajo de ella,
+contiene [[ui:settings.statistics.enabled.label]]. Está desactivada hasta que aceptas enviar
+estadísticas de uso anónimas, al final del primer inicio o aquí. Un cambio surte efecto al
+instante, y al desactivarla esta instalación recibe un nuevo número aleatorio; consulta
 [Qué envía Signal Lab al exterior](../server/security.md#stats).
 
 ### Escribir a los desarrolladores {#feedback}
@@ -268,3 +270,11 @@ pantallas de la barra lateral, [[ui:nav.experiment]], [[ui:nav.signals]] con
 Mientras el recorrido está abierto, la ventana que hay detrás no responde a clics ni a teclas. Una
 vez que lo terminas o lo saltas, no vuelve a aparecer por sí solo (en un navegador, para ese
 navegador). Para verlo de nuevo, abre Acerca de (**?** en la cabecera) y pulsa [[ui:about.tour]].
+
+En la aplicación de escritorio, el primer inicio termina con una tarjeta más, tanto si
+terminaste el recorrido como si lo saltaste: si Signal Lab puede enviar estadísticas de uso
+anónimas. Dice qué se enviaría y que la búsqueda de actualizaciones va aparte, y ofrece
+[[ui:consent.yes]] y [[ui:consent.no]] uno junto al otro. No se envía nada antes de que
+respondas, y la tarjeta no tiene otra salida. Una instalación actualizada desde una versión
+anterior también pregunta una vez; si allí habías desactivado las estadísticas, se conserva
+esa respuesta y no se pregunta nada.

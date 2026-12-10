@@ -27,6 +27,12 @@ release notes — so what is written here is what users read. See
   text beside them, keep buttons the same height with or without one, and the ones that
   point along the reading turn round in Arabic. Their licence ships with the app, next
   to the fonts' (`THIRD-PARTY-NOTICES.md`).
+- **Usage statistics only with your consent.** The desktop app sends nothing to
+  ProAnima Hub until you answer: the first launch ends with the question, with
+  *Send statistics* and *Do not send* side by side. Installs updated from an earlier
+  version are asked once; if you had turned the statistics off, that answer is kept.
+  The switch, *Send usage statistics*, moved to a new Privacy section in About, takes
+  effect at once, and turning it off gives the install a new random number.
 
 ## [1.2.0] - 2026-10-25
 

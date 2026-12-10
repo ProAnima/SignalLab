@@ -242,8 +242,11 @@ busque por su cuenta (cuando TI despliega las actualizaciones por sí mismo, por
 variable de entorno `SIGNALLAB_NO_UPDATE_CHECK` con cualquier valor; [[ui:update.check]] sigue
 funcionando al pulsarlo. Las compilaciones de desarrollo nunca buscan por su cuenta.
 
-Mientras se ejecuta, la aplicación también envía estadísticas de uso anónimas, salvo
-que desmarques [[ui:about.stats]] en [[ui:about.open]]; lo que contienen está en
+La aplicación envía estadísticas de uso anónimas solo si estás de acuerdo. El último paso
+del primer inicio lo pregunta, con [[ui:consent.yes]] y [[ui:consent.no]], y no se envía
+nada antes de que respondas. Cambia tu respuesta con [[ui:settings.statistics.enabled.label]]
+en [[ui:settings.section.privacy]], dentro de [[ui:about.open]]; lo que contienen las
+estadísticas está en
 [Qué envía Signal Lab al exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` también las desactiva.
 
