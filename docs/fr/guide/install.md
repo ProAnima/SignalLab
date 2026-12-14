@@ -208,9 +208,9 @@ L’image Docker du serveur la contient aussi. Pour l’utiliser : [La ligne de
 
 L’application de bureau se met à jour à partir des versions publiées uniquement, et seulement quand vous le décidez.
 
-- **Elle vérifie une fois par jour.** Avec la case [[ui:settings.updates.auto.label]] cochée (elle l’est par défaut), l’application
+- **Elle vérifie une fois par jour.** Avec l’option [[ui:settings.updates.auto.label]] activée (elle l’est par défaut), l’application
   cherche une version plus récente peu après son démarrage si la dernière recherche date d’un jour ou
-  plus, puis à nouveau chaque fois qu’un jour s’est écoulé pendant qu’elle tourne. Décochez-la dans les
+  plus, puis à nouveau chaque fois qu’un jour s’est écoulé pendant qu’elle tourne. Désactivez-la dans les
   paramètres, sous [[ui:settings.section.updates]], pour que l’application cesse de chercher
   d’elle-même.
 - **Vous pouvez vérifier tout de suite.** Ouvrez les paramètres (l’engrenage de l’en-tête, ou
@@ -243,7 +243,7 @@ L’application n’envoie des statistiques d’utilisation anonymes que si vous
 dernière étape du premier lancement vous le demande, avec [[ui:consent.yes]] et
 [[ui:consent.no]], et rien n’est envoyé avant votre réponse. Changez votre réponse avec
 [[ui:settings.statistics.enabled.label]] sous [[ui:settings.section.privacy]] dans
-[[ui:app.settings]] ; leur contenu
+[[ui:settings.title]] ; leur contenu
 est décrit dans [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` les désactive aussi.
 

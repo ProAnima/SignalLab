@@ -208,10 +208,10 @@ signallab version
 
 데스크톱 앱은 게시된 릴리스에서만, 그리고 사용자가 원할 때만 스스로 업데이트합니다.
 
-- **하루에 한 번 확인합니다.** [[ui:settings.updates.auto.label]] 옵션이 선택되어 있으면(기본값) 앱은 마지막
+- **하루에 한 번 확인합니다.** [[ui:settings.updates.auto.label]] 옵션이 켜져 있으면(기본값) 앱은 마지막
   확인 후 하루 이상 지났을 때 시작 직후 새 릴리스를 찾고, 실행 중에 하루가 더 지날 때마다 다시
   찾습니다. 자동으로 확인하지 않으려면 설정의 [[ui:settings.section.updates]]에서 이 옵션을
-  해제하십시오.
+  끄십시오.
 - **지금 확인할 수도 있습니다.** 설정(헤더의 톱니바퀴 또는 <kbd>Ctrl</kbd>+<kbd>,</kbd>)을 열고
   [[ui:settings.section.updates]] 아래의 [[ui:settings.updates.check]] 버튼을 누르십시오.
 - **확인할 때 보내는 내용.** 스튜디오의 업데이트 서비스(`hub.proanima.net`)에 이 설치가 받아야
@@ -237,7 +237,7 @@ Windows에서는 업데이트가 질문 없이 설치 프로그램을 실행하�
 개발 빌드는 스스로 확인하지 않습니다.
 
 앱은 동의한 경우에만 익명 사용 통계를 보냅니다. 첫 실행의 마지막 단계에서 [[ui:consent.yes]]와
-[[ui:consent.no]]로 묻고, 답하기 전에는 아무것도 보내지 않습니다. 답은 [[ui:app.settings]]의
+[[ui:consent.no]]로 묻고, 답하기 전에는 아무것도 보내지 않습니다. 답은 [[ui:settings.title]]의
 [[ui:settings.section.privacy]]에 있는 [[ui:settings.statistics.enabled.label]]로 바꿀 수 있습니다.
 통계에 담기는 내용은
 [Signal Lab이 외부로 보내는 것](../server/security.md#stats)에 있습니다.

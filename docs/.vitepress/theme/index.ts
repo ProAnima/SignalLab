@@ -1,8 +1,10 @@
 import MiniSearch from "minisearch";
 import type { Theme } from "vitepress";
-import DefaultTheme from "vitepress/theme";
+// Without VitePress's own copy of Inter: the fonts are the brand's files (custom.css).
+import DefaultTheme from "vitepress/theme-without-fonts";
 import { docsFolderOf, matchLanguage } from "../../../src/lib/locales/codes.ts";
 import { tokenize } from "../tokenize";
+import "./brand.css";
 import "./custom.css";
 
 // The search box reads the index the build wrote with this tokenizer, and its

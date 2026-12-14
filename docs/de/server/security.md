@@ -61,7 +61,9 @@ eine Spur.
 
 ## Browser: Sitzungen {#sessions}
 
-Ein Browser, der nicht angemeldet ist, wird auf die Anmeldeseite geleitet. Sein Token wird einmal
+Ein Browser, der nicht angemeldet ist, wird auf die Anmeldeseite geleitet. Die Seite spricht die
+Sprache des Browsers; die Liste an ihrem Fuß oder `?lang=` mit dem Code einer Sprache in ihrer
+Adresse wählt eine andere. Sein Token wird einmal
 gegen eine Sitzung getauscht, die in einem Cookie gehalten wird, das:
 
 - `HttpOnly` ist — kein Skript in einer Seite kann es lesen;
@@ -83,7 +85,8 @@ Authorization: Bearer <token>
 ```
 
 Jeder Endpunkt braucht das Token oder eine Sitzung, außer `GET /api/health` (ob
-der Server antwortet, seine Version, ob er ein Token verlangt) und der Anmeldeseite. Eine Anfrage an die API
+der Server antwortet, seine Version, ob er ein Token verlangt) und der Anmeldeseite mit ihren eigenen Dateien (`/login/…`: Stile,
+Schriften und das Zeichen). Eine Anfrage an die API
 ohne beides erhält `401` mit dem Fehler `auth.required`;
 eine Seite erhält die Anmeldeseite.
 
@@ -127,7 +130,7 @@ Jede Antwort trägt:
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | `no-store` für die API und die Anmeldeseite |
+| `Cache-Control` | `no-store` für die API und die Anmeldeseite; ein Tag für die eigenen Dateien der Anmeldeseite |
 
 Die Oberfläche lädt nichts außer dem, was der Server ausliefert, spricht mit nichts außer
 dem Server und lässt sich nicht von einer anderen Seite einbetten.
@@ -213,7 +216,7 @@ ist.
 ### Update-Prüfungen {#update-check}
 
 Nur die **Desktop-App** sucht nach Updates; ein Server und ein Browser tun es nie.
-Ist [[ui:settings.updates.auto.label]] an (unter [[ui:app.settings]]), fragt die App einmal am Tag und jedes Mal,
+Ist [[ui:settings.updates.auto.label]] an (unter [[ui:settings.title]]), fragt die App einmal am Tag und jedes Mal,
 wenn Sie [[ui:settings.updates.check]] drücken, beim Hub des Studios
 (`hub.proanima.net`) nach — und beim neuesten Release auf GitHub nur dann, wenn der Hub nicht
 erreichbar ist. Die Anfrage enthält:
@@ -236,7 +239,7 @@ es nie, und die Desktop-App nur, wenn Sie zustimmen. Der letzte Schritt ihres er
 Starts fragt danach, und vor Ihrer Antwort wird nichts gesendet; eine Installation, die von
 einer früheren Version aktualisiert wurde, fragt ebenfalls einmal und behält ein dort
 gegebenes Nein. Nach [[ui:consent.yes]] oder wenn [[ui:settings.statistics.enabled.label]]
-an ist (unter [[ui:settings.section.privacy]] in [[ui:app.settings]]; aus, bis Sie zustimmen),
+an ist (unter [[ui:settings.section.privacy]] in [[ui:settings.title]]; aus, bis Sie zustimmen),
 meldet die App dem Hub, dass sie gestartet ist, und danach alle
 5 Minuten, solange sie läuft, dass sie noch läuft. Jede Meldung enthält:
 
@@ -246,8 +249,8 @@ meldet die App dem Hub, dass sie gestartet ist, und danach alle
 
 Sonst nichts: weder Ihren Namen noch Name oder Adresse des Computers noch etwas, das
 Sie senden, öffnen oder eingeben. Die Adresse, von der eine Meldung kommt, nutzt der Hub
-nur, um zu begrenzen, wie oft in ihn geschrieben wird, und speichert keine. Entfernen
-Sie den Haken bei [[ui:settings.statistics.enabled.label]], geht von diesem Moment an
+nur, um zu begrenzen, wie oft in ihn geschrieben wird, und speichert keine. Schalten
+Sie [[ui:settings.statistics.enabled.label]] aus, geht von diesem Moment an
 nichts mehr hinaus; die Installation bekommt außerdem eine neue Zufallszahl, sodass sich
 das, was nach dem erneuten Einschalten gesendet wird, nicht mit dem Früheren verbinden
 lässt. Nichts wartet darauf, gesendet zu werden: Ist der Hub nicht erreichbar, schickt die
@@ -256,7 +259,7 @@ App die Startmeldung beim nächsten Takt still erneut. Entwicklungs-Builds sende
 
 ### Feedback {#feedback}
 
-[[ui:feedback.title]] (das ✉ in der Kopfzeile, auch unter [[ui:app.settings]]) sendet eine Nachricht an die
+[[ui:feedback.title]] (das ✉ in der Kopfzeile, auch unter [[ui:settings.title]]) sendet eine Nachricht an die
 Entwickler über den Hub des Studios, der sie per E-Mail weiterleitet; die App enthält dafür
 kein Passwort. Sie sendet nur, was das Formular zeigt: Ihre Nachricht, Ihre E-Mail-Adresse, wenn
 Sie eine angeben, die Screenshots, die Sie hinzufügen, und — unter [[ui:feedback.logs]] — das

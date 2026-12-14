@@ -17,10 +17,10 @@ Mac のブラウザーでは、以下で <kbd>Ctrl</kbd> と書かれている�
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | どの画面でも、フィールドに入力中でも、シグナルパレットの [[ui:sig.paletteTitle]] を開きます。もう一度押すと閉じます |
 | <kbd>F1</kbd> | [[ui:app.docs]] と同じく、いま開いている画面のページで、このドキュメントを開きます |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:app.settings]] を開きます |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:settings.title]] を開きます |
 | <kbd>Tab</kbd>、<kbd>Shift</kbd>+<kbd>Tab</kbd> | コントロール間を移動します。コントロールにフォーカスが移るとそのツールチップが表示され、ほかのキーを押すと隠れます |
 | <kbd>Space</kbd>、<kbd>Enter</kbd> | フォーカスのあるボタンを押します。クリックできるものはすべてボタンです |
-| <kbd>Esc</kbd> | 開いているダイアログを閉じます |
+| <kbd>Esc</kbd> | 開いているダイアログを閉じます。ダイアログの外をクリックしても何も起きません。入力があるダイアログは先に [[ui:dialog.unsaved.title]] と確認します |
 
 シグナルパレットでは、次のとおりです。
 
@@ -96,7 +96,7 @@ Mac のブラウザーでは、以下で <kbd>Ctrl</kbd> と書かれている�
 | 場所 | キー | 動作 |
 | --- | --- | --- |
 | [[ui:exp.params]] | 最後のパラメーターの値で <kbd>Enter</kbd> | パラメーターをもう 1 つ追加します |
-| [[ui:exp.params]]、[[ui:exp.runWith]] | <kbd>Esc</kbd> | ダイアログを閉じます |
+| [[ui:exp.params]]、[[ui:exp.runWith]] | <kbd>Esc</kbd> | ダイアログを閉じます。[[ui:exp.runWith]] は入力した内容を次回のために残し、[[ui:exp.params]] はシークレットの入力中なら先に確認します |
 | [[ui:exp.runWith]] | フィールドで <kbd>Enter</kbd> | これらの値で [[ui:exp.run]] します |
 | [[ui:exp.secrets]] | 値で <kbd>Enter</kbd> | 保存します |
 | [[ui:exp.secrets]] | 値または新しい名前で <kbd>Esc</kbd> | キャンセルします。[[ui:exp.params]] は開いたままです |

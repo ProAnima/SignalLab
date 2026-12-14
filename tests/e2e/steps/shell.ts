@@ -224,7 +224,7 @@ export async function cleanup(expect: Expect) {
   // On a machine whose firewall has no rule for the app yet, the notice came up and was answered "Not now".
   const notice = document.querySelector(".firewall-banner");
   if (notice) {
-    await click(buttonWith(notice as HTMLElement, T("fw.dismiss")));
+    await click(buttonWith(notice as HTMLElement, T("action.not_now")));
     firewall.notices += 1;
   }
   expect("the firewall notice, when it came, was answered", !document.querySelector(".firewall-banner"), firewall.notices ? `answered ${firewall.notices}×` : "it did not come");

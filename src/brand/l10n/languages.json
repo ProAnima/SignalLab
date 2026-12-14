@@ -1,5 +1,5 @@
 {
- "version": "2.13.1",
+ "version": "2.13.11",
  "note": "Единый набор: каждый продукт и каждая веб-форма студии говорят на всех языках этого списка, в одном порядке и с одними кодами. Язык добавляется сюда, в бренд, и тогда во все продукты сразу",
  "rule_app": "saved choice, else system language, else default",
  "rule_web": "saved choice or ?lang=, else language of the country, else default",

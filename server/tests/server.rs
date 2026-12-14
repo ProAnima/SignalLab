@@ -128,16 +128,44 @@ async fn with_a_token_everything_but_health_and_sign_in_needs_it() {
     // The most preferred language the page has, by weight — not just the first tag.
     for (accept, lang) in [("de-DE,ru;q=0.9,en;q=0.8", "de"), ("nl-NL,ru;q=0.9", "ru"), ("en;q=0.5, ru", "ru"), ("ru;q=0, en", "en"), ("fr, ja", "fr"), ("sv, nl", "en"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hans"), ("pt-PT", "pt-BR"), ("pt", "pt-BR"), ("", "en")] {
         let page = client().get(format!("{}/login", running.url)).header("accept-language", accept).send().await.unwrap().text().await.unwrap();
-        assert!(page.contains(&format!(r#"<html lang="{lang}" dir="ltr">"#)), "{accept}: {lang}");
+        assert!(page.contains(&format!(r#"<html lang="{lang}" dir="ltr" "#)), "{accept}: {lang}");
     }
     // Arabic reads right to left.
     let arabic = client().get(format!("{}/login", running.url)).header("accept-language", "ar-SA").send().await.unwrap().text().await.unwrap();
-    assert!(arabic.contains(r#"<html lang="ar" dir="rtl">"#) && arabic.contains("رمز الوصول"), "{arabic}");
+    assert!(arabic.contains(r#"<html lang="ar" dir="rtl" "#) && arabic.contains("رمز الوصول"), "{arabic}");
     // Every language of the interface has its sign-in page (src/lib/locales/index.ts).
     let index = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/locales/index.ts")).unwrap();
     for code in index.split("{ code: \"").skip(1).map(|rest| rest.split('"').next().unwrap_or_default()) {
         let page = client().get(format!("{}/login", running.url)).header("accept-language", code).send().await.unwrap().text().await.unwrap();
         assert!(page.contains(&format!(r#"<html lang="{code}""#)), "{code} has no sign-in page");
+    }
+    // The page lists the brand's languages, each named in itself (src/brand/l10n/languages.json),
+    // and the one chosen there wins over the browser's (ProAnima Brand l10n-web) and stays through a wrong token.
+    let brand: Value =
+        serde_json::from_str(&std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/brand/l10n/languages.json")).unwrap()).unwrap();
+    for (code, name) in brand["names"].as_object().unwrap() {
+        let link = format!(r#"<a href="/login?lang={code}" lang="{code}" hreflang="{code}">{}</a>"#, name.as_str().unwrap());
+        assert!(russian.contains(&link) || code == "ru", "{code} is not in the list as the brand names it");
+    }
+    let chosen = client().get(format!("{}/login?lang=ja", running.url)).header("accept-language", "ru").send().await.unwrap().text().await.unwrap();
+    assert!(chosen.contains(r#"<html lang="ja""#) && chosen.contains(r#"action="/login?lang=ja""#), "{chosen}");
+    let unknown = client().get(format!("{}/login?lang=%22%3E%3Cb", running.url)).header("accept-language", "ru").send().await.unwrap().text().await.unwrap();
+    assert!(unknown.contains(r#"<html lang="ru""#) && unknown.contains(r#"action="/login""#), "an unknown choice is no choice, and is never written into the page");
+    let refused = client().post(format!("{}/login?lang=ja", running.url)).form(&[("token", "nope")]).send().await.unwrap().text().await.unwrap();
+    assert!(refused.contains(r#"<html lang="ja""#) && refused.contains(r#"role="alert""#), "{refused}");
+    // The page is drawn with the brand's files, which it may load before anyone signs in: exactly these.
+    assert!(english.contains(r#"data-product="signal-lab""#) && english.contains("by ProAnima") && english.contains(r##"content="#05070A""##), "{english}");
+    for (file, kind) in [("brand.css", "text/css"), ("tile.svg", "image/svg+xml"), ("favicon.svg", "image/svg+xml"), ("inter.ttf", "font/ttf"), ("sora.ttf", "font/ttf"), ("mono.ttf", "font/ttf")] {
+        assert!(english.contains(&format!("/login/{file}")), "the page does not use {file}");
+        let asset = client().get(format!("{}/login/{file}", running.url)).send().await.unwrap();
+        assert_eq!(asset.status(), 200, "{file}");
+        assert!(asset.headers()["content-type"].to_str().unwrap().starts_with(kind), "{file}");
+        assert_eq!(asset.headers()["cache-control"], "public, max-age=86400", "{file}");
+        assert!(!asset.bytes().await.unwrap().is_empty(), "{file}");
+    }
+    for other in ["/login/index.html", "/login/../index.html", "/login/brand.css/x", "/login/"] {
+        let closed = client().get(format!("{}{other}", running.url)).send().await.unwrap();
+        assert_eq!((closed.status().as_u16(), closed.headers()["location"].to_str().unwrap()), (303, "/login"), "{other} is not open");
     }
 
     // Signing in sets an HttpOnly, SameSite=Strict session cookie; signing out ends it.

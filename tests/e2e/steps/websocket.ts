@@ -6,7 +6,7 @@ export async function websocket(expect: Expect, args: StepArgs) {
   const shown = await go("ws");
   const connection = panel(shown, T("ws.connection"));
   await type(control(connection, "URL"), `ws://127.0.0.1:${args.port}/tour`);
-  await type(control(connection, T("exp.wsProtocols")), "tour.v1, tour.v0");
+  await type(control(connection, T("exp.wsProtocols")), "echo.v1, echo.v0");
   await click(button(connection, T("http.addHeader")));
   const [name, value] = [...connection.querySelectorAll<HTMLInputElement>(`input[aria-label="${T("http.headerName")}"], input[aria-label="${T("http.headerValue")}"]`)];
   await type(name, "X-Tour");
@@ -16,7 +16,7 @@ export async function websocket(expect: Expect, args: StepArgs) {
 
   await click(button(connection, T("ws.connect")));
   await until("the connection", () => textOf(connection).includes(T("ws.open")), 10000);
-  expect("the service chose the first subprotocol", textOf(connection).includes("tour.v1"), textOf(connection));
+  expect("the service chose the first subprotocol", textOf(connection).includes("echo.v1"), textOf(connection));
   const messages = panel(shown, T("ws.messages"));
   const rows = (dir: "rx" | "tx") => [...messages.querySelectorAll<HTMLButtonElement>(`.ws-row.${dir}`)];
   await until("the greeting", () => rows("rx").some((row) => textOf(row.querySelector(".ws-text")) === "welcome"));

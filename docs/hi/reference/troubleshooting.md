@@ -38,7 +38,7 @@ Signal Lab जो भी विफलता बताता है उसका 
   एमुलेटर सुनना शुरू करता है। जब फ़ायरवॉल आड़े आता है तो वह [[ui:fw.allow]] वाली सूचना में
   बताता है — या public नेटवर्क पर [[ui:fw.allowPublic]]। Windows एडमिनिस्ट्रेटर अधिकार
   माँगता है, फिर प्रोग्राम के inbound नियम, ब्लॉक नियम सहित, एक allow नियम से बदल दिए जाते
-  हैं। [[ui:fw.dismiss]] सूचना छिपा देता है।
+  हैं। [[ui:action.not_now]] सूचना छिपा देता है।
 - टर्मिनल से: `signallab doctor` दिखाता है कि क्या आड़े आ रहा है, और
   `signallab firewall allow` उसे ठीक करता है (public नेटवर्क के लिए भी `--public`), उसी
   एडमिनिस्ट्रेटर प्रॉम्प्ट के साथ।
@@ -219,7 +219,7 @@ Signal Lab सादे TCP पर MQTT 3.1.1 बोलता है। यह �
 ## ऐप अपडेट नहीं होता {#updates}
 
 - जब तक [[ui:settings.updates.auto.label]] चालू है, डेस्कटॉप ऐप दिन में एक बार नया संस्करण खोजता है, और जब आप
-  [[ui:app.settings]] में [[ui:settings.updates.check]] दबाते हैं।
+  [[ui:settings.title]] में [[ui:settings.updates.check]] दबाते हैं।
 - यह पहले स्टूडियो के हब से पूछता है और जब हब तक न पहुँचा जा सके तो GitHub से। जब कोई नेटवर्क
   दोनों को रोक दे, तो [[ui:settings.updates.check]] [[ui:update.checkFailed]] देता है; दैनिक खोज बिना
   कुछ कहे विफल हो जाती है।

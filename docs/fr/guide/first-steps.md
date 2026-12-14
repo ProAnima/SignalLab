@@ -17,7 +17,7 @@ ordinateur, si bien qu’aucun appareil, aucun réseau ni aucune règle de pare-
 Si vous n’avez pas encore installé Signal Lab, voir [Installation et mises à jour](install.md).
 Vous ne savez pas où se trouve quelque chose dans la fenêtre ? Voir [La fenêtre](interface.md).
 La [visite guidée](interface.md#tour) en montre les parties principales en une minute ;
-[[ui:about.tour]] dans les paramètres la relance.
+[[ui:tour.start]] dans les paramètres la relance.
 
 ## Envoyer un message OSC et le voir arriver {#osc}
 
@@ -45,7 +45,7 @@ octets ; renvoyez, et elle compte les répétitions.
 ::: tip Un avertissement concernant le pare-feu ?
 Sous Windows, démarrer le moniteur peut faire apparaître sous l’en-tête un avertissement concernant le Pare-feu
 Windows. Il porte sur les messages venant d’*autres* machines ; le trafic sur `127.0.0.1` n’est jamais
-filtré. Appuyez pour l’instant sur [[ui:fw.dismiss]] — [L’avertissement du pare-feu](interface.md#firewall-notice)
+filtré. Appuyez pour l’instant sur [[ui:action.not_now]] — [L’avertissement du pare-feu](interface.md#firewall-notice)
 explique quand autoriser.
 :::
 

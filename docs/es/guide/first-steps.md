@@ -17,7 +17,7 @@ intervienen dispositivos, redes ni reglas de firewall. Vas a:
 Si aún no has instalado Signal Lab, consulta [Instalación y actualizaciones](install.md).
 ¿No sabes dónde está algo en la ventana? Consulta [La ventana](interface.md). El
 [recorrido de introducción](interface.md#tour) muestra sus partes principales en un minuto;
-[[ui:about.tour]] en los ajustes lo vuelve a mostrar.
+[[ui:tour.start]] en los ajustes lo vuelve a mostrar.
 
 ## Enviar un mensaje OSC y verlo llegar {#osc}
 
@@ -45,7 +45,7 @@ enviarlo y cuenta las repeticiones.
 ::: tip ¿Un aviso sobre el firewall?
 En Windows, al iniciar el monitor puede aparecer bajo la cabecera un aviso sobre el Firewall de
 Windows. Se refiere a los mensajes de *otros* equipos; el tráfico en `127.0.0.1` nunca se filtra.
-Pulsa [[ui:fw.dismiss]] por ahora; [El aviso del firewall](interface.md#firewall-notice) explica
+Pulsa [[ui:action.not_now]] por ahora; [El aviso del firewall](interface.md#firewall-notice) explica
 cuándo conviene permitirlo.
 :::
 

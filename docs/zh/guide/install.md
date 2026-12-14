@@ -170,7 +170,7 @@ signallab version
 
 桌面应用只从已发布的版本自行更新，并且只在您同意时更新。
 
-- **每天自动检查**。勾选 [[ui:settings.updates.auto.label]] 时（默认勾选），如果上次检查已是一天或更久以前，应用会在启动后不久查找新版本；运行期间每过一天也会再次检查。在设置的 [[ui:settings.section.updates]] 中取消勾选，即可停止自动检查。
+- **每天自动检查**。[[ui:settings.updates.auto.label]] 开启时（默认开启），如果上次检查已是一天或更久以前，应用会在启动后不久查找新版本；运行期间每过一天也会再次检查。在设置的 [[ui:settings.section.updates]] 中将其关闭，即可停止自动检查。
 - **可以立即检查**。打开设置（顶栏中的齿轮图标，或 <kbd>Ctrl</kbd>+<kbd>,</kbd>），然后在 [[ui:settings.section.updates]] 下按 [[ui:settings.updates.check]]。
 - **检查时发送什么**。它会询问工作室的更新服务（`hub.proanima.net`）此安装应获取哪个版本，只有在无法连接该服务时才转向 GitHub 上的最新发布版本。请求中包含应用的版本、系统和处理器类型，以及为此安装生成的一个随机数，借助它，新版本可以先推送给一部分安装。不会发送任何能识别您或这台电脑的信息。
 - **找到新版本时**，控制台会给出提示，顶栏会显示一个更新按钮，点击可打开设置中的 [[ui:settings.section.updates]]。在那里，[[ui:update.whats_new]] 显示发布说明。
@@ -180,7 +180,7 @@ signallab version
 
 预发布版本和草稿永远不会被推送。若要让一台机器上的每个安装都不自动检查——例如由 IT 自行部署更新时——请将环境变量 `SIGNALLAB_NO_UPDATE_CHECK` 设为任意值；按下 [[ui:settings.updates.check]] 时仍会检查。开发版本从不自动检查。
 
-只有在您同意时，应用才会发送匿名使用统计。首次启动的最后一步会询问您，提供 [[ui:consent.yes]] 和 [[ui:consent.no]] 两个按钮，在您回答之前不会发送任何内容。要更改您的回答，请使用 [[ui:app.settings]] 中 [[ui:settings.section.privacy]] 部分的 [[ui:settings.statistics.enabled.label]]；统计包含的内容见 [Signal Lab 向外界发送什么](../server/security.md#stats)。`SIGNALLAB_NO_UPDATE_CHECK` 同样会将其关闭。
+只有在您同意时，应用才会发送匿名使用统计。首次启动的最后一步会询问您，提供 [[ui:consent.yes]] 和 [[ui:consent.no]] 两个按钮，在您回答之前不会发送任何内容。要更改您的回答，请使用 [[ui:settings.title]] 中 [[ui:settings.section.privacy]] 部分的 [[ui:settings.statistics.enabled.label]]；统计包含的内容见 [Signal Lab 向外界发送什么](../server/security.md#stats)。`SIGNALLAB_NO_UPDATE_CHECK` 同样会将其关闭。
 
 ### 服务器 {#updates-server}
 

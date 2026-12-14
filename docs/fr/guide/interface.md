@@ -52,7 +52,7 @@ De gauche à droite :
 | Le bouton de mise à jour | Apparaît dans l’application de bureau quand une version plus récente a été trouvée, et ouvre les paramètres à [[ui:settings.section.updates]] pour l’installer. Voir [Mises à jour](install.md#updates). |
 | Le livre | [[ui:app.docs]] : cette documentation, à la page de l’écran où vous êtes. <kbd>F1</kbd> fait de même depuis n’importe où. |
 | **✉** | [[ui:feedback.title]] : un message aux développeurs. Voir [Écrire aux développeurs](#feedback). |
-| L’engrenage | [[ui:app.settings]] : la langue, les mises à jour, la confidentialité et plus encore. Voir [Paramètres](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> les ouvre depuis n’importe où. |
+| L’engrenage | [[ui:settings.title]] : la langue, les mises à jour, la confidentialité et plus encore. Voir [Paramètres](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> les ouvre depuis n’importe où. |
 | **?** | [[ui:about.open]] : les paramètres à [[ui:settings.section.about]]. Voir [À propos](#about). |
 | Le drapeau | [[ui:settings.language.label]] : la langue de l’interface. Voir [Langues](#languages). |
 | [[ui:app.signOut]] | Dans un navigateur, quand le serveur demande un jeton d’accès : met fin à la session de ce navigateur. |
@@ -76,7 +76,7 @@ enregistrer.
 
 | Section | Ce qu’elle contient |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], ou l’une des langues ; le drapeau de l’en-tête change le même réglage) et [[ui:about.tour]], qui ferme les paramètres et relance [la visite guidée](#tour). [[ui:settings.sound.signals.label]] : quand une exécution se termine alors que Signal Lab n’est pas au premier plan, un son bref dit si elle a réussi, et sa marque s’affiche sur le bouton de la barre des tâches. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], ou l’une des langues ; le drapeau de l’en-tête change le même réglage) et [[ui:tour.start]], qui ferme les paramètres et relance [la visite guidée](#tour). [[ui:settings.sound.signals.label]] : quand une exécution se termine alors que Signal Lab n’est pas au premier plan, un son bref dit si elle a réussi, et sa marque s’affiche sur le bouton de la barre des tâches. |
 | [[ui:settings.section.hotkeys]] | Les touches qui fonctionnent partout, et [[ui:prefs.allShortcuts]] : [Raccourcis clavier](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | Dans l’application de bureau : la version, [[ui:settings.updates.check]], une version trouvée et son installation, et [[ui:settings.updates.auto.label]]. Voir [Mises à jour](install.md#updates). Dans un navigateur, elle indique [[ui:update.server]]. [[ui:settings.updates.channel.label]] : [[ui:settings.updates.stable]] ou [[ui:settings.updates.beta]], où le studio propose une version à essayer en premier ; À propos indique le canal à côté de la version quand ce n’est pas le stable. |
 | [[ui:settings.section.privacy]] | Dans l’application de bureau : [[ui:settings.statistics.enabled.label]]. Cette case reste décochée tant que vous n’avez pas accepté d’envoyer des statistiques d’utilisation anonymes, à la fin du premier lancement ou ici. Un changement s’applique aussitôt, et la décocher donne à cette installation un nouveau nombre aléatoire ; voir [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats). |
@@ -101,7 +101,7 @@ Le **✉** de l’en-tête ouvre un formulaire qui va directement aux développe
 | --- | --- |
 | [[ui:feedback.message]] | Ce qui s’est passé, et ce à quoi vous vous attendiez. Obligatoire ; 20 000 caractères au plus. |
 | [[ui:feedback.email]] | Facultatif : où les développeurs peuvent vous répondre. Eux seuls le voient. |
-| [[ui:feedback.screenshots]] | Jusqu’à 6 images (PNG, JPEG, WebP ou GIF), 8 Mo chacune et 15 Mo au total. Collez-en une avec <kbd>Ctrl</kbd>+<kbd>V</kbd>, déposez des fichiers sur la fenêtre ou appuyez sur [[ui:feedback.addScreenshot]]. |
+| [[ui:feedback.screenshots]] | Jusqu’à 6 images (PNG, JPEG, WebP ou GIF), 8 Mo chacune et 15 Mo au total. Collez-en une avec <kbd>Ctrl</kbd>+<kbd>V</kbd>, déposez des fichiers sur la fenêtre ou appuyez sur [[ui:feedback.screenshot]]. |
 | [[ui:feedback.logs]] | Les lignes de la console et [[ui:feedback.systemInfo]], chacun joint dans un fichier à part. Le bouton [[ui:feedback.show]] montre exactement ce qui est envoyé ; décochez l’un ou l’autre pour l’omettre. |
 
 Les journaux joints omettent le nom de cet ordinateur, son adresse réseau et les noms figurant dans
@@ -217,7 +217,7 @@ l’en-tête le signale :
   aux autres machines d’atteindre Signal Lab sur les réseaux privés et de domaine.
 - Sur un réseau que Windows qualifie de public — souvent le Wi-Fi d’une salle —, le bouton devient
   [[ui:fw.allowPublic]].
-- Le bouton [[ui:fw.dismiss]] masque l’avertissement pour cette session.
+- Le bouton [[ui:action.not_now]] masque l’avertissement pour cette session.
 
 Autoriser remplace les règles de pare-feu entrantes de Signal Lab par une seule règle d’autorisation. Le trafic
 sur cet ordinateur lui-même (`127.0.0.1`) n’est jamais concerné : vous pouvez ignorer l’avertissement
@@ -272,20 +272,19 @@ sert : les écrans de la barre latérale, [[ui:nav.experiment]], [[ui:nav.signa
 <kbd>Ctrl</kbd>+<kbd>K</kbd>, [[ui:nav.emulators]], le panneau inférieur, les tâches en cours et
 [[ui:app.stopAll]], la langue, la documentation et À propos.
 
-- [[ui:onboarding.start]] la lance. [[ui:onboarding.skipShort]] sur la première carte, ou
-  [[ui:onboarding.skip]] sur n’importe quelle autre, y met fin.
-- [[ui:onboarding.next]] et [[ui:onboarding.back]] passent d’une carte à l’autre, tout comme
+- [[ui:tour.start]] la lance. [[ui:tour.skip]], sur n’importe quelle carte, y met fin.
+- [[ui:tour.next]] et [[ui:tour.back]] passent d’une carte à l’autre, tout comme
   <kbd>Enter</kbd>, <kbd>→</kbd> et <kbd>←</kbd> (en arabe, les flèches fonctionnent à l’inverse) ;
   <kbd>Esc</kbd> passe le reste.
 - La dernière carte propose [[ui:onboarding.firstSteps]], la page qui vous guide pendant une
-  première séance ; [[ui:onboarding.finish]] ferme la visite.
+  première séance ; [[ui:tour.done]] ferme la visite.
 - Une partie de la fenêtre qui n’est pas affichée — dans une fenêtre très étroite, par exemple — est
   sautée.
 
 Tant que la visite est ouverte, la fenêtre derrière elle ne reçoit ni clics ni touches. Une fois la
 visite terminée ou passée, elle ne revient pas d’elle-même — dans un navigateur, pour ce navigateur.
 Pour la revoir, ouvrez les paramètres (l’engrenage de l’en-tête, ou <kbd>Ctrl</kbd>+<kbd>,</kbd>)
-et appuyez sur [[ui:about.tour]] sous [[ui:settings.section.general]].
+et appuyez sur [[ui:tour.start]] sous [[ui:settings.section.general]].
 
 Dans l’application de bureau, le premier lancement se termine par une carte de plus, que la
 visite ait été terminée ou passée : la question de savoir si Signal Lab peut envoyer des

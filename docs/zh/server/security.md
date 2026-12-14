@@ -34,7 +34,7 @@ Signal Lab 服务器会从其所在的机器发送真实的流量：OSC、UDP、
 
 ## 浏览器：会话 {#sessions}
 
-尚未登录的浏览器会被带到登录页面。它的令牌被换成一次会话，保存在一个 Cookie 中，该 Cookie：
+尚未登录的浏览器会被带到登录页面。该页面使用浏览器的语言；页面底部的列表，或地址中带语言代码的 `?lang=`，可以选择另一种语言。它的令牌被换成一次会话，保存在一个 Cookie 中，该 Cookie：
 
 - 是 `HttpOnly`——页面中的任何脚本都读不到它；
 - 是 `SameSite=Strict`——其他站点的页面无法让浏览器发送它；
@@ -51,7 +51,7 @@ Signal Lab 服务器会从其所在的机器发送真实的流量：OSC、UDP、
 Authorization: Bearer <token>
 ```
 
-除 `GET /api/health`（服务器是否应答、版本、是否要求令牌）和登录页面外，每个端点都需要令牌或会话。没有令牌或会话的 API 请求会得到 `401` 和错误 `auth.required`；页面请求则得到登录页面。
+除 `GET /api/health`（服务器是否应答、版本、是否要求令牌）和登录页面及其自身文件（`/login/…`：样式、字体和标志）外，每个端点都需要令牌或会话。没有令牌或会话的 API 请求会得到 `401` 和错误 `auth.required`；页面请求则得到登录页面。
 
 ## 主机名 {#hosts}
 
@@ -85,7 +85,7 @@ signal-lab-server --listen 0.0.0.0:1430 --token-file token.txt --allowed-host la
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | API 和登录页面为 `no-store` |
+| `Cache-Control` | API 和登录页面为 `no-store`；登录页面自身的文件缓存一天 |
 
 界面只加载服务器提供的内容，只与服务器通信，也无法被其他页面嵌入框架。
 
@@ -137,7 +137,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 更新检查 {#update-check}
 
-只有**桌面应用**会查找更新；服务器和浏览器从不查找。在 [[ui:settings.updates.auto.label]] 开启时（位于 [[ui:app.settings]] 中），每天一次，以及每当您按 [[ui:settings.updates.check]] 时，应用会询问工作室的 Hub（`hub.proanima.net`）——只有在无法连接 Hub 时才询问 GitHub 上的最新发布版本。询问中包含：
+只有**桌面应用**会查找更新；服务器和浏览器从不查找。在 [[ui:settings.updates.auto.label]] 开启时（位于 [[ui:settings.title]] 中），每天一次，以及每当您按 [[ui:settings.updates.check]] 时，应用会询问工作室的 Hub（`hub.proanima.net`）——只有在无法连接 Hub 时才询问 GitHub 上的最新发布版本。询问中包含：
 
 - 应用的版本；
 - 操作系统和处理器架构；
@@ -147,16 +147,16 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 使用统计 {#stats}
 
-只有**桌面应用**会发送使用统计；服务器、浏览器和命令行从不发送，桌面应用也只在您同意时发送。首次启动的最后一步会询问您，在您回答之前不会发送任何内容；从早期版本更新而来的安装也会询问一次，并保留您之前作出的拒绝。在您选择 [[ui:consent.yes]] 之后，或在 [[ui:settings.statistics.enabled.label]] 开启时（位于 [[ui:app.settings]] 的 [[ui:settings.section.privacy]] 部分，在您同意之前保持关闭），应用会在启动时告知 Hub，之后在运行期间每 5 分钟告知一次它仍在运行。每条消息包含：
+只有**桌面应用**会发送使用统计；服务器、浏览器和命令行从不发送，桌面应用也只在您同意时发送。首次启动的最后一步会询问您，在您回答之前不会发送任何内容；从早期版本更新而来的安装也会询问一次，并保留您之前作出的拒绝。在您选择 [[ui:consent.yes]] 之后，或在 [[ui:settings.statistics.enabled.label]] 开启时（位于 [[ui:settings.title]] 的 [[ui:settings.section.privacy]] 部分，在您同意之前保持关闭），应用会在启动时告知 Hub，之后在运行期间每 5 分钟告知一次它仍在运行。每条消息包含：
 
 - 与更新检查发送的相同的本次安装的随机编号；
 - 应用的版本；
 - 操作系统和处理器架构。
 
-除此之外不发送任何内容：不含您的姓名、计算机的名称或地址，也不含您发送、打开或输入的任何内容。Hub 只用消息来源的地址来限制写入频率，不会保存任何地址。取消勾选 [[ui:settings.statistics.enabled.label]] 后，从那一刻起不再发送任何内容；本次安装还会得到一个新的随机编号，因此重新开启后发送的内容无法与之前发送的内容关联起来。没有任何内容排队等待发送：无法连接 Hub 时，应用会在下一个周期静默重试发送启动消息。开发版本从不发送，设置了 `SIGNALLAB_NO_UPDATE_CHECK` 后启动的应用也不会发送。
+除此之外不发送任何内容：不含您的姓名、计算机的名称或地址，也不含您发送、打开或输入的任何内容。Hub 只用消息来源的地址来限制写入频率，不会保存任何地址。关闭 [[ui:settings.statistics.enabled.label]] 后，从那一刻起不再发送任何内容；本次安装还会得到一个新的随机编号，因此重新开启后发送的内容无法与之前发送的内容关联起来。没有任何内容排队等待发送：无法连接 Hub 时，应用会在下一个周期静默重试发送启动消息。开发版本从不发送，设置了 `SIGNALLAB_NO_UPDATE_CHECK` 后启动的应用也不会发送。
 
 ### 反馈 {#feedback}
 
-[[ui:feedback.title]]（顶栏中的 ✉，在 [[ui:app.settings]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。
+[[ui:feedback.title]]（顶栏中的 ✉，在 [[ui:settings.title]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。
 
 随消息一起发送的有应用版本、系统、语言以及打开表单时所在界面的名称，[[ui:common.send]] 的提示中也写明了这些；除此之外没有别的。

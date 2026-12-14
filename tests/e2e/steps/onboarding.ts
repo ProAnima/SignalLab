@@ -70,10 +70,17 @@ async function checkCard(expect: Expect, id: string) {
 
 async function next(expect: Expect, from: string) {
   const dict = words();
-  const label = from === "welcome" ? dict["onboarding.start"] : dict["onboarding.next"];
-  await click(button(card()!, label));
+  const label = from === "welcome" ? dict["tour.start"] : dict["tour.next"];
+  const pressed = button(card()!, label)!;
+  pressed.focus();
+  await click(pressed);
   await until(`the card after ${from}`, () => stepId() !== from);
   expect(`${from}: Next goes on`, true);
+  if (from === "welcome") {
+    // Enter on Start, then Enter again, goes on twice: focus lands on Next, not on Back.
+    await until("focus on Next", () => document.activeElement === button(card()!, dict["tour.next"]), 2000).catch(() => null);
+    expect("after the welcome, focus is on Next", document.activeElement === button(card()!, dict["tour.next"]), describe(document.activeElement));
+  }
 }
 
 /** Up by itself on fresh data; or started from About. The welcome card, then Next to Experiments. */
@@ -87,9 +94,9 @@ export async function onboarding(expect: Expect, args: { mode?: string }) {
   }
   if (!byItself) {
     expect("the tour was finished before, so it stays closed", localStorage.getItem(DONE_KEY) !== null);
-    await click(button(document.querySelector(".header")!, words()["app.settings"]));
+    await click(button(document.querySelector(".header")!, words()["settings.title"]));
     const settings = await until("the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
-    await click(button(settings, words()["about.tour"]));
+    await click(button(settings, words()["tour.start"]));
     await until("the tour from the settings", () => tour());
   }
   expect(`the tour opens on the first launch (${args.mode ?? "?"})`, byItself, "it had to be started from the settings");
@@ -97,7 +104,7 @@ export async function onboarding(expect: Expect, args: { mode?: string }) {
   expect("the card is a modal dialog named by its title", dialog.getAttribute("aria-modal") === "true" && !!dialog.getAttribute("aria-labelledby") && !!dialog.getAttribute("aria-describedby"));
   expect("the app behind it is inert", document.getElementById("root")?.inert === true);
   await checkCard(expect, "welcome");
-  expect("the welcome offers Start the tour and Skip", !!button(dialog, words()["onboarding.start"]) && !!button(dialog, words()["onboarding.skipShort"]));
+  expect("the welcome offers Start the tour and Skip", !!button(dialog, words()["tour.start"]) && !!button(dialog, words()["tour.skip"]));
   expect("focus is in the card", dialog.contains(document.activeElement));
   const nameless = unnamed(dialog);
   expect("every button of the card has a name", nameless.length === 0, nameless.join(" | "));
@@ -106,8 +113,10 @@ export async function onboarding(expect: Expect, args: { mode?: string }) {
   expect("a click outside the card leaves it open", !!tour() && stepId() === "welcome");
   await next(expect, "welcome");
   await checkCard(expect, "nav");
-  expect("…and shows 2 / n", textOf(card()!.querySelector(".tour-count")).startsWith("2"), textOf(card()!.querySelector(".tour-count")));
-  expect("Skip tour is on every card after the first", !!button(card()!, words()["onboarding.skip"]));
+  const count = textOf(card()!.querySelector(".tour-count"));
+  const [lead] = words()["tour.step"].split("{n}");
+  expect("…and shows Step 2 of n", count.startsWith(lead) && count.slice(lead.length).trimStart().startsWith("2"), count);
+  expect("Skip tour is on every card after the first", !!button(card()!, words()["tour.skip"]));
   await next(expect, "nav");
   await checkCard(expect, "experiment");
 }
@@ -122,7 +131,7 @@ export async function onboardingWalk(expect: Expect) {
     expect(`${step.id}: comes next`, id === step.id, `${id} came`);
     await checkCard(expect, id);
     if (id === "dock") {
-      await click(button(card()!, words()["onboarding.back"]));
+      await click(button(card()!, words()["tour.back"]));
       await until("Back", () => stepId() === "emulators");
       expect("Back goes to the card before", true);
       key(document.activeElement ?? document.body, { key: document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight" });
@@ -177,7 +186,7 @@ export async function onboardingEnd(expect: Expect) {
   await next(expect, "about");
   await checkCard(expect, "finish");
   const dialog = card()!;
-  expect("the last card offers First steps and Finish", !!button(dialog, words()["onboarding.firstSteps"]) && !!button(dialog, words()["onboarding.finish"]));
+  expect("the last card offers First steps and Finish", !!button(dialog, words()["onboarding.firstSteps"]) && !!button(dialog, words()["tour.done"]));
   key(document.activeElement ?? document.body, { key: "Escape", code: "Escape" });
   await until("Esc closes the tour", () => stepId() !== "finish");
   expect("Esc skips: the tour is closed and kept as done", localStorage.getItem(DONE_KEY) !== null);
@@ -185,13 +194,13 @@ export async function onboardingEnd(expect: Expect) {
   else expect("a server's page asks nothing about statistics", !tour(), stepId() ?? "");
   expect("…and the app takes clicks again", document.getElementById("root")?.inert === false);
 
-  await click(button(document.querySelector(".header")!, words()["app.settings"]));
+  await click(button(document.querySelector(".header")!, words()["settings.title"]));
   const settings = await until("the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
-  await click(button(settings, words()["about.tour"]));
+  await click(button(settings, words()["tour.start"]));
   await until("the tour again", () => tour());
   expect("Show the introduction tour closes the settings and starts the tour", !document.querySelector("dialog.settings-dialog[open]") && stepId() === "welcome");
   await checkCard(expect, "welcome");
-  await click(button(card()!, words()["onboarding.skipShort"]));
+  await click(button(card()!, words()["tour.skip"]));
   await until("Skip closes it", () => !tour());
   expect("Skip closes it, and the question answered is not asked again", true);
 

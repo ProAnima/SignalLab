@@ -57,7 +57,9 @@ una espera de un segundo y una advertencia en el registro: adivinar es lento y d
 
 ## Navegadores: sesiones {#sessions}
 
-Un navegador sin sesión iniciada se envía a la página de inicio de sesión. Su token se canjea una
+Un navegador sin sesión iniciada se envía a la página de inicio de sesión. La página habla el
+idioma del navegador; la lista de su pie, o `?lang=` con el código de un idioma en su
+dirección, elige otro. Su token se canjea una
 vez por una sesión, guardada en una cookie que es:
 
 - `HttpOnly`: ningún script de una página puede leerla;
@@ -79,7 +81,8 @@ Authorization: Bearer <token>
 ```
 
 Todos los endpoints necesitan el token o una sesión, excepto `GET /api/health` (si el servidor
-responde, su versión, si pide un token) y la página de inicio de sesión. Una solicitud a la API sin
+responde, su versión, si pide un token) y la página de inicio de sesión con sus propios archivos (`/login/…`: sus
+estilos, fuentes y el símbolo). Una solicitud a la API sin
 ninguno de los dos recibe `401` con el error `auth.required`; una página recibe la página de inicio
 de sesión.
 
@@ -122,7 +125,7 @@ Cada respuesta lleva:
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | `no-store` para la API y la página de inicio de sesión |
+| `Cache-Control` | `no-store` para la API y la página de inicio de sesión; un día para los archivos propios de la página de inicio de sesión |
 
 La interfaz no carga nada salvo lo que sirve el servidor, no habla con nada salvo con el servidor y
 ninguna otra página puede incrustarla en un marco.
@@ -204,7 +207,7 @@ acceder al hub.
 ### Búsqueda de actualizaciones {#update-check}
 
 Solo la **aplicación de escritorio** busca actualizaciones; un servidor y un navegador nunca lo
-hacen. Con la casilla [[ui:settings.updates.auto.label]] marcada (en [[ui:app.settings]]), una vez al día, y cada vez que
+hacen. Con la casilla [[ui:settings.updates.auto.label]] marcada (en [[ui:settings.title]]), una vez al día, y cada vez que
 pulsas [[ui:settings.updates.check]], la aplicación pregunta al hub del estudio (`hub.proanima.net`), y a la
 última versión de GitHub solo cuando no puede llegar al hub. La consulta lleva:
 
@@ -226,7 +229,7 @@ paso de su primer inicio lo pregunta, y no se envía nada antes de que respondas
 instalación actualizada desde una versión anterior también pregunta una vez, y conserva el
 no que hubieras dado allí. Tras [[ui:consent.yes]], o con la casilla
 [[ui:settings.statistics.enabled.label]] marcada (en [[ui:settings.section.privacy]], dentro
-de [[ui:app.settings]]; desmarcada hasta que aceptas), la aplicación avisa al hub de que se ha
+de [[ui:settings.title]]; desmarcada hasta que aceptas), la aplicación avisa al hub de que se ha
 iniciado y, después, cada 5 minutos mientras se ejecuta, de que sigue en marcha. Cada
 mensaje lleva:
 
@@ -236,7 +239,7 @@ mensaje lleva:
 
 Nada más: ni tu nombre, ni el nombre o la dirección del equipo, ni nada de lo que
 envías, abres o escribes. El hub usa la dirección de la que llega un mensaje solo para
-limitar la frecuencia con la que se escribe en él, y no guarda ninguna. Desmarca
+limitar la frecuencia con la que se escribe en él, y no guarda ninguna. Desactiva
 [[ui:settings.statistics.enabled.label]] y, desde ese momento, no se envía nada más; la
 instalación recibe además un nuevo número aleatorio, así que lo que se envíe después de
 volver a activarla no puede relacionarse con lo enviado antes. Nada queda a la espera de
@@ -246,7 +249,7 @@ una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
 ### Comentarios {#feedback}
 
-[[ui:feedback.title]] (el ✉ de la cabecera, también en [[ui:app.settings]]) envía un mensaje a los
+[[ui:feedback.title]] (el ✉ de la cabecera, también en [[ui:settings.title]]) envía un mensaje a los
 desarrolladores a través del hub del estudio, que lo reenvía por correo; la aplicación no guarda
 ninguna contraseña para ello. Solo envía lo que muestra el formulario: tu mensaje, tu correo si lo
 indicas, las capturas de pantalla que añadas y, bajo [[ui:feedback.logs]], el registro de la consola

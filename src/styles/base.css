@@ -15,3 +15,6 @@ body {
   overflow: hidden;
   user-select: none;
 }
+
+/* Code, keys and output in the brand's monospace (JetBrains Mono), never the browser's. */
+code, kbd, pre, samp { font-family: var(--mono); }

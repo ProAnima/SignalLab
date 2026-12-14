@@ -42,7 +42,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 | 更新按钮 | 桌面应用找到新版本时出现，点击可打开设置中的 [[ui:settings.section.updates]] 进行安装。参见[更新](install.md#updates)。 |
 | 书本图标 | [[ui:app.docs]]：本文档，定位到您所在界面的页面。在任何地方按 <kbd>F1</kbd> 效果相同。 |
 | **✉** | [[ui:feedback.title]]：给开发者发消息。参见[给开发者留言](#feedback)。 |
-| 齿轮图标 | [[ui:app.settings]]：语言、更新、隐私等。参见[设置](#settings)。在任何地方按 <kbd>Ctrl</kbd>+<kbd>,</kbd> 都可以打开。 |
+| 齿轮图标 | [[ui:settings.title]]：语言、更新、隐私等。参见[设置](#settings)。在任何地方按 <kbd>Ctrl</kbd>+<kbd>,</kbd> 都可以打开。 |
 | **?** | [[ui:about.open]]：打开设置中的 [[ui:settings.section.about]]。参见[关于](#about)。 |
 | 旗帜 | [[ui:settings.language.label]]：界面的语言。参见[语言](#languages)。 |
 | [[ui:app.signOut]] | 在浏览器中，当服务器要求访问令牌时：结束此浏览器的会话。 |
@@ -58,7 +58,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 
 | 部分 | 内容 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]]（[[ui:settings.language.system]]，或其中一种语言；顶栏中的旗帜修改的是同一项设置）以及 [[ui:about.tour]]，它会关闭设置并重新开始[入门导览](#tour)。 [[ui:settings.sound.signals.label]]：Signal Lab 不在前台时运行结束，会有一声短音说明是否通过，任务栏按钮上也会显示相应标记。 |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]]（[[ui:settings.language.system]]，或其中一种语言；顶栏中的旗帜修改的是同一项设置）以及 [[ui:tour.start]]，它会关闭设置并重新开始[入门导览](#tour)。 [[ui:settings.sound.signals.label]]：Signal Lab 不在前台时运行结束，会有一声短音说明是否通过，任务栏按钮上也会显示相应标记。 |
 | [[ui:settings.section.hotkeys]] | 在任何地方都有效的按键，以及 [[ui:prefs.allShortcuts]]：[键盘快捷键](../reference/shortcuts.md)。 |
 | [[ui:settings.section.updates]] | 在桌面应用中：版本、[[ui:settings.updates.check]]、找到的新版本及其安装，以及 [[ui:settings.updates.auto.label]]。参见[更新](install.md#updates)。在浏览器中，它显示 [[ui:update.server]]。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] 或 [[ui:settings.updates.beta]]，工作室会在后者提供可抢先试用的版本；不是稳定通道时，“关于”会在版本旁注明通道。 |
 | [[ui:settings.section.privacy]] | 在桌面应用中：[[ui:settings.statistics.enabled.label]]。在您同意发送匿名使用统计之前（在首次启动结束时或在这里），它保持关闭。更改立即生效，关闭它会为本次安装生成一个新的随机编号；参见 [Signal Lab 向外界发送什么](../server/security.md#stats)。 |
@@ -77,7 +77,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 | --- | --- |
 | [[ui:feedback.message]] | 发生了什么，以及您原本期望的结果。必填；最多 20,000 个字符。 |
 | [[ui:feedback.email]] | 可选：开发者回复您的地址。只有开发者能看到。 |
-| [[ui:feedback.screenshots]] | 最多 6 张图片（PNG、JPEG、WebP 或 GIF），每张不超过 8 MB，总计不超过 15 MB。可以用 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴，把文件拖放到窗口上，或按 [[ui:feedback.addScreenshot]]。 |
+| [[ui:feedback.screenshots]] | 最多 6 张图片（PNG、JPEG、WebP 或 GIF），每张不超过 8 MB，总计不超过 15 MB。可以用 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴，把文件拖放到窗口上，或按 [[ui:feedback.screenshot]]。 |
 | [[ui:feedback.logs]] | 控制台的内容和 [[ui:feedback.systemInfo]]，各自作为单独的文件附加。[[ui:feedback.show]] 会准确显示将要发送的内容；取消勾选任一项即可不发送它。 |
 
 附加的日志不包含这台计算机的名称、网络地址以及您文件夹路径中的名称。<kbd>Ctrl</kbd>+<kbd>Enter</kbd> 发送表单；发送成功后您会得到一个编号，控制台也会记下它。消息经由工作室自己的服务转发为邮件；应用中不保存任何相关密码。
@@ -145,7 +145,7 @@ Windows Defender 防火墙逐个程序决定其他机器能否访问它。程序
 
 - [[ui:fw.allow]] 会通过 Windows 自己的提示请求管理员权限，然后允许其他机器在专用网络和域网络上访问 Signal Lab。
 - 在 Windows 视为公用的网络上（通常是场馆的 Wi-Fi），按钮会变成 [[ui:fw.allowPublic]]。
-- [[ui:fw.dismiss]] 会在本次会话中隐藏该提示。
+- [[ui:action.not_now]] 会在本次会话中隐藏该提示。
 
 允许后，Signal Lab 的入站防火墙规则会被替换为一条允许规则。本机自身的流量（`127.0.0.1`）从不受影响，因此在环回地址上工作时可以忽略该提示。为所有人安装时已带有该规则；参见[安装程序额外添加的内容](install.md#windows-setup-adds)。`signallab doctor` 可在终端中报告同样的情况，`signallab firewall allow` 可在终端中修复它——参见[命令行](../automation/cli.md)。在 Linux 或浏览器中没有这一提示：服务器的防火墙归其管理员管理。
 
@@ -173,11 +173,11 @@ Windows Defender 防火墙逐个程序决定其他机器能否访问它。程序
 
 Signal Lab 第一次启动时——无论是桌面应用，还是浏览器中的服务器页面——都会用界面语言提供一段简短的窗口导览。窗口会变暗，每次只露出其中一个部分，旁边的卡片说明这个部分的用途：侧边栏中的各个界面、[[ui:nav.experiment]]、[[ui:nav.signals]] 和 <kbd>Ctrl</kbd>+<kbd>K</kbd>、[[ui:nav.emulators]]、底部面板、正在运行的任务和 [[ui:app.stopAll]]、语言、文档以及“关于”。
 
-- [[ui:onboarding.start]] 开始导览。在第一张卡片上按 [[ui:onboarding.skipShort]]，或在其他任意一张卡片上按 [[ui:onboarding.skip]]，即可结束导览。
-- [[ui:onboarding.next]] 和 [[ui:onboarding.back]] 在卡片之间切换，<kbd>Enter</kbd>、<kbd>→</kbd> 和 <kbd>←</kbd> 也可以（在阿拉伯语中，方向键的作用相反）；<kbd>Esc</kbd> 跳过剩下的部分。
-- 最后一张卡片提供 [[ui:onboarding.firstSteps]]，该页面会带您完成第一次使用；[[ui:onboarding.finish]] 关闭导览。
+- [[ui:tour.start]] 开始导览。在任意一张卡片上按 [[ui:tour.skip]]，即可结束导览。
+- [[ui:tour.next]] 和 [[ui:tour.back]] 在卡片之间切换，<kbd>Enter</kbd>、<kbd>→</kbd> 和 <kbd>←</kbd> 也可以（在阿拉伯语中，方向键的作用相反）；<kbd>Esc</kbd> 跳过剩下的部分。
+- 最后一张卡片提供 [[ui:onboarding.firstSteps]]，该页面会带您完成第一次使用；[[ui:tour.done]] 关闭导览。
 - 窗口中未显示的部分（例如窗口非常窄时）会被跳过。
 
-导览打开期间，后面的窗口不响应点击和按键。完成或跳过导览后，它不会自行再次出现——在浏览器中，按浏览器分别记住。要再次查看，请打开设置（顶栏中的齿轮图标，或 <kbd>Ctrl</kbd>+<kbd>,</kbd>），然后在 [[ui:settings.section.general]] 中按 [[ui:about.tour]]。
+导览打开期间，后面的窗口不响应点击和按键。完成或跳过导览后，它不会自行再次出现——在浏览器中，按浏览器分别记住。要再次查看，请打开设置（顶栏中的齿轮图标，或 <kbd>Ctrl</kbd>+<kbd>,</kbd>），然后在 [[ui:settings.section.general]] 中按 [[ui:tour.start]]。
 
 在桌面应用中，无论导览是完成还是跳过，首次启动都会以另一张卡片结束：询问 Signal Lab 是否可以发送匿名使用统计。卡片说明会发送哪些内容，并说明更新检查是单独进行的，同时并排提供 [[ui:consent.yes]] 和 [[ui:consent.no]]。在您回答之前不会发送任何内容，卡片也没有其他关闭方式。从早期版本更新而来的安装也会询问一次；如果您之前在那里关闭了统计，会保留这个回答，不再询问。

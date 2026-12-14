@@ -151,9 +151,12 @@ en dessous.
 ### Redirections {#redirects}
 
 Les redirections (301, 302, 303, 307, 308) sont suivies, jusqu’à 10 ; la réponse affichée
-est la dernière. Après 301, 302 et 303, la requête continue en GET sans
-corps (HEAD reste HEAD) ; après 307 et 308, telle quelle. `Authorization` et les
-cookies saisis pour un hôte ne sont pas envoyés à un autre.
+est la dernière. Après un 303, la requête continue en GET sans corps (HEAD
+reste HEAD) ; après un 301 ou un 302, un POST fait de même, tandis que PUT, DELETE et les
+autres méthodes continuent telles quelles, corps compris (RFC 9110) ; après 307 et 308,
+toute requête continue telle quelle. Il en va de même avec Digest. `Authorization`
+et les cookies saisis pour un hôte ne sont pas envoyés à un autre. Une méthode qui n’est
+pas un jeton HTTP (avec une espace dedans, par exemple) est refusée avant tout envoi.
 
 ### Connexions sécurisées {#tls}
 

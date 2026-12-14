@@ -334,7 +334,7 @@ function Shell() {
           <Icon name="book-open" />
         </button>
         <button className="ghost sm icon-only header-icon" aria-label={t("feedback.title")} data-tip={t("feedback.title")} onClick={() => setDialog("feedback")}><Icon name="mail" /></button>
-        <button className="ghost sm icon-only header-icon" data-tour="settings" aria-label={t("app.settings")} data-tip={t("app.settingsHint")} onClick={() => setDialog("general")}><Icon name="settings" /></button>
+        <button className="ghost sm icon-only header-icon" data-tour="settings" aria-label={t("settings.title")} data-tip={t("app.settingsHint")} onClick={() => setDialog("general")}><Icon name="settings" /></button>
         <button className="ghost sm icon-only header-icon" data-tour="about" aria-label={t("about.open")} data-tip={t("about.open")} onClick={() => setDialog("about")}><Icon name="circle-question-mark" /></button>
         <LanguageMenu />
         {signedIn && <button className="ghost sm" onClick={() => void signOut()}>{t("app.signOut")}</button>}

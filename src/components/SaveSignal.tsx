@@ -7,6 +7,7 @@ import { allFolders, canonicalBody, normalizeFolder, signalPlace } from "../lib/
 import { makeId } from "../lib/signals";
 import { describeError } from "../lib/errors";
 import { Icon } from "./Icon";
+import { UnsavedQuestion } from "./UnsavedQuestion";
 
 /**
  * Ctrl+S inside a sender saves it, as the Save button there would: an update
@@ -78,6 +79,8 @@ function SaveDialog({ body, suggestName, folder, onClose, onSaved }: {
   const [lastFolder, setLastFolder] = usePersistentState("signal-lab.save.folder", "");
   const [name, setName] = useState(suggestName);
   const [place, setPlace] = useState(folder ?? lastFolder);
+  const [first] = useState({ name: suggestName, place: folder ?? lastFolder });
+  const [asking, setAsking] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -102,7 +105,10 @@ function SaveDialog({ body, suggestName, folder, onClose, onSaved }: {
   };
 
   return <dialog ref={dialog} className="save-signal-dialog" aria-labelledby={`${id}title`}
-    onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onCancel={(event) => {
+      event.preventDefault();
+      if (name !== first.name || place !== first.place) setAsking(true); else onClose();
+    }}>
     <form method="dialog" onSubmit={(event) => { event.preventDefault(); save(); }}>
       <h2 id={`${id}title`}>{t("sig.saveTitle")}</h2>
       <div className="field">
@@ -120,5 +126,6 @@ function SaveDialog({ body, suggestName, folder, onClose, onSaved }: {
           data-tip={libraryError !== null ? describeError(libraryError, t).text : undefined}>{t("sig.saveConfirm")}</button>
       </footer>
     </form>
+    {asking && <UnsavedQuestion onKeep={() => { setAsking(false); nameField.current?.focus(); }} onDiscard={onClose} />}
   </dialog>;
 }

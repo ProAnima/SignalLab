@@ -45,7 +45,7 @@ WLAN eines Veranstaltungsorts oft), fragt es womöglich gar nicht.
   [[ui:fw.allow]] — oder [[ui:fw.allowPublic]] in einem öffentlichen Netzwerk.
   Windows fordert Administratorrechte an, dann werden die eingehenden Regeln des
   Programms, eine Blockregel eingeschlossen, durch eine Zulassungsregel ersetzt.
-  [[ui:fw.dismiss]] blendet den Hinweis aus.
+  [[ui:action.not_now]] blendet den Hinweis aus.
 - Aus einem Terminal: `signallab doctor` zeigt, was im Weg steht, und
   `signallab firewall allow` behebt es (`--public` auch für öffentliche
   Netzwerke), mit derselben Administratorabfrage.
@@ -253,7 +253,7 @@ die Kommandozeile (`signallab run --timeout`) gegeben werden.
 
 - Die Desktop-App sucht einmal am Tag nach einer neuen Version, solange
   [[ui:settings.updates.auto.label]] an ist, und wenn Sie [[ui:settings.updates.check]] in
-  [[ui:app.settings]] drücken.
+  [[ui:settings.title]] drücken.
 - Sie fragt zuerst beim Hub des Studios und bei GitHub, wenn der Hub nicht
   erreichbar ist. Blockiert ein Netzwerk beide, gibt [[ui:settings.updates.check]]
   [[ui:update.checkFailed]]; die tägliche Suche schlägt wortlos fehl.

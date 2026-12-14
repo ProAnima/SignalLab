@@ -38,7 +38,7 @@ der Leiste der Konsole und lässt sich auch dort stoppen.
 | [[ui:common.port]] | Der Port des Brokers | `1883` |
 | [[ui:mq.clientId]] | Der Name Ihres Clients beim Broker. Er darf nicht leer sein und muss dort eindeutig sein: Ein zweiter Client mit derselben ID wirft den ersten hinaus. | `signal-lab-` und sechs zufällige Hex-Ziffern, bei jedem Start der App neu |
 | [[ui:mq.username]], [[ui:mq.password]] | Werden nur gesendet, wenn der Broker sie braucht — im Klartext, da es kein TLS gibt. Ein Passwort ohne Benutzername wird gar nicht gesendet: MQTT 3.1.1 kann keines übertragen. | leer |
-| [[ui:mq.keepAlive]] | Sekunden, die die Verbindung stumm bleiben darf. Signal Lab pingt den Broker nach der Hälfte davon; ein Broker trennt einen Client, der das 1,5-Fache dieser Zeit stumm bleibt. 0 schaltet das Pingen ab. | `60` |
+| [[ui:mq.keepAlive]] | Sekunden, die die Verbindung stumm bleiben darf. Signal Lab pingt den Broker nach der Hälfte davon; ein Broker trennt einen Client, der das 1,5-Fache dieser Zeit stumm bleibt, und Signal Lab beendet die Verbindung („Keine rechtzeitige Antwort von …“), wenn der Broker das 1,5-Fache dieser Zeit nichts gesagt hat, nicht einmal auf seine Pings. 0 schaltet das Pingen ab. | `60` |
 | [[ui:mq.cleanSession]] | An: Jede Verbindung beginnt ohne gespeicherte Abonnements und ohne wartende Nachrichten. Aus bittet den Broker, sie für diese Client-ID zwischen den Verbindungen zu behalten. | an |
 | [[ui:mq.scanFilter]] und sein [[ui:mq.qos]] | Ein Filter, der abonniert wird, sobald die Verbindung steht; `#` ist jedes Topic. Leer: keiner. | `#`, QoS 0 |
 | [[ui:mq.willEnable]] | Dem Broker einen Last Will geben ([unten](#will)) | aus |
@@ -246,7 +246,7 @@ abgelehnt hat. Siehe
 | `… is unavailable right now — try again later` | Der Broker läuft, nimmt aber keine Clients an. |
 | `Enter a client ID — brokers refuse an empty one` | [[ui:mq.clientId]] ist leer. |
 | `A publish topic cannot contain the wildcards + or #` | Das Topic, an das veröffentlicht werden soll, enthält ein `+` oder `#`. Diese sind zum Abonnieren; veröffentlichen Sie jeweils an ein Topic. |
-| Ein Filter zeigt [[ui:mq.refused]] | Die Zugriffsregeln des Brokers verbieten ihn, oder der Filter ist fehlerhaft (`#` nicht zuletzt, `+` teilt sich eine Ebene mit anderen Zeichen). |
+| Ein Filter zeigt [[ui:mq.refused]] | Die Zugriffsregeln des Brokers verbieten ihn. Ein fehlerhafter Filter (`#` nicht zuletzt, `+` teilt sich eine Ebene mit anderen Zeichen) wird abgelehnt, bevor er gesendet wird, denn Broker schließen wegen eines solchen die ganze Verbindung. |
 | Die Verbindung bricht kurz nach dem Verbinden ab | Ein anderer Client hat sich mit derselben [[ui:mq.clientId]] verbunden. |
 | Im Baum erscheint nichts | Der Scan-Filter ist leer, oder der Broker lässt diesen Client nichts sehen. |
 

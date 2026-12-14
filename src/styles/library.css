@@ -119,6 +119,12 @@
 .save-signal-dialog form { padding: 20px; }
 .save-signal-dialog h2 { margin: 0 0 14px; font-size: 16px; }
 .save-signal-dialog footer { justify-content: flex-end; margin-top: 6px; }
+/* "Close without saving?" (UnsavedQuestion; ProAnima Brand Dialog): 400 wide, the safe answer last and focused. */
+.unsaved-dialog { width: min(400px, calc(100vw - 32px)); background: var(--surface-2); }
+.unsaved-body { padding: 20px; }
+.unsaved-body h2 { margin: 0 0 8px; font-family: var(--display); font-size: 16px; }
+.unsaved-body p { margin: 0 0 18px; color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+.unsaved-body footer { justify-content: flex-end; }
 .sig-foot .ok { color: var(--accent); }
 /* While the library file cannot be read: what is wrong, above the tree; the fields read only. */
 .sig-blocked { margin: 0 0 8px; }

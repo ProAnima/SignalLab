@@ -37,3 +37,6 @@ docs/.vitepress/cache/
 docs/.vitepress/dist/
 docs/reference/errors.md
 docs/*/reference/errors.md
+
+# Python bytecode from the scripts
+__pycache__/

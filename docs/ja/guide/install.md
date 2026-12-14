@@ -170,7 +170,7 @@ signallab version
 
 デスクトップアプリは、公開済みのリリースからのみ、指示したときにだけ自身を更新します。
 
-- **1 日 1 回確認します。** [[ui:settings.updates.auto.label]] がオンのとき (既定ではオンです)、アプリは起動後、前回の確認から 1 日以上たっていればすぐに新しいリリースを探し、実行中にさらに 1 日が過ぎるたびにもう一度探します。自動で探さないようにするには、設定の [[ui:settings.section.updates]] でこのチェックを外します。
+- **1 日 1 回確認します。** [[ui:settings.updates.auto.label]] がオンのとき (既定ではオンです)、アプリは起動後、前回の確認から 1 日以上たっていればすぐに新しいリリースを探し、実行中にさらに 1 日が過ぎるたびにもう一度探します。自動で探さないようにするには、設定の [[ui:settings.section.updates]] でこれをオフにします。
 - **今すぐ確認することもできます。** 設定 (ヘッダーの歯車のアイコン、または <kbd>Ctrl</kbd>+<kbd>,</kbd>) を開き、[[ui:settings.section.updates]] の下にある [[ui:settings.updates.check]] を押します。
 - **確認で送信される内容。** スタジオの更新サービス (`hub.proanima.net`) に、このインストールがどのリリースを受け取るべきかを問い合わせ、そのサービスに接続できない場合にだけ GitHub の最新リリースを参照します。リクエストには、アプリのバージョン、システムとプロセッサーの種類、このインストール用に生成されたランダムな番号が含まれます。この番号によって、新しいリリースをまず一部のインストールにだけ届けることができます。あなたやこのコンピューターを特定できる情報は送信されません。
 - **リリースが見つかると**、コンソールにその旨が表示され、ヘッダーに設定の [[ui:settings.section.updates]] を開く更新ボタンが現れます。そこでは [[ui:update.whats_new]] にリリースノートが表示されます。
@@ -180,7 +180,7 @@ Windows では、更新はセットアップを確認なしで実行し、フォ
 
 プレリリースと下書きが提示されることはありません。マシン上のすべてのインストールで自動確認を止めるには (たとえば IT 部門が自ら更新を展開する場合)、環境変数 `SIGNALLAB_NO_UPDATE_CHECK` に任意の値を設定します。その場合も [[ui:settings.updates.check]] は押せば動作します。開発ビルドが自動で確認することはありません。
 
-アプリが匿名の利用統計を送信するのは、あなたが同意した場合だけです。初回起動の最後のステップで [[ui:consent.yes]] と [[ui:consent.no]] のどちらにするかを尋ね、答えるまでは何も送信しません。答えは [[ui:app.settings]] の [[ui:settings.section.privacy]] にある [[ui:settings.statistics.enabled.label]] で変更できます。統計の内容は [Signal Lab が外部に送信するもの](../server/security.md#stats) にあります。`SIGNALLAB_NO_UPDATE_CHECK` でも送信は止まります。
+アプリが匿名の利用統計を送信するのは、あなたが同意した場合だけです。初回起動の最後のステップで [[ui:consent.yes]] と [[ui:consent.no]] のどちらにするかを尋ね、答えるまでは何も送信しません。答えは [[ui:settings.title]] の [[ui:settings.section.privacy]] にある [[ui:settings.statistics.enabled.label]] で変更できます。統計の内容は [Signal Lab が外部に送信するもの](../server/security.md#stats) にあります。`SIGNALLAB_NO_UPDATE_CHECK` でも送信は止まります。
 
 ### サーバー {#updates-server}
 

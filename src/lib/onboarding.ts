@@ -38,7 +38,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "jobs", target: "stop-all", title: "onboarding.jobs.title", text: "onboarding.jobs.text", prefer: ["below"] },
   { id: "language", target: "language", title: "settings.language.label", text: "onboarding.language.text", prefer: ["below"] },
   { id: "docs", target: "docs", title: "app.docs", text: "onboarding.docs.text", prefer: ["below"] },
-  { id: "about", target: "settings", title: "app.settings", text: "onboarding.about.text", textServer: "onboarding.about.textServer", prefer: ["below"] },
+  { id: "about", target: "settings", title: "settings.title", text: "onboarding.about.text", textServer: "onboarding.about.textServer", prefer: ["below"] },
   { id: "finish", target: null, title: "onboarding.finish.title", text: "onboarding.finish.text" },
 ];
 

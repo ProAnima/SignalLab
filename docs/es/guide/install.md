@@ -213,9 +213,9 @@ La imagen de Docker del servidor también la contiene. Cómo usarla: [La línea 
 La aplicación de escritorio se actualiza solo a partir de versiones publicadas, y solo cuando tú
 lo indicas.
 
-- **Busca una vez al día.** Con la casilla [[ui:settings.updates.auto.label]] marcada (lo está por defecto), la
+- **Busca una vez al día.** Con la opción [[ui:settings.updates.auto.label]] activada (lo está por defecto), la
   aplicación busca una versión más reciente poco después de iniciarse, si la última búsqueda fue
-  hace un día o más, y otra vez cada vez que pasa otro día mientras está abierta. Desmárcala en
+  hace un día o más, y otra vez cada vez que pasa otro día mientras está abierta. Desactívala en
   los ajustes, en [[ui:settings.section.updates]], para que deje de buscar por su cuenta.
 - **Puedes buscar ahora.** Abre los ajustes (el engranaje de la cabecera, o
   <kbd>Ctrl</kbd>+<kbd>,</kbd>) y pulsa [[ui:settings.updates.check]] en la sección
@@ -246,7 +246,7 @@ funcionando al pulsarlo. Las compilaciones de desarrollo nunca buscan por su cue
 La aplicación envía estadísticas de uso anónimas solo si estás de acuerdo. El último paso
 del primer inicio lo pregunta, con [[ui:consent.yes]] y [[ui:consent.no]], y no se envía
 nada antes de que respondas. Cambia tu respuesta con [[ui:settings.statistics.enabled.label]]
-en [[ui:settings.section.privacy]], dentro de [[ui:app.settings]]; lo que contienen las
+en [[ui:settings.section.privacy]], dentro de [[ui:settings.title]]; lo que contienen las
 estadísticas está en
 [Qué envía Signal Lab al exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` también las desactiva.

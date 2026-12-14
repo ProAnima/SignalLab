@@ -42,7 +42,7 @@ blocks it, which wins over any allow rule. On a network Windows calls public
   is in the way it says so in a notice with [[ui:fw.allow]] — or
   [[ui:fw.allowPublic]] on a public network. Windows asks for administrator
   rights, then the program's inbound rules, a block rule included, are
-  replaced by one allow rule. [[ui:fw.dismiss]] hides the notice.
+  replaced by one allow rule. [[ui:action.not_now]] hides the notice.
 - From a terminal: `signallab doctor` shows what stands in the way, and
   `signallab firewall allow` fixes it (`--public` for public networks too),
   with the same administrator prompt.
@@ -238,7 +238,7 @@ longest a run can take. A shorter limit can be given to a run through the API
 
 - The desktop app looks for a new version once a day while
   [[ui:settings.updates.auto.label]] is on, and when you press [[ui:settings.updates.check]] in
-  [[ui:app.settings]].
+  [[ui:settings.title]].
 - It asks the studio's hub first and GitHub when the hub cannot be reached.
   When a network blocks both, [[ui:settings.updates.check]] gives
   [[ui:update.checkFailed]]; the daily look fails without a word.

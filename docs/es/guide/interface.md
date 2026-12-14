@@ -52,7 +52,7 @@ De izquierda a derecha:
 | El botón de actualización | Aparece en la aplicación de escritorio cuando se ha encontrado una versión más reciente, y abre los ajustes en [[ui:settings.section.updates]] para instalarla. Consulta [Actualizaciones](install.md#updates). |
 | El libro | [[ui:app.docs]]: esta documentación, en la página de la pantalla en la que estás. <kbd>F1</kbd> hace lo mismo desde cualquier lugar. |
 | **✉** | [[ui:feedback.title]]: un mensaje para los desarrolladores. Consulta [Escribir a los desarrolladores](#feedback). |
-| El engranaje | [[ui:app.settings]]: el idioma, las actualizaciones, la privacidad y más. Consulta [Ajustes](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> los abre desde cualquier lugar. |
+| El engranaje | [[ui:settings.title]]: el idioma, las actualizaciones, la privacidad y más. Consulta [Ajustes](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> los abre desde cualquier lugar. |
 | **?** | [[ui:about.open]]: los ajustes en [[ui:settings.section.about]]. Consulta [Acerca de](#about). |
 | La bandera | [[ui:settings.language.label]]: el idioma de la interfaz. Consulta [Idiomas](#languages). |
 | [[ui:app.signOut]] | En un navegador, cuando el servidor pide un token de acceso: termina la sesión de este navegador. |
@@ -75,7 +75,7 @@ en el orden del estudio, y un cambio se aplica al instante; no hay nada que guar
 
 | Sección | Qué contiene |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] o uno de los idiomas; la bandera de la cabecera cambia el mismo ajuste) y [[ui:about.tour]], que cierra los ajustes y vuelve a iniciar [el recorrido de introducción](#tour). [[ui:settings.sound.signals.label]]: cuando una ejecución termina mientras Signal Lab no está en primer plano, un sonido breve dice si pasó, y su marca aparece en el botón de la barra de tareas. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] o uno de los idiomas; la bandera de la cabecera cambia el mismo ajuste) y [[ui:tour.start]], que cierra los ajustes y vuelve a iniciar [el recorrido de introducción](#tour). [[ui:settings.sound.signals.label]]: cuando una ejecución termina mientras Signal Lab no está en primer plano, un sonido breve dice si pasó, y su marca aparece en el botón de la barra de tareas. |
 | [[ui:settings.section.hotkeys]] | Las teclas que funcionan en cualquier lugar, y [[ui:prefs.allShortcuts]]: [Atajos de teclado](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | En la aplicación de escritorio: la versión, [[ui:settings.updates.check]], una versión encontrada y su instalación, y [[ui:settings.updates.auto.label]]. Consulta [Actualizaciones](install.md#updates). En un navegador indica [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] o [[ui:settings.updates.beta]], donde el estudio ofrece una versión para probar antes; Acerca de nombra el canal junto a la versión cuando no es el estable. |
 | [[ui:settings.section.privacy]] | En la aplicación de escritorio: [[ui:settings.statistics.enabled.label]]. Está desactivada hasta que aceptas enviar estadísticas de uso anónimas, al final del primer inicio o aquí. Un cambio surte efecto al instante, y al desactivarla esta instalación recibe un nuevo número aleatorio; consulta [Qué envía Signal Lab al exterior](../server/security.md#stats). |
@@ -100,7 +100,7 @@ El **✉** de la cabecera abre un formulario que llega directamente a los desarr
 | --- | --- |
 | [[ui:feedback.message]] | Qué pasó y qué esperabas en su lugar. Obligatorio; como máximo 20 000 caracteres. |
 | [[ui:feedback.email]] | Opcional: dónde pueden responderte los desarrolladores. Solo lo ven ellos. |
-| [[ui:feedback.screenshots]] | Hasta 6 imágenes (PNG, JPEG, WebP o GIF), de 8 MB cada una y 15 MB en total. Pega una con <kbd>Ctrl</kbd>+<kbd>V</kbd>, suelta archivos sobre la ventana o pulsa [[ui:feedback.addScreenshot]]. |
+| [[ui:feedback.screenshots]] | Hasta 6 imágenes (PNG, JPEG, WebP o GIF), de 8 MB cada una y 15 MB en total. Pega una con <kbd>Ctrl</kbd>+<kbd>V</kbd>, suelta archivos sobre la ventana o pulsa [[ui:feedback.screenshot]]. |
 | [[ui:feedback.logs]] | Las líneas de la consola y [[ui:feedback.systemInfo]], cada uno adjunto como un archivo propio. [[ui:feedback.show]] muestra exactamente lo que se envía; desmarca cualquiera de los dos para no incluirlo. |
 
 Los registros adjuntos omiten el nombre de este equipo, su dirección de red y los nombres de las
@@ -219,7 +219,7 @@ cabecera lo indica:
   otros equipos lleguen a Signal Lab en redes privadas y de dominio.
 - En una red que Windows llama pública (a menudo, la Wi-Fi de un recinto), el botón es
   [[ui:fw.allowPublic]].
-- [[ui:fw.dismiss]] oculta el aviso durante esta sesión.
+- [[ui:action.not_now]] oculta el aviso durante esta sesión.
 
 Permitirlo sustituye las reglas de entrada del firewall de Signal Lab por una sola regla que lo
 permite. El tráfico dentro de este mismo equipo (`127.0.0.1`) nunca se ve afectado, así que puedes
@@ -275,19 +275,18 @@ pantallas de la barra lateral, [[ui:nav.experiment]], [[ui:nav.signals]] con
 <kbd>Ctrl</kbd>+<kbd>K</kbd>, [[ui:nav.emulators]], el panel inferior, las tareas en curso y
 [[ui:app.stopAll]], el idioma, la documentación y Acerca de.
 
-- [[ui:onboarding.start]] lo comienza. [[ui:onboarding.skipShort]] en la primera tarjeta, o
-  [[ui:onboarding.skip]] en cualquier otra, lo termina.
-- [[ui:onboarding.next]] y [[ui:onboarding.back]] pasan de una tarjeta a otra, igual que
+- [[ui:tour.start]] lo comienza. [[ui:tour.skip]], en cualquier tarjeta, lo termina.
+- [[ui:tour.next]] y [[ui:tour.back]] pasan de una tarjeta a otra, igual que
   <kbd>Enter</kbd>, <kbd>→</kbd> y <kbd>←</kbd> (en árabe, las flechas funcionan al revés);
   <kbd>Esc</kbd> salta el resto.
 - La última tarjeta ofrece [[ui:onboarding.firstSteps]], la página que te guía en una primera
-  sesión; [[ui:onboarding.finish]] cierra el recorrido.
+  sesión; [[ui:tour.done]] cierra el recorrido.
 - Una parte de la ventana que no se muestra (en una ventana muy estrecha, por ejemplo) se omite.
 
 Mientras el recorrido está abierto, la ventana que hay detrás no responde a clics ni a teclas. Una
 vez que lo terminas o lo saltas, no vuelve a aparecer por sí solo (en un navegador, para ese
 navegador). Para verlo de nuevo, abre los ajustes (el engranaje de la cabecera, o
-<kbd>Ctrl</kbd>+<kbd>,</kbd>) y pulsa [[ui:about.tour]] en [[ui:settings.section.general]].
+<kbd>Ctrl</kbd>+<kbd>,</kbd>) y pulsa [[ui:tour.start]] en [[ui:settings.section.general]].
 
 En la aplicación de escritorio, el primer inicio termina con una tarjeta más, tanto si
 terminaste el recorrido como si lo saltaste: si Signal Lab puede enviar estadísticas de uso

@@ -17,10 +17,10 @@ Signal Lab 应答的每一个按键，按生效的位置分组。单个字母或
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | 在任意界面打开 [[ui:sig.paletteTitle]]，即信号面板——即使在字段中输入时也可以。再次按下则关闭 |
 | <kbd>F1</kbd> | 打开本文档中您当前界面所在的页面，与 [[ui:app.docs]] 相同 |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | 打开 [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | 打开 [[ui:settings.title]] |
 | <kbd>Tab</kbd>、<kbd>Shift</kbd>+<kbd>Tab</kbd> | 在控件之间移动。控件获得焦点时会显示其提示；按下其他按键则隐藏 |
 | <kbd>Space</kbd>、<kbd>Enter</kbd> | 按下拥有焦点的按钮——每个可点击的东西都是按钮 |
-| <kbd>Esc</kbd> | 关闭当前打开的对话框 |
+| <kbd>Esc</kbd> | 关闭当前打开的对话框；点击对话框外部不会有任何反应，已输入内容的对话框会先询问 [[ui:dialog.unsaved.title]] |
 
 在信号面板中：
 
@@ -99,7 +99,7 @@ Signal Lab 应答的每一个按键，按生效的位置分组。单个字母或
 | 位置 | 按键 | 作用 |
 | --- | --- | --- |
 | [[ui:exp.params]] | 在最后一个参数的值中按 <kbd>Enter</kbd> | 添加另一个参数 |
-| [[ui:exp.params]]、[[ui:exp.runWith]] | <kbd>Esc</kbd> | 关闭对话框 |
+| [[ui:exp.params]]、[[ui:exp.runWith]] | <kbd>Esc</kbd> | 关闭对话框：[[ui:exp.runWith]] 会保留已输入的内容供下次使用；输入了密钥但尚未保存时，[[ui:exp.params]] 会先询问 |
 | [[ui:exp.runWith]] | 在字段中按 <kbd>Enter</kbd> | 使用这些值执行 [[ui:exp.run]] |
 | [[ui:exp.secrets]] | 在某个值中按 <kbd>Enter</kbd> | 保存它 |
 | [[ui:exp.secrets]] | 在某个值或新名称中按 <kbd>Esc</kbd> | 取消；[[ui:exp.params]] 保持打开 |

@@ -1,41 +1,119 @@
-/* Signal Lab's colours (src/styles/tokens.css) on VitePress's theme. */
+/* ProAnima Brand on VitePress's theme. The values are the brand's (brand.css,
+   written by scripts/brand-assets.py); this file only points VitePress's names
+   at them, as src/styles/tokens.css does for the app. No colour is set here. */
+
+@font-face { font-family: "Inter"; src: url("../../../src/brand/fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Sora"; src: url("../../../src/brand/fonts/Sora.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../../../src/brand/fonts/JetBrainsMono.ttf") format("truetype"); font-weight: 100 800; font-display: swap; }
 
 :root {
-  --vp-c-brand-1: #0f8a66;
-  --vp-c-brand-2: #12936d;
-  --vp-c-brand-3: #17a67c;
-  --vp-c-brand-soft: rgba(23, 166, 124, 0.14);
+  --vp-font-family-base: var(--pa-font-body);
+  --vp-font-family-mono: var(--pa-font-mono);
+
+  /* ground and surfaces: the page, panels, cards, menus */
+  --vp-c-bg: var(--pa-canvas);
+  --vp-c-bg-alt: var(--pa-surface-1);
+  --vp-c-bg-soft: var(--pa-surface-2);
+  --vp-c-bg-elv: var(--pa-surface-3);
+  --vp-sidebar-bg-color: var(--pa-surface-1);
+  --vp-code-block-bg: var(--pa-surface-1);
+  --vp-code-bg: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+  --vp-c-default-soft: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+  --vp-backdrop-bg-color: var(--pa-scrim);
+
+  /* type: ink and muted; the third level is mixed from them, like the app's */
+  --vp-c-text-1: var(--pa-ink);
+  --vp-c-text-2: var(--pa-muted);
+  --vp-c-text-3: color-mix(in srgb, var(--pa-muted) 82%, var(--pa-canvas));
+
+  /* lines: cards and rows; fields and outlined buttons */
+  --vp-c-divider: var(--pa-line);
+  --vp-c-gutter: var(--pa-line);
+  --vp-c-border: var(--pa-line-strong);
+
+  /* the product accent: links, the current page, the one filled button */
+  --vp-c-brand-1: var(--pa-accent);
+  --vp-c-brand-2: color-mix(in srgb, var(--pa-accent) 86%, var(--pa-ink));
+  --vp-c-brand-3: var(--pa-accent);
+  --vp-c-brand-soft: color-mix(in srgb, var(--pa-accent) 12%, transparent);
+  --vp-button-brand-bg: var(--pa-accent);
+  --vp-button-brand-text: var(--pa-on-accent);
+  --vp-button-brand-hover-bg: color-mix(in srgb, var(--pa-accent) 86%, var(--pa-ink));
+  --vp-button-brand-hover-text: var(--pa-on-accent);
+  --vp-button-brand-active-bg: color-mix(in srgb, var(--pa-accent) 86%, var(--pa-ink));
+  --vp-button-brand-active-text: var(--pa-on-accent);
+  --vp-button-alt-bg: transparent;
+  --vp-button-alt-border: var(--pa-line-strong);
+  --vp-button-alt-text: var(--pa-ink);
+  --vp-button-alt-hover-bg: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+  --vp-button-alt-hover-border: var(--pa-line-strong);
+  --vp-button-alt-hover-text: var(--pa-ink);
+  --vp-button-alt-active-bg: color-mix(in srgb, var(--pa-ink) 6%, transparent);
+  --vp-button-alt-active-border: var(--pa-line-strong);
+  --vp-button-alt-active-text: var(--pa-ink);
+
+  /* state, always beside a word: notes, warnings, dangers */
+  --vp-c-tip-1: var(--pa-accent);
+  --vp-c-tip-2: var(--pa-accent);
+  --vp-c-tip-3: var(--pa-accent);
+  --vp-c-tip-soft: color-mix(in srgb, var(--pa-accent) 12%, transparent);
+  --vp-c-note-1: var(--pa-info);
+  --vp-c-note-2: var(--pa-info);
+  --vp-c-note-3: var(--pa-info);
+  --vp-c-note-soft: color-mix(in srgb, var(--pa-info) 12%, transparent);
+  --vp-c-warning-1: var(--pa-warning);
+  --vp-c-warning-2: var(--pa-warning);
+  --vp-c-warning-3: var(--pa-warning);
+  --vp-c-warning-soft: color-mix(in srgb, var(--pa-warning) 12%, transparent);
+  --vp-c-danger-1: var(--pa-critical);
+  --vp-c-danger-2: var(--pa-critical);
+  --vp-c-danger-3: var(--pa-critical);
+  --vp-c-danger-soft: color-mix(in srgb, var(--pa-critical) 12%, transparent);
+  --vp-c-success-1: var(--pa-success);
+  --vp-c-success-2: var(--pa-success);
+  --vp-c-success-3: var(--pa-success);
+  --vp-c-success-soft: color-mix(in srgb, var(--pa-success) 12%, transparent);
+
+  /* depth is the surfaces; a shadow only under what is lifted */
+  --vp-shadow-1: var(--pa-elevation-1);
+  --vp-shadow-2: var(--pa-elevation-1);
+  --vp-shadow-3: var(--pa-elevation-2);
+  --vp-shadow-4: var(--pa-elevation-3);
+  --vp-shadow-5: var(--pa-elevation-3);
+
+  /* The product's name is its name: ink, no gradient. */
+  --vp-home-hero-name-color: var(--pa-ink);
+  --vp-home-hero-name-background: none;
 }
 
-.dark {
-  --vp-c-bg: #070a0f;
-  --vp-c-bg-alt: #0e131b;
-  --vp-c-bg-elv: #141a25;
-  --vp-c-bg-soft: #141a25;
-  --vp-c-text-1: #e3e9f2;
-  --vp-c-text-2: #93a1b5;
-  --vp-c-text-3: #7d8a9e;
-  --vp-c-divider: rgba(255, 255, 255, 0.07);
-  --vp-c-border: rgba(255, 255, 255, 0.14);
-  --vp-c-gutter: #0e131b;
-  --vp-c-brand-1: #3ee6b0;
-  --vp-c-brand-2: #2fd3a0;
-  --vp-c-brand-3: #17a67c;
-  --vp-c-brand-soft: rgba(62, 230, 176, 0.12);
-  --vp-code-bg: #0e131b;
+/* Names and headings in the brand's display face (Inter where Sora has no letters: brand.css). */
+.VPHero .name,
+.VPHero .text,
+.VPNavBarTitle .title,
+.VPFeature .title,
+.vp-doc :is(h1, h2, h3) {
+  font-family: var(--pa-font-display);
 }
 
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, #3ee6b0 20%, #38c9ec 60%, #8b7cff);
-}
+/* Shape: buttons and fields 8, cards and code 14, tags 4. */
+.VPButton:is(.medium, .big) { border-radius: var(--pa-radius-md); }
+.VPFeature,
+.vp-doc div[class*="language-"],
+.vp-doc .custom-block { border-radius: var(--pa-radius-lg); }
+.VPFeature { border-color: var(--pa-line); background: var(--pa-surface-2); }
+
+/* Focus: the brand's 2 px accent outline at a 2 px offset, on the keyboard only. */
+:focus-visible { outline: var(--pa-focus-width) solid var(--pa-accent); outline-offset: var(--pa-focus-offset); }
+
+/* The tile in the header carries its own shape. */
+.VPNavBarTitle .logo { border-radius: 0; }
 
 /* What the interface calls a button, a field or a screen: as it reads in the app. */
 .ui-label {
   font-weight: 600;
   padding: 0 0.3em;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 4px;
+  border-radius: var(--pa-radius-sm);
   background: var(--vp-c-bg-soft);
   white-space: nowrap;
 }
@@ -46,7 +124,7 @@
   padding: 0.1em 0.4em;
   border: 1px solid var(--vp-c-border);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--pa-radius-sm);
   background: var(--vp-c-bg-soft);
 }
 

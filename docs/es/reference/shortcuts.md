@@ -20,10 +20,10 @@ plantilla.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Abre [[ui:sig.paletteTitle]], la paleta de señales, en cualquier pantalla — incluso mientras escribes en un campo. Otra vez la cierra |
 | <kbd>F1</kbd> | Abre esta documentación en la página de la pantalla en la que estás, como [[ui:app.docs]] |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Abre [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Abre [[ui:settings.title]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Se mueve entre los controles. El consejo de un control aparece cuando toma el foco; cualquier otra tecla lo oculta |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Pulsa el botón que tiene el foco — todo lo que se puede pulsar es un botón |
-| <kbd>Esc</kbd> | Cierra el diálogo que está abierto |
+| <kbd>Esc</kbd> | Cierra el diálogo que está abierto; un clic fuera no hace nada, y un diálogo con algo escrito pregunta antes [[ui:dialog.unsaved.title]] |
 
 En la paleta de señales:
 
@@ -103,7 +103,7 @@ En los diálogos del experimento:
 | Dónde | Teclas | Qué hacen |
 | --- | --- | --- |
 | [[ui:exp.params]] | <kbd>Enter</kbd> en el valor del último parámetro | Añade otro parámetro |
-| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Cierra el diálogo |
+| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Cierra el diálogo: [[ui:exp.runWith]] guarda lo escrito para la próxima vez, [[ui:exp.params]] pregunta antes mientras hay un secreto escrito |
 | [[ui:exp.runWith]] | <kbd>Enter</kbd> en un campo | [[ui:exp.run]] con estos valores |
 | [[ui:exp.secrets]] | <kbd>Enter</kbd> en un valor | Lo guarda |
 | [[ui:exp.secrets]] | <kbd>Esc</kbd> en un valor o un nombre nuevo | Cancela; [[ui:exp.params]] sigue abierto |

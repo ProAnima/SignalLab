@@ -50,7 +50,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 | 업데이트 버튼 | 데스크톱 앱에서 새 릴리스를 찾았을 때 나타나며, 설치할 수 있도록 설정의 [[ui:settings.section.updates]] 섹션을 엽니다. [업데이트](install.md#updates)를 참고하십시오. |
 | 책 아이콘 | [[ui:app.docs]]: 지금 있는 화면에 해당하는 페이지로 이 문서를 엽니다. 어디서든 <kbd>F1</kbd>을 눌러도 같습니다. |
 | **✉** | [[ui:feedback.title]]: 개발자에게 메시지를 보냅니다. [개발자에게 문의하기](#feedback)를 참고하십시오. |
-| 톱니바퀴 | [[ui:app.settings]]: 언어, 업데이트, 개인정보 보호 등. [설정](#settings)을 참고하십시오. 어디서든 <kbd>Ctrl</kbd>+<kbd>,</kbd>를 눌러 열 수 있습니다. |
+| 톱니바퀴 | [[ui:settings.title]]: 언어, 업데이트, 개인정보 보호 등. [설정](#settings)을 참고하십시오. 어디서든 <kbd>Ctrl</kbd>+<kbd>,</kbd>를 눌러 열 수 있습니다. |
 | **?** | [[ui:about.open]]: 설정의 [[ui:settings.section.about]] 섹션을 엽니다. [Signal Lab 정보](#about)를 참고하십시오. |
 | 국기 | [[ui:settings.language.label]]: 인터페이스의 언어. [언어](#languages)를 참고하십시오. |
 | [[ui:app.signOut]] | 브라우저에서 서버가 액세스 토큰을 요구할 때 표시되며, 이 브라우저의 세션을 끝냅니다. |
@@ -71,7 +71,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 
 | 섹션 | 내용 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:about.tour]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. [[ui:settings.sound.signals.label]]: Signal Lab이 앞에 있지 않을 때 실행이 끝나면 통과 여부를 짧은 소리로 알리고, 작업 표시줄 단추에 그 표시가 나타납니다. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:tour.start]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. [[ui:settings.sound.signals.label]]: Signal Lab이 앞에 있지 않을 때 실행이 끝나면 통과 여부를 짧은 소리로 알리고, 작업 표시줄 단추에 그 표시가 나타납니다. |
 | [[ui:settings.section.hotkeys]] | 어디서나 동작하는 키와 [[ui:prefs.allShortcuts]]: [키보드 단축키](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | 데스크톱 앱에서: 버전, [[ui:settings.updates.check]], 찾은 릴리스와 그 설치, [[ui:settings.updates.auto.label]]. [업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가 표시됩니다. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] 또는 [[ui:settings.updates.beta]]이며, 베타에서는 스튜디오가 먼저 써 볼 릴리스를 제공합니다. 안정 버전이 아니면 정보에서 버전 옆에 채널을 표시합니다. |
 | [[ui:settings.section.privacy]] | 데스크톱 앱에서: [[ui:settings.statistics.enabled.label]]. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를 보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가 부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요. |
@@ -95,7 +95,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 | --- | --- |
 | [[ui:feedback.message]] | 무슨 일이 일어났는지, 그리고 원래 무엇을 기대했는지. 필수이며 최대 20,000자입니다. |
 | [[ui:feedback.email]] | 선택 사항: 개발자가 답변을 보낼 주소. 개발자만 볼 수 있습니다. |
-| [[ui:feedback.screenshots]] | 이미지 최대 6개(PNG, JPEG, WebP, GIF), 각각 8 MB, 합계 15 MB까지. <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣거나, 파일을 창에 끌어다 놓거나, [[ui:feedback.addScreenshot]] 버튼을 누르십시오. |
+| [[ui:feedback.screenshots]] | 이미지 최대 6개(PNG, JPEG, WebP, GIF), 각각 8 MB, 합계 15 MB까지. <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣거나, 파일을 창에 끌어다 놓거나, [[ui:feedback.screenshot]] 버튼을 누르십시오. |
 | [[ui:feedback.logs]] | 콘솔의 줄과 [[ui:feedback.systemInfo]] 정보가 각각 별도의 파일로 첨부됩니다. [[ui:feedback.show]] 버튼을 누르면 보낼 내용을 정확히 보여 줍니다. 빼려면 해당 항목의 선택을 해제하십시오. |
 
 첨부되는 로그에서는 이 컴퓨터의 이름, 네트워크 주소, 폴더 경로에 들어 있는 이름이 빠집니다.
@@ -205,7 +205,7 @@ Windows Defender 방화벽은 프로그램별로 다른 컴퓨터의 접근을 �
   도메인 네트워크에서 다른 컴퓨터가 Signal Lab에 접근하도록 허용합니다.
 - Windows가 공용으로 분류하는 네트워크(공연장 Wi-Fi가 흔히 그렇습니다)에서는 버튼이 대신
   [[ui:fw.allowPublic]]으로 표시됩니다.
-- [[ui:fw.dismiss]] 버튼은 이번 세션 동안 알림을 숨깁니다.
+- [[ui:action.not_now]] 버튼은 이번 세션 동안 알림을 숨깁니다.
 
 허용하면 Signal Lab의 인바운드 방화벽 규칙이 하나의 허용 규칙으로 바뀝니다. 이 컴퓨터 안의
 트래픽(`127.0.0.1`)은 영향을 받지 않으므로, 루프백에서 작업하는 동안에는 알림을 무시해도 됩니다.
@@ -256,19 +256,19 @@ Signal Lab을 처음 시작하면(데스크톱 앱이든 브라우저에서 연 
 쓰는 [[ui:nav.signals]], [[ui:nav.emulators]], 하단 패널, 실행 중인 작업과 [[ui:app.stopAll]],
 언어, 문서, Signal Lab 정보를 차례로 보여 줍니다.
 
-- [[ui:onboarding.start]] 버튼을 누르면 시작됩니다. 첫 카드의 [[ui:onboarding.skipShort]] 버튼이나
-  다른 카드의 [[ui:onboarding.skip]] 버튼을 누르면 끝납니다.
-- [[ui:onboarding.next]] 버튼과 [[ui:onboarding.back]] 버튼으로 카드 사이를 이동하며,
+- [[ui:tour.start]] 버튼을 누르면 시작됩니다. 어느 카드에서든 [[ui:tour.skip]] 버튼을
+  누르면 끝납니다.
+- [[ui:tour.next]] 버튼과 [[ui:tour.back]] 버튼으로 카드 사이를 이동하며,
   <kbd>Enter</kbd>, <kbd>→</kbd>, <kbd>←</kbd> 키도 같은 역할을 합니다(아랍어에서는 화살표가
   반대로 동작합니다). <kbd>Esc</kbd> 키는 나머지를 건너뜁니다.
 - 마지막 카드에는 첫 세션을 차근차근 안내하는 페이지를 여는 [[ui:onboarding.firstSteps]] 버튼이
-  있습니다. [[ui:onboarding.finish]] 버튼은 둘러보기를 닫습니다.
+  있습니다. [[ui:tour.done]] 버튼은 둘러보기를 닫습니다.
 - 창에서 표시되지 않는 부분은(예를 들어 창이 아주 좁을 때) 건너뜁니다.
 
 둘러보기가 열려 있는 동안에는 뒤의 창이 클릭이나 키 입력을 받지 않습니다. 둘러보기를 끝내거나
 건너뛰면 저절로 다시 나타나지 않습니다. 브라우저에서는 그 브라우저에 대해 그렇습니다. 다시 보려면
 설정(헤더의 톱니바퀴 또는 <kbd>Ctrl</kbd>+<kbd>,</kbd>)을 열고 [[ui:settings.section.general]]에서
-[[ui:about.tour]] 버튼을 누르십시오.
+[[ui:tour.start]] 버튼을 누르십시오.
 
 데스크톱 앱에서는 둘러보기를 끝냈든 건너뛰었든 첫 실행의 마지막에 카드가 한 장 더 나옵니다.
 Signal Lab이 익명 사용 통계를 보내도 되는지 묻는 카드입니다. 무엇을 보낼지와 업데이트 확인은 따로

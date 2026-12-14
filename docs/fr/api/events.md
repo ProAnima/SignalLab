@@ -42,7 +42,8 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
   `emulator_exchanges`…).
 - **Prendre du retard.** Jusqu’à 4096 événements attendent pour un socket. Un
   client qui prend plus de retard reçoit [`server://lagged`](#event-server-lagged)
-  avec combien il en a manqués.
+  avec combien il en a manqués. Un client qui cesse complètement de lire, sans
+  rien prendre pendant 10 s, est déconnecté ; reconnectez-vous et relisez l’état.
 
 ## Format des messages {#format}
 

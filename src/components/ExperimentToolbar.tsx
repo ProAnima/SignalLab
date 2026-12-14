@@ -49,7 +49,7 @@ export function ExperimentToolbar({ doc, busy, running, starting, saveState, val
       value={doc.profile ?? ""} onChange={(event) => { const profile = event.target.value || null; onCommit(); onEdit((current) => ({ ...current, profile })); }}>
       {[null, ...doc.profiles.map((profile) => profile.name)].map((name) => {
         const issue = profileIssues.find((item) => item.profile === name);
-        return <option key={name ?? ""} value={name ?? ""}>{name ?? t("exp.noProfile")}{issue ? " ⚠" : ""}</option>;
+        return <option key={name ?? ""} value={name ?? ""}>{issue ? t("exp.profileBroken", { name: name ?? t("exp.noProfile") }) : name ?? t("exp.noProfile")}</option>;
       })}
     </select>}
     <button className="ghost sm experiment-params-button" aria-pressed={paramsOpen} aria-label={t("exp.params")} data-tip={t("exp.paramsHint")} onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); onParams({ left: rect.left, top: rect.bottom + 6 }); }}><Icon name="braces" /><span className="label">{t("exp.params")}</span>{doc.params.length > 0 && <span className="experiment-node-count">{doc.params.length}</span>}</button>

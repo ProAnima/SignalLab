@@ -62,6 +62,9 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
   key(document.body, { key: ",", code: "Comma", ctrlKey: true });
   let settings = await until("Ctrl+, opens the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
   expect("…on General", settings.querySelector(".settings-page")?.getAttribute("data-section") === "general");
+  settings.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await sleep(150);
+  expect("a click beside the settings leaves them open (dlg-outside)", settings.open && !!document.querySelector("dialog.settings-dialog[open]"));
   const order = [...settings.querySelectorAll<HTMLButtonElement>(".settings-nav [data-section]")];
   expect("the sections in the studio's order, the empty ones left out", order.map((item) => item.dataset.section).join() === sectionsFor(args.mode === "desktop").join(), order.map((item) => item.dataset.section).join());
   expect("…each named as the brand names it", order.every((item) => textOf(item) === T(`settings.section.${item.dataset.section}` as Key)));
@@ -80,7 +83,7 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
   closeOverlays();
   await until("Escape closes it", () => !document.querySelector("dialog.settings-dialog[open]"));
 
-  await click(button(header, T("app.settings")));
+  await click(button(header, T("settings.title")));
   settings = await until("the gear opens the settings", () => document.querySelector<HTMLDialogElement>("dialog.settings-dialog[open]"));
   closeOverlays();
   await until("closed", () => !document.querySelector("dialog.settings-dialog[open]"));
@@ -139,10 +142,10 @@ export async function feedback(expect: Expect, args: StepArgs) {
     await until("the form closed", () => !document.querySelector("dialog.feedback-dialog[open]"));
     return;
   }
-  await click(button(form, T("common.send")));
+  await click(button(form, T("feedback.send")));
   const sent = await until("the answer", () => form.querySelector<HTMLElement>(".feedback-sent") ?? form.querySelector<HTMLElement>(".error-message"), 20_000);
   expect("the service took it and gave a reference", sent.classList.contains("feedback-sent") && textOf(sent).includes("e2e"), textOf(sent));
-  await click(button(form, T("common.close")));
+  await click(button(form, T("action.close")));
   await until("the form closed", () => !document.querySelector("dialog.feedback-dialog[open]"));
   return { message };
 }

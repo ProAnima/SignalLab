@@ -19,10 +19,10 @@ Mac의 브라우저에서는 아래에 <kbd>Ctrl</kbd>이라고 쓰인 곳마다
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | 아무 화면에서나 신호 팔레트인 [[ui:sig.paletteTitle]]을 엽니다 — 필드에 입력하는 중에도. 다시 누르면 닫힙니다 |
 | <kbd>F1</kbd> | [[ui:app.docs]]처럼, 지금 있는 화면의 페이지에서 이 문서를 엽니다 |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:app.settings]]을 엽니다 |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | [[ui:settings.title]]을 엽니다 |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | 컨트롤 사이를 이동합니다. 컨트롤의 팁은 포커스를 받을 때 표시되며, 다른 키를 누르면 숨겨집니다 |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | 포커스가 있는 버튼을 누릅니다 — 클릭할 수 있는 모든 것은 버튼입니다 |
-| <kbd>Esc</kbd> | 열려 있는 대화 상자를 닫습니다 |
+| <kbd>Esc</kbd> | 열려 있는 대화 상자를 닫습니다. 대화 상자 바깥을 클릭해도 아무 일도 일어나지 않으며, 입력한 내용이 있으면 먼저 [[ui:dialog.unsaved.title]] 하고 묻습니다 |
 
 신호 팔레트에서:
 
@@ -101,7 +101,7 @@ Mac의 브라우저에서는 아래에 <kbd>Ctrl</kbd>이라고 쓰인 곳마다
 | 위치 | 키 | 하는 일 |
 | --- | --- | --- |
 | [[ui:exp.params]] | 마지막 매개변수 값에서 <kbd>Enter</kbd> | 매개변수를 하나 더 추가합니다 |
-| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | 대화 상자를 닫습니다 |
+| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | 대화 상자를 닫습니다. [[ui:exp.runWith]]은 입력한 내용을 다음을 위해 보관하고, [[ui:exp.params]]은 비밀 값을 입력하는 중이면 먼저 묻습니다 |
 | [[ui:exp.runWith]] | 필드에서 <kbd>Enter</kbd> | 이 값으로 [[ui:exp.run]] |
 | [[ui:exp.secrets]] | 값에서 <kbd>Enter</kbd> | 저장합니다 |
 | [[ui:exp.secrets]] | 값이나 새 이름에서 <kbd>Esc</kbd> | 취소합니다. [[ui:exp.params]]는 열린 채로 남습니다 |

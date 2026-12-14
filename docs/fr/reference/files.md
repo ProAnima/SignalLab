@@ -59,7 +59,7 @@ comparer. Chacun porte une `version` ; un fichier d’une version plus ancienne
 lu et migré à son ouverture, puis réécrit dans la version courante à la prochaine
 sauvegarde — après quoi un Signal Lab plus ancien ne peut plus l’ouvrir. Un fichier d’une version plus
 récente que celle que connaît ce Signal Lab est refusé (`doc.version_unsupported`) et laissé
-tel quel  lu quand même, ce que la version plus récente a ajouté serait perdu à la
+tel quel : lu quand même, ce que la version plus récente a ajouté serait perdu à la
 prochaine sauvegarde. Cela vaut pour l’expérience et les deux bibliothèques.
 
 ### experiment.json {#experiment-json}
@@ -236,10 +236,10 @@ Signal Lab n’écrit aucun fichier journal ; voir [dépannage](troubleshooting
   n’est ouverte) : l’application écrit tout le fichier à partir de ce qu’elle
   détient. Pour `signals.json` et `emulators.json`, une sauvegarde par-dessus un fichier
   modifié depuis sa lecture par l’application est refusée (`file.changed`) et votre
-  modification est conservée — appuyez sur Recharger pour la lire  `experiment.json`
+  modification est conservée — appuyez sur Recharger pour la lire ; `experiment.json`
   est écrasé par la prochaine sauvegarde de l’éditeur. Une erreur est signalée avec la
   ligne et la colonne à la prochaine lecture du fichier, jamais remplacée en silence —
-  pour `signals.json` et `emulators.json`, aussi lorsque l’application y sauvegarde 
+  pour `signals.json` et `emulators.json`, aussi lorsque l’application y sauvegarde :
   cette sauvegarde est refusée et le fichier reste tel que vous l’avez laissé.
 - **Supprimer** les fichiers `runs/`, `exports/` et `capture-*` à tout moment.
   Supprimer `signals.json` ou `emulators.json` ramène le jeu de départ ; supprimer

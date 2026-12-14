@@ -76,6 +76,7 @@ pub fn router(state: AppState) -> Router {
     let router = Router::new()
         .nest("/api", api)
         .route("/login", get(login_page).post(login))
+        .route("/login/{asset}", get(login_asset))
         .route("/logout", post(logout));
     let router = match state.ui_dir.clone() {
         Some(dir) => router.fallback_service(ServeDir::new(&dir).fallback(ServeFile::new(dir.join("index.html")))),
@@ -100,7 +101,7 @@ async fn guard(State(app): State<AppState>, request: Request, next: Next) -> Res
     if (changes || upgrade) && !app.auth.origin_allowed(headers) {
         return failure(StatusCode::FORBIDDEN, EngineError::new("auth.origin"));
     }
-    let open = path == "/api/health" || path == "/login";
+    let open = path == "/api/health" || path == "/login" || login_file(path).is_some();
     if !open && !app.auth.authenticated(headers) {
         if path.starts_with("/api/") {
             return failure(StatusCode::UNAUTHORIZED, EngineError::new("auth.required"));
@@ -125,6 +126,9 @@ async fn security_headers(request: Request, next: Next) -> Response {
         "public, max-age=31536000, immutable"
     } else if path.starts_with("/api/") || path == "/login" {
         "no-store"
+    } else if login_file(&path).is_some() {
+        // The brand's files change only with the server.
+        "public, max-age=86400"
     } else {
         "no-cache"
     };
@@ -249,6 +253,8 @@ async fn download(Query(query): Query<FileQuery>) -> Response {
 
 struct LoginText {
     lang: &'static str,
+    /// The language named in itself, as the brand's list names it (src/brand/l10n/languages.json).
+    name: &'static str,
     /// `rtl` for a language read right to left.
     dir: &'static str,
     title: &'static str,
@@ -260,6 +266,7 @@ struct LoginText {
 
 const ENGLISH: LoginText = LoginText {
     lang: "en",
+    name: "English",
     dir: "ltr",
     title: "Sign in",
     label: "Access token",
@@ -270,6 +277,7 @@ const ENGLISH: LoginText = LoginText {
 
 const RUSSIAN: LoginText = LoginText {
     lang: "ru",
+    name: "Русский",
     dir: "ltr",
     title: "Вход",
     label: "Токен доступа",
@@ -280,6 +288,7 @@ const RUSSIAN: LoginText = LoginText {
 
 const SPANISH: LoginText = LoginText {
     lang: "es",
+    name: "Español",
     dir: "ltr",
     title: "Iniciar sesión",
     label: "Token de acceso",
@@ -290,6 +299,7 @@ const SPANISH: LoginText = LoginText {
 
 const FRENCH: LoginText = LoginText {
     lang: "fr",
+    name: "Français",
     dir: "ltr",
     title: "Connexion",
     label: "Jeton d’accès",
@@ -300,6 +310,7 @@ const FRENCH: LoginText = LoginText {
 
 const GERMAN: LoginText = LoginText {
     lang: "de",
+    name: "Deutsch",
     dir: "ltr",
     title: "Anmelden",
     label: "Zugriffstoken",
@@ -310,6 +321,7 @@ const GERMAN: LoginText = LoginText {
 
 const PORTUGUESE: LoginText = LoginText {
     lang: "pt-BR",
+    name: "Português (Brasil)",
     dir: "ltr",
     title: "Entrar",
     label: "Token de acesso",
@@ -320,6 +332,7 @@ const PORTUGUESE: LoginText = LoginText {
 
 const CHINESE: LoginText = LoginText {
     lang: "zh-Hans",
+    name: "简体中文",
     dir: "ltr",
     title: "登录",
     label: "访问令牌",
@@ -330,6 +343,7 @@ const CHINESE: LoginText = LoginText {
 
 const JAPANESE: LoginText = LoginText {
     lang: "ja",
+    name: "日本語",
     dir: "ltr",
     title: "サインイン",
     label: "アクセストークン",
@@ -340,6 +354,7 @@ const JAPANESE: LoginText = LoginText {
 
 const KOREAN: LoginText = LoginText {
     lang: "ko",
+    name: "한국어",
     dir: "ltr",
     title: "로그인",
     label: "액세스 토큰",
@@ -350,6 +365,7 @@ const KOREAN: LoginText = LoginText {
 
 const HINDI: LoginText = LoginText {
     lang: "hi",
+    name: "हिन्दी",
     dir: "ltr",
     title: "साइन इन",
     label: "एक्सेस टोकन",
@@ -360,6 +376,7 @@ const HINDI: LoginText = LoginText {
 
 const ARABIC: LoginText = LoginText {
     lang: "ar",
+    name: "العربية",
     dir: "rtl",
     title: "تسجيل الدخول",
     label: "رمز الوصول",
@@ -371,23 +388,27 @@ const ARABIC: LoginText = LoginText {
 /// The sign-in page in every language the interface has (src/lib/locales/index.ts, in its order).
 const LOGIN_TEXTS: [&LoginText; 11] = [&RUSSIAN, &ENGLISH, &GERMAN, &FRENCH, &SPANISH, &PORTUGUESE, &CHINESE, &JAPANESE, &KOREAN, &HINDI, &ARABIC];
 
-/// The language of the sign-in page: the most preferred one of
-/// `Accept-Language` (by its `q` weights, then order) that the page has,
-/// matched as the brand's `matchLanguage` does (`src/brand/pa-lang.js`): the
-/// code itself, then the base language (`ru-RU` is `ru`, any Portuguese
-/// `pt-BR`, any Chinese `zh-Hans`); English when none matches.
-fn login_text(headers: &HeaderMap) -> &'static LoginText {
+/// The page in the language a tag names, matched as the brand's `matchLanguage`
+/// does (`src/brand/pa-lang.js`): the code itself, then the base language
+/// (`ru-RU` is `ru`, any Portuguese `pt-BR`, any Chinese `zh-Hans`).
+fn text_for(tag: &str) -> Option<&'static LoginText> {
+    let base = tag.split('-').next().unwrap_or("");
+    LOGIN_TEXTS
+        .into_iter()
+        .find(|text| text.lang.eq_ignore_ascii_case(tag))
+        .or_else(|| LOGIN_TEXTS.into_iter().find(|text| text.lang.split('-').next().is_some_and(|code| code.eq_ignore_ascii_case(base))))
+}
+
+/// The language of the sign-in page (ProAnima Brand `l10n-web`): the one the
+/// person chose in the page's list (`?lang=`), else the most preferred one of
+/// `Accept-Language` (by its `q` weights, then order) that the page has;
+/// English when none matches. The second value is the choice, to carry on.
+fn login_text(headers: &HeaderMap, chosen: Option<&str>) -> (&'static LoginText, Option<&'static str>) {
+    if let Some(text) = chosen.and_then(text_for) {
+        return (text, Some(text.lang));
+    }
     let accept = headers.get(header::ACCEPT_LANGUAGE).and_then(|value| value.to_str().ok()).unwrap_or("");
-    preferred_languages(accept)
-        .iter()
-        .find_map(|tag| {
-            let base = tag.split('-').next().unwrap_or("");
-            LOGIN_TEXTS
-                .into_iter()
-                .find(|text| text.lang.eq_ignore_ascii_case(tag))
-                .or_else(|| LOGIN_TEXTS.into_iter().find(|text| text.lang.split('-').next().is_some_and(|code| code.eq_ignore_ascii_case(base))))
-        })
-        .unwrap_or(&ENGLISH)
+    (preferred_languages(accept).iter().find_map(|tag| text_for(tag)).unwrap_or(&ENGLISH), None)
 }
 
 /// The tags of an `Accept-Language` header, most preferred first, without `q=0`.
@@ -408,23 +429,73 @@ fn preferred_languages(accept: &str) -> Vec<String> {
     tags.into_iter().map(|(_, _, tag)| tag).collect()
 }
 
-fn login_html(text: &LoginText, wrong: bool) -> String {
+/// ProAnima Brand's stylesheet, the one the interface is drawn with (scripts/brand-assets.py copies it).
+const BRAND_CSS: &str = include_str!("../../src/brand/proanima.css");
+
+/// What the sign-in page is drawn with, served before anyone has signed in: the
+/// brand's stylesheet, Signal Lab's tile and the three fonts, as the brand ships
+/// them. Exactly these names; nothing here depends on the request.
+const LOGIN_FILES: [(&str, &str, &[u8]); 6] = [
+    ("/login/brand.css", "text/css; charset=utf-8", BRAND_CSS.as_bytes()),
+    ("/login/tile.svg", "image/svg+xml", include_bytes!("../../src/brand/signal-lab.svg")),
+    ("/login/favicon.svg", "image/svg+xml", include_bytes!("../../src/brand/signal-lab-small.svg")),
+    ("/login/inter.ttf", "font/ttf", include_bytes!("../../src/brand/fonts/Inter.ttf")),
+    ("/login/sora.ttf", "font/ttf", include_bytes!("../../src/brand/fonts/Sora.ttf")),
+    ("/login/mono.ttf", "font/ttf", include_bytes!("../../src/brand/fonts/JetBrainsMono.ttf")),
+];
+
+fn login_file(path: &str) -> Option<(&'static str, &'static [u8])> {
+    LOGIN_FILES.into_iter().find(|(name, ..)| *name == path).map(|(_, kind, bytes)| (kind, bytes))
+}
+
+async fn login_asset(UrlPath(asset): UrlPath<String>) -> Response {
+    match login_file(&format!("/login/{asset}")) {
+        Some((kind, bytes)) => ([(header::CONTENT_TYPE, HeaderValue::from_static(kind))], bytes).into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+/// The brand's canvas (the dark theme's, the stylesheet's first), for the page's `theme-color`.
+fn canvas() -> &'static str {
+    BRAND_CSS.split_once("--pa-canvas:").and_then(|(_, rest)| rest.split(';').next()).map(str::trim).unwrap_or_default()
+}
+
+fn login_html(text: &LoginText, chosen: Option<&str>, wrong: bool) -> String {
     let error = if wrong { format!(r#"<p class="error" role="alert">{}</p>"#, text.wrong) } else { String::new() };
+    // The brand's set in its order, each language named in itself; the page's own is marked.
+    let languages: String = LOGIN_TEXTS
+        .into_iter()
+        .map(|other| {
+            let current = if other.lang == text.lang { r#" aria-current="true""# } else { "" };
+            format!(r#"<a href="/login?lang={code}" lang="{code}" hreflang="{code}"{current}>{name}</a>"#, code = other.lang, name = other.name)
+        })
+        .collect();
     include_str!("login.html")
         .replace("{{lang}}", text.lang)
         .replace("{{dir}}", text.dir)
+        .replace("{{canvas}}", canvas())
         .replace("{{title}}", text.title)
         .replace("{{label}}", text.label)
         .replace("{{button}}", text.button)
         .replace("{{note}}", text.note)
+        .replace("{{name}}", text.name)
+        .replace("{{languages}}", &languages)
+        .replace("{{query}}", &chosen.map(|code| format!("?lang={code}")).unwrap_or_default())
         .replace("{{error}}", &error)
 }
 
-async fn login_page(State(app): State<AppState>, headers: HeaderMap) -> Response {
+/// `?lang=`: the language chosen in the sign-in page's list.
+#[derive(Deserialize)]
+struct LoginQuery {
+    lang: Option<String>,
+}
+
+async fn login_page(State(app): State<AppState>, Query(query): Query<LoginQuery>, headers: HeaderMap) -> Response {
     if app.auth.authenticated(&headers) {
         return Redirect::to("/").into_response();
     }
-    Html(login_html(login_text(&headers), false)).into_response()
+    let (text, chosen) = login_text(&headers, query.lang.as_deref());
+    Html(login_html(text, chosen, false)).into_response()
 }
 
 #[derive(Deserialize)]
@@ -432,14 +503,21 @@ struct LoginForm {
     token: String,
 }
 
-async fn login(State(app): State<AppState>, ConnectInfo(peer): ConnectInfo<SocketAddr>, headers: HeaderMap, Form(form): Form<LoginForm>) -> Response {
+async fn login(
+    State(app): State<AppState>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    Query(query): Query<LoginQuery>,
+    headers: HeaderMap,
+    Form(form): Form<LoginForm>,
+) -> Response {
     if !app.auth.required() {
         return Redirect::to("/").into_response();
     }
     if !app.auth.token_matches(&form.token) {
         tracing::warn!(client = %peer, "sign-in with a wrong token");
         tokio::time::sleep(WRONG_TOKEN_DELAY).await;
-        return (StatusCode::UNAUTHORIZED, Html(login_html(login_text(&headers), true))).into_response();
+        let (text, chosen) = login_text(&headers, query.lang.as_deref());
+        return (StatusCode::UNAUTHORIZED, Html(login_html(text, chosen, true))).into_response();
     }
     tracing::info!(client = %peer, "signed in");
     let session = app.auth.new_session();

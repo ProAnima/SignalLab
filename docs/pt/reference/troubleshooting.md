@@ -39,7 +39,7 @@ de um local de evento, muitas vezes), ele pode nem perguntar.
   ele avisa em uma notificação com [[ui:fw.allow]] — ou [[ui:fw.allowPublic]] em uma rede
   pública. O Windows pede direitos de administrador, e então as regras de entrada do programa,
   inclusive uma de bloqueio, são substituídas por uma única regra de permissão.
-  [[ui:fw.dismiss]] oculta o aviso.
+  [[ui:action.not_now]] oculta o aviso.
 - Em um terminal: `signallab doctor` mostra o que atrapalha, e `signallab firewall allow` o
   corrige (`--public` também para redes públicas), com o mesmo pedido de administrador.
 - Um instalador (`.exe`) instalado *para todos* acrescenta ele mesmo as regras de permissão
@@ -223,7 +223,7 @@ levar. Um limite menor pode ser dado a uma execução pela API (`timeout` de
 ## O aplicativo não atualiza {#updates}
 
 - O aplicativo de desktop procura uma nova versão uma vez por dia enquanto [[ui:settings.updates.auto.label]]
-  está ligado, e quando você pressiona [[ui:settings.updates.check]] em [[ui:app.settings]].
+  está ligado, e quando você pressiona [[ui:settings.updates.check]] em [[ui:settings.title]].
 - Ele pergunta primeiro ao hub do estúdio e ao GitHub quando o hub não pode ser alcançado.
   Quando uma rede bloqueia os dois, [[ui:settings.updates.check]] dá [[ui:update.checkFailed]]; a
   verificação diária falha sem uma palavra.

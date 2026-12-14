@@ -13,7 +13,12 @@ import { Icon } from "./Icon";
  * straight to the credential store: a field is cleared once saved, and no
  * command can read a value back.
  */
-export function ExperimentSecrets({ doc, onChanged }: { doc: Experiment; onChanged: (stored?: string) => void }) {
+export function ExperimentSecrets({ doc, onChanged, onPending }: {
+  doc: Experiment;
+  onChanged: (stored?: string) => void;
+  /** Whether a name or value is typed and not yet stored: closing the panel would lose it. */
+  onPending?: (pending: boolean) => void;
+}) {
   const t = useT();
   const { pushLog, info } = useStore();
   // On a server, secrets come from its environment or files and cannot be set here.
@@ -30,6 +35,7 @@ export function ExperimentSecrets({ doc, onChanged }: { doc: Experiment; onChang
 
   const refresh = () => api.secretStatus(names).then((result) => { setStatus(result); setError(null); }, (reason) => setError(reason ?? "?"));
   useEffect(() => { if (names.length) void refresh(); }, [key]);
+  useEffect(() => { onPending?.(draft !== "" || newName !== ""); }, [draft, newName]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => { setEditing(null); setAdding(false); setDraft(""); setNewName(""); };
   const save = async (name: string) => {

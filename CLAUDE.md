@@ -30,9 +30,8 @@ cargo run -p signal-lab-server   # server on 127.0.0.1:1430 serving dist/ (npm r
 cargo run -p signal-lab-cli -- run empty   # signallab, the command line (docs/automation/cli.md)
 npm run docs:dev           # the documentation with live reload, http://localhost:5173/docs/
 npm run docs:build         # the documentation -> dist/docs (npm run build does it too)
-python scripts/brand-assets.py        # the brand's files: tokens, fonts, marks, app icon (from ../proanima-brand) -> src/brand, src-tauri/icons
+python scripts/brand-assets.py        # the brand's files: tokens, fonts, marks, app icon, the docs' tile and link card (from ../proanima-brand) -> src/brand, src-tauri/icons, docs/public
 python scripts/gen-installer-art.py   # installer sidebar/header/dialog/banner from the icon and the brand's colours
-python scripts/gen-social.py          # docs/public/social.png: the link card (og:image, GitHub's social preview)
 node scripts/labels.mjs check         # .github/labels.json against the repository's labels (the Labels workflow syncs them)
 node scripts/install-test.mjs --image signallab:dev   # deploy/install.sh end to end on this Docker
 ```

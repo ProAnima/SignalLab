@@ -31,7 +31,7 @@ const REPOSITORY = "https://github.com/ProAnima/SignalLab";
 const base = process.env.DOCS_BASE ?? "/docs/";
 
 /** The site on GitHub Pages. Only its build speaks to search engines and link previews —
- * a sitemap, a canonical address and a card (docs/public/social.png, scripts/gen-social.py)
+ * a sitemap, a canonical address and a card (docs/public/social.png, the brand's cover: scripts/brand-assets.py)
  * on every page; the copy inside the app and the server stays as it is. */
 const SITE = "https://proanima.github.io/SignalLab/";
 const published = base === "/SignalLab/";
@@ -135,7 +135,11 @@ export default defineConfig({
   appearance: "dark",
   lastUpdated: false,
   title: "Signal Lab",
-  head: [["link", { rel: "icon", type: "image/png", href: `${base}icon.png` }]],
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: `${base}favicon.svg` }],
+    // The brand's canvas, so a phone's bars and a new tab match the page.
+    ["meta", { name: "theme-color", content: "#05070A" }],
+  ],
   // Every page with its translations (VitePress pairs them by path), drafts left out.
   sitemap: published
     ? {
@@ -160,9 +164,9 @@ export default defineConfig({
       ["meta", { property: "og:description", content: description }],
       ["meta", { property: "og:url", content: url }],
       ["meta", { property: "og:image", content: `${SITE}social.png` }],
-      ["meta", { property: "og:image:width", content: "1280" }],
-      ["meta", { property: "og:image:height", content: "640" }],
-      ["meta", { property: "og:image:alt", content: "Signal Lab: the lab for the protocols your show, installation and IoT gear speaks" }],
+      ["meta", { property: "og:image:width", content: "1200" }],
+      ["meta", { property: "og:image:height", content: "630" }],
+      ["meta", { property: "og:image:alt", content: "Signal Lab by ProAnima" }],
       ["meta", { name: "twitter:card", content: "summary_large_image" }],
     ];
   },

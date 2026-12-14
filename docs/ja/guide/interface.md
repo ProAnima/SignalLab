@@ -42,7 +42,7 @@ Signal Lab は、最後に使った画面で開きます。
 | 更新ボタン | 新しいリリースが見つかったときにデスクトップアプリに現れ、インストールのために設定の [[ui:settings.section.updates]] を開きます。[更新](install.md#updates)を参照してください。 |
 | 本のアイコン | [[ui:app.docs]]: このドキュメントを、今いる画面のページで開きます。どこからでも <kbd>F1</kbd> で同じことができます。 |
 | **✉** | [[ui:feedback.title]]: 開発者へのメッセージです。[開発者への連絡](#feedback)を参照してください。 |
-| 歯車のアイコン | [[ui:app.settings]]: 言語、更新、プライバシーなど。[設定](#settings)を参照してください。どこからでも <kbd>Ctrl</kbd>+<kbd>,</kbd> で開けます。 |
+| 歯車のアイコン | [[ui:settings.title]]: 言語、更新、プライバシーなど。[設定](#settings)を参照してください。どこからでも <kbd>Ctrl</kbd>+<kbd>,</kbd> で開けます。 |
 | **?** | [[ui:about.open]]: 設定の [[ui:settings.section.about]] を開きます。[この製品について](#about)を参照してください。 |
 | 国旗 | [[ui:settings.language.label]]: インターフェイスの言語。[言語](#languages)を参照してください。 |
 | [[ui:app.signOut]] | ブラウザーで、サーバーがアクセストークンを求める場合: このブラウザーのセッションを終了します。 |
@@ -58,7 +58,7 @@ Signal Lab は、最後に使った画面で開きます。
 
 | セクション | 内容 |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:about.tour]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 [[ui:settings.sound.signals.label]]：Signal Lab が前面にないときに実行が終わると、合格したかどうかを短い音で知らせ、タスクバーのボタンにその印が表示されます。 |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:tour.start]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 [[ui:settings.sound.signals.label]]：Signal Lab が前面にないときに実行が終わると、合格したかどうかを短い音で知らせ、タスクバーのボタンにその印が表示されます。 |
 | [[ui:settings.section.hotkeys]] | どこでも使えるキーと [[ui:prefs.allShortcuts]]: [キーボードショートカット](../reference/shortcuts.md)。 |
 | [[ui:settings.section.updates]] | デスクトップアプリでは、バージョン、[[ui:settings.updates.check]]、見つかったリリースとそのインストール、[[ui:settings.updates.auto.label]]。[更新](install.md#updates)を参照してください。ブラウザーでは [[ui:update.server]] と表示されます。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] か [[ui:settings.updates.beta]]。ベータ版ではスタジオが先行して試せるリリースを提供します。安定版でないときは、「この製品について」のバージョンの横にチャンネルが表示されます。 |
 | [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。 |
@@ -77,7 +77,7 @@ Signal Lab は、最後に使った画面で開きます。
 | --- | --- |
 | [[ui:feedback.message]] | 何が起きたか、本来はどうなるはずだったか。必須で、最大 20,000 文字です。 |
 | [[ui:feedback.email]] | 任意: 開発者が返信できる宛先です。開発者だけが見ることができます。 |
-| [[ui:feedback.screenshots]] | 最大 6 枚の画像 (PNG、JPEG、WebP、GIF)。1 枚あたり 8 MB、合計 15 MB までです。<kbd>Ctrl</kbd>+<kbd>V</kbd> で貼り付けるか、ウィンドウにファイルをドロップするか、[[ui:feedback.addScreenshot]] を押します。 |
+| [[ui:feedback.screenshots]] | 最大 6 枚の画像 (PNG、JPEG、WebP、GIF)。1 枚あたり 8 MB、合計 15 MB までです。<kbd>Ctrl</kbd>+<kbd>V</kbd> で貼り付けるか、ウィンドウにファイルをドロップするか、[[ui:feedback.screenshot]] を押します。 |
 | [[ui:feedback.logs]] | コンソールの行と [[ui:feedback.systemInfo]] が、それぞれ別のファイルとして添付されます。[[ui:feedback.show]] で送信される内容を正確に確認でき、チェックを外すとそれを除外できます。 |
 
 添付されるログからは、このコンピューターの名前、そのネットワークアドレス、フォルダーのパスに含まれる名前が除かれます。<kbd>Ctrl</kbd>+<kbd>Enter</kbd> でフォームを送信します。送信されると参照番号が表示され、コンソールにも記録されます。メッセージはスタジオ自身のサービスを経由し、そこからメールで転送されます。アプリはそのためのパスワードを持っていません。
@@ -145,7 +145,7 @@ Windows Defender ファイアウォールは、プログラムごとに、他の
 
 - [[ui:fw.allow]] は、Windows 自身の確認画面で管理者権限を求めたうえで、プライベート ネットワークとドメイン ネットワークで他のマシンから Signal Lab に接続できるようにします。
 - Windows がパブリックと呼ぶネットワーク (会場の Wi-Fi によくあります) では、ボタンは代わりに [[ui:fw.allowPublic]] になります。
-- [[ui:fw.dismiss]] は、このセッションの間だけ通知を非表示にします。
+- [[ui:action.not_now]] は、このセッションの間だけ通知を非表示にします。
 
 許可すると、Signal Lab の受信ファイアウォールルールが 1 つの許可ルールに置き換えられます。このコンピューター自身の通信 (`127.0.0.1`) は影響を受けないため、ループバックで作業している間は通知を無視してかまいません。すべてのユーザーへのインストールでは、ルールはすでに追加されています。[セットアップが追加するもの](install.md#windows-setup-adds)を参照してください。ターミナルからは `signallab doctor` で同じことを確認でき、`signallab firewall allow` で修正できます。[コマンドライン](../automation/cli.md)を参照してください。Linux やブラウザーでは通知は表示されません。サーバーのファイアウォールはその管理者が管理するものです。
 
@@ -173,11 +173,11 @@ Windows Defender ファイアウォールは、プログラムごとに、他の
 
 Signal Lab を初めて起動したとき (デスクトップアプリでも、ブラウザーで開いたサーバーのページでも)、インターフェイスの言語でウィンドウを短く紹介するツアーが表示されます。ウィンドウが暗くなって一度に 1 つの部分だけが見え、その横のカードがその部分の役割を説明します。紹介するのは、サイドバーの画面、[[ui:nav.experiment]]、<kbd>Ctrl</kbd>+<kbd>K</kbd> を含む [[ui:nav.signals]]、[[ui:nav.emulators]]、下部パネル、実行中のジョブと [[ui:app.stopAll]]、言語、ドキュメント、「Signal Lab について」です。
 
-- [[ui:onboarding.start]] でツアーが始まります。最初のカードの [[ui:onboarding.skipShort]]、またはそれ以外のカードの [[ui:onboarding.skip]] で終了します。
-- [[ui:onboarding.next]] と [[ui:onboarding.back]] でカード間を移動します。<kbd>Enter</kbd>、<kbd>→</kbd>、<kbd>←</kbd> でも同じです (アラビア語では矢印の向きが逆になります)。<kbd>Esc</kbd> で残りをスキップします。
-- 最後のカードには [[ui:onboarding.firstSteps]] があり、最初のセッションを順に案内するページが開きます。[[ui:onboarding.finish]] でツアーを閉じます。
+- [[ui:tour.start]] でツアーが始まります。どのカードでも [[ui:tour.skip]] で終了します。
+- [[ui:tour.next]] と [[ui:tour.back]] でカード間を移動します。<kbd>Enter</kbd>、<kbd>→</kbd>、<kbd>←</kbd> でも同じです (アラビア語では矢印の向きが逆になります)。<kbd>Esc</kbd> で残りをスキップします。
+- 最後のカードには [[ui:onboarding.firstSteps]] があり、最初のセッションを順に案内するページが開きます。[[ui:tour.done]] でツアーを閉じます。
 - 表示されていないウィンドウの部分 (たとえばウィンドウの幅がとても狭いとき) は飛ばされます。
 
-ツアーが開いている間、その後ろのウィンドウはクリックもキー操作も受け付けません。一度最後まで進めるかスキップすると、ツアーが自動で表示されることはもうありません。ブラウザーでは、そのブラウザーごとに記憶されます。もう一度見るには、設定 (ヘッダーの歯車のアイコン、または <kbd>Ctrl</kbd>+<kbd>,</kbd>) を開き、[[ui:settings.section.general]] にある [[ui:about.tour]] を押します。
+ツアーが開いている間、その後ろのウィンドウはクリックもキー操作も受け付けません。一度最後まで進めるかスキップすると、ツアーが自動で表示されることはもうありません。ブラウザーでは、そのブラウザーごとに記憶されます。もう一度見るには、設定 (ヘッダーの歯車のアイコン、または <kbd>Ctrl</kbd>+<kbd>,</kbd>) を開き、[[ui:settings.section.general]] にある [[ui:tour.start]] を押します。
 
 デスクトップアプリでは、ツアーを最後まで進めた場合もスキップした場合も、初回起動はもう 1 枚のカードで終わります。Signal Lab が匿名の利用統計を送信してよいかどうかを尋ねるカードです。送信される内容と、更新の確認が別に動くことが書かれており、[[ui:consent.yes]] と [[ui:consent.no]] が横に並んでいます。答えるまでは何も送信されず、カードを閉じる方法はほかにありません。以前のバージョンから更新したインストールでも一度だけ尋ねます。そこで利用統計をオフにしていた場合は、その答えが保持され、何も尋ねません。

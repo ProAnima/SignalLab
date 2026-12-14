@@ -19,12 +19,16 @@ function consoleText(entries: LogEntry[], where: { host: HostInfo | null; dataDi
   return scrub(lines.join("\n") + "\n", where);
 }
 
+/** The screenshots of a message not sent yet: the draft outlives the dialog (ProAnima Brand `dlg-keep`). */
+let keptPictures: Picked[] = [];
+
 /**
  * A message to the developers, mailed by the studio's hub (docs/develop/hub.md): the
  * text, an address for the answer, screenshots —
  * pasted with Ctrl+V anywhere in the dialog, picked or dropped — and the logs
  * that help, attached on their own, each shown and removable before sending.
- * The text and the address are kept while it is not sent.
+ * The text and the address are kept while it is not sent, the screenshots while
+ * the app runs; a click beside it does nothing (`dlg-outside`).
  */
 export function FeedbackDialog({ onClose, screen }: { onClose: () => void; screen: string }) {
   const { t, lang } = useI18n();
@@ -35,7 +39,8 @@ export function FeedbackDialog({ onClose, screen }: { onClose: () => void; scree
   const picker = useRef<HTMLInputElement>(null);
   const [message, setMessage] = usePersistentState("signal-lab.feedback.draft", "");
   const [email, setEmail] = usePersistentState("signal-lab.feedback.email", "");
-  const [pictures, setPictures] = useState<Picked[]>([]);
+  const [pictures, setPictures] = useState<Picked[]>(keptPictures);
+  useEffect(() => { keptPictures = pictures; }, [pictures]);
   const [refused, setRefused] = useState<{ key: string; params: Record<string, string | number> } | null>(null);
   const [withConsole, setWithConsole] = useState(true);
   const [withSystem, setWithSystem] = useState(true);
@@ -128,7 +133,7 @@ export function FeedbackDialog({ onClose, screen }: { onClose: () => void; scree
       {sent ? <>
         <p className="feedback-sent" role="status">{t("feedback.sent", { id: sent })}</p>
         <footer className="btn-row">
-          <button type="button" className="primary" onClick={onClose}>{t("common.close")}</button>
+          <button type="button" className="primary" onClick={onClose}>{t("action.close")}</button>
         </footer>
       </> : <>
         <div className="field">
@@ -154,10 +159,10 @@ export function FeedbackDialog({ onClose, screen }: { onClose: () => void; scree
                 data-tip={t("feedback.removeScreenshot", { name: picked.name })} onClick={() => remove(picked)}><Icon name="x" /></button>
             </figure>)}
             {pictures.length < LIMITS.images && <button type="button" className="ghost feedback-add" onClick={() => picker.current?.click()}>
-              {t("feedback.addScreenshot")}
+              {t("feedback.screenshot")}
             </button>}
           </div>
-          <input ref={picker} type="file" accept={IMAGE_TYPES.join(",")} multiple hidden aria-label={t("feedback.addScreenshot")}
+          <input ref={picker} type="file" accept={IMAGE_TYPES.join(",")} multiple hidden aria-label={t("feedback.screenshot")}
             onChange={(event) => { const files = [...(event.target.files ?? [])]; event.target.value = ""; void add(files, false); }} />
           {refused && <p className="feedback-refused" role="alert">{t(refused.key, refused.params)}</p>}
         </div>
@@ -184,7 +189,7 @@ export function FeedbackDialog({ onClose, screen }: { onClose: () => void; scree
           <p>{t("feedback.failed")}</p>
           <ErrorMessage error={failure} />
           <p className="feedback-contact">
-            <span data-tip={t("feedback.contactHint")}>{CONTACT}</span>
+            <span>{t("feedback.fallback", { email: CONTACT })}</span>
             <button type="button" className="ghost sm" onClick={() => void copyText(CONTACT).then(setCopied)}>
               <Icon name={copied ? "check" : "copy"} />{copied ? t("about.copied") : t("feedback.copyContact")}
             </button>
@@ -193,7 +198,7 @@ export function FeedbackDialog({ onClose, screen }: { onClose: () => void; scree
         <footer className="btn-row">
           <button type="button" className="ghost" onClick={onClose} disabled={sending}>{t("common.cancel")}</button>
           <button type="submit" className="primary" disabled={sending || !message.trim()} data-tip={`${t("feedback.meta")} Ctrl+Enter`}>
-            {sending ? t("common.sending") : t("common.send")}
+            {sending ? t("common.sending") : t("feedback.send")}
           </button>
         </footer>
       </>}

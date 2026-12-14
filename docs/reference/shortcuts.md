@@ -19,10 +19,10 @@ below, except <kbd>Ctrl</kbd>+<kbd>Space</kbd> in a template field.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Opens [[ui:sig.paletteTitle]], the signal palette, on any screen — even while typing in a field. Again closes it |
 | <kbd>F1</kbd> | Opens this documentation at the page of the screen you are on, like [[ui:app.docs]] |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Opens [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Opens [[ui:settings.title]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Moves between controls. A control's tip shows as it takes the focus; any other key hides it |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Presses the button that has the focus — every clickable thing is a button |
-| <kbd>Esc</kbd> | Closes the dialog that is open |
+| <kbd>Esc</kbd> | Closes the dialog that is open; a click beside a dialog does nothing, and one with something typed in it asks [[ui:dialog.unsaved.title]] first |
 
 In the signal palette:
 
@@ -102,7 +102,7 @@ In the experiment's dialogs:
 | Where | Keys | What they do |
 | --- | --- | --- |
 | [[ui:exp.params]] | <kbd>Enter</kbd> in the last parameter's value | Adds another parameter |
-| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Closes the dialog |
+| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Closes the dialog: [[ui:exp.runWith]] keeps what was typed for next time, [[ui:exp.params]] asks first while a secret is typed |
 | [[ui:exp.runWith]] | <kbd>Enter</kbd> in a field | [[ui:exp.run]] with these values |
 | [[ui:exp.secrets]] | <kbd>Enter</kbd> in a value | Saves it |
 | [[ui:exp.secrets]] | <kbd>Esc</kbd> in a value or a new name | Cancels; [[ui:exp.params]] stays open |

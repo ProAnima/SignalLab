@@ -13,7 +13,7 @@ description: 在一台计算机上的第一次使用——发送一条 OSC 消�
 4. 启动一个模拟的 HTTP API，并向它发出请求；
 5. 针对该 API 运行一个实验，查看它失败的原因，修复它，并添加一项检查。
 
-如果还没有安装 Signal Lab，请参见[安装与更新](install.md)。不确定某样东西在窗口的哪里？请参见[窗口](interface.md)。[入门导览](interface.md#tour)会在一分钟内介绍窗口的主要部分；在设置中按 [[ui:about.tour]] 可以再次打开它。
+如果还没有安装 Signal Lab，请参见[安装与更新](install.md)。不确定某样东西在窗口的哪里？请参见[窗口](interface.md)。[入门导览](interface.md#tour)会在一分钟内介绍窗口的主要部分；在设置中按 [[ui:tour.start]] 可以再次打开它。
 
 ## 发送一条 OSC 消息并看着它到达 {#osc}
 
@@ -32,7 +32,7 @@ description: 在一台计算机上的第一次使用——发送一条 OSC 消�
 监视器的表格中会出现一行：[[ui:common.time]]（到达的时刻）、[[ui:osc.from]]（`127.0.0.1` 和发送端口）、[[ui:osc.address]] 和 [[ui:osc.args]]。发送器下方会有一行确认发送了什么及其字节大小；再次发送，它会统计重复的次数。
 
 ::: tip 出现了关于防火墙的提示？
-在 Windows 上，启动监视器时，顶栏下方可能会出现一条关于 Windows 防火墙的提示。它针对的是来自**其他**机器的消息；`127.0.0.1` 上的流量从不被过滤。现在先按 [[ui:fw.dismiss]]——[防火墙提示](interface.md#firewall-notice)说明了何时应该允许。
+在 Windows 上，启动监视器时，顶栏下方可能会出现一条关于 Windows 防火墙的提示。它针对的是来自**其他**机器的消息；`127.0.0.1` 上的流量从不被过滤。现在先按 [[ui:action.not_now]]——[防火墙提示](interface.md#firewall-notice)说明了何时应该允许。
 :::
 
 ## 在检查器中查看 {#inspector}

@@ -64,7 +64,7 @@ export function FirewallBanner() {
         ) : (
           <button className="primary sm" disabled={busy} data-tip={t("fw.allowHint")} onClick={() => void allow(false)}>{t("fw.allow")}</button>
         )}
-        <button className="ghost sm" disabled={busy} onClick={() => setDismissed(true)}>{t("fw.dismiss")}</button>
+        <button className="ghost sm" disabled={busy} onClick={() => setDismissed(true)}>{t("action.not_now")}</button>
       </span>
     </div>
   );

@@ -23,7 +23,7 @@ Signal Lab 报告的每个失败都有一个代码；每个代码的消息见[�
 
 **Windows。** Windows 防火墙按程序决定。Windows 通常会在程序首次监听时询问一次——在那里选择*取消*会留下一条阻止它的规则，这条规则优先于任何允许规则。在 Windows 称为公用（通常是场所的 Wi-Fi）的网络上，它可能根本不询问。
 
-- 当监视器、发现监听器、中继、运行或模拟器开始监听时，桌面应用会查看一次防火墙。当防火墙构成阻碍时，它会用一条带 [[ui:fw.allow]] 的提示说明——在公用网络上则是 [[ui:fw.allowPublic]]。Windows 会请求管理员权限，然后该程序的入站规则（包括阻止规则）会被替换为一条允许规则。[[ui:fw.dismiss]] 会隐藏提示。
+- 当监视器、发现监听器、中继、运行或模拟器开始监听时，桌面应用会查看一次防火墙。当防火墙构成阻碍时，它会用一条带 [[ui:fw.allow]] 的提示说明——在公用网络上则是 [[ui:fw.allowPublic]]。Windows 会请求管理员权限，然后该程序的入站规则（包括阻止规则）会被替换为一条允许规则。[[ui:action.not_now]] 会隐藏提示。
 - 从终端：`signallab doctor` 会显示有什么在阻碍，`signallab firewall allow` 会修复它（公用网络再加 `--public`），并出现同样的管理员提示。
 - *为所有人*安装的安装程序（`.exe`）会自行添加允许规则（专用网络和域网络），除非它以 `/NOFIREWALL` 运行。*为我*安装的安装程序则不能，而 `.msi` 把防火墙留给部署它的人。
 - 服务器从不更改其主机的防火墙：由它的管理员开放端口（安装脚本会提出用 ufw 或 firewalld 开放）。
@@ -147,7 +147,7 @@ Signal Lab 使用纯 TCP 上的 MQTT 3.1.1。它会连接并等待 broker 的应
 
 ## 应用不更新 {#updates}
 
-- 桌面应用在 [[ui:settings.updates.auto.label]] 开启时每天查找一次新版本，在您于 [[ui:app.settings]] 中按 [[ui:settings.updates.check]] 时也会查找。
+- 桌面应用在 [[ui:settings.updates.auto.label]] 开启时每天查找一次新版本，在您于 [[ui:settings.title]] 中按 [[ui:settings.updates.check]] 时也会查找。
 - 它先询问工作室的 Hub，无法访问 Hub 时再询问 GitHub。当网络同时阻断两者时，[[ui:settings.updates.check]] 会给出 [[ui:update.checkFailed]]；每日查找则悄无声息地失败。
 - 它只会收到已发布的版本，绝不会是草稿或预发布版本。
 - 新版本在 Hub 提供它时才会到达应用，这可能是在它出现在 GitHub 上一段时间之后：Hub 会把一个版本一次推送给一部分安装。

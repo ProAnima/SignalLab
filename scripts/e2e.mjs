@@ -328,7 +328,7 @@ function plan(ports, fixtures, mode, dataDir, { feedbackHere }) {
     } },
     { name: "websocket", args: { port: ports.ws }, after: (expect) => {
       const upgrade = counts.wsUpgrades.find((each) => each.path === "/tour");
-      expect("the echo service got the upgrade with its header and subprotocols", upgrade?.headers["x-tour"] === "e2e" && upgrade?.protocols.join(",") === "tour.v1,tour.v0", JSON.stringify(upgrade?.protocols));
+      expect("the echo service got the upgrade with its header and subprotocols", upgrade?.headers["x-tour"] === "e2e" && upgrade?.protocols.join(",") === "echo.v1,echo.v0", JSON.stringify(upgrade?.protocols));
       expect("…the text and the bytes", counts.wsMessages.includes('{"hello":"tour"}') && counts.wsMessages.includes("binary cafe"), counts.wsMessages.join(" | "));
       expect("…and a close frame with 1000", counts.wsCloses.includes(1000), counts.wsCloses.join(","));
     } },

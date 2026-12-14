@@ -5,13 +5,16 @@ import { useT } from "../lib/i18n";
 import type { Failure } from "../lib/errors";
 import { ExperimentSecrets } from "./ExperimentSecrets";
 import { Icon } from "./Icon";
+import { UnsavedQuestion } from "./UnsavedQuestion";
 
 const MAX_SEED = 2 ** 53 - 1;
 
 /**
  * Parameters, profiles and seed, in a panel under the toolbar. The first tab
  * holds the defaults; each profile tab overrides some of them. Every change
- * goes through the document history like any other field.
+ * goes through the document history like any other field. A click beside the
+ * panel does nothing (ProAnima Brand `dlg-outside`); its cross and Esc close it,
+ * and ask first while a secret is typed and not stored (`dlg-keep`).
  */
 export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEdit, onClose, onSecretsChanged }: {
   doc: Experiment;
@@ -29,6 +32,9 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
   const panel = useRef<HTMLDivElement>(null);
   const focus = useRef<"param" | "profile" | null>(null);
   const [tab, setTab] = useState<string | null>(doc.profile);
+  const [pending, setPending] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const close = () => { if (pending) setAsking(true); else onClose(); };
   const profile = doc.profiles.find((item) => item.name === tab) ?? null;
   const issueOf = (name: string | null) => issues.find((issue) => issue.profile === name);
 
@@ -59,12 +65,12 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
   const duplicate = (name: string) => doc.params.filter((param) => param.name === name).length > 1;
   const profileNameTaken = (name: string) => doc.profiles.filter((item) => item.name.trim() === name.trim()).length > 1;
 
-  return <div className="experiment-menu-backdrop" onPointerDown={onClose}>
+  return <div className="experiment-menu-backdrop">
     <div className="experiment-params" role="dialog" aria-label={t("exp.params")} ref={panel}
       style={{ left: Math.max(8, Math.min(anchor.left, window.innerWidth - 448)), top: anchor.top }}
       onPointerDown={(event) => event.stopPropagation()}
-      onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); } }}>
-      <header><strong data-tip={`${t("exp.paramsHint")}\n${t("exp.profilesHint")}`}>{t("exp.params")}</strong><button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button></header>
+      onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } }}>
+      <header><strong data-tip={`${t("exp.paramsHint")}\n${t("exp.profilesHint")}`}>{t("exp.params")}</strong><button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={close}><Icon name="x" /></button></header>
       <div className="experiment-profile-tabs" role="tablist" aria-label={t("exp.profile")}>
         {[null, ...doc.profiles.map((item) => item.name)].map((name) => {
           const issue = issueOf(name);
@@ -126,7 +132,8 @@ export function ExperimentParams({ doc, issues, disabled, anchor, describe, onEd
           {t("exp.cookies")}
         </label>
       </fieldset>
-      <ExperimentSecrets doc={doc} onChanged={onSecretsChanged} />
+      <ExperimentSecrets doc={doc} onChanged={onSecretsChanged} onPending={setPending} />
     </div>
+    {asking && <UnsavedQuestion onKeep={() => setAsking(false)} onDiscard={onClose} />}
   </div>;
 }

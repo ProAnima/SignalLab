@@ -61,8 +61,10 @@ a trace.
 
 ## Browsers: sessions {#sessions}
 
-A browser that is not signed in is sent to the sign-in page. Its token is
-exchanged once for a session, held in a cookie that is:
+A browser that is not signed in is sent to the sign-in page. The page speaks the
+browser's language; the list at its foot, or `?lang=` with a language's code in
+its address, chooses another. Its token is exchanged once for a session, held in
+a cookie that is:
 
 - `HttpOnly` — no script in a page can read it;
 - `SameSite=Strict` — no other site's page can make the browser send it;
@@ -84,7 +86,7 @@ Authorization: Bearer <token>
 
 Every endpoint needs the token or a session, except `GET /api/health` (whether
 the server answers, its version, whether it asks for a token) and the sign-in
-page. A request to the API without one gets `401` with the error `auth.required`;
+page with its own files (`/login/…`: its styles, fonts and the mark). A request to the API without one gets `401` with the error `auth.required`;
 a page gets the sign-in page.
 
 ## Host names {#hosts}
@@ -127,7 +129,7 @@ Every response carries:
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | `no-store` for the API and the sign-in page |
+| `Cache-Control` | `no-store` for the API and the sign-in page; a day for the sign-in page's own files |
 
 The interface loads nothing but what the server serves, talks to nothing but
 the server, and cannot be framed by another page.
@@ -211,7 +213,7 @@ update check goes to GitHub, when the hub cannot be reached.
 ### Update checks {#update-check}
 
 Only the **desktop app** looks for updates; a server and a browser never do.
-With [[ui:settings.updates.auto.label]] on (in [[ui:app.settings]]), once a day, and whenever you
+With [[ui:settings.updates.auto.label]] on (in [[ui:settings.title]]), once a day, and whenever you
 press [[ui:settings.updates.check]], the app asks the studio's hub
 (`hub.proanima.net`) — and GitHub's latest release only when the hub cannot be
 reached. The question carries:
@@ -234,7 +236,7 @@ do, and the desktop app only if you agree. The last step of its first launch ask
 nothing is sent before you answer; an install updated from an earlier version asks once
 too, and keeps a no given there. After [[ui:consent.yes]], or with
 [[ui:settings.statistics.enabled.label]] on (under [[ui:settings.section.privacy]] in
-[[ui:app.settings]]; off until you agree), the app tells the hub that it has started, then
+[[ui:settings.title]]; off until you agree), the app tells the hub that it has started, then
 every 5 minutes while it runs that it is still running. Each message carries:
 
 - the same random number of this install that the update check sends;
@@ -243,7 +245,7 @@ every 5 minutes while it runs that it is still running. Each message carries:
 
 Nothing else: not your name, the computer's name or address, nor anything you send,
 open or type. The hub uses the address a message comes from only to limit how often it
-is written to, and keeps none. Untick [[ui:settings.statistics.enabled.label]] and
+is written to, and keeps none. Turn [[ui:settings.statistics.enabled.label]] off and
 nothing more is sent from that moment; the install also gets a new random number, so
 what is sent after you turn it on again cannot be tied to what was sent before. Nothing
 waits to be sent: when the hub cannot be reached, the app tries the start message again
@@ -252,7 +254,7 @@ at the next tick, without a word. Development builds never send, nor does an app
 
 ### Feedback {#feedback}
 
-[[ui:feedback.title]] (the ✉ in the header, also in [[ui:app.settings]]) sends a message to the
+[[ui:feedback.title]] (the ✉ in the header, also in [[ui:settings.title]]) sends a message to the
 developers through the studio's hub, which mails it on; the app holds no
 password for it. It sends only what the form shows: your message, your e-mail if
 you give one, the screenshots you add, and — under [[ui:feedback.logs]] — the

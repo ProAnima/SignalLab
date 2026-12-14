@@ -17,7 +17,7 @@ computer, so no device, network or firewall rule is involved. You will:
 If you have not installed Signal Lab yet, see [Installing and updating](install.md).
 Not sure where something is in the window? See [The window](interface.md). The
 [introduction tour](interface.md#tour) shows its main parts in a minute;
-[[ui:about.tour]] in the settings brings it back.
+[[ui:tour.start]] in the settings brings it back.
 
 ## Send an OSC message and watch it arrive {#osc}
 
@@ -45,7 +45,7 @@ bytes; send again and it counts the repeats.
 ::: tip A notice about the firewall?
 On Windows, starting the monitor may bring up a notice under the header about Windows
 Firewall. It is about messages from *other* machines; traffic on `127.0.0.1` is never
-filtered. Press [[ui:fw.dismiss]] for now — [The firewall notice](interface.md#firewall-notice)
+filtered. Press [[ui:action.not_now]] for now — [The firewall notice](interface.md#firewall-notice)
 explains when to allow it.
 :::
 

@@ -208,10 +208,10 @@ Das Docker-Image des Servers enthält sie ebenfalls. Wie Sie sie verwenden: [Die
 
 Die Desktop-App aktualisiert sich nur aus veröffentlichten Releases und nur, wenn Sie es veranlassen.
 
-- **Sie sucht einmal täglich.** Ist [[ui:settings.updates.auto.label]] angehakt (das ist die Voreinstellung), sucht die App
+- **Sie sucht einmal täglich.** Ist [[ui:settings.updates.auto.label]] eingeschaltet (das ist die Voreinstellung), sucht die App
   kurz nach dem Start nach einem neueren Release, wenn die letzte Suche einen Tag oder länger
-  zurückliegt, und erneut jedes Mal, wenn im laufenden Betrieb ein weiterer Tag vergangen ist. Entfernen Sie den Haken in den
-  Einstellungen unter [[ui:settings.section.updates]], damit sie nicht mehr von selbst sucht.
+  zurückliegt, und erneut jedes Mal, wenn im laufenden Betrieb ein weiterer Tag vergangen ist. Schalten Sie es in den
+  Einstellungen unter [[ui:settings.section.updates]] aus, damit sie nicht mehr von selbst sucht.
 - **Sie können sofort suchen.** Öffnen Sie die Einstellungen (das Zahnrad in der Kopfzeile oder
   <kbd>Ctrl</kbd>+<kbd>,</kbd>) und drücken Sie unter [[ui:settings.section.updates]] auf
   [[ui:settings.updates.check]].
@@ -242,7 +242,7 @@ Anonyme Nutzungsstatistiken sendet die App nur, wenn Sie zustimmen. Der letzte S
 des ersten Starts fragt danach, mit [[ui:consent.yes]] und [[ui:consent.no]], und vor Ihrer
 Antwort wird nichts gesendet. Ändern können Sie Ihre Antwort mit
 [[ui:settings.statistics.enabled.label]] unter [[ui:settings.section.privacy]] in
-[[ui:app.settings]]; was sie
+[[ui:settings.title]]; was sie
 enthalten, steht unter [Was Signal Lab nach außen sendet](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` schaltet auch sie ab.
 

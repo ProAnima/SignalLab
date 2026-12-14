@@ -255,7 +255,7 @@ export function Onboarding({ request }: { request: number }) {
   const atStart = isFirst(TOUR_STEPS, index, shown);
   const atEnd = isLast(TOUR_STEPS, index, shown);
   const { n, total } = progress(TOUR_STEPS, index, shown);
-  const counted = t("onboarding.progress", { n: fmtNum(n), total: fmtNum(total) });
+  const counted = t("tour.step", { n: fmtNum(n), total: fmtNum(total) });
   const hole = layout?.hole;
   const holeStyle: CSSProperties = hole
     ? { transform: `translate(${hole.left}px, ${hole.top}px)`, width: hole.width, height: hole.height }
@@ -278,15 +278,17 @@ export function Onboarding({ request }: { request: number }) {
         <p id={`${id}text`} className="tour-text">{t(!desktop && step.textServer ? step.textServer : step.text)}</p>
         {atEnd && <button type="button" className="link-btn tour-docs" onClick={() => { close(); openDocs(FIRST_STEPS_PAGE, lang).catch(() => {}); }}>{t("onboarding.firstSteps")}</button>}
         <div className="tour-buttons">
+          {/* Keyed: the welcome's Start is not the next card's Back, so focus that was on it
+              moves to Next instead of staying where Back now is. */}
           {atStart ? <>
-            <button type="button" className="ghost" onClick={() => act("skip")}>{t("onboarding.skipShort")}</button>
-            <span className="spacer" />
-            <button ref={primary} type="button" className="primary" onClick={() => act("next")}>{t("onboarding.start")}</button>
+            <button key="skip-first" type="button" className="ghost" onClick={() => act("skip")}>{t("tour.skip")}</button>
+            <span key="spacer-first" className="spacer" />
+            <button key="start" ref={primary} type="button" className="primary" onClick={() => act("next")}>{t("tour.start")}</button>
           </> : <>
-            <button type="button" className="ghost tour-skip" onClick={() => act("skip")}>{t("onboarding.skip")}</button>
-            <span className="spacer" />
-            <button type="button" className="ghost" onClick={() => act("back")}>{t("onboarding.back")}</button>
-            <button ref={primary} type="button" className="primary" onClick={() => act("next")}>{atEnd ? t("onboarding.finish") : t("onboarding.next")}</button>
+            <button key="skip" type="button" className="ghost tour-skip" onClick={() => act("skip")}>{t("tour.skip")}</button>
+            <span key="spacer" className="spacer" />
+            <button key="back" type="button" className="ghost" onClick={() => act("back")}>{t("tour.back")}</button>
+            <button key="next" ref={primary} type="button" className="primary" onClick={() => act("next")}>{atEnd ? t("tour.done") : t("tour.next")}</button>
           </>}
         </div>
       </div>

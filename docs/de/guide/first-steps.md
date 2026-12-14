@@ -17,7 +17,7 @@ Computer, daher sind weder Gerät noch Netzwerk noch Firewall-Regel beteiligt. S
 Falls Sie Signal Lab noch nicht installiert haben, siehe [Installieren und aktualisieren](install.md).
 Unsicher, wo im Fenster etwas zu finden ist? Siehe [Das Fenster](interface.md). Die
 [Einführungstour](interface.md#tour) zeigt seine wichtigsten Teile in einer Minute;
-[[ui:about.tour]] in den Einstellungen holt sie zurück.
+[[ui:tour.start]] in den Einstellungen holt sie zurück.
 
 ## Eine OSC-Nachricht senden und ihr Eintreffen beobachten {#osc}
 
@@ -45,7 +45,7 @@ Bytes ist; senden Sie erneut, zählt sie die Wiederholungen.
 ::: tip Ein Hinweis zur Firewall?
 Unter Windows kann beim Start des Monitors unter der Kopfzeile ein Hinweis zur Windows-Firewall
 erscheinen. Er betrifft Nachrichten von *anderen* Rechnern; Verkehr auf `127.0.0.1` wird nie
-gefiltert. Drücken Sie vorerst [[ui:fw.dismiss]] — [Der Firewall-Hinweis](interface.md#firewall-notice)
+gefiltert. Drücken Sie vorerst [[ui:action.not_now]] — [Der Firewall-Hinweis](interface.md#firewall-notice)
 erklärt, wann Sie zulassen sollten.
 :::
 

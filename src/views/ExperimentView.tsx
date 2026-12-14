@@ -350,7 +350,7 @@ export function ExperimentView({ active, focusMode, setFocusMode, onShowFrame, o
       onClose={() => { commitEdit(); setParamsAt(null); }} onEdit={(update) => edit(update)}
       onSecretsChanged={(name) => { if (name) setStoredSecrets((prior) => prior.includes(name) ? prior : [...prior, name]); setSecretsVersion((v) => v + 1); revalidate(); }} />}
     {runWithAt && <ExperimentRunWith doc={doc} issues={profileIssues} lastSeed={lastSeed} initial={runWithLast} anchor={runWithAt}
-      onClose={() => setRunWithAt(null)} onRun={(options) => { setRunWithLast(options); setRunWithAt(null); void run(options); }} />}
+      onClose={(draft) => { setRunWithLast(draft); setRunWithAt(null); }} onRun={(options) => { setRunWithLast(options); setRunWithAt(null); void run(options); }} />}
     {finderOpen && <ExperimentFinder nodes={doc.nodes} label={label} summary={(node) => nodeSummary(node, t)} onSelect={showNode} onClose={() => setFinderOpen(false)} />}
     {documentsDialog}
   </div>;

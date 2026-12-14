@@ -208,9 +208,9 @@ The server's Docker image contains it too. How to use it: [The command line](../
 
 The desktop app updates itself from published releases only, and only when you say so.
 
-- **It looks once a day.** With [[ui:settings.updates.auto.label]] ticked (it is, by default) the app
+- **It looks once a day.** With [[ui:settings.updates.auto.label]] on (it is, by default) the app
   looks for a newer release soon after it starts when the last look was a day or more
-  ago, and again whenever another day has passed while it runs. Untick it in the
+  ago, and again whenever another day has passed while it runs. Turn it off in the
   settings, under [[ui:settings.section.updates]], to stop looking on its own.
 - **You can look now.** Open the settings (the gear in the header, or
   <kbd>Ctrl</kbd>+<kbd>,</kbd>) and press [[ui:settings.updates.check]] under
@@ -242,7 +242,7 @@ Development builds never look on their own.
 The app sends anonymous usage statistics only if you agree. The last step of the first
 launch asks, with [[ui:consent.yes]] and [[ui:consent.no]], and nothing is sent before
 you answer. Change your answer with [[ui:settings.statistics.enabled.label]] under
-[[ui:settings.section.privacy]] in [[ui:app.settings]]; what the statistics carry is in
+[[ui:settings.section.privacy]] in [[ui:settings.title]]; what the statistics carry is in
 [What Signal Lab sends to the outside world](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` turns them off too.
 

@@ -214,9 +214,9 @@ A imagem Docker do servidor também a contém. Como usá-la: [A linha de comando
 O aplicativo de desktop se atualiza apenas a partir de versões publicadas, e apenas quando você
 mandar.
 
-- **Ele verifica uma vez por dia.** Com a opção [[ui:settings.updates.auto.label]] marcada (ela vem marcada) o
+- **Ele verifica uma vez por dia.** Com a opção [[ui:settings.updates.auto.label]] ativada (ela vem ativada) o
   aplicativo procura uma versão mais nova logo depois de iniciar, quando a última verificação foi
-  há um dia ou mais, e de novo sempre que mais um dia passa com ele aberto. Desmarque-a nas
+  há um dia ou mais, e de novo sempre que mais um dia passa com ele aberto. Desative-a nas
   configurações, em [[ui:settings.section.updates]], para que ele pare de verificar por conta
   própria.
 - **Você pode verificar agora.** Abra as configurações (a engrenagem no cabeçalho, ou
@@ -249,7 +249,7 @@ verificam por conta própria.
 O aplicativo só envia estatísticas de uso anônimas se você concordar. O último passo da
 primeira execução pergunta isso, com [[ui:consent.yes]] e [[ui:consent.no]], e nada é
 enviado antes da sua resposta. Mude a resposta com [[ui:settings.statistics.enabled.label]]
-em [[ui:settings.section.privacy]], na janela [[ui:app.settings]]; o que as estatísticas
+em [[ui:settings.section.privacy]], na janela [[ui:settings.title]]; o que as estatísticas
 contêm está
 em [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` também as desativa.

@@ -8,6 +8,8 @@
    right — whatever the page around it does. */
 [dir="rtl"] .experiment-canvas-scroll { direction: ltr; }
 [dir="rtl"] pre, [dir="rtl"] code, [dir="rtl"] kbd, [dir="rtl"] .hex { direction: ltr; unicode-bidi: isolate; text-align: left; }
+/* About's version is a sentence ("الإصدار 1.2.0") with the build isolated in it. */
+[dir="rtl"] .about-version code { direction: rtl; text-align: start; }
 [dir="rtl"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), [dir="rtl"] textarea {
   unicode-bidi: plaintext;
   text-align: start;

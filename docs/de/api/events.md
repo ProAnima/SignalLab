@@ -40,7 +40,9 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
   `inspect_snapshot`, `emulator_exchanges`…).
 - **Zurückfallen.** Bis zu 4096 Ereignisse warten auf einen Socket. Ein Client,
   der weiter zurückfällt, erhält
-  [`server://lagged`](#event-server-lagged) mit der Zahl, die er verpasste.
+  [`server://lagged`](#event-server-lagged) mit der Zahl, die er verpasste. Ein
+  Client, der gar nicht mehr liest (10 s lang nimmt er nichts ab), wird
+  getrennt; verbinden Sie sich neu und lesen Sie den Zustand erneut.
 
 ## Nachrichtenformat {#format}
 

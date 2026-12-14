@@ -139,10 +139,6 @@ Bearer {{secret.API_TOKEN}}
 Ein Feldname nach `.` darf Buchstaben, Ziffern, `_` und `-` enthalten. Schritte
 verketten sich: `{{reply.args[0]}}`, `{{order.items[2].sku}}`.
 
-Ein Feld ist, sobald seine Werte eingesetzt sind, höchstens 16 MiB groß; darüber
-schlägt der Schritt mit `template.too_large` fehl — ein großer Wert, der immer
-wieder verwendet wird, kann kein unbegrenzt großes Feld erzeugen.
-
 ### Wie Werte geschrieben werden {#value-text}
 
 | Wert | Geschrieben als |
@@ -152,6 +148,10 @@ wieder verwendet wird, kann kein unbegrenzt großes Feld erzeugen.
 | `true`, `false` | `true`, `false` |
 | `null` | `null` |
 | Objekt, Array | kompaktes JSON: `["x","y"]` |
+
+Ein Feld ist, sobald seine Werte eingesetzt sind, höchstens 16 MiB groß; darüber
+schlägt der Schritt mit `template.too_large` fehl. Ein großer Wert, der immer
+wieder verwendet wird, kann so kein unbegrenzt großes Feld erzeugen.
 
 ### Eingebaute Werte {#built-ins}
 

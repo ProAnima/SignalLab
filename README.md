@@ -10,9 +10,9 @@
 
 <p align="center">
   <a href="https://github.com/ProAnima/SignalLab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ProAnima/SignalLab/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/ProAnima/SignalLab/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ProAnima/SignalLab?color=3ee6b0"></a>
-  <a href="https://proanima.github.io/SignalLab/"><img alt="Documentation" src="https://img.shields.io/badge/docs-8%20of%2011%20languages-38c9ec"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8b7cff"></a>
+  <a href="https://github.com/ProAnima/SignalLab/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ProAnima/SignalLab?color=3CEABF"></a>
+  <a href="https://proanima.github.io/SignalLab/"><img alt="Documentation" src="https://img.shields.io/badge/docs-11%20languages-43D9FF"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-AAB4C3"></a>
 </p>
 
 <p align="center">
@@ -62,9 +62,8 @@ tester and a test runner for CI.
 | **Automate it** | [`signallab`](https://proanima.github.io/SignalLab/automation/cli.html), the command line with JUnit reports for [CI and a GitHub Action](https://proanima.github.io/SignalLab/automation/ci.html); [MCP](https://proanima.github.io/SignalLab/automation/mcp.html) for AI assistants; an [HTTP API](https://proanima.github.io/SignalLab/api/) for everything the interface does. |
 
 The interface speaks **eleven languages**: English, Russian, Spanish, French, German,
-Portuguese, Chinese, Japanese, Korean, Hindi and Arabic. The documentation is complete
-in eight of them; in Portuguese, Japanese and Arabic most of its pages are still being
-translated.
+Portuguese, Chinese, Japanese, Korean, Hindi and Arabic. The documentation is available
+in all eleven languages, every page in each of them.
 
 ## Get it
 

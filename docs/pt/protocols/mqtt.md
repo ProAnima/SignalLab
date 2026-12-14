@@ -33,7 +33,7 @@ do console e também pode ser parada de lá.
 | [[ui:common.port]] | A porta do broker | `1883` |
 | [[ui:mq.clientId]] | O nome do seu cliente no broker. Não pode ser vazio e precisa ser único ali: um segundo cliente com o mesmo id derruba o primeiro. | `signal-lab-` e seis dígitos hexadecimais aleatórios, novos a cada início do aplicativo |
 | [[ui:mq.username]], [[ui:mq.password]] | Enviados só se o broker precisar — em texto simples, já que não há TLS. Uma senha sem nome de usuário não é enviada de jeito nenhum: o MQTT 3.1.1 não consegue levá-la. | vazio |
-| [[ui:mq.keepAlive]] | Segundos que a conexão pode ficar em silêncio. O Signal Lab envia um ping ao broker a cada metade desse tempo; um broker derruba um cliente que fica em silêncio por 1,5 vez esse tempo. 0 desliga os pings. | `60` |
+| [[ui:mq.keepAlive]] | Segundos que a conexão pode ficar em silêncio. O Signal Lab envia um ping ao broker a cada metade desse tempo; um broker derruba um cliente que fica em silêncio por 1,5 vez esse tempo, e o Signal Lab encerra a conexão ("Sem resposta de … a tempo") quando o broker não diz nada, nem aos pings dele, por 1,5 vez esse tempo. 0 desliga os pings. | `60` |
 | [[ui:mq.cleanSession]] | Ligado: cada conexão começa sem assinaturas guardadas e sem mensagens na fila. Desligado, pede ao broker que as mantenha para este id de cliente entre as conexões. | ligado |
 | [[ui:mq.scanFilter]] e o seu [[ui:mq.qos]] | Um filtro assinado assim que a conexão está no ar; `#` é todo tópico. Vazio: nenhum. | `#`, QoS 0 |
 | [[ui:mq.willEnable]] | Dá ao broker uma última vontade ([abaixo](#will)) | desligado |
@@ -121,8 +121,8 @@ Escolha um tópico com um valor para vê-lo abaixo da árvore: [[ui:mq.value]], 
    como o valor do tópico para todo cliente que assinar depois.
 4. Pressione [[ui:mq.publishBtn]].
 
-O console confirma cada publicação: na hora em QoS 0, quando o broker a confirmou em QoS 1 e
-2. Um tópico para publicar não tem curingas e não é vazio: um tópico com `+` ou `#` é
+O console confirma cada publicação: na hora em QoS 0, quando o broker a confirmou em QoS 1
+e 2. Um tópico para publicar não tem curingas e não é vazio: um tópico com `+` ou `#` é
 recusado antes de qualquer envio, com a mesma mensagem que um sinal, uma etapa e
 `signallab send mqtt` dão, e a conexão continua como estava. Só uma assinatura aceita filtros
 com curingas.
@@ -224,7 +224,7 @@ alcançá-lo ou ele a recusou. Veja [Linha de comando](../automation/cli.md#cli-
 | `… is unavailable right now — try again later` | O broker está no ar, mas não aceita clientes. |
 | `Enter a client ID — brokers refuse an empty one` | [[ui:mq.clientId]] está vazio. |
 | `A publish topic cannot contain the wildcards + or #` | O tópico de publicação tem um `+` ou `#`. Eles servem para assinar; publique em um tópico por vez. |
-| Um filtro mostra [[ui:mq.refused]] | As regras de acesso do broker o proíbem, ou o filtro está malformado (`#` fora da última posição, `+` dividindo um nível com outros caracteres). |
+| Um filtro mostra [[ui:mq.refused]] | As regras de acesso do broker o proíbem. Um filtro malformado (`#` fora da última posição, `+` dividindo um nível com outros caracteres) é recusado antes de ser enviado, pois os brokers fecham a conexão inteira por causa de um. |
 | A conexão cai um instante depois de conectar | Outro cliente conectou com o mesmo [[ui:mq.clientId]]. |
 | Nada aparece na árvore | O filtro de varredura está vazio, ou o broker não deixa este cliente ver nada. |
 

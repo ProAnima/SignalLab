@@ -202,9 +202,9 @@ signallab version
 
 يحدّث التطبيق المكتبي نفسه من الإصدارات المنشورة فقط، وعند الطلب فقط.
 
-- **يبحث مرة يوميًا.** حين يكون الخيار [[ui:settings.updates.auto.label]] محدَّدًا (وهو كذلك افتراضيًا)، يبحث
+- **يبحث مرة يوميًا.** حين يكون الخيار [[ui:settings.updates.auto.label]] مفعَّلًا (وهو كذلك افتراضيًا)، يبحث
   التطبيق عن إصدار أحدث بعد بدء تشغيله بقليل إن مضى على آخر بحث يوم أو أكثر، ثم كلما مضى يوم
-  آخر أثناء عمله. وإلغاء تحديده في الإعدادات، في قسم [[ui:settings.section.updates]]، يوقف
+  آخر أثناء عمله. وإيقافه في الإعدادات، في قسم [[ui:settings.section.updates]]، يوقف
   البحث التلقائي.
 - **يمكن البحث الآن.** تُفتح الإعدادات (الترس في الشريط العلوي، أو <kbd>Ctrl</kbd>+<kbd>,</kbd>)
   ويُضغط الزر [[ui:settings.updates.check]] في قسم [[ui:settings.section.updates]].
@@ -232,7 +232,7 @@ signallab version
 لا يرسل التطبيق إحصاءات استخدام مجهولة إلا إذا وافقت. تسأل عن ذلك الخطوة الأخيرة من التشغيل
 الأول، بالزرين [[ui:consent.yes]] و[[ui:consent.no]]، ولا يُرسل شيء قبل أن تجيب. ويمكنك تغيير
 إجابتك بالخيار [[ui:settings.statistics.enabled.label]] في قسم [[ui:settings.section.privacy]]
-ضمن [[ui:app.settings]]؛ وما تحمله الإحصاءات مشروح في
+ضمن [[ui:settings.title]]؛ وما تحمله الإحصاءات مشروح في
 [ما يرسله Signal Lab إلى العالم الخارجي](../server/security.md#stats).
 ويوقفها `SIGNALLAB_NO_UPDATE_CHECK` أيضًا.
 

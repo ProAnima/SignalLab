@@ -19,10 +19,10 @@ Delete لا تعمل أبدًا أثناء الكتابة في حقل.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | يفتح [[ui:sig.paletteTitle]]، أي لوحة الإشارات، في أي شاشة — حتى أثناء الكتابة في حقل. ومرة أخرى يغلقها |
 | <kbd>F1</kbd> | يفتح هذا التوثيق على صفحة الشاشة المفتوحة، كالزر [[ui:app.docs]] |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | يفتح [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | يفتح [[ui:settings.title]] |
 | <kbd>Tab</kbd>، <kbd>Shift</kbd>+<kbd>Tab</kbd> | ينتقل بين عناصر التحكم. ويظهر تلميح العنصر حين يأخذ التركيز؛ وأي مفتاح آخر يخفيه |
 | <kbd>Space</kbd>، <kbd>Enter</kbd> | يضغط الزر الذي عليه التركيز — فكل ما يُنقر عليه زر |
-| <kbd>Esc</kbd> | يغلق النافذة المفتوحة |
+| <kbd>Esc</kbd> | يغلق النافذة المفتوحة؛ والنقر خارجها لا يفعل شيئًا، والنافذة التي فيها ما كُتب تسأل أولًا [[ui:dialog.unsaved.title]] |
 
 في لوحة الإشارات:
 
@@ -101,7 +101,7 @@ Delete لا تعمل أبدًا أثناء الكتابة في حقل.
 | أين | المفاتيح | ما تفعله |
 | --- | --- | --- |
 | [[ui:exp.params]] | <kbd>Enter</kbd> في قيمة آخر معامل | يضيف معاملًا آخر |
-| [[ui:exp.params]]، [[ui:exp.runWith]] | <kbd>Esc</kbd> | يغلق النافذة |
+| [[ui:exp.params]]، [[ui:exp.runWith]] | <kbd>Esc</kbd> | يغلق النافذة: [[ui:exp.runWith]] تحتفظ بما كُتب للمرة القادمة، و[[ui:exp.params]] تسأل أولًا ما دام سرّ مكتوبًا |
 | [[ui:exp.runWith]] | <kbd>Enter</kbd> في حقل | [[ui:exp.run]] بهذه القيم |
 | [[ui:exp.secrets]] | <kbd>Enter</kbd> في قيمة | يحفظها |
 | [[ui:exp.secrets]] | <kbd>Esc</kbd> في قيمة أو اسم جديد | يلغي؛ وتبقى [[ui:exp.params]] مفتوحة |

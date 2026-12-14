@@ -15,7 +15,7 @@ autenticar e o que os status significam está na [visão geral da API](index.md)
 - **Os nomes de argumentos** são camelCase (`jobId`, `nodeId`). Um argumento que um comando
   não conhece, ou um obrigatório que foi omitido, é recusado com
   `command.args_invalid`; todo comando que aceita argumentos pode falhar com ele.
-  Um comando sem argumentos não aceita corpo, ou `null`, ou `{}`; qualquer outra coisa
+  Um comando sem argumentos aceita um corpo vazio, `null` ou `{}`; qualquer outra coisa
   também é recusada com `command.args_invalid`.
 - **Os objetos passados como argumento** — `config`, `request`, `document`,
   `library`, `emulator`, `profile` — usam os nomes de campo do próprio motor, em geral

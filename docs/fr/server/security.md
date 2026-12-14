@@ -40,7 +40,7 @@ n’importe quel navigateur de cette machine de l’atteindre par un nom qui se 
 nom de boucle locale — `localhost`, un nom se terminant par `.localhost`, une adresse de
 boucle locale écrite comme telle (`127.x.x.x`, `[::1]`) — ou un nom que vous autorisez avec
 `--allowed-host`. Un nom DNS qui ne fait que commencer comme une adresse
-(`127.0.0.1.example.com`) n’en est pas une  n’importe qui peut le faire pointer vers
+(`127.0.0.1.example.com`) n’en est pas une : n’importe qui peut le faire pointer vers
 `127.0.0.1`. Une requête avec deux en-têtes `Host`, ou dont l’en-tête n’est pas de la forme
 `host[:port]`, est refusée elle aussi.
 
@@ -61,7 +61,9 @@ une trace.
 
 ## Navigateurs : les sessions {#sessions}
 
-Un navigateur qui n’est pas connecté est renvoyé vers la page de connexion. Son jeton est
+Un navigateur qui n’est pas connecté est renvoyé vers la page de connexion. La page parle la
+langue du navigateur ; la liste en bas de page, ou `?lang=` suivi du code d’une langue dans son
+adresse, en choisit une autre. Son jeton est
 échangé une fois contre une session, conservée dans un cookie qui est :
 
 - `HttpOnly` — aucun script d’une page ne peut le lire ;
@@ -84,7 +86,7 @@ Authorization: Bearer <token>
 
 Chaque point de terminaison exige le jeton ou une session, sauf `GET /api/health` (si
 le serveur répond, sa version, s’il demande un jeton) et la page de
-connexion. Une requête à l’API sans l’un ni l’autre reçoit `401` avec l’erreur `auth.required` ;
+connexion avec ses propres fichiers (`/login/…` : ses styles, ses polices et le symbole). Une requête à l’API sans l’un ni l’autre reçoit `401` avec l’erreur `auth.required` ;
 une page reçoit la page de connexion.
 
 ## Noms d’hôte {#hosts}
@@ -127,27 +129,29 @@ Chaque réponse porte :
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | `no-store` pour l’API et la page de connexion |
+| `Cache-Control` | `no-store` pour l’API et la page de connexion ; un jour pour les fichiers propres à la page de connexion |
 
 L’interface ne charge que ce que sert le serveur, ne parle qu’au
 serveur, et ne peut pas être intégrée dans le cadre d’une autre page.
 
 ## Fichiers et tailles {#files}
 
-- Un téléchargement (`GET /api/files?path=…`) n’est servi que depuis l’intérieur du dossier de  données, 256 Mio au plus  tout le reste donne `404`. Le chemin est jugé sur son nom
-  avant que quoi que ce soit soit ouvert  un chemin avec `..`, un autre lecteur, un
+- Un téléchargement (`GET /api/files?path=…`) n’est servi que depuis l’intérieur du
+  dossier de données, 256 Mio au plus ; tout le reste donne `404`. Le chemin est jugé sur son nom
+  avant que quoi que ce soit soit ouvert : un chemin avec `..`, un autre lecteur, un
   partage sur une autre machine (`\\host\share`), un périphérique ou un tube nommé est
   refusé sans y toucher.
 - Un corps de requête fait au plus 24 Mio.
 
 ## Clients lents et inactifs {#connections}
 
-- Un client doit envoyer l’en-tête d’une requête en 30 secondes  celui qui en envoie la
+- Un client doit envoyer l’en-tête d’une requête en 30 secondes ; celui qui en envoie la
   moitié et s’arrête est déconnecté, comme une connexion inactive aussi longtemps.
-- 1024 connexions au plus sont servies à la fois  les suivantes sont fermées dès leur arrivée.
+- 1024 connexions au plus sont servies à la fois ; les suivantes sont fermées dès leur arrivée.
 - Quand le serveur s’arrête, les requêtes en cours ont 5 secondes pour finir (une exécution
-  attendue répond qu’elle a été arrêtée)  un client qui voudrait le retenir plus longtemps
+  attendue répond qu’elle a été arrêtée) ; un client qui voudrait le retenir plus longtemps
   est coupé.
+
 ## Secrets {#secrets}
 
 La valeur d’un secret ne quitte jamais le moteur :
@@ -210,7 +214,7 @@ d’utilisation anonymes et les retours. Seule la vérification de mises à jour
 ### Recherche de mises à jour {#update-check}
 
 Seule l’**application de bureau** recherche des mises à jour ; un serveur et un navigateur ne le font jamais.
-Avec la case [[ui:settings.updates.auto.label]] cochée (dans [[ui:app.settings]]), une fois par jour, et chaque fois que vous
+Avec la case [[ui:settings.updates.auto.label]] cochée (dans [[ui:settings.title]]), une fois par jour, et chaque fois que vous
 appuyez sur [[ui:settings.updates.check]], l’application interroge le hub du studio
 (`hub.proanima.net`) — et la dernière version publiée sur GitHub seulement quand le hub est
 injoignable. La demande contient :
@@ -234,7 +238,7 @@ dernière étape de son premier lancement vous le demande, et rien n’est envoy
 réponse ; une installation mise à jour depuis une version antérieure le demande aussi une
 fois, et garde un refus donné auparavant. Après [[ui:consent.yes]], ou avec la case
 [[ui:settings.statistics.enabled.label]] cochée (sous [[ui:settings.section.privacy]] dans
-[[ui:app.settings]] ; décochée tant que vous n’avez pas accepté), l’application signale au
+[[ui:settings.title]] ; décochée tant que vous n’avez pas accepté), l’application signale au
 hub qu’elle a
 démarré, puis toutes les 5 minutes tant qu’elle tourne qu’elle fonctionne encore. Chaque
 message contient :
@@ -245,7 +249,7 @@ message contient :
 
 Rien d’autre : ni votre nom, ni le nom ou l’adresse de l’ordinateur, ni rien de ce que
 vous envoyez, ouvrez ou saisissez. Le hub ne se sert de l’adresse d’où vient un message
-que pour limiter la fréquence des écritures, et n’en conserve aucune. Décochez
+que pour limiter la fréquence des écritures, et n’en conserve aucune. Désactivez
 [[ui:settings.statistics.enabled.label]] : plus rien ne part à partir de ce moment, et
 l’installation reçoit aussi un nouveau nombre aléatoire, si bien que ce qui est envoyé après
 l’avoir réactivée ne peut pas être relié à ce qui l’a été avant. Rien n’attend d’être
@@ -255,7 +259,7 @@ lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
 ### Retours {#feedback}
 
-Le formulaire [[ui:feedback.title]] (le ✉ de l’en-tête, également dans [[ui:app.settings]]) envoie un message aux
+Le formulaire [[ui:feedback.title]] (le ✉ de l’en-tête, également dans [[ui:settings.title]]) envoie un message aux
 développeurs via le hub du studio, qui le transmet par e-mail ; l’application ne détient aucun
 mot de passe pour cela. Il n’envoie que ce que montre le formulaire : votre message, votre e-mail si
 vous en donnez un, les captures d’écran que vous ajoutez et — sous [[ui:feedback.logs]] — le

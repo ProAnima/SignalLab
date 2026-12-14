@@ -53,7 +53,9 @@ Signal Lab 서버는 실행 중인 컴퓨터에서 실제 트래픽을 보냅니
 
 ## 브라우저: 세션 {#sessions}
 
-로그인하지 않은 브라우저는 로그인 페이지로 이동합니다. 토큰은 한 번 세션으로 교환되어 쿠키에
+로그인하지 않은 브라우저는 로그인 페이지로 이동합니다. 이 페이지는 브라우저의 언어로
+표시되며, 페이지 아래의 목록이나 주소의 `?lang=`에 언어 코드를 붙여 다른 언어를 고를 수 있습니다.
+토큰은 한 번 세션으로 교환되어 쿠키에
 담기며, 이 쿠키는 다음과 같습니다.
 
 - `HttpOnly` — 페이지의 어떤 스크립트도 읽을 수 없습니다.
@@ -72,7 +74,7 @@ Signal Lab 서버는 실행 중인 컴퓨터에서 실제 트래픽을 보냅니
 Authorization: Bearer <token>
 ```
 
-`GET /api/health`(서버가 응답하는지, 버전, 토큰을 요구하는지)와 로그인 페이지를 제외한 모든
+`GET /api/health`(서버가 응답하는지, 버전, 토큰을 요구하는지)와 로그인 페이지 및 그 페이지의 자체 파일(`/login/…`: 스타일, 글꼴, 마크)을 제외한 모든
 엔드포인트는 토큰이나 세션이 필요합니다. 토큰 없이 API에 요청하면 `auth.required` 오류와 함께
 `401`을 받고, 페이지를 요청하면 로그인 페이지가 나옵니다.
 
@@ -114,7 +116,7 @@ signal-lab-server --listen 0.0.0.0:1430 --token-file token.txt --allowed-host la
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | API와 로그인 페이지에는 `no-store` |
+| `Cache-Control` | API와 로그인 페이지에는 `no-store`, 로그인 페이지의 자체 파일은 하루 |
 
 인터페이스는 서버가 제공하는 것만 불러오고, 서버하고만 통신하며, 다른 페이지가 프레임으로 삽입할 수
 없습니다.
@@ -191,7 +193,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 ### 업데이트 확인 {#update-check}
 
 업데이트를 찾는 것은 **데스크톱 앱**뿐이며, 서버와 브라우저는 절대 찾지 않습니다.
-([[ui:app.settings]]에 있는) [[ui:settings.updates.auto.label]] 옵션이 켜져 있으면 하루에 한 번, 그리고
+([[ui:settings.title]]에 있는) [[ui:settings.updates.auto.label]] 옵션이 켜져 있으면 하루에 한 번, 그리고
 [[ui:settings.updates.check]] 버튼을 누를 때마다 앱은 스튜디오의 허브(`hub.proanima.net`)에 묻고, 허브에
 연결할 수 없을 때만 GitHub의 최신 릴리스에 묻습니다. 요청에는 다음이 담깁니다.
 
@@ -210,7 +212,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 동의한 경우에만 보냅니다. 첫 실행의 마지막 단계에서 묻고, 답하기 전에는 아무것도 보내지 않습니다.
 이전 버전에서 업데이트한 설치도 한 번 묻고, 그 전에 통계를 꺼 두었다면 거절로 유지합니다.
 [[ui:consent.yes]]를 고른 뒤나 [[ui:settings.statistics.enabled.label]]가 켜져 있으면
-([[ui:app.settings]]의 [[ui:settings.section.privacy]]에 있으며 동의하기 전까지는 꺼짐) 앱은 시작했음을
+([[ui:settings.title]]의 [[ui:settings.section.privacy]]에 있으며 동의하기 전까지는 꺼짐) 앱은 시작했음을
 허브에 알리고, 그 뒤로 실행되는 동안 5분마다 아직 실행 중임을 알립니다. 각 메시지에는
 다음이 담깁니다.
 
@@ -220,7 +222,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 그 밖에는 아무것도 보내지 않습니다. 이름, 컴퓨터의 이름이나 주소, 보내거나 열거나 입력한
 내용도 보내지 않습니다. 허브는 메시지가 온 주소를 기록 빈도를 제한하는 데만 쓰며 저장하지
-않습니다. [[ui:settings.statistics.enabled.label]]를 해제하면 그 순간부터 아무것도 보내지
+않습니다. [[ui:settings.statistics.enabled.label]]를 끄면 그 순간부터 아무것도 보내지
 않습니다. 설치에도 새 임의 번호가 부여되므로, 다시 켠 뒤에 보내는 것을 그 전에 보낸 것과 연결할
 수 없습니다. 보내려고 쌓아 두는 것은 없습니다. 허브에 연결할 수 없으면 앱은 다음 주기에 아무 표시
 없이 시작 메시지를 다시 보냅니다. 개발 빌드와
@@ -228,7 +230,7 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 ### 피드백 {#feedback}
 
-[[ui:feedback.title]] 기능(헤더의 ✉ 버튼이며, [[ui:app.settings]]에도 있습니다)은 스튜디오의 허브를 거쳐
+[[ui:feedback.title]] 기능(헤더의 ✉ 버튼이며, [[ui:settings.title]]에도 있습니다)은 스튜디오의 허브를 거쳐
 개발자에게 메시지를 보내고, 허브가 이를 메일로 전달합니다. 앱에는 이를 위한 비밀번호가 없습니다.
 양식에 표시되는 것만 보냅니다. 입력한 메시지, 입력했다면 이메일, 첨부한 스크린샷, 그리고
 [[ui:feedback.logs]] 아래의 콘솔 로그와 [[ui:feedback.systemInfo]] 정보이며, 이 둘은 보내기 전에 열어

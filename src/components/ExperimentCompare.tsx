@@ -12,7 +12,7 @@ import { Icon } from "./Icon";
 /** A run in the pickers: when it started, how it ended, its seed. */
 function runLabel(run: RunSummary, t: ReturnType<typeof useT>) {
   const day = new Date(run.started_ms).toLocaleDateString();
-  return `${day} ${fmtTime(run.started_ms).slice(0, 8)} · ${run.outcome === "passed" ? "✓" : "✕"} ${t(run.outcome === "passed" ? "exp.passed" : "exp.failed")} · ${t("exp.runSeed", { seed: run.seed })}`;
+  return `${day} ${fmtTime(run.started_ms).slice(0, 8)} · ${t(run.outcome === "passed" ? "exp.passed" : "exp.failed")} · ${t("exp.runSeed", { seed: run.seed })}`;
 }
 
 /**
@@ -72,7 +72,7 @@ export function ExperimentCompare({ doc, latest, onClose }: { doc: Experiment; l
     </select></label>;
 
   return <dialog ref={dialog} className="experiment-documents experiment-compare" role="dialog" aria-labelledby="experiment-compare-title"
-    onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <div className="experiment-documents-content">
       <header><div><h2 id="experiment-compare-title" data-tip={t("exp.compareHint")}>{t("exp.compare")}</h2></div>
         <button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button>

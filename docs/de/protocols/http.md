@@ -163,10 +163,13 @@ Systems ist darunter eingeklappt.
 ### Weiterleitungen {#redirects}
 
 Weiterleitungen (301, 302, 303, 307, 308) werden verfolgt, bis zu 10; die
-gezeigte Antwort ist die letzte. Nach 301, 302 und 303 geht die Anfrage als GET
-ohne Body weiter (HEAD bleibt HEAD); nach 307 und 308 so, wie sie war.
-`Authorization` und Cookies, die für einen Host eingegeben wurden, werden nicht
-an einen anderen gesendet.
+gezeigte Antwort ist die letzte. Nach einem 303 geht die Anfrage als GET ohne
+Body weiter (HEAD bleibt HEAD); nach einem 301 oder 302 tut ein POST dasselbe,
+während PUT, DELETE und die anderen Methoden so weitergehen, wie sie waren, samt
+Body (RFC 9110); nach 307 und 308 geht jede Anfrage so weiter, wie sie war. Mit
+Digest gilt dasselbe. `Authorization` und Cookies, die für einen Host eingegeben
+wurden, werden nicht an einen anderen gesendet. Eine Methode, die kein HTTP-Token
+ist (etwa mit einem Leerzeichen darin), wird abgelehnt, bevor etwas gesendet wird.
 
 ### Sichere Verbindungen {#tls}
 
@@ -328,8 +331,8 @@ behält keine Cookies. Siehe
 | Der Server sagt, der Body fehle oder habe den falschen Typ | Kein `Content-Type`-Header, der zum Body passt, oder ein leerer Body. |
 | `401` mit Digest | Lesen Sie die Meldung unter dem Status: siehe [Digest](#digest). |
 | [[ui:http.missed]] über 0 | Erhöhen Sie [[ui:common.concurrency]], oder senken Sie die Rate: Der Server antwortet langsamer, als die Rate benötigt. |
-| [[ui:http.local]] über 0 | Diesem Computer gingen die lokalen Ports aus: Der Server schließt jede Verbindung, daher braucht jede Anfrage eine neue. Senken Sie [[ui:common.concurrency]] oder die Rate, oder warten Sie eine Minute, bis die Ports zurück sind. |
 | [[ui:http.failed]] hoch, obwohl der Server antwortet | Jeder Status außerhalb von 200–299 zählt als fehlgeschlagen, 404 und 500 eingeschlossen. |
+| [[ui:http.local]] über 0 | Diesem Computer gingen die lokalen Ports aus: Der Server schließt jede Verbindung, daher braucht jede Anfrage eine neue. Senken Sie [[ui:common.concurrency]] oder die Rate, oder warten Sie eine Minute, bis die Ports zurück sind. |
 
 Auf einem Server gehen die Anfragen vom Server aus: `127.0.0.1` ist der Server
 selbst. Siehe [Server](../server/index.md).

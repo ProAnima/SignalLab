@@ -20,10 +20,10 @@ Template-Feld.
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Öffnet [[ui:sig.paletteTitle]], die Signalpalette, auf jeder Ansicht — sogar während Sie in ein Feld tippen. Erneut schließt sie |
 | <kbd>F1</kbd> | Öffnet diese Dokumentation auf der Seite der Ansicht, in der Sie sind, wie [[ui:app.docs]] |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Öffnet [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Öffnet [[ui:settings.title]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Wechselt zwischen Steuerelementen. Der Hinweis eines Steuerelements erscheint, sobald es den Fokus erhält; jede andere Taste blendet ihn aus |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Drückt die Schaltfläche, die den Fokus hat — jedes anklickbare Element ist eine Schaltfläche |
-| <kbd>Esc</kbd> | Schließt den offenen Dialog |
+| <kbd>Esc</kbd> | Schließt den offenen Dialog; ein Klick daneben bewirkt nichts, und ein Dialog mit Eingaben fragt zuerst [[ui:dialog.unsaved.title]] |
 
 In der Signalpalette:
 
@@ -103,7 +103,7 @@ In den Dialogen des Experiments:
 | Wo | Tasten | Was sie tun |
 | --- | --- | --- |
 | [[ui:exp.params]] | <kbd>Enter</kbd> im Wert des letzten Parameters | Fügt einen weiteren Parameter hinzu |
-| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Schließt den Dialog |
+| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Schließt den Dialog: [[ui:exp.runWith]] behält das Eingegebene für das nächste Mal, [[ui:exp.params]] fragt zuerst, solange ein Geheimnis eingegeben ist |
 | [[ui:exp.runWith]] | <kbd>Enter</kbd> in einem Feld | [[ui:exp.run]] mit diesen Werten |
 | [[ui:exp.secrets]] | <kbd>Enter</kbd> in einem Wert | Speichert ihn |
 | [[ui:exp.secrets]] | <kbd>Esc</kbd> in einem Wert oder einem neuen Namen | Bricht ab; [[ui:exp.params]] bleibt offen |

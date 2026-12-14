@@ -52,7 +52,7 @@ From left to right:
 | The update button | Appears in the desktop app when a newer release has been found, and opens the settings at [[ui:settings.section.updates]] to install it. See [Updates](install.md#updates). |
 | The book | [[ui:app.docs]]: this documentation, at the page of the screen you are on. <kbd>F1</kbd> does the same from anywhere. |
 | **✉** | [[ui:feedback.title]]: a message to the developers. See [Writing to the developers](#feedback). |
-| The gear | [[ui:app.settings]]: the language, updates, privacy and more. See [Settings](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> opens them from anywhere. |
+| The gear | [[ui:settings.title]]: the language, updates, privacy and more. See [Settings](#settings). <kbd>Ctrl</kbd>+<kbd>,</kbd> opens them from anywhere. |
 | **?** | [[ui:about.open]]: the settings at [[ui:settings.section.about]]. See [About](#about). |
 | The flag | [[ui:settings.language.label]]: the language of the interface. See [Languages](#languages). |
 | [[ui:app.signOut]] | In a browser, when the server asks for an access token: ends this browser's session. |
@@ -75,7 +75,7 @@ the studio's order, and a change applies at once; there is nothing to save.
 
 | Section | What is in it |
 | --- | --- |
-| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:about.tour]], which closes the settings and starts [the introduction tour](#tour) again. [[ui:settings.sound.signals.label]]: when a run ends while Signal Lab is not in front, a short sound says whether it passed, and its mark shows on the taskbar button. |
+| [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:tour.start]], which closes the settings and starts [the introduction tour](#tour) again. [[ui:settings.sound.signals.label]]: when a run ends while Signal Lab is not in front, a short sound says whether it passed, and its mark shows on the taskbar button. |
 | [[ui:settings.section.hotkeys]] | The keys that work anywhere, and [[ui:prefs.allShortcuts]]: [Keyboard shortcuts](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | In the desktop app: the version, [[ui:settings.updates.check]], a release found and installing it, and [[ui:settings.updates.auto.label]]. See [Updates](install.md#updates). In a browser it says [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] or [[ui:settings.updates.beta]], where the studio offers a release to try first; About names the channel beside the version when it is not the stable one. |
 | [[ui:settings.section.privacy]] | In the desktop app: [[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous usage statistics, at the end of the first launch or here. A change takes effect at once, and turning it off gives this install a new random number; see [What Signal Lab sends to the outside world](../server/security.md#stats). |
@@ -100,7 +100,7 @@ The **✉** in the header opens a form that goes straight to the developers:
 | --- | --- |
 | [[ui:feedback.message]] | What happened, and what you expected instead. Required; at most 20 000 characters. |
 | [[ui:feedback.email]] | Optional: where the developers can answer you. Only they see it. |
-| [[ui:feedback.screenshots]] | Up to 6 images (PNG, JPEG, WebP or GIF), 8 MB each and 15 MB together. Paste one with <kbd>Ctrl</kbd>+<kbd>V</kbd>, drop files on the window, or press [[ui:feedback.addScreenshot]]. |
+| [[ui:feedback.screenshots]] | Up to 6 images (PNG, JPEG, WebP or GIF), 8 MB each and 15 MB together. Paste one with <kbd>Ctrl</kbd>+<kbd>V</kbd>, drop files on the window, or press [[ui:feedback.screenshot]]. |
 | [[ui:feedback.logs]] | The console's lines and [[ui:feedback.systemInfo]], each attached as a file of its own. [[ui:feedback.show]] shows exactly what is sent; untick either to leave it out. |
 
 The attached logs leave out this computer's name, its network address and the names in
@@ -216,7 +216,7 @@ the header says so:
   other machines reach Signal Lab on private and domain networks.
 - On a network Windows calls public — a venue's Wi-Fi, often — the button is
   [[ui:fw.allowPublic]] instead.
-- [[ui:fw.dismiss]] hides the notice for this session.
+- [[ui:action.not_now]] hides the notice for this session.
 
 Allowing replaces Signal Lab's inbound firewall rules with a single allow rule. Traffic
 on this computer itself (`127.0.0.1`) is never affected, so you can ignore the notice
@@ -271,19 +271,18 @@ sidebar's screens, [[ui:nav.experiment]], [[ui:nav.signals]] with
 <kbd>Ctrl</kbd>+<kbd>K</kbd>, [[ui:nav.emulators]], the bottom panel, the running jobs and
 [[ui:app.stopAll]], the language, the documentation and About.
 
-- [[ui:onboarding.start]] begins it. [[ui:onboarding.skipShort]] on the first card, or
-  [[ui:onboarding.skip]] on any other, ends it.
-- [[ui:onboarding.next]] and [[ui:onboarding.back]] move between the cards, and so do
+- [[ui:tour.start]] begins it. [[ui:tour.skip]], on any card, ends it.
+- [[ui:tour.next]] and [[ui:tour.back]] move between the cards, and so do
   <kbd>Enter</kbd>, <kbd>→</kbd> and <kbd>←</kbd> (the arrows the other way round in
   Arabic); <kbd>Esc</kbd> skips the rest.
 - The last card offers [[ui:onboarding.firstSteps]], the page that walks you through a
-  first session; [[ui:onboarding.finish]] closes the tour.
+  first session; [[ui:tour.done]] closes the tour.
 - A part of the window that is not shown — in a very narrow window, say — is passed over.
 
 While the tour is open, the window behind it takes no clicks or keys. Once you have
 finished or skipped it, it does not come back by itself — in a browser, for that browser.
 To see it again, open the settings (the gear in the header, or <kbd>Ctrl</kbd>+<kbd>,</kbd>)
-and press [[ui:about.tour]] under [[ui:settings.section.general]].
+and press [[ui:tour.start]] under [[ui:settings.section.general]].
 
 In the desktop app the first launch ends with one more card, finished or skipped tour
 alike: whether Signal Lab may send anonymous usage statistics. It says what would be

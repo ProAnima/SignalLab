@@ -44,7 +44,7 @@ en absoluto.
   [[ui:fw.allow]] — o [[ui:fw.allowPublic]] en una red pública. Windows pide
   derechos de administrador, y entonces las reglas de entrada del programa,
   incluida una regla de bloqueo, se reemplazan por una regla de permiso.
-  [[ui:fw.dismiss]] oculta el aviso.
+  [[ui:action.not_now]] oculta el aviso.
 - Desde un terminal: `signallab doctor` muestra qué se interpone, y
   `signallab firewall allow` lo arregla (`--public` también para redes públicas),
   con el mismo aviso de administrador.
@@ -249,7 +249,7 @@ la línea de comandos (`signallab run --timeout`).
 
 - La aplicación de escritorio busca una versión nueva una vez al día mientras
   [[ui:settings.updates.auto.label]] está activado, y cuando pulsas [[ui:settings.updates.check]] en
-  [[ui:app.settings]].
+  [[ui:settings.title]].
 - Pregunta primero al hub del estudio y a GitHub cuando no se puede alcanzar el
   hub. Cuando una red bloquea ambos, [[ui:settings.updates.check]] da
   [[ui:update.checkFailed]]; la búsqueda diaria falla sin decir nada.

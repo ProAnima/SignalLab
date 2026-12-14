@@ -68,7 +68,7 @@ export function ExperimentDocuments({ document, onOpen, onClose }: Props) {
   };
 
   return <dialog ref={dialog} className="experiment-documents" role="dialog" aria-labelledby="experiment-documents-title"
-    onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <div className="experiment-documents-content">
       <header><div><h2 id="experiment-documents-title" data-tip={t("exp.documentsHint")}>{t("exp.documents")}</h2></div>
         <button className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button>

@@ -57,7 +57,9 @@ errado custa uma espera de um segundo e um aviso no log — adivinhar é lento e
 
 ## Navegadores: sessões {#sessions}
 
-Um navegador que não entrou é enviado para a página de entrada. O token dele é trocado uma única
+Um navegador que não entrou é enviado para a página de entrada. A página fala o idioma do
+navegador; a lista no rodapé, ou `?lang=` com o código de um idioma no endereço, escolhe outro.
+O token dele é trocado uma única
 vez por uma sessão, guardada em um cookie que é:
 
 - `HttpOnly` — nenhum script de uma página consegue lê-lo;
@@ -77,7 +79,8 @@ Authorization: Bearer <token>
 ```
 
 Todo endpoint exige o token ou uma sessão, exceto `GET /api/health` (se o servidor responde, a
-versão dele, se ele pede token) e a página de entrada. Uma requisição à API sem nenhum dos dois
+versão dele, se ele pede token) e a página de entrada com os arquivos dela (`/login/…`: estilos, fontes e
+o símbolo). Uma requisição à API sem nenhum dos dois
 recebe `401` com o erro `auth.required`; uma página recebe a página de entrada.
 
 ## Nomes de host {#hosts}
@@ -118,7 +121,7 @@ Toda resposta leva:
 | `X-Content-Type-Options` | `nosniff` |
 | `X-Frame-Options` | `DENY` |
 | `Referrer-Policy` | `same-origin` |
-| `Cache-Control` | `no-store` para a API e a página de entrada |
+| `Cache-Control` | `no-store` para a API e a página de entrada; um dia para os arquivos da própria página de entrada |
 
 A interface só carrega o que o servidor serve, só conversa com o servidor e não pode ser embutida
 em um frame por outra página.
@@ -200,7 +203,7 @@ ser alcançado.
 ### Verificação de atualizações {#update-check}
 
 Só o **aplicativo de desktop** procura atualizações; um servidor e um navegador nunca o fazem. Com
-a opção [[ui:settings.updates.auto.label]] ativada (na janela [[ui:app.settings]]), uma vez por dia, e sempre que
+a opção [[ui:settings.updates.auto.label]] ativada (na janela [[ui:settings.title]]), uma vez por dia, e sempre que
 você pressiona [[ui:settings.updates.check]], o aplicativo consulta o hub do estúdio (`hub.proanima.net`) —
 e a versão mais recente do GitHub só quando o hub não pode ser alcançado. A consulta leva:
 
@@ -221,7 +224,7 @@ comando nunca o fazem, e o aplicativo de desktop só se você concordar. O últi
 sua primeira execução pergunta isso, e nada é enviado antes da sua resposta; uma instalação
 atualizada de uma versão anterior também pergunta uma vez e mantém um não dado antes.
 Depois de [[ui:consent.yes]], ou com a opção [[ui:settings.statistics.enabled.label]]
-marcada (em [[ui:settings.section.privacy]], na janela [[ui:app.settings]]; desmarcada até
+marcada (em [[ui:settings.section.privacy]], na janela [[ui:settings.title]]; desmarcada até
 você concordar), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
 5 minutos enquanto está em execução, de que continua rodando. Cada mensagem leva:
 
@@ -231,7 +234,7 @@ você concordar), o aplicativo avisa o hub de que foi iniciado e, depois, a cada
 
 Nada mais: nem o seu nome, nem o nome ou o endereço do computador, nem nada do que você
 envia, abre ou digita. O hub usa o endereço de onde vem uma mensagem só para limitar a
-frequência com que se escreve nele, e não guarda nenhum. Desmarque
+frequência com que se escreve nele, e não guarda nenhum. Desative
 [[ui:settings.statistics.enabled.label]] e, a partir desse momento, nada mais é enviado; a
 instalação também recebe um novo número aleatório, de modo que o que for enviado depois de
 reativá-la não pode ser ligado ao que foi enviado antes. Nada fica esperando para ser
@@ -242,7 +245,7 @@ de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 
 ### Comentários {#feedback}
 
-[[ui:feedback.title]] (o ✉ do cabeçalho, também na janela [[ui:app.settings]]) envia uma mensagem aos
+[[ui:feedback.title]] (o ✉ do cabeçalho, também na janela [[ui:settings.title]]) envia uma mensagem aos
 desenvolvedores pelo hub do estúdio, que a encaminha por e-mail; o aplicativo não guarda senha
 nenhuma para isso. Ele envia só o que o formulário mostra: a sua mensagem, o seu e-mail, se você
 informar um, as capturas de tela que você anexar e — em [[ui:feedback.logs]] — o log do console e

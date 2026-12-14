@@ -37,7 +37,9 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
   pierden para él. Un cliente que se reconecta debe leer el estado actual con
   comandos (`jobs_list`, `inspect_snapshot`, `emulator_exchanges`…).
 - **Quedarse atrás.** Hasta 4096 eventos esperan a un socket. Un cliente que se queda aún más
-  atrás recibe [`server://lagged`](#event-server-lagged) con cuántos se perdió.
+  atrás recibe [`server://lagged`](#event-server-lagged) con cuántos se perdió. Un
+  cliente que deja de leer por completo (no toma nada durante 10 s) se desconecta;
+  reconéctate y vuelve a leer el estado.
 
 ## Formato del mensaje {#format}
 

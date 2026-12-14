@@ -43,12 +43,14 @@ release notes — so what is written here is what users read. See
 - **Settings.** A settings window, the same in every ProAnima product, opens from the
   gear in the header or with Ctrl+,: General (the language, the introduction tour),
   Keyboard shortcuts, Updates, Privacy (the statistics' switch, moved there from
-  About), Advanced (*Reset settings*) and About. Changes apply at once.
+  About), Advanced (*Reset settings*) and About. Each page is groups of rows, and what
+  is on or off is a switch. Changes apply at once.
 - **About**, now the last section of the settings, shows the version with its build,
   "by ProAnima" and the studio's copyright, with links to the product's page, what is
   new in this version, feedback, third-party licences, what Signal Lab sends and the
   source code; *Copy details* puts the version, build, system and language on the
-  clipboard. The ? in the header opens it.
+  clipboard. The ? in the header opens it. In Arabic the version, its build and the
+  copyright read in their order.
 - **Update channel.** Settings → Updates offers *Stable* or *Beta*; the desktop app
   asks the studio's hub for the release of that channel (and says the channel in its
   usage statistics). About names the channel beside the version when it is not the
@@ -65,7 +67,27 @@ release notes — so what is written here is what users read. See
   → General, *Sound signals*, turns the sound off.
 - **The studio's shared texts.** Words every ProAnima product uses (*Check for
   updates*, *Update*, *Feedback* and others) read the same as in the studio's other
-  products, in every language.
+  products, in every language. The introduction tour's buttons are among them: *Take
+  the tour*, *Next*, *Back*, *Skip*, *Done*, and "Step 2 of 11" beside its dots;
+  Settings → General, *Take the tour*, shows it again.
+- **Windows keep what you typed.** A click beside a dialog or a panel with fields no
+  longer closes it; its buttons, its cross and Esc do. Closing *Save signal* with a
+  changed name or folder, or *Parameters* while a secret is typed and not stored, asks
+  *Close without saving?* first. *Run with other values* keeps what was typed when it is
+  closed without running, and *Feedback* keeps its screenshots until the app quits.
+- **The server's sign-in page** looks like the app: the studio's palette and fonts, the
+  Signal Lab tile, "by ProAnima" and the copyright. It still opens in the browser's
+  language, and a list at its foot (or `?lang=` with a language's code) now chooses any
+  of the eleven. Its styles, fonts and mark are the only files a server gives out before
+  the token.
+- **The documentation** wears the brand too, dark and light: the studio's colours and
+  fonts, no gradient in the title, the Signal Lab tile as the site's icon and the brand's
+  cover as the picture of a shared link.
+- **The documentation, whole in all eleven languages.** Every page now says in every
+  language what its English page says: the limits, failures and fixes added to the
+  pages on HTTP, WebSocket, MQTT, OSC, the Scanner, the Inspector, emulators,
+  impairment, experiments, files, the server's security and the HTTP API in 1.1.0
+  were in English only until now.
 
 ## [1.2.0] - 2026-10-25
 

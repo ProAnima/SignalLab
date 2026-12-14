@@ -58,7 +58,7 @@ function MockDialog({ method, url, response, onClose, onDone }: {
   };
 
   return <dialog ref={dialog} className="save-signal-dialog" aria-labelledby={`${id}title`}
-    onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <form method="dialog" onSubmit={(event) => { event.preventDefault(); add(); }}>
       <h2 id={`${id}title`}>{t("http.mockTitle")}</h2>
       <p className="emu-mock-route"><code>{route.method} {route.path} → {route.responses[0].status}</code></p>

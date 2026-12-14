@@ -33,7 +33,7 @@ test("settings are kept under the studio's shared keys, with its defaults", () =
   const dialog = readFileSync(new URL("../src/components/SettingsDialog.tsx", import.meta.url), "utf8");
   assert.match(dialog, /const general = <>[^]*settings\.language\.label/, "the language in General");
   assert.match(dialog, /const updatesSection =[^]*settings\.updates\.auto\.label/, "the automatic check in Updates");
-  assert.match(dialog, /const privacy = <label[^]*settings\.statistics\.enabled\.label/, "the statistics in Privacy");
+  assert.match(dialog, /const privacy = <div className="settings-group">[^]*settings\.statistics\.enabled\.label[^]*role="switch"[^]*const advanced =/, "the statistics in Privacy");
 });
 
 test("1.x's automatic check moves to updates.auto once", () => {

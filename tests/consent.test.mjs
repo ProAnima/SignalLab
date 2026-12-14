@@ -125,5 +125,5 @@ test("the wiring: the shell hears both the answer and the switch, and 1.2's defa
   assert.match(onboarding, /t\("consent\.yes"\)/);
   // The switch sits in the settings window's Privacy, after Updates (set-order; tests/settings.test.mjs).
   const settings = read("src/components/SettingsDialog.tsx");
-  assert.match(settings, /const privacy = <label[^]*settings\.statistics\.enabled\.label/);
+  assert.match(settings, /const privacy = <div className="settings-group">[^]*settings\.statistics\.enabled\.label[^]*role="switch"[^]*const advanced =/);
 });

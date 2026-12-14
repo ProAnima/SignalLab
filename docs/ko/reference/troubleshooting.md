@@ -37,7 +37,7 @@ Windows가 공용이라고 부르는 네트워크(흔히 행사장 Wi-Fi)에서�
   한 번 방화벽을 확인합니다. 방화벽이 가로막고 있으면 [[ui:fw.allow]] — 또는 공용
   네트워크에서는 [[ui:fw.allowPublic]] — 가 있는 알림으로 알립니다. Windows가 관리자 권한을
   요청한 뒤, 프로그램의 인바운드 규칙(차단 규칙 포함)이 허용 규칙 하나로 교체됩니다.
-  [[ui:fw.dismiss]]가 알림을 숨깁니다.
+  [[ui:action.not_now]]가 알림을 숨깁니다.
 - 터미널에서: `signallab doctor`가 무엇이 가로막고 있는지 보여주고, `signallab firewall allow`가
   고칩니다(공용 네트워크도 `--public`), 같은 관리자 프롬프트와 함께.
 - *모두를 위해* 설치된 설정(`.exe`)은 허용 규칙을 스스로 추가합니다(개인 및 도메인 네트워크).
@@ -215,7 +215,7 @@ Signal Lab은 평문 TCP로 MQTT 3.1.1을 사용합니다. 성공을 보고하�
 
 ## 앱이 업데이트되지 않음 {#updates}
 
-- 데스크톱 앱은 [[ui:settings.updates.auto.label]]가 켜져 있는 동안 하루에 한 번, 그리고 [[ui:app.settings]]에서
+- 데스크톱 앱은 [[ui:settings.updates.auto.label]]가 켜져 있는 동안 하루에 한 번, 그리고 [[ui:settings.title]]에서
   [[ui:settings.updates.check]]를 누를 때 새 버전을 찾습니다.
 - 스튜디오의 허브에 먼저 묻고, 허브에 닿을 수 없으면 GitHub에 묻습니다. 네트워크가 둘 다
   막으면 [[ui:settings.updates.check]]가 [[ui:update.checkFailed]]를 냅니다. 매일의 확인은 아무 말 없이

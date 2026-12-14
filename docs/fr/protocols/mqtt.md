@@ -34,7 +34,7 @@ connexion est une tâche dans le bandeau de la console et peut y être arrêtée
 | [[ui:common.port]] | Le port du broker | `1883` |
 | [[ui:mq.clientId]] | Le nom de votre client auprès du broker. Il ne doit pas être vide et doit y être unique : un second client avec le même identifiant déloge le premier. | `signal-lab-` et six chiffres hexadécimaux aléatoires, nouveaux à chaque démarrage de l'application |
 | [[ui:mq.username]], [[ui:mq.password]] | Envoyés seulement si le broker en a besoin — en clair, puisqu'il n'y a pas de TLS. Un mot de passe sans nom d'utilisateur n'est pas envoyé du tout : MQTT 3.1.1 ne peut pas le transporter. | vide |
-| [[ui:mq.keepAlive]] | Secondes pendant lesquelles la connexion peut rester silencieuse. Signal Lab envoie un ping au broker toutes les moitiés de cette durée ; un broker déconnecte un client resté silencieux 1,5 fois cette durée. 0 désactive les pings. | `60` |
+| [[ui:mq.keepAlive]] | Secondes pendant lesquelles la connexion peut rester silencieuse. Signal Lab envoie un ping au broker toutes les moitiés de cette durée ; un broker déconnecte un client resté silencieux 1,5 fois cette durée, et Signal Lab met fin à la connexion (« Pas de réponse de … à temps ») quand le broker n’a rien dit, pas même à ses pings, pendant 1,5 fois cette durée. 0 désactive les pings. | `60` |
 | [[ui:mq.cleanSession]] | Activé : chaque connexion démarre sans abonnement conservé ni message en file. Désactivé : le broker doit les conserver pour cet identifiant client entre les connexions. | activé |
 | [[ui:mq.scanFilter]] et son [[ui:mq.qos]] | Un filtre auquel s'abonner dès que la connexion est établie ; `#` correspond à tous les topics. Vide : aucun. | `#`, QoS 0 |
 | [[ui:mq.willEnable]] | Donner au broker une dernière volonté ([ci-dessous](#will)) | désactivé |
@@ -235,7 +235,7 @@ La deuxième ligne efface une valeur retenue. Sans port, le broker est sur
 | `… is unavailable right now — try again later` | Le broker est en marche mais n'accepte pas de clients. |
 | `Enter a client ID — brokers refuse an empty one` | [[ui:mq.clientId]] est vide. |
 | `A publish topic cannot contain the wildcards + or #` | Le topic de publication contient un `+` ou un `#`. Ils servent à s'abonner ; publiez sur un topic à la fois. |
-| Un filtre affiche [[ui:mq.refused]] | Les règles d'accès du broker l'interdisent, ou le filtre est mal formé (`#` pas en dernier, `+` partageant un niveau avec d'autres caractères). |
+| Un filtre affiche [[ui:mq.refused]] | Les règles d'accès du broker l'interdisent. Un filtre mal formé (`#` pas en dernier, `+` partageant un niveau avec d'autres caractères) est refusé avant d'être envoyé : les brokers ferment toute la connexion pour un seul. |
 | La connexion tombe un instant après la connexion | Un autre client s'est connecté avec le même [[ui:mq.clientId]]. |
 | Rien n'apparaît dans l'arbre | Le filtre de balayage est vide, ou le broker ne laisse rien voir à ce client. |
 

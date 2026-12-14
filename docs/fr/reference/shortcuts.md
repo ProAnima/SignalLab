@@ -20,10 +20,10 @@ est écrit ci-dessous, sauf <kbd>Ctrl</kbd>+<kbd>Space</kbd> dans un champ de mo
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Ouvre [[ui:sig.paletteTitle]], la palette de signaux, sur n’importe quel écran — même pendant la saisie dans un champ. Un nouvel appui la ferme |
 | <kbd>F1</kbd> | Ouvre cette documentation à la page de l’écran où vous êtes, comme [[ui:app.docs]] |
-| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Ouvre [[ui:app.settings]] |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Ouvre [[ui:settings.title]] |
 | <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> | Se déplace entre les contrôles. L’info-bulle d’un contrôle apparaît lorsqu’il prend le focus ; toute autre touche la masque |
 | <kbd>Space</kbd>, <kbd>Enter</kbd> | Active le bouton qui a le focus — toute chose cliquable est un bouton |
-| <kbd>Esc</kbd> | Ferme la fenêtre de dialogue ouverte |
+| <kbd>Esc</kbd> | Ferme la fenêtre de dialogue ouverte ; un clic à côté ne fait rien, et une fenêtre où quelque chose est saisi demande d’abord [[ui:dialog.unsaved.title]] |
 
 Dans la palette de signaux :
 
@@ -103,7 +103,7 @@ Dans les boîtes de dialogue de l’expérience :
 | Où | Touches | Ce qu’elles font |
 | --- | --- | --- |
 | [[ui:exp.params]] | <kbd>Enter</kbd> dans la valeur du dernier paramètre | Ajoute un autre paramètre |
-| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Ferme la boîte de dialogue |
+| [[ui:exp.params]], [[ui:exp.runWith]] | <kbd>Esc</kbd> | Ferme la boîte de dialogue : [[ui:exp.runWith]] garde ce qui a été saisi pour la prochaine fois, [[ui:exp.params]] demande d’abord tant qu’un secret est saisi |
 | [[ui:exp.runWith]] | <kbd>Enter</kbd> dans un champ | [[ui:exp.run]] avec ces valeurs |
 | [[ui:exp.secrets]] | <kbd>Enter</kbd> dans une valeur | L’enregistre |
 | [[ui:exp.secrets]] | <kbd>Esc</kbd> dans une valeur ou un nouveau nom | Annule ; [[ui:exp.params]] reste ouvert |

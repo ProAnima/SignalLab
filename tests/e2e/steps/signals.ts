@@ -1,5 +1,5 @@
 /** The signal library: a signal made and fired, a request saved from HTTP, its folders worked in Signals. */
-import { T, textOf, numberIn, until, screen, control, button, hasButton, buttonWith, panel, unnamed, click, type, key, go, type StepArgs, type Expect } from "../dsl";
+import { T, textOf, numberIn, until, screen, control, button, hasButton, buttonWith, panel, unnamed, click, type, key, go, sleep, type StepArgs, type Expect } from "../dsl";
 
 export async function signals(expect: Expect, args: StepArgs) {
   const shown = await go("signals");
@@ -51,6 +51,16 @@ export async function library(expect: Expect, args: StepArgs) {
   const dialog = await until("the save dialog", () => document.querySelector<HTMLDialogElement>("dialog.save-signal-dialog[open]"));
   await type(control(dialog, T("sig.name")), "E2E check");
   await type(control(dialog, T("sig.group")), "E2E / API");
+  // ProAnima Brand dlg-*: a click beside it does nothing; Esc with something typed asks first.
+  dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await sleep(150);
+  expect("a click beside the save dialog leaves it open", dialog.open);
+  dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+  const question = await until("Esc with a name typed asks first", () => document.querySelector<HTMLDialogElement>("dialog.unsaved-dialog[open]"));
+  expect("…«Close without saving?», with «Keep editing» focused", textOf(question).includes(T("dialog.unsaved.title")) && document.activeElement === button(question, T("dialog.unsaved.keep")));
+  await click(button(question, T("dialog.unsaved.keep")));
+  await until("the question answered", () => !document.querySelector("dialog.unsaved-dialog[open]"));
+  expect("…and Keep editing keeps the dialog and the name", dialog.open && (control(dialog, T("sig.name")) as HTMLInputElement).value === "E2E check");
   await click(button(dialog, T("sig.saveConfirm")));
   const chip = await until("the saved chip", () => request.querySelector(".save-signal-chip"));
   expect("the request is saved where it was told", textOf(chip).includes("E2E / API / E2E check"), textOf(chip));

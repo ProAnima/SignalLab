@@ -144,6 +144,44 @@ label.checkbox {
 .checkbox input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--ring); }
 .checkbox input[type="checkbox"]:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* An on/off setting (ProAnima Brand Toggle): 36 by 20, the knob slides to the
+   end and the track takes the accent. A checkbox underneath, said as a switch
+   (`role="switch"`), so Space turns it and a label names it. */
+input.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--pa-surface-4);
+  cursor: pointer;
+  transition: background-color var(--pa-dur-fast) var(--ease), border-color var(--pa-dur-fast) var(--ease);
+}
+input.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform var(--pa-dur-fast) var(--ease), background-color var(--pa-dur-fast) var(--ease);
+}
+input.switch:hover { border-color: color-mix(in srgb, var(--text) 40%, transparent); }
+input.switch:checked { background: var(--accent); border-color: transparent; }
+input.switch:checked::after { transform: translateX(16px); background: var(--on-accent); }
+[dir="rtl"] input.switch:checked::after { transform: translateX(-16px); }
+input.switch:focus, input.switch:focus-visible { outline: none; }
+input.switch:focus-visible { box-shadow: var(--ring); }
+input.switch:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { input.switch, input.switch::after { transition: none; } }
+
 /* A checkbox standing where an input would be, beside captioned fields: it has
    no caption of its own, so it needs the input's height to line up with them
    instead of floating at the top of the row. */

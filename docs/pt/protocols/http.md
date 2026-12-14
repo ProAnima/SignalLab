@@ -148,9 +148,12 @@ diante. O detalhe técnico do sistema fica recolhido embaixo.
 ### Redirecionamentos {#redirects}
 
 Os redirecionamentos (301, 302, 303, 307, 308) são seguidos, até 10; a resposta mostrada é a
-última. Depois de 301, 302 e 303 a requisição continua como GET sem corpo (HEAD continua
-HEAD); depois de 307 e 308, como estava. O `Authorization` e os cookies digitados para um
-host não são enviados a outro.
+última. Depois de um 303 a requisição continua como GET sem corpo (HEAD continua
+HEAD); depois de um 301 ou 302 um POST faz o mesmo, enquanto PUT, DELETE e os
+outros métodos continuam como estavam, com corpo e tudo (RFC 9110); depois de 307 e 308
+toda requisição continua como estava. O mesmo vale com Digest. O `Authorization` e os
+cookies digitados para um host não são enviados a outro. Um método que não é um token
+HTTP (com um espaço, por exemplo) é recusado antes de qualquer envio.
 
 ### Conexões seguras {#tls}
 

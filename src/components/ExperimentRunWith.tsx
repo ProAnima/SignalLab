@@ -15,7 +15,9 @@ export interface RunOptions {
 
 /**
  * Run with…: another profile, other values or a given seed for one run. The
- * document is not changed; the form keeps what was typed for the session.
+ * document is not changed; the form keeps what was typed for the session, also
+ * when it is closed without running (ProAnima Brand `dlg-keep`). A click beside it
+ * does nothing (`dlg-outside`): its cross and Esc close it.
  */
 export function ExperimentRunWith({ doc, issues, lastSeed, initial, anchor, onRun, onClose }: {
   doc: Experiment;
@@ -24,7 +26,8 @@ export function ExperimentRunWith({ doc, issues, lastSeed, initial, anchor, onRu
   initial: RunOptions | null;
   anchor: { right: number; top: number };
   onRun: (options: RunOptions) => void;
-  onClose: () => void;
+  /** Closed without running: what was typed, kept as a draft. */
+  onClose: (draft: RunOptions) => void;
 }) {
   const t = useT();
   const form = useRef<HTMLFormElement>(null);
@@ -39,23 +42,25 @@ export function ExperimentRunWith({ doc, issues, lastSeed, initial, anchor, onRu
 
   useEffect(() => { form.current?.querySelector<HTMLElement>("select, input")?.focus(); }, []);
 
-  const submit = () => {
-    if (!seedValid) return;
-    const overrides = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ""));
-    onRun({ profile, overrides, seed: seed.trim() ? Number(seed.trim()) : null });
-  };
+  const options = (): RunOptions => ({
+    profile,
+    overrides: Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "")),
+    seed: seedValid && seed.trim() ? Number(seed.trim()) : null,
+  });
+  const submit = () => { if (seedValid) onRun(options()); };
+  const close = () => onClose(options());
 
-  return <div className="experiment-menu-backdrop" onPointerDown={onClose}>
+  return <div className="experiment-menu-backdrop">
     <form className="experiment-run-with" role="dialog" aria-label={t("exp.runWith")} ref={form}
       style={{ right: Math.max(8, window.innerWidth - anchor.right), top: anchor.top }}
       onPointerDown={(event) => event.stopPropagation()}
-      onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); } }}
+      onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); } }}
       onSubmit={(event) => { event.preventDefault(); submit(); }}>
-      <header><strong data-tip={t("exp.runWithHint")}>{t("exp.runWith")}</strong><button type="button" className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={onClose}><Icon name="x" /></button></header>
+      <header><strong data-tip={t("exp.runWithHint")}>{t("exp.runWith")}</strong><button type="button" className="ghost sm icon-only" aria-label={t("exp.close")} data-tip={t("common.closeHint")} onClick={close}><Icon name="x" /></button></header>
       {doc.profiles.length > 0 && <label>{t("exp.profile")}
         <select value={profile ?? ""} onChange={(event) => setProfile(event.target.value || null)}>
           {[null, ...doc.profiles.map((item) => item.name)].map((name) => <option key={name ?? ""} value={name ?? ""}>
-            {name ?? t("exp.noProfile")}{issues.some((issue) => issue.profile === name) ? " ⚠" : ""}</option>)}
+            {issues.some((issue) => issue.profile === name) ? t("exp.profileBroken", { name: name ?? t("exp.noProfile") }) : name ?? t("exp.noProfile")}</option>)}
         </select></label>}
       {doc.params.map((param) => <label key={param.name} className="experiment-run-param"><code>{param.name}</code>
         <input value={values[param.name] ?? ""} placeholder={placeholders[param.name] ?? ""}

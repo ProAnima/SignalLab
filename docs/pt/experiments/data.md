@@ -145,8 +145,8 @@ Um nome de campo depois de `.` pode ter letras, dígitos, `_` e `-`. Os passos s
 | objeto, array | JSON compacto: `["x","y"]` |
 
 Um campo, depois de escritos os valores nele, tem no máximo 16 MiB; além disso a etapa
-falha com `template.too_large` — um valor grande usado vezes e vezes não pode fazer um
-sem limite.
+falha com `template.too_large`, para que um valor grande usado repetidas vezes não possa fazer um
+campo crescer sem limite.
 
 ### Valores embutidos {#built-ins}
 

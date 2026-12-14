@@ -55,6 +55,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 COPY experiments ./experiments
 COPY docs/api ./docs/api
 COPY src/lib/locales ./src/lib/locales
+COPY src/brand ./src/brand
 COPY engine ./engine
 COPY server ./server
 COPY cli ./cli
