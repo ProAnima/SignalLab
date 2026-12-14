@@ -28,14 +28,15 @@ async function bundle() {
   await esbuild.build({
     entryPoints: [join(root, "tests", "webkit", "harness.tsx")],
     bundle: true, outdir: OUT, format: "esm", jsx: "automatic", minify: true, logLevel: "warning",
-    loader: { ".css": "css" }, define: { "process.env.NODE_ENV": '"production"' },
+    // The stylesheet carries the brand's fonts: emitted next to the bundle, served from there.
+    loader: { ".css": "css", ".ttf": "file" }, define: { "process.env.NODE_ENV": '"production"' },
   });
   copyFileSync(join(root, "tests", "webkit", "index.html"), join(OUT, "index.html"));
 }
 
 /** The harness on a loopback port. */
 function serve() {
-  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
+  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".ttf": "font/ttf" };
   const server = createServer((request, response) => {
     const name = request.url === "/" ? "index.html" : request.url.slice(1).split("?")[0];
     const file = join(OUT, name);

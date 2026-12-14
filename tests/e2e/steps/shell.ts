@@ -73,12 +73,15 @@ export async function shell(expect: Expect, args: StepArgs) {
   const target = control(panel(osc, T("osc.sender")), T("common.target"));
   await sleep(200);
   // Focused again while it waits: on a slow machine the screen switch can still
-  // scroll (which hides a tooltip, as it should) after the first focus showed it.
-  const tip = await until("the tooltip", () => {
+  // scroll (which hides a tooltip, as it should) after the first focus showed it, or
+  // a control the pointer rests on (the header's language) can show its own first.
+  const hint = T("common.targetHint");
+  const tip = await until("the field's tooltip", () => {
     const shown = document.querySelector<HTMLElement>("#signal-lab-tooltip");
-    if (!shown) target.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-    return shown;
-  });
+    if (textOf(shown) === hint) return shown;
+    target.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    return null;
+  }).catch(() => document.querySelector<HTMLElement>("#signal-lab-tooltip"));
   expect("focus on a field shows its label's help", textOf(tip) === T("common.targetHint"), textOf(tip));
   expect("…and the field is described by it", (target.getAttribute("aria-describedby") ?? "").includes("signal-lab-tooltip"));
   target.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
