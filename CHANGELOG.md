@@ -10,6 +10,8 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
 ### Changed
 
 - **The look of ProAnima Brand.** Signal Lab now takes its colours, fonts and marks from
@@ -869,7 +871,8 @@ release notes — so what is written here is what users read. See
 - Storm and the broadcast beacon reported a count up to 250 ms old at the end of a run.
 - Checkbox, row and slider alignment.
 
-[Unreleased]: https://github.com/ProAnima/SignalLab/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ProAnima/SignalLab/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ProAnima/SignalLab/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ProAnima/SignalLab/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ProAnima/SignalLab/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ProAnima/SignalLab/compare/v0.3.1...v1.0.0
