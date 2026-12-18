@@ -121,6 +121,9 @@ signal-lab-server --listen 0.0.0.0:1430 --token-file token.txt --allowed-host la
 인터페이스는 서버가 제공하는 것만 불러오고, 서버하고만 통신하며, 다른 페이지가 프레임으로 삽입할 수
 없습니다.
 
+데스크톱 앱의 창도 같은 정책을 따르며, 더해진 것은 하나뿐입니다. 자체 엔진도 호출할 수
+있습니다(`connect-src ipc: http://ipc.localhost`).
+
 ## 파일과 크기 {#files}
 
 - 다운로드(`GET /api/files?path=…`)는 데이터 폴더 안에 있는 파일만 최대 256 MiB까지 제공하며, 그

@@ -134,6 +134,9 @@ Chaque réponse porte :
 L’interface ne charge que ce que sert le serveur, ne parle qu’au
 serveur, et ne peut pas être intégrée dans le cadre d’une autre page.
 
+La fenêtre de l’application de bureau applique la même politique, avec un seul ajout :
+elle peut aussi appeler son propre moteur (`connect-src ipc: http://ipc.localhost`).
+
 ## Fichiers et tailles {#files}
 
 - Un téléchargement (`GET /api/files?path=…`) n’est servi que depuis l’intérieur du

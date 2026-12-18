@@ -89,6 +89,8 @@ signal-lab-server --listen 0.0.0.0:1430 --token-file token.txt --allowed-host la
 
 界面只加载服务器提供的内容，只与服务器通信，也无法被其他页面嵌入框架。
 
+桌面应用的窗口使用同一策略，只多一项：它还可以调用自己的引擎（`connect-src ipc: http://ipc.localhost`）。
+
 ## 文件与大小 {#files}
 
 - 下载（`GET /api/files?path=…`）只从数据文件夹内部提供，最大 256 MiB；其他一律返回 `404`。路径在打开任何东西之前就按其名称判断：含有 `..`、另一个驱动器、另一台机器上的共享（`\\host\share`）、设备或命名管道的路径，会在不触碰的情况下被拒绝。

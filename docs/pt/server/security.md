@@ -126,6 +126,9 @@ Toda resposta leva:
 A interface só carrega o que o servidor serve, só conversa com o servidor e não pode ser embutida
 em um frame por outra página.
 
+A janela do aplicativo de desktop tem a mesma política, com um único acréscimo: ela também
+pode chamar o próprio motor (`connect-src ipc: http://ipc.localhost`).
+
 ## Arquivos e tamanhos {#files}
 
 - Um download (`GET /api/files?path=…`) só é servido de dentro da pasta de dados, com no máximo

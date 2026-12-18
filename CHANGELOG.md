@@ -12,6 +12,9 @@ release notes — so what is written here is what users read. See
 
 ### Security
 
+- **A Content Security Policy in the desktop app.** Its window now loads scripts only
+  from the app itself and talks only to its own engine — the same policy the server's
+  pages have had, documented in *Server security*.
 - **Dependencies updated and audited.** The Rust crates and npm packages were updated,
   which fixes the published advisories against rustls, rustls-webpki,
   webpki-root-certs, serde_json, url, cookie and zip (the updater's unpacking) and

@@ -135,6 +135,9 @@ Jede Antwort trägt:
 Die Oberfläche lädt nichts außer dem, was der Server ausliefert, spricht mit nichts außer
 dem Server und lässt sich nicht von einer anderen Seite einbetten.
 
+Das Fenster der Desktop-App hat dieselbe Richtlinie mit einer Ergänzung: Es darf
+zusätzlich seine eigene Engine aufrufen (`connect-src ipc: http://ipc.localhost`).
+
 ## Dateien und Größen {#files}
 
 - Ein Download (`GET /api/files?path=…`) wird nur aus dem Datenordner heraus

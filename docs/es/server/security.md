@@ -130,6 +130,9 @@ Cada respuesta lleva:
 La interfaz no carga nada salvo lo que sirve el servidor, no habla con nada salvo con el servidor y
 ninguna otra página puede incrustarla en un marco.
 
+La ventana de la aplicación de escritorio tiene la misma política, con un solo añadido:
+también puede llamar a su propio motor (`connect-src ipc: http://ipc.localhost`).
+
 ## Archivos y tamaños {#files}
 
 - Una descarga (`GET /api/files?path=…`) solo se sirve desde dentro de la carpeta de datos, con un

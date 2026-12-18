@@ -260,6 +260,14 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `--generate-token` (on in the image) is the one way to start with nothing set
   up: it makes `<data dir>/token` (0600) once, prints it once, and keeps it —
   never a server without a token on a reachable address.
+- **Both front doors send one Content Security Policy.** The server's (`CSP` in
+  `server/src/routes.rs`) and the desktop window's (`app.security.csp` in
+  `tauri.conf.json`, never null) are the same, the desktop's `connect-src` adding only
+  Tauri's IPC (`ipc:`, `http://ipc.localhost`). Scripts come only from the app — no
+  inline script, no `eval` — and the built pages carry no inline `<script>`, `<style>`
+  or handler: a `<style>` element would make Tauri give `style-src` a nonce, which
+  switches off the `'unsafe-inline'` React's style attributes need. `tests/csp.test.mjs`
+  pins it; the e2e tour fails on any violation (`tests/e2e/page.ts`).
 - **A run is followed, not polled.** `Service::run` / `experiment_run::start_followed`
   give a `RunHandle` (each step, then the `RunResult`) for the same run
   `experiment_start` makes — one runner, one report. The server's `/api/run`

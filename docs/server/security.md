@@ -134,6 +134,9 @@ Every response carries:
 The interface loads nothing but what the server serves, talks to nothing but
 the server, and cannot be framed by another page.
 
+The desktop app's window has the same policy, with one addition: it may also call its
+own engine (`connect-src ipc: http://ipc.localhost`).
+
 ## Files and sizes {#files}
 
 - A download (`GET /api/files?path=…`) is served only from inside the data
