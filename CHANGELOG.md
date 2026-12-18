@@ -10,6 +10,13 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Changed
+
+- **The setup's language reaches the app.** When you pick another language than your
+  system's in the Windows setup's language window, Signal Lab starts in it the first
+  time; afterwards the language changes only in Settings, and a reset never brings the
+  setup's choice back (ProAnima Brand 2.13.21).
+
 ### Security
 
 - **A Content Security Policy in the desktop app.** Its window now loads scripts only

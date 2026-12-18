@@ -2057,4 +2057,6 @@ export const hi: Dict = {
   "feedback.fallback": "आप {email} पर भी लिख सकते हैं",
   "prefs.soundSignalsHint": "जब Signal Lab सामने न हो और कोई रन खत्म हो: एक छोटी आवाज़, सफलता या विफलता",
   "settings.sound.signals.label": "ध्वनि संकेत",
+  "support.link": "प्रोजेक्ट का समर्थन करें",
+  "support.note": "स्टूडियो के लिए स्वैच्छिक उपहार: इससे कुछ भी अनलॉक नहीं होता और सब कुछ मुफ़्त रहता है।",
 };

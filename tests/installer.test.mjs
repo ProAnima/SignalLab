@@ -39,6 +39,31 @@ test("installing takes few steps, in the interface's languages", () => {
   assert.equal(windows.nsis.installMode, "both", "per user without admin rights, or for every user of a show PC");
 });
 
+test("the language picked in the setup's window reaches the app once: setup-choice.json (inst-handoff)", () => {
+  const handoff = readFileSync("src-tauri/installer/handoff.nsh", "utf8");
+  const hooks = readFileSync("src-tauri/installer/hooks.nsh", "utf8");
+  const standard = JSON.parse(readFileSync("src/brand/standard.json", "utf8"));
+  const locales = readFileSync("src/lib/locales/index.ts", "utf8");
+  const codes = [...locales.matchAll(/\{ code: "([^"]+)"/g)].map((found) => found[1]);
+  assert.match(handoff, new RegExp(`!define SIGNALLAB_HANDOFF_FILE "${standard.handoff.file}"`), "the brand's file name");
+  // Every language of the setup, under the interface's code for it: each of the set once.
+  const cases = [...handoff.matchAll(/\$\{Case\} \$\{LANG_([A-Z]+)\}\s+StrCpy \$\{OUT\} "([^"]+)"/g)].map((found) => [found[1], found[2]]);
+  assert.deepEqual(cases.map(([name]) => name), windows.nsis.languages.map((name) => name.toUpperCase()));
+  assert.deepEqual(cases.map(([, code]) => code).sort(), [...codes].sort());
+  assert.deepEqual(cases.find(([name]) => name === "PORTUGUESEBR")?.[1], "pt-BR");
+  assert.deepEqual(cases.find(([name]) => name === "SIMPCHINESE")?.[1], "zh-Hans");
+  const matched = [...handoff.matchAll(/!insertmacro SIGNALLAB_HANDOFF_MATCH \$\{LANG_([A-Z]+)\}/g)].map((found) => found[1]);
+  assert.deepEqual(matched, windows.nsis.languages.map((name) => name.toUpperCase()), "the window opens in one of them");
+  assert.equal(windows.nsis.languages[0], "English", "and in the first, English, when the system's is none of them");
+  // Written after the files by an interactive first setup only; removed by every setup and the uninstaller.
+  assert.match(hooks, /!include "\$\{SIGNALLAB_INSTALLER_DIR\}\\handoff\.nsh"/);
+  assert.match(hooks, /!macro NSIS_HOOK_POSTINSTALL[^]*!insertmacro SIGNALLAB_HANDOFF\n!macroend/);
+  assert.match(hooks, /!macro NSIS_HOOK_PREUNINSTALL[^]*Delete "\$INSTDIR\\\$\{SIGNALLAB_HANDOFF_FILE\}"/);
+  assert.match(handoff, /!macro SIGNALLAB_HANDOFF\n\s+Delete[^]*\$\{IfNot\} \$\{Silent\}[^]*\$PassiveMode <> 1[^]*\$UpdateMode <> 1[^]*"Installer Language"/);
+  // The app reads it beside the program.
+  assert.match(readFileSync("src-tauri/src/lib.rs", "utf8"), new RegExp(`const HANDOFF_FILE: &str = "${standard.handoff.file}";`));
+});
+
 test("the installer's messages Tauri or NSIS lack: Tauri's in Hindi, the who-to-install-for page in Korean", () => {
   // Tauri's English.nsh: every name it uses, with the values NSIS fills in.
   const TAURI = {

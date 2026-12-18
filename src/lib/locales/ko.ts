@@ -2057,4 +2057,6 @@ export const ko: Dict = {
   "feedback.fallback": "{email}(으)로 메일을 보내셔도 됩니다",
   "prefs.soundSignalsHint": "Signal Lab이 앞에 있지 않을 때 실행이 끝나면 성공 또는 실패를 짧은 소리로 알립니다",
   "settings.sound.signals.label": "알림음",
+  "support.link": "프로젝트 후원하기",
+  "support.note": "스튜디오에 드리는 자발적인 선물입니다. 잠금 해제되는 것은 없고 모두 계속 무료입니다.",
 };

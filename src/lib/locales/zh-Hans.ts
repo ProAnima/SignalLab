@@ -2057,4 +2057,6 @@ export const zhHans: Dict = {
   "feedback.fallback": "也可以发邮件至 {email}",
   "prefs.soundSignalsHint": "当 Signal Lab 不在前台时运行结束：一声短音，表示成功或失败",
   "settings.sound.signals.label": "提示音",
+  "support.link": "支持本项目",
+  "support.note": "这是给工作室的自愿赠礼：不会解锁任何内容，一切仍然免费。",
 };

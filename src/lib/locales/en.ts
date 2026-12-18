@@ -245,6 +245,9 @@ export const en = {
   "about.source": "Source code",
   "about.license": "License",
   "about.licences": "Third-party licences",
+  // "Support the project" in About (about-support): ProAnima's shared strings, set by scripts/brand-strings.mjs
+  "support.link": "Support the project",
+  "support.note": "A voluntary gift to the studio: it unlocks nothing, and everything stays free.",
   // The statistics' question and Privacy: ProAnima's shared strings (proanima-brand dist/l10n, consent.* and settings.*), unchanged.
   "consent.title": "Help improve {product}?",
   "consent.body": "{product} can send anonymous statistics to the studio: version, system, launches and session length. Files, names and addresses are never sent. You can change this in settings.",

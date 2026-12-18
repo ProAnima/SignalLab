@@ -17,6 +17,15 @@ export const PRIVACY_PAGE = "server/security#outside";
 export const SHORTCUTS_PAGE = "reference/shortcuts";
 
 /**
+ * "Support the project" (`about-support`): Signal Lab is open source, so About may
+ * carry one quiet link to the studio's sponsor page, under the copyright, with the
+ * brand's `support.note` beside it. It shows only once the brand publishes that
+ * page (`standard.support.published`); a test holds both values to
+ * src/brand/standard.json, so the copy of the brand that publishes it says so here.
+ */
+export const SUPPORT = { url: "https://github.com/sponsors/ProAnima", published: false } as const;
+
+/**
  * The languages the studio's site has pages in, by their folder there. The brand
  * asks for the interface's language; one the site lacks gets its English page.
  */

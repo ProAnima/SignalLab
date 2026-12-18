@@ -2057,4 +2057,6 @@ export const ptBR: Dict = {
   "feedback.fallback": "Você também pode escrever para {email}",
   "prefs.soundSignalsHint": "Quando uma execução termina enquanto o Signal Lab não está em primeiro plano: um som curto, sucesso ou falha",
   "settings.sound.signals.label": "Sinais sonoros",
+  "support.link": "Apoiar o projeto",
+  "support.note": "Um presente voluntário ao estúdio: não desbloqueia nada e tudo continua gratuito.",
 };

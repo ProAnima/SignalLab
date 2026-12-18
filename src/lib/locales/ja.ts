@@ -2057,4 +2057,6 @@ export const ja: Dict = {
   "feedback.fallback": "{email} 宛てにメールでもお送りいただけます",
   "prefs.soundSignalsHint": "Signal Lab が前面にないときに実行が終わると、成功か失敗を短い音で知らせます",
   "settings.sound.signals.label": "通知音",
+  "support.link": "プロジェクトを支援",
+  "support.note": "スタジオへの任意のご支援です。何も解放されず、すべて無料のままです。",
 };

@@ -192,7 +192,8 @@ tests/e2e/tour.ts         the end-to-end tour, run inside the page: every screen
   dsl.ts, steps/*.ts      finding by label, clicking, waiting; the steps by screen (STEPS in tour.ts)
 scripts/e2e.mjs           its runner: builds, starts the app / server + a browser, steps, screenshots
 scripts/e2e/fixtures.mjs  loopback stand-ins the tour talks to: HTTP API, UDP/TCP sinks, OSC device, MQTT broker
-src-tauri/src/lib.rs      the desktop shell: one `engine` command + Tauri events; `open_docs`, the documentation's window
+src-tauri/src/lib.rs      the desktop shell: one `engine` command + Tauri events; `open_docs`, the documentation's window;
+                          setup-choice.json beside the program handed to the page (inst-handoff, lib/language.ts)
 server/src/               signal-lab-server (axum)
   config.rs               options + env vars, checked once (no token => loopback only)
   auth.rs                 token, sessions, Host/Origin rules

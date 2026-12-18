@@ -9,6 +9,8 @@
 ;     system's prompt. A setup for one user cannot change the firewall; the app
 ;     offers it, with the system's own administrator prompt, when it first
 ;     listens (src/components/FirewallBanner.tsx);
+;   - the language picked in the setup's window, for the app to take once
+;     (handoff.nsh: setup-choice.json, ProAnima Brand inst-handoff);
 ;   - the uninstaller takes all of it away again.
 ;
 ; On the setup's command line, /NOPATH leaves PATH alone and /NOFIREWALL the firewall.
@@ -18,6 +20,7 @@
 
 ; This file's folder, captured here: inside a macro ${__FILEDIR__} would be installer.nsi's.
 !define SIGNALLAB_INSTALLER_DIR "${__FILEDIR__}"
+!include "${SIGNALLAB_INSTALLER_DIR}\handoff.nsh"
 
 !macro SIGNALLAB_PATH_SCRIPT
   InitPluginsDir
@@ -49,6 +52,8 @@
     nsExec::ExecToLog 'netsh advfirewall firewall add rule name="Signal Lab (command line)" dir=in action=allow program="$INSTDIR\signallab.exe" enable=yes profile=private,domain'
     Pop $0
   ${EndIf}
+
+  !insertmacro SIGNALLAB_HANDOFF
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
@@ -61,4 +66,5 @@
   nsExec::ExecToLog 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\signallab.exe"'
   Pop $0
   Delete "$INSTDIR\signallab.exe"
+  Delete "$INSTDIR\${SIGNALLAB_HANDOFF_FILE}"
 !macroend

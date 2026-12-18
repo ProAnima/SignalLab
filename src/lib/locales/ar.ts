@@ -2057,4 +2057,6 @@ export const ar: Dict = {
   "feedback.fallback": "يمكنك أيضًا الكتابة إلى {email}",
   "prefs.soundSignalsHint": "حين ينتهي تشغيل وSignal Lab ليس في المقدمة: صوت قصير للنجاح أو الإخفاق",
   "settings.sound.signals.label": "الإشارات الصوتية",
+  "support.link": "ادعم المشروع",
+  "support.note": "هدية طوعية للاستوديو: لا تفتح أي ميزة ويبقى كل شيء مجانيًا.",
 };

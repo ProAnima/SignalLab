@@ -7,7 +7,8 @@
  */
 import { ASKED_KEY, ENABLED_KEY, INSTALL_KEY } from "../../../src/lib/consent";
 import { sectionsFor, type SectionId } from "../../../src/lib/settings";
-import { T, button, checkbox, click, closeOverlays, control, key, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type Key, type StepArgs } from "../dsl";
+import { SUPPORT } from "../../../src/lib/about";
+import { T, button, checkbox, click, closeOverlays, control, hasButton, key, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type Key, type StepArgs } from "../dsl";
 
 /** A small PNG made here, as a screenshot tool would put it on the clipboard. */
 async function screenshotFile(): Promise<File> {
@@ -99,6 +100,8 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
     expect(`…a link: ${T(link)}`, !!button(about, T(link)));
   }
   expect("…and Copy details", !!button(about, T("about.copy")));
+  expect(SUPPORT.published ? "…and Support the project, with the brand's note" : "…and no Support the project before the brand publishes its page",
+    SUPPORT.published ? !!button(about, T("support.link")) && facts.includes(T("support.note")) : !hasButton(about, T("support.link")) && !facts.includes(T("support.note")), facts);
   const updates = await turnTo(settings, "updates");
   expect(args.mode === "desktop" ? "Updates: Check for updates and the daily look" : "Updates: a server updates with its image",
     args.mode === "desktop" ? !!button(updates, T("settings.updates.check")) && !!checkbox(updates, T("settings.updates.auto.label")) : textOf(updates).includes(T("update.server")), textOf(updates));

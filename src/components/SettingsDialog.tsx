@@ -6,7 +6,7 @@ import { copyText, isDesktop, openDocs, openExternal } from "../lib/platform";
 import { START_PAGE } from "../lib/docs";
 import { fmtBytes } from "../lib/format";
 import { resetSettings, sectionsFor, type SectionId } from "../lib/settings";
-import { aboutDetails, productSite, releaseNotes, COPYRIGHT, NOTICES, PRIVACY_PAGE, REPOSITORY, SHORTCUTS_PAGE } from "../lib/about";
+import { aboutDetails, productSite, releaseNotes, COPYRIGHT, NOTICES, PRIVACY_PAGE, REPOSITORY, SHORTCUTS_PAGE, SUPPORT } from "../lib/about";
 import { BrandMark } from "./Brand";
 import { Icon } from "./Icon";
 import type { IconName } from "../brand/pa-icons.js";
@@ -196,6 +196,10 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour, so
     </header>
     <p className="about-tagline">{t("about.tagline")}</p>
     <p className="about-copyright"><bdi dir="ltr">{COPYRIGHT}</bdi> · {t("about.license")} <bdi dir="ltr">MIT</bdi></p>
+    {SUPPORT.published && <p className="about-support">
+      <button type="button" className="link-btn" onClick={() => void openExternal(SUPPORT.url)} disabled={working}><Icon name="heart" />{t("support.link")}</button>
+      <span className="about-support-note">{t("support.note")}</span>
+    </p>}
     <ul className="about-links">
       {links.map((link) => <li key={link.label}>
         <button type="button" className="link-btn" onClick={link.act} disabled={working}><Icon name={link.icon} />{link.label}</button>

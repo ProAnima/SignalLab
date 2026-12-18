@@ -2057,4 +2057,6 @@ export const fr: Dict = {
   "feedback.fallback": "Vous pouvez aussi écrire à {email}",
   "prefs.soundSignalsHint": "Quand une exécution se termine alors que Signal Lab n’est pas au premier plan : un son bref, réussite ou échec",
   "settings.sound.signals.label": "Signaux sonores",
+  "support.link": "Soutenir le projet",
+  "support.note": "Un don volontaire au studio : il ne débloque rien et tout reste gratuit.",
 };

@@ -2065,4 +2065,6 @@ export const ru: Dict = {
   "feedback.fallback": "Можно написать и на почту: {email}",
   "prefs.soundSignalsHint": "Когда запуск заканчивается, пока Signal Lab не на переднем плане: короткий звук, успех или ошибка",
   "settings.sound.signals.label": "Звуковые сигналы",
+  "support.link": "Поддержать проект",
+  "support.note": "Добровольный подарок студии: он ничего не открывает, всё остаётся бесплатным.",
 };

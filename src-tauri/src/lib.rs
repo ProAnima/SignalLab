@@ -25,6 +25,32 @@ use tauri_plugin_updater::UpdaterExt;
 const MAIN: &str = "main";
 const DOCS: &str = "docs";
 
+/// What the setup leaves beside the program when the person picked another
+/// language in its window (ProAnima Brand `inst-handoff`, `standard.handoff`):
+/// Signal Lab's own setup writes it (installer/handoff.nsh), as ProAnima Setup would.
+const HANDOFF_FILE: &str = "setup-choice.json";
+
+/// The setup's choice in `dir`, as the script the interface's window runs before
+/// anything else: `window.__SIGNALLAB_SETUP_CHOICE__ = {"language": …, "written_at": …}`.
+/// The interface applies a `written_at` it has not applied yet, once
+/// (src/lib/language.ts). The file is the setup's, but it is still a file: one
+/// that is missing, larger than a few lines, not that JSON, or whose language does
+/// not look like a code is no choice, and only those two values reach the page.
+fn setup_choice_script(dir: &std::path::Path) -> Option<String> {
+    let path = dir.join(HANDOFF_FILE);
+    let meta = std::fs::metadata(&path).ok()?;
+    if !meta.is_file() || meta.len() > 4096 {
+        return None;
+    }
+    let value: Value = serde_json::from_str(&std::fs::read_to_string(&path).ok()?).ok()?;
+    let language = value.get("language")?.as_str()?;
+    let written_at = value.get("written_at")?.as_i64()?;
+    // A code of the brand's set (`ru`, `pt-BR`, `zh-Hans`); a JavaScript number holds the time exactly.
+    let code = (2..=16).contains(&language.len()) && language.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let time = (1..=9_007_199_254_740_991).contains(&written_at);
+    (code && time).then(|| format!("window.__SIGNALLAB_SETUP_CHOICE__ = {};", serde_json::json!({ "language": language, "written_at": written_at })))
+}
+
 /// Engine events become Tauri events of the same name.
 struct TauriEvents(AppHandle);
 
@@ -182,8 +208,11 @@ pub fn run() {
             // build can open the webview's DevTools for the end-to-end tour — only when the
             // tour asks, and never in a release build.
             let config = app.config().app.windows.first().cloned().ok_or("tauri.conf.json has no window")?;
-            #[allow(unused_mut)]
             let mut window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
+            // The language picked in the setup's window, for the interface to apply once.
+            if let Some(script) = std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent).and_then(setup_choice_script) {
+                window = window.initialization_script(script);
+            }
             #[cfg(all(windows, debug_assertions))]
             if let Ok(port) = std::env::var("SIGNALLAB_E2E_DEVTOOLS_PORT") {
                 // Tauri's own defaults, which giving any arguments replaces.
@@ -195,4 +224,47 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![engine, update_checks, update_check, stats_configure, open_docs])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn choice(text: &str) -> Option<String> {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("signal-lab-handoff-{}-{n}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(HANDOFF_FILE), text).unwrap();
+        let script = setup_choice_script(&dir);
+        std::fs::remove_dir_all(&dir).unwrap();
+        script
+    }
+
+    #[test]
+    fn the_setups_language_reaches_the_window_as_two_checked_values() {
+        assert_eq!(choice(r#"{"language":"pt-BR","written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"language":"pt-BR","written_at":1766000000};"#));
+        // Whatever else the file says stays behind.
+        assert_eq!(choice(r#"{"language":"ru","written_at":1766000001,"theme":"light","x":"</script>"}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"language":"ru","written_at":1766000001};"#));
+    }
+
+    #[test]
+    fn a_file_that_is_not_the_setups_choice_is_no_choice() {
+        assert_eq!(setup_choice_script(&std::env::temp_dir().join("signal-lab-handoff-none")), None, "no file");
+        for text in [
+            "",
+            "not json",
+            r#"{"language":"ru"}"#,
+            r#"{"written_at":1766000000}"#,
+            r#"{"language":"ru","written_at":"1766000000"}"#,
+            r#"{"language":"ru","written_at":0}"#,
+            r#"{"language":"ru","written_at":9007199254740993}"#,
+            r#"{"language":"r","written_at":1766000000}"#,
+            r#"{"language":"ru\";alert(1);//","written_at":1766000000}"#,
+            r#"{"language":"</script>","written_at":1766000000}"#,
+        ] {
+            assert_eq!(choice(text), None, "{text}");
+        }
+        assert_eq!(choice(&format!(r#"{{"language":"ru","written_at":1766000000,"pad":"{}"}}"#, "x".repeat(5000))), None, "too large");
+    }
 }

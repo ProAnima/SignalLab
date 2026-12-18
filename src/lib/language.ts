@@ -44,10 +44,41 @@ export function migrateLanguage(storage: Pick<Storage, "getItem" | "setItem" | "
   storage.removeItem(LEGACY_LANGUAGE_KEY);
 }
 
-/** The stored choice (moving 1.x's first), `system` when there is none or storage is unavailable. */
+/**
+ * The setting that remembers the setup's choice already applied: its `written_at`
+ * (`standard.settings["setup.handoff"]`). Not shown anywhere, and Reset settings
+ * leaves it, so a reset never brings the setup's language back.
+ */
+export const HANDOFF_KEY = "setup.handoff";
+
+/** The language picked in the setup's window (`standard.handoff`: setup-choice.json beside the program). */
+export interface SetupChoice { language: string; written_at: number }
+
+/**
+ * Applies the setup's language once (ProAnima Brand `inst-handoff`): a
+ * `written_at` not applied yet sets `language` when the set has that language
+ * (read the brand's way), and is remembered either way; afterwards the language
+ * changes only in settings. True when it set the language.
+ */
+export function applySetupChoice(choice: SetupChoice | null | undefined, storage: Pick<Storage, "getItem" | "setItem">): boolean {
+  if (!choice || typeof choice.language !== "string" || !Number.isSafeInteger(choice.written_at) || choice.written_at <= 0) return false;
+  const stamp = String(choice.written_at);
+  if (storage.getItem(HANDOFF_KEY) === stamp) return false;
+  const code = known(matchLanguage(choice.language));
+  if (code) storage.setItem(LANGUAGE_KEY, code);
+  storage.setItem(HANDOFF_KEY, stamp);
+  return code !== null;
+}
+
+/** What the desktop shell found beside the program (src-tauri `setup_choice_script`); nothing in a browser. */
+const setupChoiceHere = (): SetupChoice | undefined =>
+  (globalThis as { __SIGNALLAB_SETUP_CHOICE__?: SetupChoice }).__SIGNALLAB_SETUP_CHOICE__;
+
+/** The stored choice (moving 1.x's first, then the setup's), `system` when there is none or storage is unavailable. */
 export function readLanguageChoice(): LanguageChoice {
   try {
     migrateLanguage(localStorage);
+    applySetupChoice(setupChoiceHere(), localStorage);
     return parseLanguageChoice(localStorage.getItem(LANGUAGE_KEY));
   } catch {
     // localStorage can be unavailable in a locked-down webview: follow the system.
