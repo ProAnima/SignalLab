@@ -60,7 +60,14 @@ everyday commands: [Building and running](building.md).
 4. **Rust lints** — `cargo clippy --workspace --all-targets --locked -- -D warnings`;
 5. **Rust tests** — `cargo test --workspace --locked`: the engine (including an
    experiment run end to end over loopback), the desktop shell and the server (its
-   token, host and origin rules, sign-in, files and the event stream).
+   token, host and origin rules, sign-in, files and the event stream);
+6. **dependencies: no known vulnerabilities** — `node scripts/audit.mjs`: `Cargo.lock`
+   against the RustSec database (`cargo audit`) and `package-lock.json` against npm's
+   advisories (`npm audit`), the packages that ship and the build tools alike. Any
+   vulnerability fails; RustSec's warnings (unmaintained, unsound, yanked) are listed.
+   One that cannot be fixed yet goes in `ACCEPTED` in the script with a reason and a
+   date, and fails again after it. It needs the network and cargo-audit, installed once
+   with `cargo install cargo-audit --locked` (CI and the Linux builder do it themselves).
 
 `--locked` makes a stale lock file a failure instead of a silent rewrite. Formatting is
 not enforced: the code base predates `rustfmt` and a reformat would bury history; it can
@@ -90,9 +97,16 @@ Linux runs on 22.04 rather than the newest image so packages built against its g
 also run on older distributions. A newer push to a pull request cancels the older run;
 runs on `main` are kept. Dependabot (`.github/dependabot.yml`) opens grouped update pull
 requests — Actions weekly, npm and Cargo monthly, majors separately — which CI checks like
-any change. `tests/delivery.test.mjs` holds the workflows to what this page says: CI runs
-`scripts/check.mjs`, a release runs CI first, and only a published release reaches the
-registry.
+any change. `.github/workflows/audit.yml` runs the dependency audit every day as well, so
+an advisory published after the last change is noticed without waiting for one.
+
+Every action a workflow uses is pinned to a commit, with its version in a comment
+(`uses: actions/checkout@<40 hex> # v7.0.1`), and every workflow is read-only unless a job
+asks for more (ProAnima Brand `sec-dep-actions`); Dependabot updates the commit and the
+comment together. The release and image workflows keep their actions' majors until a
+release has tried the new ones: only a real release runs them. `tests/delivery.test.mjs`
+holds the workflows to what this page says: CI runs `scripts/check.mjs`, a release runs
+CI first, every action is pinned, and only a published release reaches the registry.
 
 **Recommended repository settings** (made by an owner, not by these files): protect
 `main` — require *Checks (Windows)*, *Checks (Linux)* and both *Server image* jobs to pass and branches to be up to
@@ -226,6 +240,7 @@ somewhere safe. `npx tauri signer sign` with the key signs a file by hand.
 | --- | --- |
 | `npm run check`, single version source, CHANGELOG | Done |
 | CI on Windows and Linux, Dependabot | Done |
+| Dependency audit (RustSec, npm) in every check and daily; actions pinned to commits | Done |
 | Release workflow: draft, Windows + Linux installers, checksums | Done |
 | `npm run release`, `npm run check:linux`, `npm run build:linux` | Done |
 | Server mode: engine without Tauri, `signal-lab-server`, the UI in a browser (§7) | Done — D1–D3 |

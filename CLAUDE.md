@@ -34,12 +34,16 @@ python scripts/brand-assets.py        # the brand's files: tokens, fonts, marks,
 python scripts/gen-installer-art.py   # installer sidebar/header/dialog/banner from the icon and the brand's colours
 node scripts/labels.mjs check         # .github/labels.json against the repository's labels (the Labels workflow syncs them)
 node scripts/install-test.mjs --image signallab:dev   # deploy/install.sh end to end on this Docker
+node scripts/audit.mjs                # known vulnerabilities: RustSec (cargo audit) + npm audit; a step of npm run check
 ```
 
 **Delivery** ([docs/develop/delivery.md](docs/develop/delivery.md)): `scripts/check.mjs` is the one
 list of checks — CI (`.github/workflows/ci.yml`, Windows + Linux) runs that file, so
 add a check there, not in YAML. clippy runs with `-D warnings` and `--locked`: no
-new warnings, no lock-file drift. The version is written only in `package.json`
+new warnings, no lock-file drift. `scripts/audit.mjs` (a step of the check, and `.github/workflows/audit.yml` daily)
+fails on any known vulnerability in `Cargo.lock` or `package-lock.json`; one that cannot be
+fixed yet goes in its `ACCEPTED` with a reason and a date. Every action in a workflow is pinned to
+a commit with its version in a comment (`tests/delivery.test.mjs`). The version is written only in `package.json`
 (`node scripts/version.mjs set X.Y.Z` updates the Rust copies). Note user-visible
 changes under *Unreleased* in `CHANGELOG.md` — it becomes the release notes.
 Releases are tags pushed by `npm run release`; `.github/workflows/release.yml`
@@ -56,7 +60,7 @@ look at layout/CSS; anything functional needs `npm run tauri dev`, or
 
 Prerequisites: Node 22.18+ (CI and the images use 24; tests and scripts import `.ts` with
 Node's type stripping), Rust as pinned in `rust-toolchain.toml`, MSVC build tools, WebView2 (ships with
-Win 10/11). All present on this machine as of the initial setup.
+Win 10/11), cargo-audit for the audit step (`cargo install cargo-audit --locked`). All present on this machine as of the initial setup.
 
 ## Layout
 

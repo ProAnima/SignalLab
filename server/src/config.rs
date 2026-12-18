@@ -240,7 +240,7 @@ fn kept_token(path: &std::path::Path) -> Result<(String, MadeToken), ConfigError
 pub fn new_token() -> String {
     use rand::RngCore;
     let mut bytes = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 

@@ -16,6 +16,8 @@ export const STEPS = [
   // The whole workspace: the engine, the desktop shell and the server.
   { name: "Rust lints (clippy, warnings are errors)", cwd: root, command: "cargo", args: ["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"] },
   { name: "Rust tests", cwd: root, command: "cargo", args: ["test", "--workspace", "--locked"] },
+  // RustSec and npm's advisories against both lock files: needs the network and cargo-audit.
+  { name: "dependencies: no known vulnerabilities", cwd: root, command: "node", args: ["scripts/audit.mjs"] },
 ];
 
 /** Runs every step; returns false at the first failure. */

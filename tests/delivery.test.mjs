@@ -83,6 +83,7 @@ test("the changelog has an Unreleased section and notes for the current and past
 test("CI runs the one list of checks, and a release runs CI first", () => {
   assert.deepEqual(STEPS.map((step) => step.name), [
     "versions agree", "UI unit tests", "UI type check and build", "Rust lints (clippy, warnings are errors)", "Rust tests",
+    "dependencies: no known vulnerabilities",
   ]);
   const clippy = STEPS.find((step) => step.command === "cargo" && step.args[0] === "clippy");
   assert.ok(clippy.args.includes("warnings") && clippy.args.includes("--workspace"));
@@ -177,6 +178,27 @@ test("every workspace member is known to the image build and to the version scri
     assert.ok(MEMBERS.includes(`${member}/Cargo.toml`), `scripts/version.mjs knows ${member}`);
   }
   assert.deepEqual(MEMBERS.map((file) => file.split("/")[0]).sort(), [...members].sort(), "and nothing that is gone");
+});
+
+test("every action is pinned to a commit, every workflow states its permissions, and the audit runs daily (sec-dep-actions, sec-dep-audit)", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  const files = readdirSync(dir).filter((name) => name.endsWith(".yml"));
+  assert.ok(files.includes("audit.yml"));
+  for (const name of files) {
+    const text = read(`.github/workflows/${name}`).replace(/\r\n/g, "\n");
+    assert.match(text, /^permissions:\n\s+contents: read$/m, `${name}: read-only unless a job asks for more`);
+    for (const [, action, ref, comment] of text.matchAll(/^\s*(?:- )?uses: ([^@\s]+)@?(\S*)(.*)$/gm)) {
+      if (action.startsWith("./")) continue;
+      assert.match(ref, /^[0-9a-f]{40}$/, `${name}: ${action} is pinned to a commit, not a tag`);
+      assert.match(comment, /^ # (action-)?v\d+\.\d+(\.\d+)?$/, `${name}: ${action} says which version that commit is`);
+    }
+  }
+  const ci = read(".github/workflows/ci.yml");
+  assert.ok(ci.indexOf("cargo install cargo-audit --locked") < ci.indexOf("run: node scripts/check.mjs"), "the audit of npm run check has its tool");
+  const audit = read(".github/workflows/audit.yml");
+  assert.match(audit, /schedule:/);
+  assert.match(audit, /run: node scripts\/audit\.mjs/);
+  assert.match(read("docker/linux-builder/Dockerfile"), /cargo install cargo-audit --locked/, "npm run check:linux has it too");
 });
 
 test("CI smoke-tests the image, and only a published release reaches the registry", () => {

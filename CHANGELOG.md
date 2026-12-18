@@ -10,6 +10,13 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Security
+
+- **Dependencies updated and audited.** The Rust crates and npm packages were updated,
+  which fixes the published advisories against rustls, rustls-webpki,
+  webpki-root-certs, serde_json, url, cookie and zip (the updater's unpacking) and
+  against Vite; every check and a daily job now fail on any known vulnerability.
+
 ## [1.3.0] - 2026-12-14
 
 ### Changed

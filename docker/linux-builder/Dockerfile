@@ -33,6 +33,9 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-to
  && rustup component add --toolchain "${RUST_TOOLCHAIN}" ${RUST_COMPONENTS} \
  && cargo --version
 
+# The dependency audit of npm run check (scripts/audit.mjs): RustSec through cargo-audit.
+RUN cargo install cargo-audit --locked --version 0.23.0 && cargo audit --version
+
 # The AppImage tools are AppImages themselves; containers have no FUSE.
 ENV APPIMAGE_EXTRACT_AND_RUN=1
 
