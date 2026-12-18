@@ -17,6 +17,12 @@ release notes — so what is written here is what users read. See
   time; afterwards the language changes only in Settings, and a reset never brings the
   setup's choice back (ProAnima Brand 2.13.21).
 
+### Fixed
+
+- **The documentation no longer freezes the desktop app on Windows.** Opening it with
+  F1 or the header's button stopped the whole window instead of opening the
+  documentation's own window; it opens now.
+
 ### Security
 
 - **A Content Security Policy in the desktop app.** Its window now loads scripts only

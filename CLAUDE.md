@@ -592,7 +592,12 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   tokenizer is given to the build's MiniSearch and to the browser's separately.
   In the desktop app the documentation is a window of its own (`open_docs`) that
   shows only the app's pages — links out go to the system's browser — and cannot
-  call the engine (`engine` answers only the `main` window).
+  call the engine (`engine` answers only the `main` window). `open_docs` is an
+  async command, as any command that builds a window must be: built in a
+  synchronous one (inside WebView2's callback) it never finishes and the app
+  freezes on Windows; the e2e tour's `docs` step opens it on the desktop. Every
+  window takes `e2e_devtools` — WebView2 refuses a second webview whose
+  arguments differ from the first's.
 - **Keep `cargo test --workspace` green**: it covers the OSC codec, the
   CIDR/target resolver, socket-option paths, the capture ring, the signal
   library, an experiment run end to end, and the server's security rules.

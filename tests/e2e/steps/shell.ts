@@ -213,6 +213,17 @@ export async function docs(expect: Expect) {
     }
   }
   expect("every screen's page is there in every language, with no inline script", misses.length === 0, misses.slice(0, 6).join(" | "));
+  // The desktop app's window of its own (open_docs), opened the way F1 opens it: an answer, not
+  // a frozen app — a webview built in a synchronous command never finished on Windows.
+  const tauri = (window as unknown as { __TAURI_INTERNALS__?: { invoke(command: string, args: unknown): Promise<unknown> } }).__TAURI_INTERNALS__;
+  if (tauri) {
+    const page = `docs/${docsPath(Object.values(SCREEN_PAGES)[0], "en")}`;
+    const opened = await Promise.race([
+      tauri.invoke("open_docs", { page }).then(() => "opened", (error: unknown) => `refused: ${JSON.stringify(error)}`),
+      new Promise<string>((resolve) => setTimeout(() => resolve("no answer in 10 s"), 10_000)),
+    ]);
+    expect("the desktop app opens the documentation's window", opened === "opened", `${page}: ${opened}`);
+  }
 }
 
 export async function cleanup(expect: Expect) {

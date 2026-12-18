@@ -77,8 +77,12 @@ async fn engine(webview: Webview, service: State<'_, Arc<Service>>, command: Str
 /// built into the app, in a window of its own: opened, or brought forward and
 /// turned to that page. It may show only the app's own pages; a link out of them
 /// (GitHub, a download) opens in the system's browser.
+///
+/// Async, and it must stay so: a synchronous command runs inside WebView2's
+/// request callback, and a webview built there never finishes — on Windows the
+/// whole app froze (Tauri's `WebviewWindowBuilder::build` says so).
 #[tauri::command]
-fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), String> {
+async fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), String> {
     if webview.label() != MAIN {
         return Err("only the interface opens the documentation".into());
     }
@@ -100,7 +104,7 @@ fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), Strin
     }
     let ours = move |url: &Url| url.origin() == app_url.origin();
     let (outside, opened) = (app.clone(), app.clone());
-    let window = WebviewWindowBuilder::new(&app, DOCS, WebviewUrl::App(path.into()))
+    let window = e2e_devtools(WebviewWindowBuilder::new(&app, DOCS, WebviewUrl::App(path.into())))
         .title("Signal Lab")
         .inner_size(1180.0, 820.0)
         .min_inner_size(480.0, 360.0)
@@ -122,6 +126,19 @@ fn open_docs(app: AppHandle, webview: Webview, page: String) -> Result<(), Strin
         window.navigate(url).map_err(|error| error.to_string())?;
     }
     Ok(())
+}
+
+/// A debug build's window with DevTools on the port the end-to-end tour asks for
+/// (SIGNALLAB_E2E_DEVTOOLS_PORT), never a release build's. Every window gets the
+/// same arguments: WebView2 refuses a second webview whose arguments differ from
+/// the first's in one profile (0x8007139F).
+fn e2e_devtools<'a, R: tauri::Runtime, M: Manager<R>>(window: WebviewWindowBuilder<'a, R, M>) -> WebviewWindowBuilder<'a, R, M> {
+    #[cfg(all(windows, debug_assertions))]
+    if let Ok(port) = std::env::var("SIGNALLAB_E2E_DEVTOOLS_PORT") {
+        // Tauri's own defaults, which giving any arguments replaces.
+        return window.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"));
+    }
+    window
 }
 
 /// A link out of the documentation, in the system's browser or mail program.
@@ -213,12 +230,7 @@ pub fn run() {
             if let Some(script) = std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent).and_then(setup_choice_script) {
                 window = window.initialization_script(script);
             }
-            #[cfg(all(windows, debug_assertions))]
-            if let Ok(port) = std::env::var("SIGNALLAB_E2E_DEVTOOLS_PORT") {
-                // Tauri's own defaults, which giving any arguments replaces.
-                window = window.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"));
-            }
-            window.build()?;
+            e2e_devtools(window).build()?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![engine, update_checks, update_check, stats_configure, open_docs])
