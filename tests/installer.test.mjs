@@ -40,8 +40,9 @@ test("installing takes few steps, in the interface's languages", () => {
 });
 
 test("the language picked in the setup's window reaches the app once: setup-choice.json (inst-handoff)", () => {
-  const handoff = readFileSync("src-tauri/installer/handoff.nsh", "utf8");
-  const hooks = readFileSync("src-tauri/installer/hooks.nsh", "utf8");
+  // As checked out: CRLF on a Windows runner, LF elsewhere.
+  const handoff = readFileSync("src-tauri/installer/handoff.nsh", "utf8").replace(/\r\n/g, "\n");
+  const hooks = readFileSync("src-tauri/installer/hooks.nsh", "utf8").replace(/\r\n/g, "\n");
   const standard = JSON.parse(readFileSync("src/brand/standard.json", "utf8"));
   const locales = readFileSync("src/lib/locales/index.ts", "utf8");
   const codes = [...locales.matchAll(/\{ code: "([^"]+)"/g)].map((found) => found[1]);
