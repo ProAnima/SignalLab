@@ -22,6 +22,12 @@ release notes — so what is written here is what users read. See
   with `--tools all`, or by name; a tool that is off is not offered, and the assistant
   is told how to ask for it. The files a call names (`file`, `library`) must be in the
   data folder or in a folder given with `--files`.
+- **An assistant reaches only the addresses you allow.** What `signallab mcp` sends,
+  listens on or starts — and every node of the experiments it runs, every HTTP redirect
+  included — now reaches only loopback unless you name more with `--allow` (a name,
+  `*.domain`, an address or a range, with or without a port; `any` lifts the limit).
+  With `--server` the lab server keeps to the same list: the API's `/api/invoke` and
+  `/api/run` take it as `allow`.
 
 ### Fixed
 

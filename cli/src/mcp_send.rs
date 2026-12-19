@@ -240,6 +240,10 @@ pub(crate) async fn listen(state: &State, arguments: &Value) -> Answer {
         Ok(address) => address,
         Err(_) => return Answer::failed(state, &Failure::invalid(EngineError::new("node.bind_invalid").with("value", bind))),
     };
+    // The one port this server opens itself rather than through the engine.
+    if let Err(refusal) = state.egress.bind(address) {
+        return Answer::failed(state, &Failure::invalid(refusal));
+    }
     let socket = match tokio::net::UdpSocket::bind(address).await {
         Ok(socket) => socket,
         Err(error) => return Answer::failed(state, &Failure::environment(signal_lab_engine::net::bind_error(bind, error))),

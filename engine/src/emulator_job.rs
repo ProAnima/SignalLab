@@ -167,6 +167,7 @@ fn flush(host: &Host, id: u64, emulation: &Emulation) {
 pub async fn start(host: Host, jobs: JobRegistry, hub: EmulatorHub, emulator: Emulator, options: StartOptions) -> EngineResult<JobInfo> {
     data::check_seed(options.seed)?;
     let compiled = compile(&emulator, &options.params)?;
+    compiled.reach(host.egress())?;
     let socket = Socket::open(compiled.bind, emulator.kind.over_tcp()).await?;
     let local = socket.local(compiled.bind);
     let protocol = emulator.kind.protocol();

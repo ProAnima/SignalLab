@@ -7,6 +7,7 @@
 pub mod broadcast;
 pub mod cookies;
 pub mod discovery;
+pub mod egress;
 pub mod emulator;
 pub mod emulator_files;
 pub mod emulator_http;

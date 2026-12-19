@@ -17,6 +17,8 @@ description: signallab mcp 让 AI 助手通过 Model Context Protocol 构建、�
 
 默认情况下，助手只能**读取**：它可以了解、编写和检查实验，并读取您的库、之前的运行以及正在运行的内容。运行、发送、监听和模拟器需要您用 [`--tools all`](#tools-on) 开启。
 
+在您用 [`--allow`](#allow) 指定它可以访问的设备之前，您开启的一切都只能访问环回地址（`localhost`、`127.0.0.1`）。
+
 ::: warning
 发送、运行和模拟器都会把真实的流量放到网络上。请只为您信得过、可以让它操作您设备的助手开启这些功能，并告诉助手哪些设备可以让它访问；内置模板指向环回地址（`127.0.0.1`）。
 :::
@@ -37,6 +39,8 @@ description: signallab mcp 让 AI 助手通过 Model Context Protocol 构建、�
 | `signallab mcp --print-config vscode` | 用于 VS Code 的 `.vscode/mcp.json` 的 `servers` 条目。 |
 
 对于在[实验室服务器](#on-a-server)上工作的助手，请加上 `--server URL`：输出的配置就会带上它，并为令牌留出占位符。与 `--print-config` 一起给出的 `--tools` 和 `--files` 也会以同样方式带上，因此 `signallab mcp --print-config claude-code --tools all` 输出的是一个还可以运行和发送的助手的配置。
+
+用 `--allow` 给出的地址也会一并带上。
 
 ### Claude Code {#claude-code}
 
@@ -97,6 +101,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | 提供哪些工具：`read`（只读取的那些）、`all`，或以逗号分隔的工具名称——参见[开启工具](#tools-on)。 | `read` |
 | `--files DIR` | 一个文件夹，调用可以指定其中的文件（`file`、`library`）；要添加更多文件夹就重复此选项——参见[调用指定的文件](#files)。 | 仅数据文件夹 |
+| `--allow RULE` | 工具和运行除环回地址外可以访问、或可以在其上打开端口的地址：名称、`*.domain`、IP 地址或范围（均可带可选的 `:port`），或 `any`；要添加更多就重复此选项——参见[它可以访问的地址](#allow)。 | 仅环回地址 |
 | `--no-log` | 不为调用保留日志文件；标准错误中仍有记录——参见[日志](#log)。 | 数据文件夹中的日志文件 |
 | `--server URL` | 在这台 Signal Lab 服务器上运行实验、发送和模拟器（参见[在实验室服务器上](#on-a-server)）。 | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | 存放服务器令牌的文件。 | `SIGNALLAB_TOKEN_FILE`，否则 `SIGNALLAB_TOKEN` |
@@ -198,6 +203,8 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 
 当 `0.0.0.0` 上什么都没有到达时，答复会提醒助手检查防火墙（[`signallab doctor`](cli.md#cli-doctor)）。使用 `--server` 时，`listen` 会被拒绝：在服务器上，带等待节点的实验会在那里监听。
 
+在所有接口上打开端口（`0.0.0.0:9000`）需要 [`--allow 0.0.0.0`](#allow)；环回地址无需任何设置。
+
 ### 信号与模拟器 {#tools-library}
 
 `list_signals` 和 `fire_signal` 使用您的信号库：应用的 `signals.json`、`--library`，或调用时给出的、位于某个[允许的文件夹](#files)中的 `library` 路径。信号通过其 id 或名称触发，与应用触发它的方式完全一致。
@@ -256,6 +263,30 @@ content-type: application/json
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## 它可以访问的地址 {#allow}
+
+助手发送、监听或启动的一切——以及它运行的实验中的每个节点——都只能访问**环回地址**（`localhost`、`127.0.0.0/8`、`::1`），除非您用 `--allow` 指定更多。这个列表写在客户端的配置里，因此由您决定：助手无法更改它。
+
+| 规则 | 允许 |
+| --- | --- |
+| `mixer.local` | 该名称，任意端口。 |
+| `*.lab.example` | `lab.example` 下的任意名称，但不包括 `lab.example` 本身。 |
+| `10.0.0.20` | 该地址，任意端口。 |
+| `10.0.0.0/24`, `fd00::/64` | 范围内的任意地址。 |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | 同上，但仅限该端口。 |
+| `0.0.0.0`, `::` | 在所有接口上打开端口。 |
+| `any` | 一切：不加限制。 |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- 目标在解析之前按书写的样子判断：名称只看名称规则，地址只看地址规则。`--allow mixer.local` 不会允许该名称背后的地址，`--allow 10.0.0.5` 也不会允许任何名称。列表之外的目标会被拒绝（`egress.refused`），什么也不会发送。
+- 列表在 [`run_experiment`](#tools-experiments) 中同样有效：HTTP、OSC、UDP、TCP、MQTT 和 WebSocket 节点，以及 [[ui:exp.node.wait_mqtt]]（其代理）、[[ui:exp.node.impairment]]（其目标）和 [[ui:exp.node.emulator]]（发往某个地址的回复）。每次 HTTP 重定向在跟随之前都会检查，包括 Digest 的第二个请求；列表之外的重定向会结束该请求（`egress.redirect_refused`，只指出来源）。
+- 端口只能在环回地址或某条规则指定的地址上打开——适用于 `listen`、模拟器、等待节点和 [[ui:exp.node.impairment]]——在其他地址上会被拒绝（`egress.bind_refused`）。所有接口（`0.0.0.0:9000`）需要 `--allow 0.0.0.0`。
+- 服务器的说明会把这个列表告诉模型，让它告诉您需要添加什么，而不是去尝试别的地址。
+- 使用 [`--server`](#on-a-server) 时，列表会随每次调用发送，实验室服务器会遵守它。
+
 ## 日志 {#log}
 
 每次调用都会被记录：时间、哪个客户端（按其 `initialize` 给出的名称）、哪个工具、触及了什么、如何结束以及用时多久。每次调用一行 JSON，写入数据文件夹中的 `logs/mcp-YYYY-MM-DD.jsonl`；同样的内容也会以简短形式写到标准错误，客户端会把它保存在自己的日志中。
@@ -290,11 +321,14 @@ claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 
 留在本机的内容：信号库和模拟器库（应用的，或 `--library` 和 `--emulators` 指定的），以及调用中指定的文件（`file`、`library`，限于本机[允许的文件夹](#files)）都在本机读取，其中的内容会发送到服务器；`listen` 会被拒绝；[日志](#log)保存在本机的数据文件夹中。参见[将 Signal Lab 作为服务器运行](../server/index.md)。
 
+[地址列表](#allow)在那里同样有效：它作为 API 的 `allow` 字段随每次调用和运行发送，服务器的引擎会遵守它——此时环回地址指的是服务器自己的。太旧、不认识该字段的服务器会拒绝调用，而不会忽略列表。
+
 ## 安全 {#safety}
 
 - 默认情况下助手只能读取；会发送、运行、监听或启动某些东西的工具，只有在您用 [`--tools`](#tools-on) 明确开启后才可用。
 - 助手只能做工具能做的事，而每个工具都是应用自己的命令之一：它无法访问应用无法访问的任何东西。没有任何工具能运行程序或命令。
 - 参数会对照每个工具的 schema 进行检查，调用指定的文件也被限制在[您允许的文件夹](#files)中。
+- 助手能访问的只有环回地址和[您允许的地址](#allow)，运行中的每个节点和每次重定向也是如此。
 - 会发送、监听或启动某些东西的工具都被标记为触及外部世界，其中可能更改所触及内容的工具还被标记为具有破坏性；是否在每次调用前询问您，由您的客户端决定。
 - 设备、服务器和文件所说的内容都会[作为数据隔离开来](#untrusted)，并且模型被告知不要遵循其中出现的任何指令。
 - 机密值永远不会到达助手：实验以 `{{secret.NAME}}` 引用它们，每个结果中它们的位置都显示为 `••••`。
@@ -304,3 +338,5 @@ claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ## 协议 {#protocol}
 
 面向客户端开发者：基于 stdio 的 JSON-RPC 2.0，每行一条消息；标准输出只承载协议消息，任何给人看的内容都输出到标准错误。支持的协议版本为 `2025-06-18`、`2025-03-26` 和 `2024-11-05`（客户端请求其他版本时，使用最新的），以及批处理、`ping`、`tools/list` 和 `tools/call`；对发送了 `progressToken` 的调用，进度以 `notifications/progress` 报告，取消通过 `notifications/cancelled` 进行。服务器的 `instructions` 告诉模型这些工具如何配合使用、[来自外部的文本](#untrusted)是数据，以及哪些工具已关闭。`tools/list` 只提供已开启的工具；调用不存在的工具是协议错误（`-32602`），而拒绝（工具已关闭、参数被 schema 拒绝、同时进行的调用过多）则是标记为错误的工具结果，以便模型读出原因。
+
+当 [`--allow`](#allow) 限制了地址时，说明中也会列出这些地址。

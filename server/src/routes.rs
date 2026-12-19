@@ -3,7 +3,7 @@
 //! | Route | |
 //! | --- | --- |
 //! | `GET /api/health` | liveness and version, open to all (container health checks) |
-//! | `POST /api/invoke/<command>` | one engine command, JSON arguments in, JSON result out |
+//! | `POST /api/invoke/<command>` | one engine command, JSON arguments in, JSON result out; `allow` keeps it to those addresses |
 //! | `POST /api/run` | an experiment run to its end: the result, or its steps as lines (`run.rs`) |
 //! | `GET /api/openapi.json` | this API, described (`docs/api/openapi.json`) |
 //! | `GET /api/events` | WebSocket of engine events |
@@ -28,6 +28,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};
+use signal_lab_engine::egress::Egress;
 use signal_lab_engine::error::EngineError;
 use signal_lab_engine::service::{Failure, JOB_COMMANDS, VERSION};
 use signal_lab_engine::{paths, Service};
@@ -166,6 +167,24 @@ pub(crate) fn is_json(headers: &HeaderMap) -> bool {
         .is_some_and(|kind| kind.trim().eq_ignore_ascii_case("application/json"))
 }
 
+/// The addresses a call may reach, when it says (`allow`, from `signallab mcp
+/// --allow`): taken out of the arguments, so the command never sees it. A list
+/// can only keep a call to less than the server would reach; a server from
+/// before lists passes `allow` on, and the command refuses it as an unknown
+/// argument — so a list is never dropped unnoticed.
+pub(crate) fn within(command: &str, mut args: Value) -> Result<(Value, Egress), (StatusCode, EngineError)> {
+    let Some(given) = args.as_object_mut().and_then(|object| object.remove("allow")) else {
+        return Ok((args, Egress::any()));
+    };
+    let unreadable = || (StatusCode::BAD_REQUEST, EngineError::new("command.args_invalid").with("name", command).because("allow: an array of address rules"));
+    let rules: Vec<String> = match given {
+        Value::Array(items) => items.into_iter().map(|item| item.as_str().map(str::to_string)).collect::<Option<_>>().ok_or_else(unreadable)?,
+        _ => return Err(unreadable()),
+    };
+    let egress = Egress::only(&rules).map_err(|error| (StatusCode::UNPROCESSABLE_ENTITY, error))?;
+    Ok((args, egress))
+}
+
 /// One engine command. Only JSON is accepted: a page elsewhere cannot send it
 /// without the browser asking this server first, and this server never agrees.
 async fn invoke(State(app): State<AppState>, UrlPath(command): UrlPath<String>, ConnectInfo(peer): ConnectInfo<SocketAddr>, headers: HeaderMap, body: Bytes) -> Response {
@@ -180,10 +199,15 @@ async fn invoke(State(app): State<AppState>, UrlPath(command): UrlPath<String>, 
             Err(error) => return failure(StatusCode::BAD_REQUEST, EngineError::new("command.args_invalid").with("name", &command).because(error)),
         }
     };
-    match app.service.invoke(&command, args).await {
+    let (args, egress) = match within(&command, args) {
+        Ok(within) => within,
+        Err((status, error)) => return failure(status, error),
+    };
+    let limited = egress.is_limited();
+    match app.service.invoke_within(&command, args, &egress).await {
         Ok(value) => {
             if JOB_COMMANDS.contains(&command.as_str()) {
-                tracing::info!(client = %peer, command, job = value["id"].as_u64().unwrap_or(0), "job started");
+                tracing::info!(client = %peer, command, job = value["id"].as_u64().unwrap_or(0), limited, "job started");
             } else {
                 tracing::debug!(client = %peer, command, "command");
             }

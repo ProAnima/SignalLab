@@ -27,6 +27,9 @@ experiments and reads your libraries, earlier runs and what is running. Runs,
 sends, listening and emulators are yours to turn on with
 [`--tools all`](#tools-on).
 
+Whatever you turn on reaches only loopback (`localhost`, `127.0.0.1`) until you
+name the devices it may reach with [`--allow`](#allow).
+
 ::: warning
 Sends, runs and emulators put real traffic on the network. Turn them on only
 for an assistant you trust with your gear, and tell it which devices are yours
@@ -56,6 +59,8 @@ For an assistant that works on a [lab server](#on-a-server), add
 for the token. `--tools` and `--files` given with `--print-config` are carried
 the same way, so `signallab mcp --print-config claude-code --tools all` prints
 the configuration of an assistant that may also run and send.
+
+The addresses given with `--allow` travel with it as well.
 
 ### Claude Code {#claude-code}
 
@@ -119,6 +124,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | The tools offered: `read` (those that only read), `all`, or tool names, separated by commas — see [Turning tools on](#tools-on). | `read` |
 | `--files DIR` | A folder whose files a call may name (`file`, `library`); repeat it for more — see [Files a call names](#files). | the data folder only |
+| `--allow RULE` | An address tools and runs may reach, or open a port on, besides loopback: a name, `*.domain`, an IP address or a range, each with an optional `:port`, or `any`; repeat it for more — see [Addresses it may reach](#allow). | loopback only |
 | `--no-log` | Keep no log file of the calls; stderr still has them — see [The log](#log). | a log file in the data folder |
 | `--server URL` | Run experiments, sends and emulators on this Signal Lab server (see [On a lab server](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | A file holding the server's token. | `SIGNALLAB_TOKEN_FILE`, else `SIGNALLAB_TOKEN` |
@@ -242,6 +248,9 @@ When nothing arrives on `0.0.0.0`, the answer reminds the assistant to check
 the firewall ([`signallab doctor`](cli.md#cli-doctor)). With `--server`,
 `listen` is refused: on a server, an experiment with a wait node listens there.
 
+A port on every interface (`0.0.0.0:9000`) opens only with
+[`--allow 0.0.0.0`](#allow); loopback needs nothing.
+
 ### Signals and emulators {#tools-library}
 
 `list_signals` and `fire_signal` use your signal library — the app's
@@ -345,6 +354,46 @@ add its folder:
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## Addresses it may reach {#allow}
+
+Everything the assistant sends, listens on or starts — and every node of the
+experiments it runs — reaches only **loopback** (`localhost`, `127.0.0.0/8`,
+`::1`) unless you name more with `--allow`. The list is in the client's
+configuration, so it is yours: the assistant cannot change it.
+
+| Rule | Allows |
+| --- | --- |
+| `mixer.local` | That name, on any port. |
+| `*.lab.example` | Every name under `lab.example`, not `lab.example` itself. |
+| `10.0.0.20` | That address, on any port. |
+| `10.0.0.0/24`, `fd00::/64` | Every address in the range. |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | The same, on that port only. |
+| `0.0.0.0`, `::` | Opening a port on every interface. |
+| `any` | Everything: no limit. |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- A target is judged as written, before it is looked up: a name by the name
+  rules, an address by the address rules. `--allow mixer.local` does not allow
+  the address that name stands for, and `--allow 10.0.0.5` allows no name. A
+  target off the list is refused (`egress.refused`) and nothing is sent.
+- The list holds inside [`run_experiment`](#tools-experiments) too: HTTP, OSC,
+  UDP, TCP, MQTT and WebSocket nodes, [[ui:exp.node.wait_mqtt]] (its broker),
+  [[ui:exp.node.impairment]] (its target) and [[ui:exp.node.emulator]] (replies
+  sent to an address). Every HTTP redirect is checked before it is followed,
+  Digest's second request included; one off the list ends the request
+  (`egress.redirect_refused`, which names only the origin).
+- A port opens on loopback or on an address a rule names — for `listen`,
+  emulators, waits and [[ui:exp.node.impairment]] — and is refused elsewhere
+  (`egress.bind_refused`). Every interface (`0.0.0.0:9000`) needs
+  `--allow 0.0.0.0`.
+- The server's instructions give the model the list, so it can tell you what to
+  add instead of trying another address.
+- With [`--server`](#on-a-server) the list goes with every call, and the lab
+  server keeps to it.
+
 ## The log {#log}
 
 Every call is logged: when, by which client (as its `initialize` names it),
@@ -398,6 +447,11 @@ they hold is sent to the server; `listen` is refused; the [log](#log) is kept in
 this machine's data folder.
 See [Running Signal Lab as a server](../server/index.md).
 
+The [address list](#allow) holds there too: it goes with every call and run as
+the API's `allow` field, and the server's engine keeps to it, so loopback is the
+server's own. A server too old to know the field refuses the call instead of
+ignoring the list.
+
 ## Safety {#safety}
 
 - Out of the box the assistant only reads; what sends, runs, listens or starts
@@ -407,6 +461,8 @@ See [Running Signal Lab as a server](../server/index.md).
   tool that runs a program or a command.
 - Arguments are checked against each tool's schema, and files a call names stay
   in the [folders you allow](#files).
+- What the assistant reaches is held to loopback and the [addresses you
+  allow](#allow), in every node of a run and every redirect too.
 - Tools that send, listen or start something are marked as reaching the outside
   world, and those that may change what they reach as destructive; your client
   decides whether to ask you before each call.
@@ -431,3 +487,5 @@ and which tools are off. `tools/list` offers only the tools that are on; a call
 of a tool that does not exist is a protocol error (`-32602`), while a refusal —
 a tool that is off, an argument the schema refuses, too many calls at once — is
 a tool result marked as an error, so the model can read why.
+
+When [`--allow`](#allow) limits the addresses, the instructions name them too.

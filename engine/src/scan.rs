@@ -100,9 +100,15 @@ pub async fn start_scan(
     let total = (end_port as u64) - (start_port as u64) + 1;
     // The name is looked up once, before the job: a name that does not resolve
     // is the scan's error, not 65 535 silent misses; an address is taken as it is.
+    // Every port it would knock on is one the host's egress allows, before anything is looked up.
+    if host.egress().is_limited() {
+        for port in start_port..=end_port {
+            host.egress().host_port(&cfg.host, port)?;
+        }
+    }
     let ip: IpAddr = match cfg.host.trim().trim_start_matches('[').trim_end_matches(']').parse() {
         Ok(ip) => ip,
-        Err(_) => transport::resolve(&format!("{}:{start_port}", cfg.host.trim())).await?.ip(),
+        Err(_) => crate::egress::resolve(&host, &format!("{}:{start_port}", cfg.host.trim())).await?.ip(),
     };
     let concurrency = cfg.concurrency.clamp(1, 1024) as usize;
     let timeout = Duration::from_millis(cfg.timeout_ms.clamp(50, 10_000));

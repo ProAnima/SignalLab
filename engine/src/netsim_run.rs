@@ -17,7 +17,7 @@ use super::error::{EngineError, EngineResult, Field};
 use super::experiment::{Node, NodeKind};
 use super::experiment_data as data;
 use super::netsim::{ImpairmentSummary, Opened, Relay, RelayProtocol};
-use super::transport;
+use super::egress;
 
 /// Aborts a relay of the run when the run lets go of it.
 struct Serving(tokio::task::AbortHandle);
@@ -79,7 +79,7 @@ pub fn addresses(listen: &str, target: &str, params: &BTreeMap<String, String>) 
     Ok((listen, target.trim().to_string()))
 }
 
-/// `IP:port` or `name:port`, the port not 0 — what `transport::resolve` can look up.
+/// `IP:port` or `name:port`, the port not 0 — what `egress::resolve` can look up.
 fn target_spec(text: &str) -> bool {
     if let Ok(address) = text.parse::<SocketAddr>() {
         return address.port() != 0;
@@ -98,7 +98,8 @@ pub async fn arm_run(host: &Host, nodes: &[Node], params: &BTreeMap<String, Stri
         let NodeKind::Impairment { listen, target, profile, protocol } = &node.kind else { continue };
         let at = |error: EngineError| error.at(&node.id);
         let (listen_address, target_text) = addresses(listen, target, params).map_err(at)?;
-        let target_address = transport::resolve(&target_text).await.map_err(|error| at(error.in_field(Field::new("target"))))?;
+        host.egress().bind(listen_address).map_err(|error| at(error.in_field(Field::new("listen"))))?;
+        let target_address = egress::resolve(host, &target_text).await.map_err(|error| at(error.in_field(Field::new("target"))))?;
         planned.push((node, listen_address, target_text, target_address, profile, *protocol));
     }
     check_loops(&planned.iter().map(|(node, listen, text, target, _, protocol)| (*protocol, *listen, Some(*target), text.as_str(), node.id.as_str())).collect::<Vec<_>>())?;

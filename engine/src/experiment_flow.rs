@@ -17,6 +17,7 @@ use tokio::sync::mpsc;
 use crate::host::Host;
 
 use super::emulator_run::{HttpListeners, RunServing};
+use super::egress::Egress;
 use super::emulator_state::Emulation;
 use super::netsim::Relay;
 use super::netsim_run;
@@ -610,8 +611,10 @@ async fn loaded(shared: &EngineShared, env: &StepEnv<'_>, node: &Node, kind: Nod
 /// One socket per distinct bind address, opened before the first step so a
 /// reply that beats the wait is not lost. A port that cannot be opened stops
 /// the run before any traffic, at the first wait that uses it. An OSC or UDP
-/// emulator's port is one of them, with `taps` answering what arrives.
-pub(crate) async fn arm_listeners(nodes: &[Node], sink: Arc<dyn FrameSink>, taps: &HashMap<SocketAddr, Arc<dyn Tap>>) -> EngineResult<Listeners> {
+/// emulator's port is one of them, with `taps` answering what arrives (its
+/// bind checked where the emulator is opened). Every other port is checked
+/// against `egress` first.
+pub(crate) async fn arm_listeners(nodes: &[Node], egress: &Egress, sink: Arc<dyn FrameSink>, taps: &HashMap<SocketAddr, Arc<dyn Tap>>) -> EngineResult<Listeners> {
     let mut listeners = Listeners::new();
     for node in nodes {
         let NodeKind::Emulator { emulator } = &node.kind else { continue };
@@ -627,6 +630,7 @@ pub(crate) async fn arm_listeners(nodes: &[Node], sink: Arc<dyn FrameSink>, taps
         } else {
             (check_bind(bind).map_err(|error| error.at(&node.id))?, "bind")
         };
+        egress.bind(address).map_err(|error| error.in_field(Field::new(field)).at(&node.id))?;
         if listeners.contains_key(&address) {
             continue;
         }
@@ -791,12 +795,12 @@ mod tests {
         let taken = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
         let free = std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
         let nodes = [wait_node("a", &free.to_string()), wait_node("b", &free.to_string())];
-        let listeners = arm_listeners(&nodes, Arc::new(NoFrames), &HashMap::new()).await.unwrap();
+        let listeners = arm_listeners(&nodes, &Egress::any(), Arc::new(NoFrames), &HashMap::new()).await.unwrap();
         assert_eq!(listeners.len(), 1);
         drop(listeners);
 
         let busy = [wait_node("free", &free.to_string()), wait_node("busy", &taken.local_addr().unwrap().to_string())];
-        let error = arm_listeners(&busy, Arc::new(NoFrames), &HashMap::new()).await.err().unwrap();
+        let error = arm_listeners(&busy, &Egress::any(), Arc::new(NoFrames), &HashMap::new()).await.err().unwrap();
         assert_eq!((error.code.as_str(), error.node.as_deref(), error.field.as_ref().map(|field| field.key.clone())), ("transport.address_in_use", Some("busy"), Some("bind".to_string())));
     }
 }

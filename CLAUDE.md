@@ -126,7 +126,8 @@ src/                      React UI
   components/FeedbackDialog.tsx  the header's ✉
 engine/src/               signal-lab-engine — no Tauri, no window
   service.rs              THE command table: Service::invoke(name, json) for both front doors
-  host.rs                 Host = EventSink + capture bus; Recorder for tests
+  host.rs                 Host = EventSink + capture bus + Egress; Recorder for tests
+  egress.rs               Egress: the addresses a command or run may reach and open (signallab mcp --allow)
   paths.rs                the data folder (Documents/SignalLab, or the server's)
   osc_codec.rs            hand-written OSC 1.0 encode/decode (no external OSC crate)
   osc.rs                  monitor + waveform generator
@@ -182,6 +183,7 @@ engine/src/               signal-lab-engine — no Tauri, no window
   hub.rs                  where the hub is (SIGNALLAB_HUB_URL) and Signal Lab's project on it (docs/develop/hub.md)
   stats.rs                the desktop app's usage statistics: launch, then a heartbeat every 5 min, to the hub's events
 engine/tests/burst.rs     the HTTP burst against loopback: closed, paced, missed, stopped
+engine/tests/egress.rs    a list kept by every command, node, redirect and bind; commands that cannot, refused
 engine/tests/load.rs      a node under load: a ramp failing p95 for the right reason, progress, statuses and
                           causes, missed, Stop, validation, two runs compared
 engine/tests/websocket.rs the screen's job, a run's connect/send/wait/close, server closes, failed upgrades
@@ -297,6 +299,20 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `--files`). At most `MAX_CALLS` at once; answers and structured data are
   bounded. Every call is logged (`mcp_log`), its target an address, a name or a
   number — never a body, a header, a credential or a URL's query.
+- **Where a command reaches is its `Host`'s `Egress`.** `Service::invoke_within`
+  and `run_within` give a command or run a Host holding the list (`Host::within`),
+  and every target and bind is checked against `host.egress()` before a lookup or
+  a socket: `egress::resolve` in place of `transport::resolve`, `Egress::bind`
+  before a listener, `host_port` for MQTT, `target` for WebSocket, a reqwest
+  redirect policy and Digest's own hops for HTTP (`http::reach`; a refused
+  redirect names only the origin). A rule matches what is written — a name by
+  name rules, an address by address rules — so a name never passes by what it
+  resolves to, and anything unclear is refused. Under a list, a command outside
+  `WITHIN_EGRESS` is refused (`egress.unsupported`): add one there only when every
+  address it reaches is checked. `signallab mcp` keeps to loopback + `--allow`
+  (`mcp::allowed`; `listen` binds itself, so it checks itself); the server takes
+  `allow` in `/api/invoke` and `/api/run`, which only narrows. `engine/tests/egress.rs`,
+  `cli/tests/mcp.rs` and `server/tests/run.rs` pin it.
 - **The firewall changes only when a person says so.** The desktop app's notice
   and `signallab firewall allow` run the system's administrator prompt
   (`firewall::allow`); the setup *for everyone* adds one allow rule per program

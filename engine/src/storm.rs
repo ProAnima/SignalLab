@@ -149,7 +149,7 @@ pub async fn start_storm(
     jobs: JobRegistry,
     cfg: StormConfig,
 ) -> EngineResult<JobInfo> {
-    let target = transport::resolve(&cfg.target).await?;
+    let target = crate::egress::resolve(&host, &cfg.target).await?;
     let size = cfg.size.clamp(1, MAX_SIZE);
     let rate = cfg.rate.min(MAX_RATE);
     let run_for = run_for(cfg.duration_s);

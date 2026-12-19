@@ -11,6 +11,7 @@ use tokio::task::JoinSet;
 use crate::host::Host;
 
 use super::cookies::CookieJar;
+use super::egress::Egress;
 use super::experiment_fields::MAX_TIMEOUT_MS;
 use super::error::{EngineError, EngineResult, Field};
 use super::http_auth::{self, Answering, Auth, DigestMemory};
@@ -58,6 +59,11 @@ pub struct HttpResponse {
     /// How a Digest request went: a 401's challenge answered, or why it could not be.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<DigestOutcome>,
+    /// A redirect the caller may not reach (`egress.redirect_refused`): the
+    /// request stopped there. A single request fails with it; a burst or a
+    /// load counts it as a failure.
+    #[serde(skip)]
+    pub refused: Option<EngineError>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -78,15 +84,86 @@ const MAX_REDIRECTS: usize = 10;
 /// out before a request that met it is answered.
 const DIGEST_ROUNDS: usize = 3;
 
+/// A redirect `egress` does not allow, handed back by the client's redirect policy.
+#[derive(Debug)]
+struct Refused(EngineError);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "redirect to {} refused: not among the allowed addresses", self.0.params.get("url").map(String::as_str).unwrap_or_default())
+    }
+}
+
+impl std::error::Error for Refused {}
+
+/// More redirects than `MAX_REDIRECTS`, as reqwest's own policy says it.
+#[derive(Debug)]
+struct TooManyRedirects;
+
+impl std::fmt::Display for TooManyRedirects {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("too many redirects")
+    }
+}
+
+impl std::error::Error for TooManyRedirects {}
+
+/// The refusal a failed exchange carries, when a redirect was refused.
+fn refusal_in(error: &reqwest::Error) -> Option<EngineError> {
+    let mut source = std::error::Error::source(error);
+    while let Some(inner) = source {
+        if let Some(Refused(refusal)) = inner.downcast_ref::<Refused>() {
+            return Some(refusal.clone());
+        }
+        source = inner.source();
+    }
+    None
+}
+
+/// What a request becomes when the next place it would go is refused.
+fn refused_response(refusal: EngineError, latency_ms: f64, digest: Option<DigestOutcome>) -> HttpResponse {
+    HttpResponse {
+        ok: false,
+        status: 0,
+        status_text: String::new(),
+        latency_ms,
+        headers: Vec::new(),
+        body: String::new(),
+        body_bytes: 0,
+        truncated: false,
+        error: Some(Refused(refusal.clone()).to_string()),
+        cause: Some(Cause::Denied),
+        digest,
+        refused: Some(refusal),
+    }
+}
+
+/// The address a request starts at, checked before anything is sent. A URL
+/// that does not parse is left to the client, which refuses it as such.
+pub(crate) fn reach(egress: &Egress, url: &str) -> EngineResult<()> {
+    match reqwest::Url::parse(url.trim()) {
+        Ok(url) => egress.url(&url),
+        Err(_) => Ok(()),
+    }
+}
+
 /// A client for `req`: a Digest request follows its redirects itself, so the
-/// URL that asks is the one answered.
-pub(crate) fn build_client(req: &HttpRequest, jar: Option<Arc<CookieJar>>) -> EngineResult<reqwest::Client> {
+/// URL that asks is the one answered. Under a limited `egress`, every redirect
+/// the client would follow is checked first.
+pub(crate) fn build_client(req: &HttpRequest, jar: Option<Arc<CookieJar>>, egress: &Egress) -> EngineResult<reqwest::Client> {
     let mut builder = reqwest::Client::builder()
         .timeout(Duration::from_millis(req.timeout_ms.max(1)))
         .danger_accept_invalid_certs(false)
         .user_agent("SignalLab/0.1");
     if matches!(req.auth, Auth::Digest { .. }) {
         builder = builder.redirect(reqwest::redirect::Policy::none());
+    } else if egress.is_limited() {
+        let egress = egress.clone();
+        builder = builder.redirect(reqwest::redirect::Policy::custom(move |attempt| match egress.redirect(attempt.url()) {
+            Err(refusal) => attempt.error(Refused(refusal)),
+            Ok(()) if attempt.previous().len() >= MAX_REDIRECTS => attempt.error(TooManyRedirects),
+            Ok(()) => attempt.follow(),
+        }));
     }
     if let Some(jar) = jar {
         builder = builder.cookie_provider(jar);
@@ -155,20 +232,25 @@ async fn exchange(client: &reqwest::Client, out: &Outgoing<'_>, authorization: O
                 error: failed.as_ref().map(|e| transport::chain(e)),
                 cause: failed.as_ref().map(transport::of_reqwest),
                 digest: None,
+                refused: None,
             }
         }
-        Err(e) => HttpResponse {
-            ok: false,
-            status: 0,
-            status_text: String::new(),
-            latency_ms: start.elapsed().as_secs_f64() * 1000.0,
-            headers: Vec::new(),
-            body: String::new(),
-            body_bytes: 0,
-            truncated: false,
-            error: Some(transport::chain(&e)),
-            cause: Some(transport::of_reqwest(&e)),
-            digest: None,
+        Err(e) => match refusal_in(&e) {
+            Some(refusal) => refused_response(refusal, start.elapsed().as_secs_f64() * 1000.0, None),
+            None => HttpResponse {
+                ok: false,
+                status: 0,
+                status_text: String::new(),
+                latency_ms: start.elapsed().as_secs_f64() * 1000.0,
+                headers: Vec::new(),
+                body: String::new(),
+                body_bytes: 0,
+                truncated: false,
+                error: Some(transport::chain(&e)),
+                cause: Some(transport::of_reqwest(&e)),
+                digest: None,
+                refused: None,
+            },
         },
     }
 }
@@ -206,14 +288,16 @@ fn request_target(url: &reqwest::Url) -> String {
     }
 }
 
-/// Send `req` with its authentication. The latency is all of it: what a client waits.
-pub(crate) async fn execute(client: &reqwest::Client, req: &HttpRequest, memory: &DigestMemory) -> HttpResponse {
+/// Send `req` with its authentication. The latency is all of it: what a client
+/// waits. `egress` is the one the client was built with (`build_client`): the
+/// redirects a Digest request follows itself are checked against it here.
+pub(crate) async fn execute(client: &reqwest::Client, req: &HttpRequest, memory: &DigestMemory, egress: &Egress) -> HttpResponse {
     let out = Outgoing::of(req);
     match &req.auth {
         Auth::None => exchange(client, &out, None).await,
         Auth::Basic { username, password } => exchange(client, &out, Some(&http_auth::basic(username, password))).await,
         Auth::Bearer { token } => exchange(client, &out, Some(&format!("Bearer {token}"))).await,
-        Auth::Digest { username, password } => digest(client, req, username, password, memory).await,
+        Auth::Digest { username, password } => digest(client, req, username, password, memory, egress).await,
     }
 }
 
@@ -222,8 +306,9 @@ pub(crate) async fn execute(client: &reqwest::Client, req: &HttpRequest, memory:
 /// answered at once; a stale or new challenge is answered again (`DIGEST_ROUNDS`). Redirects
 /// are followed here, as reqwest follows them, so the URL that asks is the one
 /// answered, with its own path and the method that reached it; a challenge
-/// from another origin than the request's is not answered (`answerable`).
-async fn digest(client: &reqwest::Client, req: &HttpRequest, username: &str, password: &str, memory: &DigestMemory) -> HttpResponse {
+/// from another origin than the request's is not answered (`answerable`), and
+/// a place `egress` does not allow is not gone to at all.
+async fn digest(client: &reqwest::Client, req: &HttpRequest, username: &str, password: &str, memory: &DigestMemory, egress: &Egress) -> HttpResponse {
     let Ok(origin) = reqwest::Url::parse(&req.url) else {
         // reqwest says what is wrong with the URL.
         return exchange(client, &Outgoing::of(req), None).await;
@@ -286,6 +371,9 @@ async fn digest(client: &reqwest::Client, req: &HttpRequest, username: &str, pas
         let Some(next) = redirect(&response, &url) else {
             return HttpResponse { latency_ms, digest: outcome, ..response };
         };
+        if let Err(refusal) = egress.redirect(&next) {
+            return refused_response(refusal, latency_ms, outcome);
+        }
         if drops_body(response.status, &method) {
             if method != "HEAD" {
                 method = "GET".into();
@@ -320,6 +408,7 @@ async fn digest(client: &reqwest::Client, req: &HttpRequest, username: &str, pas
         error: Some(format!("error following redirect for url ({url}): too many redirects")),
         cause: Some(Cause::Failed),
         digest: outcome,
+        refused: None,
     }
 }
 
@@ -418,15 +507,22 @@ fn check_method(req: &HttpRequest) -> EngineResult<()> {
 /// Fire a single request and return the full response for the inspector.
 /// A failure to connect or to get an answer is in the response (`error`,
 /// `cause`); the error is only for a client that could not be built.
+/// One request. Under the host's `egress` its URL is checked before it is sent
+/// and every redirect before it is followed; a refused redirect is the
+/// request's failure (`egress.redirect_refused`), not a response.
 pub async fn request_once(host: Host, req: HttpRequest, jar: Option<Arc<CookieJar>>) -> EngineResult<HttpResponse> {
     check_method(&req)?;
     check_timeout(&req)?;
-    let client = build_client(&req, jar)?;
-    let resp = execute(&client, &req, &DigestMemory::default()).await;
+    reach(host.egress(), &req.url)?;
+    let client = build_client(&req, jar, host.egress())?;
+    let resp = execute(&client, &req, &DigestMemory::default(), host.egress()).await;
     if inspect::armed(&host) {
         inspect::publish(&host, exchange_frame(&req, &resp, None));
     }
-    Ok(resp)
+    match resp.refused {
+        Some(refusal) => Err(refusal),
+        None => Ok(resp),
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -569,7 +665,8 @@ pub async fn start_burst(
     check_burst(&cfg)?;
     check_method(&cfg.request)?;
     check_timeout(&cfg.request)?;
-    let client = build_client(&cfg.request, jar.filter(|_| cfg.cookies))?;
+    reach(host.egress(), &cfg.request.url)?;
+    let client = build_client(&cfg.request, jar.filter(|_| cfg.cookies), host.egress())?;
     let concurrency = cfg.concurrency.clamp(1, MAX_CONCURRENCY);
 
     let id = jobs.next_id();
@@ -641,7 +738,7 @@ pub async fn start_burst(
             }
             let (client, request, stats, gate, host_w, memory) = (client.clone(), request.clone(), stats.clone(), gate.clone(), host_cl.clone(), memory.clone());
             flights.spawn(async move {
-                let resp = execute(&client, &request, &memory).await;
+                let resp = execute(&client, &request, &memory, host_w.egress()).await;
                 if inspect::armed(&host_w) && gate.allow() {
                     inspect::publish(&host_w, gate.mark(exchange_frame(&request, &resp, Some(id))));
                 }
@@ -772,6 +869,7 @@ mod tests {
             error: cause.map(|_| "x".into()),
             cause,
             digest: None,
+            refused: None,
         };
         let stats = BurstStats::default();
         stats.record(&answer(200, None));

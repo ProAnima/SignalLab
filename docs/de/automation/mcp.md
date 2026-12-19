@@ -26,6 +26,9 @@ Standardmäßig **liest** der Assistent nur: Er lernt Experimente kennen, schrei
 sie und liest Ihre Bibliotheken, frühere Durchläufe und was gerade läuft. Durchläufe,
 Senden, Empfangen und Emulatoren schalten Sie selbst mit [`--tools all`](#tools-on) ein.
 
+Was Sie einschalten, erreicht nur Loopback (`localhost`, `127.0.0.1`), bis Sie
+mit [`--allow`](#allow) die Geräte nennen, die es erreichen darf.
+
 ::: warning
 Senden, Durchläufe und Emulatoren bringen echten Verkehr ins Netzwerk. Schalten Sie sie nur
 für einen Assistenten ein, dem Sie Ihre Technik anvertrauen, und sagen Sie ihm, mit welchen
@@ -55,6 +58,8 @@ Für einen Assistenten, der mit einem [Laborserver](#on-a-server) arbeitet, füg
 für das Token. Ebenso werden `--tools` und `--files` übernommen, wenn Sie sie mit
 `--print-config` angeben, sodass `signallab mcp --print-config claude-code --tools all` die
 Konfiguration eines Assistenten ausgibt, der auch ausführen und senden darf.
+
+Die mit `--allow` angegebenen Adressen werden ebenso übernommen.
 
 ### Claude Code {#claude-code}
 
@@ -118,6 +123,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | Die angebotenen Werkzeuge: `read` (die, die nur lesen), `all` oder Werkzeugnamen, durch Kommas getrennt — siehe [Werkzeuge einschalten](#tools-on). | `read` |
 | `--files DIR` | Ein Ordner, dessen Dateien ein Aufruf nennen darf (`file`, `library`); für weitere wiederholen — siehe [Dateien, die ein Aufruf nennt](#files). | nur der Datenordner |
+| `--allow RULE` | Eine Adresse, die Werkzeuge und Durchläufe außer Loopback erreichen oder auf der sie einen Port öffnen dürfen: ein Name, `*.domain`, eine IP-Adresse oder ein Bereich, jeweils mit optionalem `:port`, oder `any`; für weitere wiederholen — siehe [Adressen, die er erreichen darf](#allow). | nur Loopback |
 | `--no-log` | Keine Log-Datei der Aufrufe führen; stderr enthält sie weiterhin — siehe [Das Log](#log). | eine Log-Datei im Datenordner |
 | `--server URL` | Experimente, Sendevorgänge und Emulatoren auf diesem Signal-Lab-Server ausführen (siehe [Auf einem Laborserver](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | Eine Datei mit dem Token des Servers. | `SIGNALLAB_TOKEN_FILE`, sonst `SIGNALLAB_TOKEN` |
@@ -243,6 +249,9 @@ Trifft auf `0.0.0.0` nichts ein, erinnert die Antwort den Assistenten daran, die
 ([`signallab doctor`](cli.md#cli-doctor)). Mit `--server` wird
 `listen` abgelehnt: Auf einem Server empfängt ein Experiment mit einem Warteknoten dort.
 
+Ein Port auf allen Schnittstellen (`0.0.0.0:9000`) öffnet sich nur mit
+[`--allow 0.0.0.0`](#allow); Loopback braucht nichts.
+
 ### Signale und Emulatoren {#tools-library}
 
 `list_signals` und `fire_signal` verwenden Ihre Signalbibliothek — die `signals.json` der App,
@@ -346,6 +355,49 @@ Projekt liegen, fügen Sie dessen Ordner hinzu:
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## Adressen, die er erreichen darf {#allow}
+
+Alles, was der Assistent sendet, abhört oder startet — und jeder Knoten der
+Experimente, die er ausführt —, erreicht nur **Loopback** (`localhost`,
+`127.0.0.0/8`, `::1`), solange Sie mit `--allow` nicht mehr nennen. Die Liste
+steht in der Konfiguration des Clients und gehört damit Ihnen: Der Assistent
+kann sie nicht ändern.
+
+| Regel | Erlaubt |
+| --- | --- |
+| `mixer.local` | Diesen Namen, auf jedem Port. |
+| `*.lab.example` | Jeden Namen unter `lab.example`, nicht `lab.example` selbst. |
+| `10.0.0.20` | Diese Adresse, auf jedem Port. |
+| `10.0.0.0/24`, `fd00::/64` | Jede Adresse im Bereich. |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | Dasselbe, nur auf diesem Port. |
+| `0.0.0.0`, `::` | Einen Port auf allen Schnittstellen zu öffnen. |
+| `any` | Alles: keine Grenze. |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- Ein Ziel wird so beurteilt, wie es geschrieben ist, bevor es aufgelöst wird:
+  ein Name nach den Namensregeln, eine Adresse nach den Adressregeln.
+  `--allow mixer.local` erlaubt nicht die Adresse hinter diesem Namen, und
+  `--allow 10.0.0.5` erlaubt keinen Namen. Ein Ziel außerhalb der Liste wird
+  abgelehnt (`egress.refused`), und nichts wird gesendet.
+- Die Liste gilt auch in [`run_experiment`](#tools-experiments): für HTTP-,
+  OSC-, UDP-, TCP-, MQTT- und WebSocket-Knoten sowie für
+  [[ui:exp.node.wait_mqtt]] (den Broker), [[ui:exp.node.impairment]] (das Ziel)
+  und [[ui:exp.node.emulator]] (Antworten an eine Adresse). Jede
+  HTTP-Weiterleitung wird geprüft, bevor ihr gefolgt wird, auch die zweite
+  Anfrage von Digest; eine außerhalb der Liste beendet die Anfrage
+  (`egress.redirect_refused`, das nur den Ursprung nennt).
+- Ein Port öffnet sich auf Loopback oder auf einer Adresse, die eine Regel nennt
+  — für `listen`, Emulatoren, Warteknoten und [[ui:exp.node.impairment]] —,
+  anderswo wird er abgelehnt (`egress.bind_refused`). Alle Schnittstellen
+  (`0.0.0.0:9000`) brauchen `--allow 0.0.0.0`.
+- Die Anweisungen des Servers nennen dem Modell die Liste, damit es Ihnen sagen
+  kann, was hinzuzufügen ist, statt eine andere Adresse zu versuchen.
+- Mit [`--server`](#on-a-server) geht die Liste mit jedem Aufruf mit, und der
+  Laborserver hält sich daran.
+
 ## Das Log {#log}
 
 Jeder Aufruf wird protokolliert: wann, von welchem Client (wie sein `initialize` ihn
@@ -400,6 +452,11 @@ Inhalt wird an den Server gesendet; `listen` wird abgelehnt; das [Log](#log) wir
 Datenordner dieses Rechners geführt.
 Siehe [Signal Lab als Server betreiben](../server/index.md).
 
+Die [Adressliste](#allow) gilt auch dort: Sie geht mit jedem Aufruf und
+Durchlauf als Feld `allow` der API mit, und die Engine des Servers hält sich
+daran — Loopback ist dann das des Servers. Ein Server, der zu alt ist, um das
+Feld zu kennen, lehnt den Aufruf ab, statt die Liste zu übergehen.
+
 ## Sicherheit {#safety}
 
 - Standardmäßig liest der Assistent nur; was sendet, ausführt, empfängt oder etwas startet,
@@ -409,6 +466,9 @@ Siehe [Signal Lab als Server betreiben](../server/index.md).
   kein Werkzeug, das ein Programm oder einen Befehl ausführt.
 - Argumente werden gegen das Schema jedes Werkzeugs geprüft, und Dateien, die ein Aufruf
   nennt, bleiben in den [Ordnern, die Sie erlauben](#files).
+- Was der Assistent erreicht, ist auf Loopback und die [Adressen, die Sie
+  erlauben](#allow), beschränkt — in jedem Knoten eines Durchlaufs und bei jeder
+  Weiterleitung.
 - Werkzeuge, die senden, empfangen oder etwas starten, sind als die Außenwelt erreichend
   markiert und die, die das Erreichte verändern können, als zerstörerisch; Ihr Client
   entscheidet, ob er Sie vor jedem Aufruf fragt.
@@ -434,3 +494,5 @@ Werkzeuge an; der Aufruf eines Werkzeugs, das es nicht gibt, ist ein Protokollfe
 (`-32602`), eine Ablehnung dagegen — ein ausgeschaltetes Werkzeug, ein Argument, das das
 Schema ablehnt, zu viele Aufrufe auf einmal — ist ein als Fehler markiertes
 Werkzeugergebnis, sodass das Modell den Grund lesen kann.
+
+Begrenzt [`--allow`](#allow) die Adressen, nennen die Anweisungen auch diese.

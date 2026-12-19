@@ -29,6 +29,7 @@ Content-Type: application/json
 | `profile` | string | 文档中的 | 用此配置运行；`""` 表示使用默认值运行 |
 | `seed` | number | 文档中的，否则为新值 | 0 到 9007199254740991；相同的种子抽取出相同的随机值 |
 | `timeout` | number | `300` | 运行以 `run.timeout` 失败前的秒数；1 到 300 |
+| `allow` | array of strings | 不限 | 运行唯一可以访问、或可以在其上打开端口的地址，规则与 [`signallab mcp --allow`](../automation/mcp.md#allow) 相同；不会自动加上环回地址。访问其他地址的节点会以 `egress.refused` 失败 |
 
 服务器不认识的字段会被拒绝（`400`、`api.run_invalid`）。文档本身会像打开的文件那样读取，因此最大为 4 MiB。
 
@@ -128,6 +129,7 @@ HTTP 错误状态意味着**没有运行启动**；正文是一个 [`EngineError
 | `422` | `api.template_unknown` | 没有该名称的内置模板 |
 | `422` | `file.json_invalid`、`file.too_large`、`doc.*` | 文档无法读取 |
 | `422` | 任意验证代码、`run.override_unknown`、`profile.active_missing`、`run.limit_range`、`seed.range`、`secret.missing`、`transport.address_in_use`…… | 实验无法启动：它未通过验证、某个值超出范围、某个机密未存储、它监听的某个端口已被占用 |
+| `422` | `egress.rule_invalid`、`egress.bind_refused`、`egress.refused` | `allow` 中有不是规则的内容，或者运行打开的端口、[[ui:exp.node.impairment]] 节点的目标不在其地址之列 |
 
 运行一旦启动，无论发生什么，状态都是 `200`：请读取结果中的 `outcome`。
 

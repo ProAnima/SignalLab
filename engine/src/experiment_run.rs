@@ -281,7 +281,7 @@ pub async fn start_followed(host: Host, jobs: JobRegistry, doc: Experiment, opti
     let seed = seed.or(doc.seed).unwrap_or_else(|| rand::random::<u64>() & data::MAX_SEED);
     let mut emulators = emulator_run::arm_run(&host, &doc.nodes, &params, seed, id).await?;
     let mut relays = netsim_run::arm_run(&host, &doc.nodes, &params, seed, id).await?;
-    let listeners = arm_listeners(&doc.nodes, Arc::new(host.clone()), &emulators.taps).await?;
+    let listeners = arm_listeners(&doc.nodes, host.egress(), Arc::new(host.clone()), &emulators.taps).await?;
     let subscriptions = arm_subscriptions(&host, &doc.nodes, &params).await?;
     let serving = emulators.take_serving();
     let relay_serving = relays.take_serving();
@@ -423,7 +423,7 @@ pub async fn send_node(
     // A *Wait for HTTP request* listens now on a listener of its own, like a run's.
     let mut emulators = emulator_run::arm_run(host, nodes, &params, seed, 0).await.map_err(failed)?;
     let _serving = emulators.take_serving();
-    let listeners = arm_listeners(nodes, Arc::new(host.clone()), &emulators.taps).await.map_err(failed)?;
+    let listeners = arm_listeners(nodes, host.egress(), Arc::new(host.clone()), &emulators.taps).await.map_err(failed)?;
     let subscriptions = arm_subscriptions(host, nodes, &params).await.map_err(failed)?;
     let websockets = RunSockets::default();
     // A greeting read while the connection opens counts for a wait.

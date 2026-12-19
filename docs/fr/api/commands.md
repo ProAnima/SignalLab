@@ -30,6 +30,19 @@ s’authentifier et ce que signifient les statuts est dans [la présentation de 
   dit `IP:port` ou `host:port`, un nom d’hôte fonctionne aussi : il est
   résolu quand la commande s’exécute, et son adresse IPv4 est utilisée quand il en a une
   (ainsi `localhost:9000` est `127.0.0.1:9000`).
+- **`allow`** : toute commande peut aussi porter `allow`, un tableau de règles
+  d’adresse telles que [`signallab mcp --allow`](../automation/mcp.md#allow) les
+  prend (la boucle locale n’est pas ajoutée). La commande n’atteint et n’ouvre
+  alors que ces adresses (`egress.refused`, `egress.redirect_refused`,
+  `egress.bind_refused`) ; une règle qui n’en est pas une est refusée avec
+  `egress.rule_invalid`. Commandes qui s’en tiennent à une liste : `osc_send`,
+  `broadcast_send`, `http_request`, `mqtt_publish_once`, `ws_exchange`,
+  `experiment_start`, `experiment_send_node`, `emulator_start`,
+  `osc_monitor_start`, et celles qui n’atteignent rien — `app_info`,
+  `jobs_list`, `job_stop`, `experiment_validate`, `experiment_parse`,
+  `experiment_runs`, `experiment_compare`, `signals_load`, `emulators_load`,
+  `emulator_check`, `emulator_exchanges`, `emulator_down`. Toute autre est
+  refusée avec `egress.unsupported`.
 - **Les tâches** : une commande marquée *Démarre une tâche* renvoie un
   [`JobInfo`](#type-jobinfo) ; le travail continue jusqu’à ce qu’il finisse ou soit arrêté avec
   [`job_stop`](#job_stop). Voir [les tâches](index.md#jobs).

@@ -4,8 +4,12 @@
 //!
 //! ```json
 //! { "document": { … } | "template": "http-check",
-//!   "overrides": { "api": "http://10.0.0.5" }, "profile": "Stage", "seed": 42, "timeout": 60 }
+//!   "overrides": { "api": "http://10.0.0.5" }, "profile": "Stage", "seed": 42, "timeout": 60,
+//!   "allow": ["10.0.0.0/24", "localhost"] }
 //! ```
+//!
+//! `allow` keeps the run to those addresses, in every node, as `signallab mcp
+//! --allow` does with a run it starts here (the engine's `Egress`).
 //!
 //! By default the response is the result, once the run has ended:
 //! `{ outcome, seed, profile, error?, steps, report_path?, … }` — a run that
@@ -37,6 +41,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use signal_lab_engine::egress::Egress;
 use signal_lab_engine::error::EngineError;
 use signal_lab_engine::experiment::Experiment;
 use signal_lab_engine::experiment_files;
@@ -82,6 +87,9 @@ struct RunRequest {
     /// Seconds before the run fails with `run.timeout` (at most the engine's limit).
     #[serde(default)]
     timeout: Option<u64>,
+    /// The only addresses the run may reach (`signallab mcp --allow`).
+    #[serde(default)]
+    allow: Option<Vec<String>>,
 }
 
 /// Why no run was started: the status and the error the body carries.
@@ -98,8 +106,12 @@ pub fn template(name: &str) -> Option<&'static str> {
 }
 
 impl RunRequest {
-    /// The document as it will run, and the options it runs with.
-    fn prepare(self) -> Result<(Experiment, RunOptions), Refusal> {
+    /// The document as it will run, the options it runs with, and where it may reach.
+    fn prepare(self) -> Result<(Experiment, RunOptions, Egress), Refusal> {
+        let egress = match &self.allow {
+            Some(rules) => Egress::only(rules).map_err(|error| (StatusCode::UNPROCESSABLE_ENTITY, error))?,
+            None => Egress::any(),
+        };
         let text = match (self.document, self.template) {
             (Some(document), None) => document.to_string(),
             (None, Some(name)) => match template(&name) {
@@ -124,7 +136,7 @@ impl RunRequest {
             overrides.insert(name, value);
         }
         let limit = self.timeout.map(Duration::from_secs);
-        Ok((document, RunOptions { overrides, seed: self.seed, limit }))
+        Ok((document, RunOptions { overrides, seed: self.seed, limit }, egress))
     }
 }
 
@@ -146,11 +158,12 @@ pub async fn run(State(app): State<AppState>, ConnectInfo(peer): ConnectInfo<Soc
         Ok(request) => request,
         Err(error) => return failure(StatusCode::BAD_REQUEST, unreadable(error).1),
     };
-    let (document, options) = match request.prepare() {
+    let (document, options, egress) = match request.prepare() {
         Ok(prepared) => prepared,
         Err((status, error)) => return failure(status, error),
     };
-    let handle = match app.service.run(document, options).await {
+    let limited = egress.is_limited();
+    let handle = match app.service.run_within(document, options, &egress).await {
         Ok(handle) => handle,
         Err(error) => {
             tracing::debug!(client = %peer, command = "run", "run refused");
@@ -158,7 +171,7 @@ pub async fn run(State(app): State<AppState>, ConnectInfo(peer): ConnectInfo<Soc
         }
     };
     // Logged like every job start, with who started it.
-    tracing::info!(client = %peer, command = "run", job = handle.info.id, "job started");
+    tracing::info!(client = %peer, command = "run", job = handle.info.id, limited, "job started");
     follow(app, handle, wants_lines(&headers))
 }
 
@@ -276,10 +289,15 @@ mod tests {
     #[test]
     fn a_request_names_one_experiment_and_values_of_any_scalar_kind() {
         let request = |value: Value| serde_json::from_value::<RunRequest>(value).unwrap().prepare();
-        let (document, options) = request(serde_json::json!({
+        let (document, options, egress) = request(serde_json::json!({
             "template": "osc-ping-reply", "overrides": { "device": "127.0.0.1:9", "n": 3, "on": true }, "profile": "", "seed": 7, "timeout": 30,
         }))
         .unwrap();
+        assert!(!egress.is_limited(), "no allow: as before");
+        let (_, _, egress) = request(serde_json::json!({ "template": "empty", "allow": ["10.0.0.0/24", "LocalHost"] })).unwrap();
+        assert_eq!(egress.rules(), Some(vec!["10.0.0.0/24".to_string(), "localhost".to_string()]));
+        let (status, error) = request(serde_json::json!({ "template": "empty", "allow": ["bad host"] })).unwrap_err();
+        assert_eq!((status, error.code.as_str(), error.params["rule"].as_str()), (StatusCode::UNPROCESSABLE_ENTITY, "egress.rule_invalid", "bad host"));
         assert_eq!(document.name, "OSC ping → reply");
         assert_eq!(document.profile, None, "an empty profile is the defaults");
         assert_eq!((options.overrides["n"].as_str(), options.overrides["on"].as_str(), options.seed), ("3", "true", Some(7)));

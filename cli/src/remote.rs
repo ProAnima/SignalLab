@@ -1,11 +1,13 @@
 //! A Signal Lab server, used the way a script uses it: `POST /api/run` read
 //! line by line, `/api/invoke/<command>`, reports from `/api/files`, the token
-//! as `Authorization: Bearer`.
+//! as `Authorization: Bearer`. Under `signallab mcp --allow` every command and
+//! run carries the list as `allow`, which the server's engine keeps to.
 
 use std::path::Path;
 use std::time::Duration;
 
 use serde_json::{json, Value};
+use signal_lab_engine::egress::Egress;
 use signal_lab_engine::error::EngineError;
 
 use crate::fail::Failure;
@@ -17,6 +19,8 @@ pub struct Remote {
     base: String,
     token: Option<String>,
     client: reqwest::Client,
+    /// The addresses every command and run may reach, sent as `allow`; `None`: no list.
+    allow: Option<Vec<String>>,
 }
 
 impl Remote {
@@ -42,7 +46,24 @@ impl Remote {
             .user_agent(concat!("signallab/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|error| Failure::environment(EngineError::new("http.client_failed").because(error)))?;
-        Ok(Remote { base, token, client })
+        Ok(Remote { base, token, client, allow: None })
+    }
+
+    /// From now on every command and run carries `egress`'s rules.
+    pub fn keep_to(&mut self, egress: &Egress) {
+        self.allow = egress.rules();
+    }
+
+    /// `body` with the list, when there is one.
+    fn with_allow(&self, body: &Value) -> Value {
+        let mut body = body.clone();
+        if let Some(allow) = &self.allow {
+            if !body.is_object() {
+                body = json!({});
+            }
+            body["allow"] = json!(allow);
+        }
+        body
     }
 
     fn post(&self, path: &str) -> reqwest::RequestBuilder {
@@ -69,7 +90,7 @@ impl Remote {
 
     /// One command of the server's table.
     pub async fn invoke(&self, command: &str, args: &Value) -> Result<Value, Failure> {
-        let response = self.post(&format!("/api/invoke/{command}")).json(args).send().await.map_err(|error| self.unreachable(error))?;
+        let response = self.post(&format!("/api/invoke/{command}")).json(&self.with_allow(args)).send().await.map_err(|error| self.unreachable(error))?;
         if !response.status().is_success() {
             return Err(self.refused(response).await);
         }
@@ -83,7 +104,7 @@ impl Remote {
         let response = self
             .post("/api/run")
             .header(reqwest::header::ACCEPT, "application/x-ndjson")
-            .json(request)
+            .json(&self.with_allow(request))
             .send()
             .await
             .map_err(|error| self.unreachable(error))?;
@@ -188,5 +209,16 @@ mod tests {
             assert_eq!(Remote::new(bad, None).err().unwrap().error.code, "cli.server_invalid", "{bad}");
         }
         assert_eq!(excerpt(&"x".repeat(300)).chars().count(), 201);
+    }
+
+    #[test]
+    fn a_list_travels_with_every_request() {
+        let mut remote = Remote::new("http://lab.example:1430", None).unwrap();
+        assert_eq!(remote.with_allow(&json!({ "id": 1 })), json!({ "id": 1 }), "no list, nothing added");
+        remote.keep_to(&Egress::only(&["localhost", "10.0.0.0/24:9000"]).unwrap());
+        assert_eq!(remote.with_allow(&json!({ "id": 1 })), json!({ "id": 1, "allow": ["localhost", "10.0.0.0/24:9000"] }));
+        assert_eq!(remote.with_allow(&Value::Null), json!({ "allow": ["localhost", "10.0.0.0/24:9000"] }), "a command without arguments");
+        remote.keep_to(&Egress::any());
+        assert_eq!(remote.with_allow(&json!({})), json!({}), "any: no list");
     }
 }

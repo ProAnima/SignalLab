@@ -27,6 +27,10 @@ et en vérifie, et lit vos bibliothèques, les exécutions précédentes et ce q
 exécutions, les envois, l’écoute et les émulateurs, c’est vous qui les activez, avec
 [`--tools all`](#tools-on).
 
+Ce que vous activez n’atteint que la boucle locale (`localhost`, `127.0.0.1`),
+jusqu’à ce que vous nommiez avec [`--allow`](#allow) les appareils qu’il peut
+atteindre.
+
 ::: warning
 Les envois, les exécutions et les émulateurs mettent du vrai trafic sur le réseau. Ne les activez
 que pour un assistant à qui vous confiez votre matériel, et indiquez-lui les appareils auxquels il
@@ -57,6 +61,8 @@ Pour un assistant qui travaille sur un [serveur de laboratoire](#on-a-server), a
 pour le jeton. `--tools` et `--files` donnés avec `--print-config` sont repris de la même façon :
 `signallab mcp --print-config claude-code --tools all` affiche ainsi la configuration d’un
 assistant qui peut aussi exécuter et envoyer.
+
+Les adresses données avec `--allow` sont reprises de la même façon.
 
 ### Claude Code {#claude-code}
 
@@ -120,6 +126,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | Les outils proposés : `read` (ceux qui ne font que lire), `all`, ou des noms d’outils séparés par des virgules — voir [Activer des outils](#tools-on). | `read` |
 | `--files DIR` | Un dossier dont un appel peut nommer les fichiers (`file`, `library`) ; à répéter pour en ajouter d’autres — voir [Fichiers nommés par un appel](#files). | le dossier de données seulement |
+| `--allow RULE` | Une adresse que les outils et les exécutions peuvent atteindre, ou sur laquelle ils peuvent ouvrir un port, en plus de la boucle locale : un nom, `*.domain`, une adresse IP ou une plage, chacun avec un `:port` facultatif, ou `any` ; à répéter pour en ajouter d’autres — voir [Adresses qu’il peut atteindre](#allow). | la boucle locale seulement |
 | `--no-log` | Ne tient aucun fichier journal des appels ; stderr les reçoit toujours — voir [Le journal](#log). | un fichier journal dans le dossier de données |
 | `--server URL` | Exécute les expériences, les envois et les émulateurs sur ce serveur Signal Lab (voir [Sur un serveur de laboratoire](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | Un fichier qui contient le jeton du serveur. | `SIGNALLAB_TOKEN_FILE`, sinon `SIGNALLAB_TOKEN` |
@@ -242,6 +249,9 @@ Quand rien n’arrive sur `0.0.0.0`, la réponse rappelle à l’assistant de v�
 le pare-feu ([`signallab doctor`](cli.md#cli-doctor)). Avec `--server`,
 `listen` est refusé : sur un serveur, c’est une expérience avec un nœud d’attente qui y écoute.
 
+Un port sur toutes les interfaces (`0.0.0.0:9000`) ne s’ouvre qu’avec
+[`--allow 0.0.0.0`](#allow) ; la boucle locale n’a besoin de rien.
+
 ### Signaux et émulateurs {#tools-library}
 
 `list_signals` et `fire_signal` utilisent votre bibliothèque de signaux — le
@@ -343,6 +353,49 @@ ajoutez son dossier :
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## Adresses qu’il peut atteindre {#allow}
+
+Tout ce que l’assistant envoie, écoute ou démarre — et chaque nœud des
+expériences qu’il exécute — n’atteint que la **boucle locale** (`localhost`,
+`127.0.0.0/8`, `::1`), sauf si vous en nommez davantage avec `--allow`. La liste
+se trouve dans la configuration du client, elle est donc à vous : l’assistant ne
+peut pas la modifier.
+
+| Règle | Autorise |
+| --- | --- |
+| `mixer.local` | Ce nom, sur n’importe quel port. |
+| `*.lab.example` | Tout nom sous `lab.example`, mais pas `lab.example` lui-même. |
+| `10.0.0.20` | Cette adresse, sur n’importe quel port. |
+| `10.0.0.0/24`, `fd00::/64` | Toute adresse de la plage. |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | La même chose, sur ce port seulement. |
+| `0.0.0.0`, `::` | L’ouverture d’un port sur toutes les interfaces. |
+| `any` | Tout : aucune limite. |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- Une cible est jugée telle qu’elle est écrite, avant toute résolution : un nom
+  par les règles de nom, une adresse par les règles d’adresse.
+  `--allow mixer.local` n’autorise pas l’adresse derrière ce nom, et
+  `--allow 10.0.0.5` n’autorise aucun nom. Une cible hors de la liste est
+  refusée (`egress.refused`) et rien n’est envoyé.
+- La liste s’applique aussi dans [`run_experiment`](#tools-experiments) : aux
+  nœuds HTTP, OSC, UDP, TCP, MQTT et WebSocket, ainsi qu’à
+  [[ui:exp.node.wait_mqtt]] (son broker), [[ui:exp.node.impairment]] (sa cible)
+  et [[ui:exp.node.emulator]] (les réponses envoyées à une adresse). Chaque
+  redirection HTTP est vérifiée avant d’être suivie, y compris la seconde
+  requête de Digest ; une redirection hors de la liste met fin à la requête
+  (`egress.redirect_refused`, qui ne nomme que l’origine).
+- Un port s’ouvre sur la boucle locale ou sur une adresse qu’une règle nomme —
+  pour `listen`, les émulateurs, les attentes et [[ui:exp.node.impairment]] — et
+  il est refusé ailleurs (`egress.bind_refused`). Toutes les interfaces
+  (`0.0.0.0:9000`) demandent `--allow 0.0.0.0`.
+- Les instructions du serveur donnent la liste au modèle, pour qu’il vous dise
+  quoi ajouter au lieu d’essayer une autre adresse.
+- Avec [`--server`](#on-a-server), la liste accompagne chaque appel et le
+  serveur de laboratoire la respecte.
+
 ## Le journal {#log}
 
 Chaque appel est journalisé : quand, par quel client (tel que son `initialize` le nomme), quel
@@ -397,6 +450,11 @@ serveur ; `listen` est refusé ; le [journal](#log) est tenu dans le dossier d
 cette machine.
 Voir [Exécuter Signal Lab comme serveur](../server/index.md).
 
+La [liste d’adresses](#allow) s’applique là aussi : elle accompagne chaque appel
+et chaque exécution dans le champ `allow` de l’API, et le moteur du serveur la
+respecte — la boucle locale est alors celle du serveur. Un serveur trop ancien
+pour connaître ce champ refuse l’appel au lieu d’ignorer la liste.
+
 ## Sécurité {#safety}
 
 - Par défaut, l’assistant ne fait que lire ; ce qui envoie, exécute, écoute ou démarre quelque
@@ -406,6 +464,9 @@ Voir [Exécuter Signal Lab comme serveur](../server/index.md).
   Aucun outil ne lance de programme ni de commande.
 - Les arguments sont vérifiés par rapport au schéma de chaque outil, et les fichiers qu’un appel
   nomme restent dans les [dossiers que vous autorisez](#files).
+- Ce que l’assistant atteint est limité à la boucle locale et aux [adresses que
+  vous autorisez](#allow), dans chaque nœud d’une exécution comme à chaque
+  redirection.
 - Les outils qui envoient, écoutent ou démarrent quelque chose sont marqués comme atteignant le
   monde extérieur, et ceux qui peuvent modifier ce qu’ils atteignent
   comme destructifs ; votre client décide s’il vous demande votre accord avant chaque appel.
@@ -431,3 +492,6 @@ lire comme des données, et quels outils sont désactivés. `tools/list` ne prop
 activés ; l’appel d’un outil qui n’existe pas est une erreur de protocole (`-32602`), alors qu’un
 refus — un outil désactivé, un argument que le schéma refuse, trop d’appels à la fois — est un
 résultat d’outil marqué comme erreur, pour que le modèle puisse en lire la raison.
+
+Quand [`--allow`](#allow) limite les adresses, les instructions les nomment
+aussi.

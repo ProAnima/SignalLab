@@ -13,6 +13,7 @@ use super::broadcast::{self, EmitConfig, Payload, TargetMode};
 use super::error::{EngineError, EngineResult, Field};
 use super::experiment::NodeKind;
 use super::cookies::CookieJar;
+use super::egress;
 use super::http::{self, DigestOutcome, HttpResponse};
 use super::inspect::{self, Frame};
 use super::listen::Listener;
@@ -60,7 +61,7 @@ pub(crate) fn mqtt_error(failure: MqttFailure, broker: &str) -> EngineError {
 async fn tcp(host: &Host, target_host: &str, port: u16, payload: &str, timeout_ms: u64) -> EngineResult<ActionOutcome> {
     let target = host_port(target_host, port);
     let in_host = |error: EngineError| error.in_field(Field::new("host"));
-    let address = transport::resolve(&target).await.map_err(in_host)?;
+    let address = egress::resolve(host, &target).await.map_err(in_host)?;
     let exchange = async {
         let mut stream = tokio::net::TcpStream::connect(address).await.map_err(|error| io_error(error, &target))?;
         let local = stream.local_addr().map(|local| local.to_string()).unwrap_or_default();
@@ -111,24 +112,22 @@ async fn osc_message(host: &Host, target: &str, address: &str, args: &[super::os
     let in_target = |error: EngineError| error.in_field(Field::new("target"));
     // Rendered, an address may have lost its slash; a name is looked up here.
     osc::check_address(address)?;
-    let to = transport::resolve(target).await.map_err(in_target)?;
+    let to = egress::resolve(host, target).await.map_err(in_target)?;
     let bytes = osc::send_to(host, to, address.to_string(), args).await.map_err(|error| in_target(io_error(error, target)))?;
     Ok(sent(format!("{bytes} B → {to}")))
 }
 
 async fn udp(host: &Host, target: &str, text: &str) -> EngineResult<ActionOutcome> {
     let in_target = |error: EngineError| error.in_field(Field::new("target"));
-    // Resolved here, so a name that does not resolve is reported as such.
-    let mut resolved = Vec::new();
-    for part in target.split([',', ';', '\n']).map(str::trim).filter(|part| !part.is_empty()) {
-        resolved.push(transport::resolve(part).await.map_err(in_target)?.to_string());
-    }
-    if resolved.is_empty() {
+    // Each destination is checked and looked up by the emit itself, which says
+    // which one a name that does not resolve, or is not allowed, was.
+    let parts: Vec<&str> = target.split([',', ';', '\n']).map(str::trim).filter(|part| !part.is_empty()).collect();
+    if parts.is_empty() {
         return Err(in_target(EngineError::new("node.required")));
     }
     let config = EmitConfig {
         mode: TargetMode::List,
-        target: resolved.join(","),
+        target: parts.join(","),
         port: 0,
         payload: Payload::Text { text: text.to_string() },
         bind: None,
@@ -188,14 +187,14 @@ pub async fn send_via(host: &Host, listener: &Listener, kind: &NodeKind) -> Engi
     let (proto, packet, summary, targets) = match kind {
         NodeKind::Osc { target, address, args, .. } => {
             osc::check_address(address)?;
-            let to = transport::resolve(target).await.map_err(in_target)?;
+            let to = egress::resolve(host, target).await.map_err(in_target)?;
             let summary = std::iter::once(address.clone()).chain(args.iter().map(arg_str)).collect::<Vec<_>>().join(" ");
             ("osc", encode_message(address, args), summary, vec![to])
         }
         NodeKind::Udp { target, text, .. } => {
             let mut resolved = Vec::new();
             for part in target.split([',', ';', '\n']).map(str::trim).filter(|part| !part.is_empty()) {
-                resolved.push(transport::resolve(part).await.map_err(in_target)?);
+                resolved.push(egress::resolve(host, part).await.map_err(in_target)?);
             }
             if resolved.is_empty() {
                 return Err(in_target(EngineError::new("node.required")));
@@ -283,7 +282,7 @@ mod tests {
 
     #[test]
     fn mqtt_causes_become_codes() {
-        let failure = |cause| MqttFailure { cause, text: "broker said no".into() };
+        let failure = |cause| MqttFailure { cause, text: "broker said no".into(), refusal: None };
         assert_eq!(mqtt_error(failure(MqttCause::Refused(5)), "b:1883").params["code"], "5");
         assert_eq!(mqtt_error(failure(MqttCause::Transport(Cause::Refused)), "b:1883").code, "transport.refused");
         let topic = mqtt_error(failure(MqttCause::Topic), "b:1883");

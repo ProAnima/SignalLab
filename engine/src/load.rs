@@ -739,7 +739,9 @@ async fn reporting<T>(future: impl Future<Output = T>, tick: &mut Interval, repo
 /// fails on them, not here. Stopping the run (the task aborted) drops the
 /// requests in flight with it.
 pub async fn run(env: LoadEnv<'_>, request: HttpRequest, load: &Load, mut progress: impl FnMut(Progress)) -> EngineResult<LoadMetrics> {
-    let client = Arc::new(http::build_client(&request, env.cookies.clone()).map_err(|error| error.in_field(Field::new("url")))?);
+    let in_url = |error: EngineError| error.in_field(Field::new("url"));
+    http::reach(env.host.egress(), &request.url).map_err(in_url)?;
+    let client = Arc::new(http::build_client(&request, env.cookies.clone(), env.host.egress()).map_err(in_url)?);
     let mut schedule = Schedule::new(&load.profile, env.seed, env.node_id);
     let stats = Arc::new(Stats::new(schedule.seconds()));
     let memory = Arc::new(DigestMemory::default());
@@ -784,7 +786,7 @@ pub async fn run(env: LoadEnv<'_>, request: HttpRequest, load: &Load, mut progre
         schedule.advance();
         let (client, request, stats, gate, host, memory) = (client.clone(), request.clone(), stats.clone(), gate.clone(), env.host.clone(), memory.clone());
         flights.spawn(async move {
-            let response = http::execute(&client, &request, &memory).await;
+            let response = http::execute(&client, &request, &memory, host.egress()).await;
             if inspect::armed(&host) && gate.allow() {
                 inspect::publish(&host, gate.mark(http::exchange_frame(&request, &response, None)));
             }
@@ -968,6 +970,7 @@ mod tests {
             error: None,
             cause: None,
             digest: None,
+            refused: None,
         };
         stats.record(&response(200, 4.0), 0);
         stats.record(&response(200, 30.0), 1);

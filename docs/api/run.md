@@ -35,6 +35,7 @@ what to run it with:
 | `profile` | string | the document's | Run with this profile; `""` runs with the defaults |
 | `seed` | number | the document's, else a new one | 0 to 9007199254740991; the same seed draws the same random values |
 | `timeout` | number | `300` | Seconds before the run fails with `run.timeout`; 1 to 300 |
+| `allow` | array of strings | no limit | The only addresses the run may reach or open a port on, as rules like [`signallab mcp --allow`](../automation/mcp.md#allow) takes; loopback is not added. A node that goes elsewhere fails with `egress.refused` |
 
 A field the server does not know is refused (`400`, `api.run_invalid`). The
 document itself is read as an opened file is, so it is at most 4 MiB.
@@ -143,6 +144,7 @@ An HTTP error status means **no run started**; the body is an
 | `422` | `api.template_unknown` | No bundled template of that name |
 | `422` | `file.json_invalid`, `file.too_large`, `doc.*` | The document cannot be read |
 | `422` | any validation code, `run.override_unknown`, `profile.active_missing`, `run.limit_range`, `seed.range`, `secret.missing`, `transport.address_in_use`… | The experiment cannot start: it does not validate, a value is out of range, a secret is not stored, a port it listens on is taken |
+| `422` | `egress.rule_invalid`, `egress.bind_refused`, `egress.refused` | `allow` holds something that is not a rule, or a port the run opens or the target of an [[ui:exp.node.impairment]] node is not among its addresses |
 
 Once the run has started the status is `200`, whatever happens: read
 `outcome` in the result.

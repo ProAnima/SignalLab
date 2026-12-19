@@ -37,6 +37,7 @@ et avec quoi l’exécuter :
 | `profile` | string | celui du document | Exécuter avec ce profil ; `""` exécute avec les valeurs par défaut |
 | `seed` | number | celui du document, sinon une nouvelle | 0 à 9007199254740991 ; la même graine tire les mêmes valeurs aléatoires |
 | `timeout` | number | `300` | Secondes avant que l’exécution échoue avec `run.timeout` ; 1 à 300 |
+| `allow` | array of strings | aucune limite | Les seules adresses que l’exécution peut atteindre ou sur lesquelles elle peut ouvrir un port, en règles comme celles de [`signallab mcp --allow`](../automation/mcp.md#allow) ; la boucle locale n’est pas ajoutée. Un nœud qui va ailleurs échoue avec `egress.refused` |
 
 Un champ que le serveur ne connaît pas est refusé (`400`, `api.run_invalid`). Le
 document lui-même est lu comme l’est un fichier ouvert, donc il fait au plus
@@ -149,6 +150,7 @@ est un [`EngineError`](index.md#errors) :
 | `422` | `api.template_unknown` | Aucun modèle fourni de ce nom |
 | `422` | `file.json_invalid`, `file.too_large`, `doc.*` | Le document ne peut pas être lu |
 | `422` | n’importe quel code de validation, `run.override_unknown`, `profile.active_missing`, `run.limit_range`, `seed.range`, `secret.missing`, `transport.address_in_use`… | L’expérience ne peut pas démarrer : elle ne valide pas, une valeur est hors limites, un secret n’est pas stocké, un port qu’elle écoute est pris |
+| `422` | `egress.rule_invalid`, `egress.bind_refused`, `egress.refused` | `allow` contient autre chose qu’une règle, ou un port que l’exécution ouvre ou la cible d’un nœud [[ui:exp.node.impairment]] n’est pas parmi ses adresses |
 
 Une fois l’exécution démarrée, le statut est `200`, quoi qu’il arrive : lisez
 `outcome` dans le résultat.

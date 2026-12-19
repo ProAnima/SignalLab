@@ -35,6 +35,7 @@ Content-Type: application/json
 | `profile` | string | 문서의 값 | 이 프로필로 실행. `""`는 기본값으로 실행 |
 | `seed` | number | 문서의 값, 없으면 새 값 | 0~9007199254740991. 같은 시드는 같은 임의 값을 뽑음 |
 | `timeout` | number | `300` | 실행이 `run.timeout`으로 실패하기까지의 초. 1~300 |
+| `allow` | array of strings | 제한 없음 | 실행이 접속하거나 포트를 열 수 있는 유일한 주소. 규칙은 [`signallab mcp --allow`](../automation/mcp.md#allow)와 같습니다. 루프백은 더해지지 않습니다. 다른 곳으로 가는 노드는 `egress.refused`로 실패합니다 |
 
 서버가 모르는 필드는 거부됩니다(`400`, `api.run_invalid`). 문서 자체는 파일을 열 때와 같은
 방식으로 읽히므로 최대 4 MiB입니다.
@@ -142,6 +143,7 @@ HTTP 오류 상태는 **실행이 시작되지 않았음**을 뜻합니다. 본�
 | `422` | `api.template_unknown` | 그 이름의 기본 제공 템플릿이 없음 |
 | `422` | `file.json_invalid`, `file.too_large`, `doc.*` | 문서를 읽을 수 없음 |
 | `422` | 아무 검증 코드, `run.override_unknown`, `profile.active_missing`, `run.limit_range`, `seed.range`, `secret.missing`, `transport.address_in_use`… | 실험이 시작될 수 없음: 검증을 통과하지 못하거나, 값이 범위를 벗어나거나, 시크릿이 저장되어 있지 않거나, 수신할 포트가 이미 사용 중임 |
+| `422` | `egress.rule_invalid`, `egress.bind_refused`, `egress.refused` | `allow`에 규칙이 아닌 것이 있거나, 실행이 여는 포트나 [[ui:exp.node.impairment]] 노드의 대상이 그 주소에 없음 |
 
 실행이 시작된 뒤에는 무슨 일이 있어도 상태가 `200`입니다. 결과의 `outcome`을 읽으십시오.
 

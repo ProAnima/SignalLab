@@ -329,6 +329,11 @@ pub struct McpArgs {
     #[arg(long = "files", value_name = "DIR")]
     files: Vec<PathBuf>,
 
+    /// An address tools and runs may reach or open besides loopback: host[:port], *.domain[:port],
+    /// an IP address or range (10.0.0.0/24)[:port], or any for no limit; repeat for more.
+    #[arg(long = "allow", value_name = "RULE")]
+    allow: Vec<String>,
+
     /// Keep no log file of the calls (logs/mcp-<date>.jsonl in the data folder); stderr still has them.
     #[arg(long)]
     no_log: bool,

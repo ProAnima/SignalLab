@@ -163,6 +163,48 @@ async fn requests_that_cannot_start_a_run_are_refused_with_an_engine_error() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn allow_keeps_a_run_and_a_command_to_the_addresses_it_names() {
+    let running = start(None).await;
+    let sink = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+    let port = sink.local_addr().unwrap().port();
+    let send_to = |target: &str| document("Send", json!({ "type": "udp", "target": target, "text": "hi" }));
+    let allow = json!(["127.0.0.1"]);
+
+    let passed: Value = run_request(&running, &json!({ "document": send_to(&format!("127.0.0.1:{port}")), "allow": allow })).send().await.unwrap().json().await.unwrap();
+    assert_eq!(passed["outcome"], "passed", "{passed}");
+    // Off the list, the step fails like any network failure: the run's answer, 200.
+    let refused: Value = run_request(&running, &json!({ "document": send_to("192.0.2.1:9"), "allow": allow })).send().await.unwrap().json().await.unwrap();
+    assert_eq!((refused["outcome"].as_str(), refused["error"]["code"].as_str(), refused["error"]["field"]["key"].as_str()), (Some("failed"), Some("egress.refused"), Some("target")), "{refused}");
+    // A port it would open off the list stops the run before it starts.
+    let free = std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let mut waits = document("Waits", json!({ "type": "wait_udp", "bind": format!("0.0.0.0:{free}"), "mode": "any", "timeout_ms": 100 }));
+    waits["edges"][1]["port"] = "matched".into();
+    let response = run_request(&running, &json!({ "document": waits, "allow": allow })).send().await.unwrap();
+    assert_eq!(response.status(), 422);
+    assert_eq!(response.json::<Value>().await.unwrap()["code"], "egress.bind_refused");
+    let response = run_request(&running, &json!({ "template": "empty", "allow": ["bad host"] })).send().await.unwrap();
+    assert_eq!((response.status().as_u16(), response.json::<Value>().await.unwrap()["code"].clone()), (422, json!("egress.rule_invalid")));
+    let response = run_request(&running, &json!({ "template": "empty", "allow": "127.0.0.1" })).send().await.unwrap();
+    assert_eq!((response.status().as_u16(), response.json::<Value>().await.unwrap()["code"].clone()), (400, json!("api.run_invalid")));
+
+    // A command carries `allow` among its arguments.
+    let invoke = |command: &str, args: Value| client().post(format!("{}/api/invoke/{command}", running.url)).json(&args).send();
+    let osc = |target: String| json!({ "target": target, "address": "/x", "args": [], "allow": ["127.0.0.1"] });
+    assert_eq!(invoke("osc_send", osc(format!("127.0.0.1:{port}"))).await.unwrap().status(), 200);
+    let response = invoke("osc_send", osc("192.0.2.1:9".into())).await.unwrap();
+    assert_eq!(response.status(), 422);
+    let error: Value = response.json().await.unwrap();
+    assert_eq!((error["code"].as_str(), error["params"]["target"].as_str()), (Some("egress.refused"), Some("192.0.2.1:9")));
+    let response = invoke("storm_start", json!({ "allow": ["127.0.0.1"] })).await.unwrap();
+    assert_eq!((response.status().as_u16(), response.json::<Value>().await.unwrap()["code"].clone()), (422, json!("egress.unsupported")), "a command that cannot keep to a list");
+    let response = invoke("osc_send", json!({ "target": "127.0.0.1:9", "address": "/x", "args": [], "allow": [1] })).await.unwrap();
+    assert_eq!((response.status().as_u16(), response.json::<Value>().await.unwrap()["code"].clone()), (400, json!("command.args_invalid")));
+    let response = invoke("osc_send", json!({ "target": "127.0.0.1:9", "address": "/x", "args": [], "allow": ["no:port"] })).await.unwrap();
+    assert_eq!((response.status().as_u16(), response.json::<Value>().await.unwrap()["code"].clone()), (422, json!("egress.rule_invalid")));
+    running.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn with_ndjson_every_step_arrives_as_a_line_and_the_result_comes_last() {
     let running = start(None).await;
     let body = json!({ "document": document("Lines", json!({ "type": "delay", "ms": 50 })) });

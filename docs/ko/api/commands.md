@@ -26,6 +26,17 @@ description: Signal Lab 엔진의 모든 명령으로, POST /api/invoke/<command
   그 자리에 호스트 이름은 거부됩니다. 표가 `IP:port` 또는 `host:port`라고 하면 호스트 이름도
   됩니다. 명령이 실행될 때 조회하며, IPv4 주소가 있으면 그것을 씁니다(따라서 `localhost:9000`은
   `127.0.0.1:9000`입니다).
+- **`allow`**: 모든 명령은 `allow`를 함께 보낼 수 있습니다.
+  [`signallab mcp --allow`](../automation/mcp.md#allow)가 받는 것과 같은 주소 규칙의
+  배열입니다(루프백은 더해지지 않음). 그러면 명령은 그 주소에만 접속하고 그 주소에서만 포트를 엽니다(`egress.refused`,
+  `egress.redirect_refused`, `egress.bind_refused`). 규칙이 아닌 것은
+  `egress.rule_invalid`로 거부됩니다. 목록을 지킬 수 있는 명령은 `osc_send`, `broadcast_send`,
+  `http_request`, `mqtt_publish_once`, `ws_exchange`, `experiment_start`,
+  `experiment_send_node`, `emulator_start`, `osc_monitor_start`, 그리고 아무 데도 접속하지
+  않는 명령(`app_info`, `jobs_list`, `job_stop`, `experiment_validate`,
+  `experiment_parse`, `experiment_runs`, `experiment_compare`, `signals_load`,
+  `emulators_load`, `emulator_check`, `emulator_exchanges`, `emulator_down`)입니다.
+  그 밖의 명령은 `egress.unsupported`로 거부됩니다.
 - **작업**: *작업을 시작함*으로 표시된 명령은 [`JobInfo`](#type-jobinfo)를 돌려줍니다. 작업은
   끝나거나 [`job_stop`](#job_stop)으로 중지될 때까지 계속됩니다. [작업](index.md#jobs)을
   참고하십시오.

@@ -6,6 +6,11 @@
 //!
 //! Arguments arrive as the interface writes them (camelCase, `nodeId`), and an
 //! argument the command does not know is an error, not something to ignore.
+//!
+//! A command can be run `within` a list of addresses (`invoke_within`,
+//! `run_within`): what an assistant may reach, as a person set it. It runs
+//! with a host that carries the list, so everything it starts keeps to it; a
+//! command not made to keep to one (`WITHIN_EGRESS`) is refused instead.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -16,6 +21,7 @@ use serde_json::Value;
 
 use crate::broadcast::{self, EmitConfig};
 use crate::discovery::{self, DiscoveryConfig};
+use crate::egress::Egress;
 use crate::emulator::{self, DownFault, Emulator};
 use crate::emulator_job::{self, EmulatorHub, StartOptions};
 use crate::emulator_state::RECENT;
@@ -154,6 +160,21 @@ macro_rules! args {
     }};
 }
 
+/// The commands that run under a list of allowed addresses (`invoke_within`):
+/// those that reach the network check every destination, redirect, broker,
+/// bind and addressed reply against the host's egress; the others read or
+/// stop what is there and reach nothing. Under a list any other command is
+/// refused (`egress.unsupported`) rather than run unchecked, so a command
+/// added later stays refused until it is made to keep to one and named here.
+pub const WITHIN_EGRESS: &[&str] = &[
+    // Reach the network, checked.
+    "osc_send", "broadcast_send", "http_request", "mqtt_publish_once", "ws_exchange",
+    "experiment_start", "experiment_send_node", "emulator_start", "osc_monitor_start",
+    // Reach nothing.
+    "app_info", "jobs_list", "job_stop", "experiment_validate", "experiment_parse", "experiment_runs",
+    "experiment_compare", "signals_load", "emulators_load", "emulator_check", "emulator_exchanges", "emulator_down",
+];
+
 /// Commands that start a long-running job; a server logs who started them.
 pub const JOB_COMMANDS: &[&str] = &[
     "experiment_start", "osc_monitor_start", "osc_generator_start", "http_burst_start", "netsim_start",
@@ -181,7 +202,13 @@ impl Service {
     /// server's `/api/run`, the command line); not a command, since a handle
     /// is not JSON.
     pub async fn run(&self, document: Experiment, options: RunOptions) -> Result<RunHandle, EngineError> {
-        experiment_run::start_followed(self.host.clone(), self.jobs.clone(), document, options, self.secrets.as_ref()).await
+        self.run_within(document, options, &Egress::any()).await
+    }
+
+    /// `run`, reaching only what `egress` allows: every step, emulator,
+    /// relay, listener and connection of the run keeps to it.
+    pub async fn run_within(&self, document: Experiment, options: RunOptions, egress: &Egress) -> Result<RunHandle, EngineError> {
+        experiment_run::start_followed(self.host.within(egress.clone()), self.jobs.clone(), document, options, self.secrets.as_ref()).await
     }
 
     pub fn info(&self) -> AppInfo {
@@ -197,7 +224,17 @@ impl Service {
 
     /// Run `command` with its JSON arguments.
     pub async fn invoke(&self, command: &str, value: Value) -> Reply {
-        let host = || self.host.clone();
+        self.invoke_within(command, value, &Egress::any()).await
+    }
+
+    /// Run `command`, reaching only what `egress` allows; a command that does
+    /// not keep to a list is refused under one, before it reads its arguments.
+    pub async fn invoke_within(&self, command: &str, value: Value, egress: &Egress) -> Reply {
+        if egress.is_limited() && !WITHIN_EGRESS.contains(&command) {
+            return Err(EngineError::new("egress.unsupported").with("name", command).into());
+        }
+        let within = self.host.within(egress.clone());
+        let host = || within.clone();
         let jobs = || self.jobs.clone();
         let store = self.secrets.as_ref();
         match command {
@@ -296,7 +333,7 @@ impl Service {
             // Send now: an action is sent, a wait listens.
             "experiment_send_node" => {
                 let a = args!(command, value, { document: Experiment, node_id: String, vars: BTreeMap<String, Value> });
-                reply(experiment_run::send_node(&self.host, &a.document, &a.node_id, &a.vars, store).await?)
+                reply(experiment_run::send_node(&within, &a.document, &a.node_id, &a.vars, store).await?)
             }
             // The wait listeners open before the job exists: a taken port is an
             // error on the Run button, like a validation problem.
@@ -468,7 +505,7 @@ impl Service {
             }
             "ws_exchange" => {
                 let a = args!(command, value, { config: WsConfig, message: Option<WsPayload>, expect: Option<WsExpect> });
-                reply(ws::exchange(&self.host, &a.config, a.message.as_ref(), a.expect.as_ref()).await?)
+                reply(ws::exchange(&within, &a.config, a.message.as_ref(), a.expect.as_ref()).await?)
             }
 
             // ---- signal library: storage only; firing goes through the commands above

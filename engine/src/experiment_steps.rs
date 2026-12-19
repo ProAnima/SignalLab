@@ -545,6 +545,7 @@ mod tests {
             error: None,
             cause: None,
             digest: None,
+            refused: None,
         }
     }
 

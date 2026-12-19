@@ -30,6 +30,18 @@ authenticate and what the statuses mean is in [the API overview](index.md).
   says `IP:port` or `host:port`, a host name works too: it is
   looked up when the command runs, and its IPv4 address is used when it has one
   (so `localhost:9000` is `127.0.0.1:9000`).
+- **`allow`**: any command may also carry `allow`, an array of address rules as
+  [`signallab mcp --allow`](../automation/mcp.md#allow) takes them (loopback is
+  not added). The command then reaches and opens only those addresses
+  (`egress.refused`, `egress.redirect_refused`, `egress.bind_refused`); a rule
+  that is not one is refused with `egress.rule_invalid`. Commands that keep to a
+  list: `osc_send`, `broadcast_send`, `http_request`, `mqtt_publish_once`,
+  `ws_exchange`, `experiment_start`, `experiment_send_node`, `emulator_start`,
+  `osc_monitor_start`, and those that reach nothing — `app_info`, `jobs_list`,
+  `job_stop`, `experiment_validate`, `experiment_parse`, `experiment_runs`,
+  `experiment_compare`, `signals_load`, `emulators_load`, `emulator_check`,
+  `emulator_exchanges`, `emulator_down`. Any other is refused with
+  `egress.unsupported`.
 - **Jobs**: a command marked *Starts a job* returns a
   [`JobInfo`](#type-jobinfo); the work goes on until it ends or is stopped with
   [`job_stop`](#job_stop). See [jobs](index.md#jobs).

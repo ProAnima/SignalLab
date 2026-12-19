@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::host::Host;
 use tokio::net::UdpSocket;
 
+use super::egress;
 use super::error::{EngineError, EngineResult, Field};
 use super::inspect::{self, Budget, Frame, Gate};
 use super::jobs::{now_ms, JobInfo, JobRegistry, TaskGuard};
@@ -108,6 +109,7 @@ pub async fn start_monitor(
     bind: String,
 ) -> EngineResult<JobInfo> {
     let addr = parse_bind(&bind)?;
+    host.egress().bind(addr)?;
     let socket = UdpSocket::bind(addr)
         .await
         .map_err(|e| net::bind_error(&bind, e))?;
@@ -311,7 +313,7 @@ pub async fn start_generator(
     cfg: GenConfig,
 ) -> EngineResult<JobInfo> {
     check_address(&cfg.address)?;
-    let target = transport::resolve(&cfg.target).await?;
+    let target = egress::resolve(&host, &cfg.target).await?;
     let local = transport::unspecified_for(&target);
     let socket = UdpSocket::bind(local)
         .await
@@ -450,7 +452,7 @@ pub async fn send_once(
     args: Vec<OscArg>,
 ) -> EngineResult<usize> {
     check_address(&address)?;
-    let addr = transport::resolve(&target).await?;
+    let addr = egress::resolve(&host, &target).await?;
     send_to(&host, addr, address, &args).await.map_err(|e| transport::of_io(&e).error(&target).because(e))
 }
 

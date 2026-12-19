@@ -34,6 +34,7 @@ El cuerpo nombra un experimento — un `document` o un `template`, no ambos — 
 | `profile` | string | el del documento | Ejecuta con este perfil; `""` ejecuta con los predeterminados |
 | `seed` | number | el del documento, si no uno nuevo | 0 a 9007199254740991; la misma semilla sortea los mismos valores aleatorios |
 | `timeout` | number | `300` | Segundos antes de que la ejecución falle con `run.timeout`; 1 a 300 |
+| `allow` | array of strings | sin límite | Las únicas direcciones a las que la ejecución puede llegar o en las que puede abrir un puerto, como reglas de [`signallab mcp --allow`](../automation/mcp.md#allow); no se añade loopback. Un nodo que va a otro sitio falla con `egress.refused` |
 
 Un campo que el servidor no conoce se rechaza (`400`, `api.run_invalid`). El documento se lee como
 se lee un archivo abierto, así que ocupa como máximo 4 MiB.
@@ -142,6 +143,7 @@ Un estado de error HTTP significa que **no se inició ninguna ejecución**; el c
 | `422` | `api.template_unknown` | No hay ninguna plantilla incluida con ese nombre |
 | `422` | `file.json_invalid`, `file.too_large`, `doc.*` | El documento no se puede leer |
 | `422` | cualquier código de validación, `run.override_unknown`, `profile.active_missing`, `run.limit_range`, `seed.range`, `secret.missing`, `transport.address_in_use`… | El experimento no puede iniciarse: no valida, un valor está fuera de rango, un secreto no está guardado, un puerto en el que escucha está ocupado |
+| `422` | `egress.rule_invalid`, `egress.bind_refused`, `egress.refused` | `allow` contiene algo que no es una regla, o un puerto que abre la ejecución o el destino de un nodo [[ui:exp.node.impairment]] no está entre sus direcciones |
 
 Una vez que la ejecución ha empezado, el estado es `200`, pase lo que pase: lee
 `outcome` en el resultado.

@@ -29,6 +29,7 @@ Content-Type: application/json
 | `profile` | string | ドキュメントのもの | このプロファイルで実行します。`""` は既定値で実行します |
 | `seed` | number | ドキュメントのもの、なければ新規 | 0 から 9007199254740991。同じシードは同じ乱数値を引きます |
 | `timeout` | number | `300` | 実行が `run.timeout` で失敗するまでの秒数。1〜300 |
+| `allow` | array of strings | 制限なし | 実行が接続したりポートを開いたりしてよい唯一のアドレス。規則は [`signallab mcp --allow`](../automation/mcp.md#allow) と同じです。ループバックは加わりません。ほかへ向かうノードは `egress.refused` で失敗します |
 
 サーバーが知らないフィールドは拒否されます（`400`、`api.run_invalid`）。ドキュメントは、開いたファイルと同じように読まれるので、最大 4 MiB です。
 
@@ -128,6 +129,7 @@ HTTP のエラーステータスは、**実行が開始されなかった**こ�
 | `422` | `api.template_unknown` | その名前の同梱テンプレートがない |
 | `422` | `file.json_invalid`、`file.too_large`、`doc.*` | ドキュメントを読み取れない |
 | `422` | 任意の検証コード、`run.override_unknown`、`profile.active_missing`、`run.limit_range`、`seed.range`、`secret.missing`、`transport.address_in_use`… | 実験を開始できない: 検証に通らない、値が範囲外、シークレットが保存されていない、待ち受けるポートが使用中 |
+| `422` | `egress.rule_invalid`、`egress.bind_refused`、`egress.refused` | `allow` に規則でないものがある、または実行が開くポートや [[ui:exp.node.impairment]] ノードの宛先がそのアドレスに含まれない |
 
 実行が開始された後は、何が起きてもステータスは `200` です。結果の `outcome` を読んでください。
 

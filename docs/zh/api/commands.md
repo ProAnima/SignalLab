@@ -29,6 +29,7 @@ description: Signal Lab 引擎的每一条命令，以 POST /api/invoke/<command
   写作 `IP:port` 或 `host:port` 时，主机名也可以：它会在
   命令运行时被解析，并在拥有 IPv4 地址时使用该地址
   （因此 `localhost:9000` 就是 `127.0.0.1:9000`）。
+- **`allow`**：任何命令都可以另外带上 `allow`，即 [`signallab mcp --allow`](../automation/mcp.md#allow) 所接受的地址规则数组（不会自动加上环回地址）。这样命令只能访问这些地址，也只能在这些地址上打开端口（`egress.refused`、`egress.redirect_refused`、`egress.bind_refused`）；不是规则的内容会以 `egress.rule_invalid` 被拒绝。能遵守列表的命令：`osc_send`、`broadcast_send`、`http_request`、`mqtt_publish_once`、`ws_exchange`、`experiment_start`、`experiment_send_node`、`emulator_start`、`osc_monitor_start`，以及什么也不访问的命令：`app_info`、`jobs_list`、`job_stop`、`experiment_validate`、`experiment_parse`、`experiment_runs`、`experiment_compare`、`signals_load`、`emulators_load`、`emulator_check`、`emulator_exchanges`、`emulator_down`。其他命令都会以 `egress.unsupported` 被拒绝。
 - **任务**：标记为 *启动任务* 的命令返回一个
   [`JobInfo`](#type-jobinfo)；工作会持续到它结束，或被
   [`job_stop`](#job_stop) 停止。参见[任务](index.md#jobs)。

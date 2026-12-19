@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{json, Value};
+use signal_lab_engine::egress::Egress;
 use signal_lab_engine::error::EngineError;
 use signal_lab_engine::load::{shown, LoadMetrics, Metric};
 use signal_lab_engine::experiment::Experiment;
@@ -102,9 +103,11 @@ impl Record {
     }
 }
 
-/// Where experiments run (and, for `signallab mcp`, where sends go).
+/// Where experiments run (and, for `signallab mcp`, where sends go). Here, `egress`
+/// is what every command and run may reach (`keep_to`); on a server, the list
+/// travels with each request and the server's engine keeps to it.
 pub(crate) enum Engine {
-    Here { service: Service, temporary: Option<PathBuf> },
+    Here { service: Service, temporary: Option<PathBuf>, egress: Egress },
     Server(Remote),
 }
 
@@ -128,7 +131,15 @@ impl Engine {
             }
         };
         let host = Host::new(Arc::new(NoEvents), Capture::new());
-        Ok(Engine::Here { service: Service::new(host, Mode::Server, store), temporary })
+        Ok(Engine::Here { service: Service::new(host, Mode::Server, store), temporary, egress: Egress::any() })
+    }
+
+    /// Every command and run from now on reaches only what `egress` allows (`signallab mcp --allow`).
+    pub(crate) fn keep_to(&mut self, egress: Egress) {
+        match self {
+            Engine::Here { egress: mine, .. } => *mine = egress,
+            Engine::Server(remote) => remote.keep_to(&egress),
+        }
     }
 
     pub(crate) fn new(place: &Place, data_dir: Option<&Path>) -> Result<Engine, Failure> {
@@ -142,7 +153,7 @@ impl Engine {
     pub(crate) async fn validate(&self, document: &Experiment, overrides: &BTreeMap<String, String>) -> Result<Vec<Value>, Failure> {
         let args = json!({ "document": document, "overrides": overrides });
         let issues = match self {
-            Engine::Here { service, .. } => service.invoke("experiment_validate", args).await.map_err(|failure| match failure {
+            Engine::Here { service, egress, .. } => service.invoke_within("experiment_validate", args, egress).await.map_err(|failure| match failure {
                 signal_lab_engine::Failure::Engine(error) => Failure::starting(error),
             })?,
             Engine::Server(remote) => remote.invoke("experiment_validate", &args).await?,
@@ -154,7 +165,7 @@ impl Engine {
     /// One command of the engine's table, here or on the server; a refusal is the command's own failure.
     pub(crate) async fn invoke(&self, command: &str, args: Value) -> Result<Value, Failure> {
         match self {
-            Engine::Here { service, .. } => service.invoke(command, args).await.map_err(|failure| match failure {
+            Engine::Here { service, egress, .. } => service.invoke_within(command, args, egress).await.map_err(|failure| match failure {
                 signal_lab_engine::Failure::Engine(error) => Failure::sending(error),
             }),
             Engine::Server(remote) => remote.invoke(command, &args).await,
@@ -163,8 +174,8 @@ impl Engine {
 
     pub(crate) async fn run(&self, document: Experiment, options: RunOptions, line: &mut (dyn FnMut(&str, &Value) + Send)) -> Result<Value, Failure> {
         match self {
-            Engine::Here { service, .. } => {
-                let mut handle = service.run(document, options).await.map_err(Failure::starting)?;
+            Engine::Here { service, egress, .. } => {
+                let mut handle = service.run_within(document, options, egress).await.map_err(Failure::starting)?;
                 line("started", &serde_json::to_value(&handle.started).unwrap_or_default());
                 loop {
                     match handle.next().await {

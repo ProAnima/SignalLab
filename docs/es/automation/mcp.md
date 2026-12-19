@@ -27,6 +27,9 @@ escribe y comprueba experimentos, y lee tus bibliotecas, las ejecuciones anterio
 marcha. Las ejecuciones, los envíos, la escucha y los emuladores los activas tú con
 [`--tools all`](#tools-on).
 
+Lo que actives solo llega a loopback (`localhost`, `127.0.0.1`) hasta que
+nombres con [`--allow`](#allow) los dispositivos a los que puede llegar.
+
 ::: warning
 Los envíos, las ejecuciones y los emuladores generan tráfico real en la red. Actívalos solo para un
 asistente al que le confíes tus equipos, y dile con qué dispositivos puede hablar; las plantillas
@@ -55,6 +58,8 @@ Para un asistente que trabaja en un [servidor de laboratorio](#on-a-server), añ
 token. `--tools` y `--files` indicados junto con `--print-config` se incluyen de la misma forma, así
 que `signallab mcp --print-config claude-code --tools all` muestra la configuración de un asistente
 que además puede ejecutar y enviar.
+
+Las direcciones indicadas con `--allow` se incluyen de la misma forma.
 
 ### Claude Code {#claude-code}
 
@@ -118,6 +123,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | Las herramientas que se ofrecen: `read` (las que solo leen), `all` o nombres de herramientas separados por comas (consulta [Activar herramientas](#tools-on)). | `read` |
 | `--files DIR` | Una carpeta cuyos archivos puede nombrar una llamada (`file`, `library`); repítela para añadir más (consulta [Archivos que nombra una llamada](#files)). | solo la carpeta de datos |
+| `--allow RULE` | Una dirección a la que las herramientas y las ejecuciones pueden llegar, o en la que pueden abrir un puerto, además de loopback: un nombre, `*.domain`, una dirección IP o un rango, cada uno con un `:port` opcional, o `any`; repítela para añadir más (consulta [Direcciones a las que puede llegar](#allow)). | solo loopback |
 | `--no-log` | No guarda ningún archivo de registro de las llamadas; stderr las sigue recibiendo (consulta [El registro](#log)). | un archivo de registro en la carpeta de datos |
 | `--server URL` | Ejecuta los experimentos, los envíos y los emuladores en este servidor de Signal Lab (consulta [En un servidor de laboratorio](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | Un archivo que contiene el token del servidor. | `SIGNALLAB_TOKEN_FILE`, si no, `SIGNALLAB_TOKEN` |
@@ -241,6 +247,9 @@ Cuando no llega nada a `0.0.0.0`, la respuesta recuerda al asistente que comprue
 ([`signallab doctor`](cli.md#cli-doctor)). Con `--server`, se rechaza `listen`: en un servidor,
 escucha allí un experimento con un nodo de espera.
 
+Un puerto en todas las interfaces (`0.0.0.0:9000`) solo se abre con
+[`--allow 0.0.0.0`](#allow); loopback no necesita nada.
+
 ### Señales y emuladores {#tools-library}
 
 `list_signals` y `fire_signal` usan tu biblioteca de señales: el `signals.json` de la aplicación,
@@ -340,6 +349,48 @@ estén donde estén. Para experimentos guardados en un proyecto, añade su carpe
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## Direcciones a las que puede llegar {#allow}
+
+Todo lo que el asistente envía, escucha o inicia, y cada nodo de los
+experimentos que ejecuta, solo llega a **loopback** (`localhost`, `127.0.0.0/8`,
+`::1`), salvo que nombres más con `--allow`. La lista está en la configuración
+del cliente, así que es tuya: el asistente no puede cambiarla.
+
+| Regla | Permite |
+| --- | --- |
+| `mixer.local` | Ese nombre, en cualquier puerto. |
+| `*.lab.example` | Cualquier nombre bajo `lab.example`, pero no `lab.example` en sí. |
+| `10.0.0.20` | Esa dirección, en cualquier puerto. |
+| `10.0.0.0/24`, `fd00::/64` | Cualquier dirección del rango. |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | Lo mismo, solo en ese puerto. |
+| `0.0.0.0`, `::` | Abrir un puerto en todas las interfaces. |
+| `any` | Todo: sin límite. |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- Un destino se juzga tal como está escrito, antes de resolverlo: un nombre por
+  las reglas de nombre, una dirección por las reglas de dirección.
+  `--allow mixer.local` no permite la dirección que hay detrás de ese nombre, y
+  `--allow 10.0.0.5` no permite ningún nombre. Un destino fuera de la lista se
+  rechaza (`egress.refused`) y no se envía nada.
+- La lista también rige dentro de [`run_experiment`](#tools-experiments): en los
+  nodos HTTP, OSC, UDP, TCP, MQTT y WebSocket, y en [[ui:exp.node.wait_mqtt]]
+  (su broker), [[ui:exp.node.impairment]] (su destino) y
+  [[ui:exp.node.emulator]] (las respuestas enviadas a una dirección). Cada
+  redireccionamiento HTTP se comprueba antes de seguirlo, incluida la segunda
+  solicitud de Digest; uno fuera de la lista termina la solicitud
+  (`egress.redirect_refused`, que solo nombra el origen).
+- Un puerto se abre en loopback o en una dirección que nombra una regla (para
+  `listen`, emuladores, esperas y [[ui:exp.node.impairment]]) y se rechaza en
+  cualquier otra (`egress.bind_refused`). Todas las interfaces (`0.0.0.0:9000`)
+  necesitan `--allow 0.0.0.0`.
+- Las instrucciones del servidor le dan la lista al modelo, para que te diga qué
+  añadir en lugar de probar otra dirección.
+- Con [`--server`](#on-a-server), la lista va con cada llamada y el servidor de
+  laboratorio la respeta.
+
 ## El registro {#log}
 
 Cada llamada queda registrada: cuándo, qué cliente (tal como lo nombra su `initialize`), qué
@@ -393,6 +444,11 @@ a las [carpetas permitidas](#files) de este equipo) se leen aquí, y lo que cont
 servidor; `listen` se rechaza; el [registro](#log) se guarda en la carpeta de datos de este equipo.
 Consulta [Ejecutar Signal Lab como servidor](../server/index.md).
 
+La [lista de direcciones](#allow) también rige allí: va con cada llamada y
+ejecución en el campo `allow` de la API, y el motor del servidor la respeta, así
+que loopback es el del propio servidor. Un servidor demasiado antiguo para
+conocer el campo rechaza la llamada en lugar de pasar por alto la lista.
+
 ## Seguridad {#safety}
 
 - De forma predeterminada, el asistente solo lee; lo que envía, ejecuta, escucha o inicia algo solo
@@ -402,6 +458,8 @@ Consulta [Ejecutar Signal Lab como servidor](../server/index.md).
   hay ninguna herramienta que ejecute un programa o un comando.
 - Los argumentos se comprueban con el esquema de cada herramienta, y los archivos que nombra una
   llamada se quedan en las [carpetas que permites](#files).
+- Lo que alcanza el asistente se limita a loopback y a las [direcciones que
+  permites](#allow), en cada nodo de una ejecución y en cada redireccionamiento.
 - Las herramientas que envían, escuchan o inician algo están marcadas como herramientas que llegan
   al mundo exterior, y las que pueden cambiar aquello a lo que llegan, como destructivas; tu
   cliente decide si te pregunta antes de cada llamada.
@@ -426,3 +484,6 @@ son datos y qué herramientas están desactivadas. `tools/list` solo ofrece las 
 activadas; llamar a una herramienta que no existe es un error de protocolo (`-32602`), mientras que
 un rechazo (una herramienta desactivada, un argumento que el esquema rechaza, demasiadas llamadas a
 la vez) es un resultado de herramienta marcado como error, para que el modelo pueda leer el motivo.
+
+Cuando [`--allow`](#allow) limita las direcciones, las instrucciones también las
+nombran.

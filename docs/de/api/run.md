@@ -37,6 +37,7 @@ beides — und womit es ausgeführt wird:
 | `profile` | string | das des Dokuments | Mit diesem Profil ausführen; `""` führt mit den Vorgaben aus |
 | `seed` | number | das des Dokuments, sonst ein neues | 0 bis 9007199254740991; derselbe Startwert zieht dieselben Zufallswerte |
 | `timeout` | number | `300` | Sekunden, bevor der Durchlauf mit `run.timeout` fehlschlägt; 1 bis 300 |
+| `allow` | array of strings | keine Grenze | Die einzigen Adressen, die der Durchlauf erreichen oder auf denen er einen Port öffnen darf, als Regeln wie bei [`signallab mcp --allow`](../automation/mcp.md#allow); Loopback wird nicht ergänzt. Ein Knoten, der anderswohin geht, schlägt mit `egress.refused` fehl |
 
 Ein Feld, das der Server nicht kennt, wird abgelehnt (`400`,
 `api.run_invalid`). Das Dokument selbst wird gelesen wie eine geöffnete Datei,
@@ -150,6 +151,7 @@ Ein HTTP-Fehlerstatus bedeutet **kein Durchlauf gestartet**; der Body ist ein
 | `422` | `api.template_unknown` | Keine mitgelieferte Vorlage dieses Namens |
 | `422` | `file.json_invalid`, `file.too_large`, `doc.*` | Das Dokument kann nicht gelesen werden |
 | `422` | jeder Validierungscode, `run.override_unknown`, `profile.active_missing`, `run.limit_range`, `seed.range`, `secret.missing`, `transport.address_in_use`… | Das Experiment kann nicht starten: Es validiert nicht, ein Wert liegt außerhalb des Bereichs, ein Geheimnis ist nicht gespeichert, ein Port, auf dem es lauscht, ist belegt |
+| `422` | `egress.rule_invalid`, `egress.bind_refused`, `egress.refused` | `allow` enthält etwas, das keine Regel ist, oder ein Port, den der Durchlauf öffnet, oder das Ziel eines [[ui:exp.node.impairment]]-Knotens gehört nicht zu seinen Adressen |
 
 Sobald der Durchlauf gestartet ist, ist der Status `200`, was auch geschieht:
 Lesen Sie `outcome` im Ergebnis.

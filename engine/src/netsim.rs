@@ -836,8 +836,9 @@ impl Relay {
 pub async fn start_proxy(host: Host, jobs: JobRegistry, hub: RelayHub, cfg: ProxyConfig) -> EngineResult<JobInfo> {
     cfg.profile.check()?;
     let listen = parse_bind(&cfg.listen)?;
+    host.egress().bind(listen)?;
     // A bind is an address; the target may be a name, looked up once, here.
-    let target = transport::resolve(&cfg.target).await?;
+    let target = crate::egress::resolve(&host, &cfg.target).await?;
     let opened = Opened::open(cfg.protocol, listen, &cfg.listen, target, &cfg.target).await?;
     let local = opened.local().unwrap_or(listen);
 

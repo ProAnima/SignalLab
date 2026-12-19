@@ -22,6 +22,18 @@ description: كل أوامر محرك Signal Lab، تُستدعى بالصيغة
 - **العناوين** المكتوبة `IP:port` تقبل عنوانًا رقميًّا ومنفذًا (`127.0.0.1:9000` و`[::1]:9000`)؛ واسم المضيف هناك
   مرفوض. وحيث يقول جدول `IP:port` أو `host:port` يصح اسم المضيف أيضًا: يُبحث عنه حين يعمل الأمر، ويُستخدم
   عنوان IPv4 الخاص به إن وُجد (فـ `localhost:9000` هو `127.0.0.1:9000`).
+- **`allow`**: يجوز لأي أمر أن يحمل أيضًا `allow`، وهي مصفوفة من قواعد العناوين
+  كما يأخذها [`signallab mcp --allow`](../automation/mcp.md#allow) (ولا يُضاف
+  عنوان الاسترجاع). فلا يصل الأمر عندئذٍ إلا إلى تلك العناوين ولا يفتح منفذًا
+  إلا عليها (`egress.refused` و`egress.redirect_refused`
+  و`egress.bind_refused`)؛ وما ليس بقاعدة يُرفض بـ `egress.rule_invalid`.
+  الأوامر التي تلتزم بقائمة: `osc_send` و`broadcast_send` و`http_request`
+  و`mqtt_publish_once` و`ws_exchange` و`experiment_start`
+  و`experiment_send_node` و`emulator_start` و`osc_monitor_start`، والتي لا تصل
+  إلى شيء: `app_info` و`jobs_list` و`job_stop` و`experiment_validate`
+  و`experiment_parse` و`experiment_runs` و`experiment_compare` و`signals_load`
+  و`emulators_load` و`emulator_check` و`emulator_exchanges` و`emulator_down`.
+  وأي أمر آخر يُرفض بـ `egress.unsupported`.
 - **المهام**: الأمر المعلَّم *يبدأ مهمة* يعيد [`JobInfo`](#type-jobinfo)؛ ويستمر العمل إلى أن ينتهي أو يُوقَف بـ
   [`job_stop`](#job_stop). انظر [المهام](index.md#jobs).
 - **المسارات** في النتائج على الجهاز الذي يعمل عليه المحرك — وعلى الخادم داخل مجلد بياناته؛ وتُنزَّل بـ

@@ -14,6 +14,7 @@ description: Signal Lab のエンジンのすべてのコマンドを、POST /ap
 - **任意の**引数とフィールドは、省略するか `null` として送れます。既定値は表にあります。
 - **結果**は JSON です。「null」は、コマンドが返すものがないことを意味します。
 - `IP:port` と書かれた**アドレス**は、数値のアドレスとポートを受け付けます（`127.0.0.1:9000`、`[::1]:9000`）。そこにホスト名を書くと拒否されます。表が `IP:port` または `host:port` と書いている場所では、ホスト名も使えます。ホスト名はコマンドの実行時に解決され、IPv4 アドレスがあればそれが使われます（`localhost:9000` は `127.0.0.1:9000` になります）。
+- **`allow`**: どのコマンドも `allow` を付けられます。[`signallab mcp --allow`](../automation/mcp.md#allow) が受け取るのと同じアドレス規則の配列です (ループバックは加わりません)。するとコマンドはそのアドレスにだけ接続し、そのアドレスでだけポートを開きます (`egress.refused`、`egress.redirect_refused`、`egress.bind_refused`)。規則でないものは `egress.rule_invalid` で拒否されます。一覧を守れるコマンドは `osc_send`、`broadcast_send`、`http_request`、`mqtt_publish_once`、`ws_exchange`、`experiment_start`、`experiment_send_node`、`emulator_start`、`osc_monitor_start`、そして何にも接続しないもの (`app_info`、`jobs_list`、`job_stop`、`experiment_validate`、`experiment_parse`、`experiment_runs`、`experiment_compare`、`signals_load`、`emulators_load`、`emulator_check`、`emulator_exchanges`、`emulator_down`) です。それ以外は `egress.unsupported` で拒否されます。
 - **ジョブ**: *ジョブを開始する*と記したコマンドは、[`JobInfo`](#type-jobinfo) を返します。処理は、終わるか、[`job_stop`](#job_stop) で停止されるまで続きます。[ジョブ](index.md#jobs)を参照してください。
 - 結果に含まれる**パス**は、エンジンが動いているマシン上のものです。サーバーでは、そのデータフォルダー内にあります。[`/api/files`](index.md#files) でダウンロードします。
 

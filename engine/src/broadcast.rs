@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::host::Host;
 use tokio::net::UdpSocket;
 
+use super::egress;
 use super::error::{EngineError, EngineResult};
 use super::inspect::{self, Frame, Gate};
 use super::jobs::{now_ms, JobInfo, JobRegistry, TaskGuard};
@@ -166,7 +167,10 @@ fn sweep_hosts(cidr: &str, port: u16) -> EngineResult<Vec<SocketAddr>> {
     Ok(out)
 }
 
+/// Where one emit goes, every destination checked against the host's
+/// `egress` before it is looked up — a sweep's hosts each on their own.
 async fn resolve_targets(
+    host: &Host,
     mode: TargetMode,
     target: &str,
     port: u16,
@@ -185,7 +189,7 @@ async fn resolve_targets(
                 if part.is_empty() {
                     continue;
                 }
-                out.push(transport::resolve(part).await?);
+                out.push(egress::resolve(host, part).await?);
             }
             if out.is_empty() {
                 return Err(required());
@@ -193,7 +197,7 @@ async fn resolve_targets(
             Ok(out)
         }
         TargetMode::Broadcast => {
-            let addr = transport::resolve(target).await?;
+            let addr = egress::resolve(host, target).await?;
             match addr.ip() {
                 IpAddr::V4(ip) if is_broadcastish(ip) => Ok(vec![addr]),
                 IpAddr::V4(_) => Err(EngineError::new("broadcast.not_broadcast").with("target", target)),
@@ -201,13 +205,19 @@ async fn resolve_targets(
             }
         }
         TargetMode::Multicast => {
-            let addr = transport::resolve(target).await?;
+            let addr = egress::resolve(host, target).await?;
             if !addr.ip().is_multicast() {
                 return Err(EngineError::new("broadcast.not_multicast").with("target", target));
             }
             Ok(vec![addr])
         }
-        TargetMode::Sweep => sweep_hosts(target, port),
+        TargetMode::Sweep => {
+            let hosts = sweep_hosts(target, port)?;
+            for address in &hosts {
+                host.egress().address(*address)?;
+            }
+            Ok(hosts)
+        }
     }
 }
 
@@ -292,10 +302,15 @@ fn is_zero(n: &u64) -> bool {
 /// choose (no bind, or the screen's `0.0.0.0:0`) it is IPv4, or IPv6 when
 /// every target is (an IPv6-only name); a bind that names an interface or a
 /// port is used as it is.
-async fn emit_socket(cfg: &EmitConfig, targets: &[SocketAddr]) -> EngineResult<UdpSocket> {
+async fn emit_socket(host: &Host, cfg: &EmitConfig, targets: &[SocketAddr]) -> EngineResult<UdpSocket> {
     let any = if !targets.is_empty() && targets.iter().all(SocketAddr::is_ipv6) { "[::]:0" } else { "0.0.0.0:0" };
-    let bind = cfg.bind.as_deref().map(str::trim).filter(|bind| !bind.is_empty() && *bind != "0.0.0.0:0").unwrap_or(any);
+    let named = cfg.bind.as_deref().map(str::trim).filter(|bind| !bind.is_empty() && *bind != "0.0.0.0:0");
+    let bind = named.unwrap_or(any);
     let address = super::osc::parse_bind(bind)?;
+    // A source the caller names is a port this machine opens; one left to the system is not.
+    if named.is_some() {
+        host.egress().bind(address)?;
+    }
     let sock = UdpSocket::bind(address)
         .await
         .map_err(|e| net::bind_error(bind, e))?;
@@ -322,9 +337,9 @@ async fn emit_socket(cfg: &EmitConfig, targets: &[SocketAddr]) -> EngineResult<U
 
 /// Send one packet per target, once. Returns what actually went out.
 pub async fn send_once(host: Host, cfg: EmitConfig) -> EngineResult<EmitResult> {
-    let targets = resolve_targets(cfg.mode, &cfg.target, cfg.port).await?;
+    let targets = resolve_targets(&host, cfg.mode, &cfg.target, cfg.port).await?;
     let bytes = cfg.payload.encode()?;
-    let sock = emit_socket(&cfg, &targets).await?;
+    let sock = emit_socket(&host, &cfg, &targets).await?;
     let local = sock.local_addr().map(|a| a.to_string()).unwrap_or_default();
     let summary = cfg.payload.summary();
     let capture = inspect::armed(&host);
@@ -416,7 +431,7 @@ pub async fn start_beacon(
     jobs: JobRegistry,
     cfg: EmitConfig,
 ) -> EngineResult<JobInfo> {
-    let targets = resolve_targets(cfg.mode, &cfg.target, cfg.port).await?;
+    let targets = resolve_targets(&host, cfg.mode, &cfg.target, cfg.port).await?;
     let payload = cfg.payload.encode()?;
     let rate = cfg.rate;
     // Finite and above 0, with a period a clock can hold and tick on: a rate so
@@ -436,7 +451,7 @@ pub async fn start_beacon(
             .with("max", MAX_AGGREGATE_PPS));
     }
 
-    let sock = emit_socket(&cfg, &targets).await?;
+    let sock = emit_socket(&host, &cfg, &targets).await?;
     let local = sock.local_addr().map(|a| a.to_string()).unwrap_or_default();
     let summary = cfg.payload.summary();
     let proto = proto_of(&cfg.payload);
@@ -715,10 +730,11 @@ mod tests {
                 args: vec![OscArg::Str("who".into())],
             },
         );
-        let targets = resolve_targets(cfg.mode, &cfg.target, cfg.port).await.unwrap();
+        let host = Host::new(crate::host::Recorder::new(), crate::inspect::Capture::new());
+        let targets = resolve_targets(&host, cfg.mode, &cfg.target, cfg.port).await.unwrap();
         assert_eq!(targets.len(), 1);
 
-        let sock = emit_socket(&cfg, &targets).await.unwrap();
+        let sock = emit_socket(&host, &cfg, &targets).await.unwrap();
         let bytes = cfg.payload.encode().unwrap();
         sock.send_to(&bytes, targets[0]).await.unwrap();
 
@@ -739,20 +755,20 @@ mod tests {
         let device = UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let target = format!("localhost:{}", device.local_addr().unwrap().port());
         // `localhost` may list ::1 first; the device listens on IPv4 only.
-        let sent = send_once(host, cfg_for(TargetMode::List, &target, Payload::Text { text: "hello".into() })).await.unwrap();
+        let sent = send_once(host.clone(), cfg_for(TargetMode::List, &target, Payload::Text { text: "hello".into() })).await.unwrap();
         assert_eq!((sent.packets, sent.errors), (1, 0), "{:?}", sent.first_error);
         let mut buf = [0u8; 16];
         let (n, _) = tokio::time::timeout(Duration::from_secs(2), device.recv_from(&mut buf)).await.expect("it arrived").unwrap();
         assert_eq!(&buf[..n], b"hello");
 
         let v6 = cfg_for(TargetMode::List, "[::1]:9", Payload::Text { text: "x".into() });
-        let targets = resolve_targets(v6.mode, &v6.target, 0).await.unwrap();
-        assert!(emit_socket(&v6, &targets).await.unwrap().local_addr().unwrap().is_ipv6());
+        let targets = resolve_targets(&host, v6.mode, &v6.target, 0).await.unwrap();
+        assert!(emit_socket(&host, &v6, &targets).await.unwrap().local_addr().unwrap().is_ipv6());
         let screen = EmitConfig { bind: Some("0.0.0.0:0".into()), ..v6 };
-        assert!(emit_socket(&screen, &targets).await.unwrap().local_addr().unwrap().is_ipv6(), "the screen's own default leaves the family to the targets");
+        assert!(emit_socket(&host, &screen, &targets).await.unwrap().local_addr().unwrap().is_ipv6(), "the screen's own default leaves the family to the targets");
         let mixed = cfg_for(TargetMode::List, "[::1]:9, 127.0.0.1:9", Payload::Text { text: "x".into() });
-        let targets = resolve_targets(mixed.mode, &mixed.target, 0).await.unwrap();
-        assert!(emit_socket(&mixed, &targets).await.unwrap().local_addr().unwrap().is_ipv4());
+        let targets = resolve_targets(&host, mixed.mode, &mixed.target, 0).await.unwrap();
+        assert!(emit_socket(&host, &mixed, &targets).await.unwrap().local_addr().unwrap().is_ipv4());
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -778,14 +794,19 @@ mod tests {
             "255.255.255.255:9999",
             Payload::Text { text: "probe".into() },
         );
-        let targets = resolve_targets(cfg.mode, &cfg.target, cfg.port).await.unwrap();
-        let sock = emit_socket(&cfg, &targets).await.unwrap();
+        let host = Host::new(crate::host::Recorder::new(), crate::inspect::Capture::new());
+        let targets = resolve_targets(&host, cfg.mode, &cfg.target, cfg.port).await.unwrap();
+        let sock = emit_socket(&host, &cfg, &targets).await.unwrap();
         assert!(sock.broadcast().unwrap());
     }
 
     #[tokio::test]
     async fn modes_reject_addresses_of_the_wrong_shape() {
-        let refused = |mode, target: &'static str| async move { resolve_targets(mode, target, 0).await.err().map(EngineError::into_code) };
+        let host = Host::new(crate::host::Recorder::new(), crate::inspect::Capture::new());
+        let refused = |mode, target: &'static str| {
+            let host = host.clone();
+            async move { resolve_targets(&host, mode, target, 0).await.err().map(EngineError::into_code) }
+        };
         // A plain host is not a broadcast address…
         assert_eq!(refused(TargetMode::Broadcast, "192.168.1.10:9000").await.as_deref(), Some("broadcast.not_broadcast"));
         assert_eq!(refused(TargetMode::Broadcast, "[ff02::1]:9000").await.as_deref(), Some("broadcast.ipv6"));

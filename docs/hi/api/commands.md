@@ -31,6 +31,18 @@ description: Signal Lab के इंजन की हर कमांड, ज�
   `IP:port` या `host:port` कहती है, वहाँ होस्ट नाम भी चलता है: इसे
   कमांड चलने पर खोजा जाता है, और जब इसका IPv4 पता हो तो वही लिया जाता है
   (इसलिए `localhost:9000` यानी `127.0.0.1:9000`)।
+- **`allow`**: कोई भी कमांड `allow` भी साथ ले जा सकती है — पते के नियमों की
+  सूची, जैसी [`signallab mcp --allow`](../automation/mcp.md#allow) लेता है
+  (लूपबैक अपने आप नहीं जुड़ता)। तब कमांड केवल उन्हीं पतों तक पहुँचती है और
+  उन्हीं पर पोर्ट खोलती है (`egress.refused`, `egress.redirect_refused`,
+  `egress.bind_refused`); जो नियम नहीं है वह `egress.rule_invalid` के साथ
+  अस्वीकार होता है। सूची का पालन करने वाली कमांड: `osc_send`, `broadcast_send`,
+  `http_request`, `mqtt_publish_once`, `ws_exchange`, `experiment_start`,
+  `experiment_send_node`, `emulator_start`, `osc_monitor_start`, और वे जो कहीं
+  नहीं पहुँचतीं — `app_info`, `jobs_list`, `job_stop`, `experiment_validate`,
+  `experiment_parse`, `experiment_runs`, `experiment_compare`, `signals_load`,
+  `emulators_load`, `emulator_check`, `emulator_exchanges`, `emulator_down`।
+  बाकी हर कमांड `egress.unsupported` के साथ अस्वीकार होती है।
 - **जॉब**: *जॉब शुरू करती है* चिह्नित कमांड एक
   [`JobInfo`](#type-jobinfo) लौटाती है; काम तब तक चलता है जब तक वह समाप्त न हो या
   [`job_stop`](#job_stop) से रोक न दिया जाए। देखें [जॉब](index.md#jobs)।

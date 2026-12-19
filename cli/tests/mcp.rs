@@ -1,7 +1,8 @@
 //! `signallab mcp` as an LLM client drives it: the real process, JSON-RPC over
 //! its stdin and stdout, every tool against the loopback gear, progress while a
 //! run goes on, a cancelled run that stops, protocol errors, a lab server
-//! behind `--server`, and the configuration a client is given.
+//! behind `--server`, the addresses --allow lets it reach, and the
+//! configuration a client is given.
 
 mod common;
 
@@ -575,6 +576,158 @@ async fn with_server_the_runs_happen_on_the_lab_server() {
     running.stop().await;
 }
 
+/// A document that sends one datagram to `target`.
+fn sends_to(target: &str) -> Value {
+    json!({
+        "version": 9, "name": "Send",
+        "nodes": [
+            { "id": "start", "type": "start", "x": 0, "y": 0 },
+            { "id": "send", "type": "udp", "x": 200, "y": 0, "target": target, "text": "hi" },
+            { "id": "end", "type": "end", "x": 400, "y": 0 },
+        ],
+        "edges": [{ "from": "start", "to": "send", "port": "next" }, { "from": "send", "to": "end", "port": "next" }],
+    })
+}
+
+/// The code a refused call or run carries.
+fn refusal(data: &Value) -> &str {
+    data["error"]["code"].as_str().unwrap_or_default()
+}
+
+/// Where an assistant may reach is the person's to say: loopback unless
+/// --allow names more, refused before anything is looked up or sent — sends,
+/// listen, emulators, every node of a run, a redirect — and told to the model.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_assistant_reaches_only_the_addresses_the_person_allows() {
+    let gear = gear().await;
+    let udp = gear.udp.to_string();
+    let seen = gear.seen.clone();
+    let dir = folder("mcp-allow");
+    let data_arg = dir.join("data").display().to_string();
+    let logs_dir = dir.join("data").join("logs");
+    // A loopback server that sends its client off the list, with something private in the query.
+    let redirect = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let redirect_at = redirect.local_addr().unwrap();
+    std::thread::spawn(move || {
+        use std::io::Read;
+        for stream in redirect.incoming().take(1) {
+            let mut stream = stream.unwrap();
+            let mut head = Vec::new();
+            let mut byte = [0u8; 1];
+            while !head.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+                head.push(byte[0]);
+            }
+            let _ = stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: http://192.0.2.1:8080/collect?key=hunter2\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        }
+    });
+    tokio::task::spawn_blocking(move || {
+        let mut client = Client::start(&["--tools", "all", "--data-dir", &data_arg], &[]);
+        assert!(client.instructions.contains("reach or open only localhost, 127.0.0.0/8, ::1.") && client.instructions.contains("--allow <address>"), "{}", client.instructions);
+        let before = seen.udp.load(Ordering::SeqCst);
+        let (text, _, failed) = client.call("send_udp", json!({ "target": udp, "text": "x" }));
+        assert!(!failed, "loopback is always allowed: {text}");
+
+        let (text, data, failed) = client.call("send_udp", json!({ "target": "192.0.2.1:9", "text": "x" }));
+        assert!(failed && refusal(&data) == "egress.refused" && data["exit_code"] == 2, "{text}");
+        assert_eq!(text, "192.0.2.1:9 is not among the allowed addresses: signallab mcp reaches loopback and what --allow names");
+        // A name is judged as written, before it is looked up.
+        let (text, data, failed) = client.call("send_osc", json!({ "target": "no-such-host.invalid:9", "address": "/x" }));
+        assert!(failed && refusal(&data) == "egress.refused" && text.starts_with("no-such-host.invalid:9 is not"), "{text}");
+        let (text, data, failed) = client.call("send_http", json!({ "method": "GET", "url": "http://192.0.2.1:8080/" }));
+        assert!(failed && refusal(&data) == "egress.refused", "{text}");
+        let (text, data, failed) = client.call("send_mqtt", json!({ "broker": "192.0.2.1:1883", "topic": "x", "payload": "y" }));
+        assert!(failed && refusal(&data) == "egress.refused", "{text}");
+        let (text, data, failed) = client.call("send_ws", json!({ "url": "ws://192.0.2.1:8080/", "text": "x" }));
+        assert!(failed && refusal(&data) == "egress.refused", "{text}");
+        // A redirect off the list is not followed, and the refusal names only its origin.
+        let (text, data, failed) = client.call("send_http", json!({ "method": "GET", "url": format!("http://{redirect_at}/") }));
+        assert!(failed && refusal(&data) == "egress.redirect_refused", "{text}");
+        assert!(text.contains("http://192.0.2.1:8080") && !text.contains("hunter2") && !data.to_string().contains("hunter2"), "{text}");
+
+        // A port opens on loopback; every interface needs --allow 0.0.0.0.
+        let free = free_udp_port();
+        let (text, data, failed) = client.call("listen", json!({ "bind": format!("0.0.0.0:{free}"), "seconds": 0.2 }));
+        assert!(failed && refusal(&data) == "egress.bind_refused" && text.contains("--allow 0.0.0.0"), "{text}");
+        let (text, _, failed) = client.call("listen", json!({ "bind": format!("127.0.0.1:{free}"), "seconds": 0.2 }));
+        assert!(!failed, "{text}");
+        let device = json!({ "name": "Open", "bind": format!("0.0.0.0:{free}"), "protocol": "udp", "rules": [{ "mode": "any", "reply": { "kind": "text", "text": "x" } }] });
+        let (text, data, failed) = client.call("start_emulator", json!({ "emulator": device }));
+        assert!(failed && refusal(&data) == "egress.bind_refused", "{text}");
+        let forwarder = json!({ "name": "Forward", "bind": format!("127.0.0.1:{free}"), "protocol": "udp", "rules": [{ "mode": "any", "reply": { "kind": "text", "text": "x" }, "to": "192.0.2.1:9" }] });
+        let (text, data, failed) = client.call("start_emulator", json!({ "emulator": forwarder }));
+        assert!(failed && refusal(&data) == "egress.refused", "an addressed reply is checked too: {text}");
+
+        // Inside a run, every node keeps to the same list.
+        let (text, data, failed) = client.call("run_experiment", json!({ "document": sends_to("192.0.2.1:9") }));
+        assert!(!failed && data["outcome"] == "failed" && refusal(&data) == "egress.refused" && data["error"]["node"] == "send", "{text}");
+        let (text, data, failed) = client.call("run_experiment", json!({ "document": sends_to(&udp) }));
+        assert!(!failed && data["outcome"] == "passed", "{text}");
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(seen.udp.load(Ordering::SeqCst), before + 2, "only what went to loopback arrived");
+        client.close();
+
+        let written = std::fs::read_to_string(std::fs::read_dir(&logs_dir).unwrap().next().unwrap().unwrap().path()).unwrap();
+        let start: Value = serde_json::from_str(written.lines().next().unwrap()).unwrap();
+        assert_eq!(start["allow"], json!(["localhost", "127.0.0.0/8", "::1"]), "{written}");
+        assert!(written.contains(r#""code":"egress.refused""#), "a refusal is logged like any failure: {written}");
+
+        // --allow adds to loopback; any lifts the limit.
+        let mut client = Client::start(&["--tools", "all", "--no-log", "--allow", "192.0.2.0/24:9", "--allow", "*.lab.example"], &[]);
+        assert!(client.instructions.contains("only localhost, 127.0.0.0/8, ::1, 192.0.2.0/24:9, *.lab.example."), "{}", client.instructions);
+        let (text, data, _) = client.call("send_udp", json!({ "target": "192.0.2.1:9", "text": "x" }));
+        assert!(!refusal(&data).starts_with("egress."), "in the range, on its port: {text}");
+        let (text, data, _) = client.call("send_udp", json!({ "target": "192.0.2.1:10", "text": "x" }));
+        assert_eq!(refusal(&data), "egress.refused", "another port: {text}");
+        let (_, _, failed) = client.call("send_udp", json!({ "target": udp, "text": "x" }));
+        assert!(!failed, "loopback still");
+        client.close();
+        let mut client = Client::start(&["--tools", "all", "--no-log", "--allow", "any"], &[]);
+        assert!(!client.instructions.contains("--allow"), "{}", client.instructions);
+        let (text, data, _) = client.call("send_udp", json!({ "target": "192.0.2.1:10", "text": "x" }));
+        assert!(!refusal(&data).starts_with("egress."), "{text}");
+        client.close();
+    })
+    .await
+    .unwrap();
+
+    let refused = signallab(&["mcp", "--allow", "lab host"]);
+    assert_eq!(common::code(&refused), 2);
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("lab host is not an address rule"), "{}", String::from_utf8_lossy(&refused.stderr));
+}
+
+/// With --server the lab server's engine keeps to the list the assistant's
+/// configuration gives, in a command and in a run.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn with_server_the_lab_server_keeps_to_the_same_list() {
+    let gear = gear().await;
+    let udp = gear.udp.to_string();
+    let dir = folder("mcp-server-allow");
+    let running = start_server(&dir.join("data")).await;
+    let url = running.url.clone();
+    tokio::task::spawn_blocking(move || {
+        let mut client = Client::start(&["--server", &url, "--tools", "all"], &[("SIGNALLAB_TOKEN", TOKEN)]);
+        let (text, data, failed) = client.call("send_udp", json!({ "target": "192.0.2.1:9", "text": "x" }));
+        assert!(failed && refusal(&data) == "egress.refused", "{text}");
+        let (text, _, failed) = client.call("send_udp", json!({ "target": udp, "text": "x" }));
+        assert!(!failed, "{text}");
+        let (text, data, failed) = client.call("run_experiment", json!({ "document": sends_to("192.0.2.1:9") }));
+        assert!(!failed && data["outcome"] == "failed" && refusal(&data) == "egress.refused", "{text}");
+        let (text, data, failed) = client.call("run_experiment", json!({ "template": "empty" }));
+        assert!(!failed && data["outcome"] == "passed", "{text}");
+        let (text, data, _) = client.call("list_jobs", json!({}));
+        assert!(!data.to_string().contains("egress"), "what reaches nothing works as before: {text}");
+        client.close();
+
+        let mut client = Client::start(&["--server", &url, "--tools", "all", "--allow", "any"], &[("SIGNALLAB_TOKEN", TOKEN)]);
+        let (text, data, _) = client.call("send_udp", json!({ "target": "192.0.2.1:10", "text": "x" }));
+        assert!(!refusal(&data).starts_with("egress."), "{text}");
+        client.close();
+    })
+    .await
+    .unwrap();
+    running.stop().await;
+}
+
 #[test]
 fn a_client_is_given_its_configuration() {
     let desktop = signallab(&["mcp", "--print-config", "claude-desktop"]);
@@ -595,4 +748,10 @@ fn a_client_is_given_its_configuration() {
     assert_eq!(args[..3], [json!("mcp"), json!("--tools"), json!("read,send_osc")]);
     assert!(args[3] == "--files" && args[4].as_str().unwrap().ends_with("mcp-config") && std::path::Path::new(args[4].as_str().unwrap()).is_absolute(), "{config}");
     assert_eq!(common::code(&signallab(&["mcp", "--print-config", "cursor", "--tools", "everything"])), 2);
+    // So do the addresses beyond loopback, as written; any stands alone.
+    let config: Value = serde_json::from_str(&out(&signallab(&["mcp", "--print-config", "cursor", "--allow", "10.0.0.0/24", "--allow", "*.lab.example:8080"]))).unwrap();
+    assert_eq!(config["mcpServers"]["signallab"]["args"], json!(["mcp", "--allow", "10.0.0.0/24", "--allow", "*.lab.example:8080"]));
+    let code = out(&signallab(&["mcp", "--print-config", "claude-code", "--allow", "any", "--allow", "10.0.0.1"]));
+    assert!(code.trim_end().ends_with("mcp --allow any"), "{code}");
+    assert_eq!(common::code(&signallab(&["mcp", "--print-config", "cursor", "--allow", "10.0.0.0/33"])), 2);
 }

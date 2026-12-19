@@ -29,6 +29,19 @@ description: Все команды движка Signal Lab, вызываемые
   `host:port`, имя хоста тоже подходит: оно разрешается при выполнении
   команды, и если у него есть адрес IPv4, используется он (так `localhost:9000` — это
   `127.0.0.1:9000`).
+- **`allow`**: любая команда может также нести `allow` — массив правил адресов,
+  какие принимает [`signallab mcp --allow`](../automation/mcp.md#allow)
+  (loopback не добавляется). Тогда команда обращается только к этим адресам и
+  открывает порты только на них (`egress.refused`, `egress.redirect_refused`,
+  `egress.bind_refused`); то, что не является правилом, отклоняется с
+  `egress.rule_invalid`. Команды, которые держатся списка: `osc_send`,
+  `broadcast_send`, `http_request`, `mqtt_publish_once`, `ws_exchange`,
+  `experiment_start`, `experiment_send_node`, `emulator_start`,
+  `osc_monitor_start`, а также те, что никуда не обращаются, — `app_info`,
+  `jobs_list`, `job_stop`, `experiment_validate`, `experiment_parse`,
+  `experiment_runs`, `experiment_compare`, `signals_load`, `emulators_load`,
+  `emulator_check`, `emulator_exchanges`, `emulator_down`. Любая другая
+  отклоняется с `egress.unsupported`.
 - **Задачи**: команда с пометкой *Начинает задачу* возвращает [`JobInfo`](#type-jobinfo);
   работа продолжается, пока не закончится сама или не будет остановлена командой
   [`job_stop`](#job_stop). См. [задачи](index.md#jobs).

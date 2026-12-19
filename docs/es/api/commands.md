@@ -33,6 +33,19 @@ estados está en [la visión general de la API](index.md).
   Donde una tabla dice `IP:port` o `host:port`, un nombre de host también
   sirve: se resuelve cuando se ejecuta el comando, y se usa su dirección IPv4
   cuando tiene una (así, `localhost:9000` es `127.0.0.1:9000`).
+- **`allow`**: cualquier comando puede llevar además `allow`, un array de reglas
+  de dirección como las que toma
+  [`signallab mcp --allow`](../automation/mcp.md#allow) (no se añade loopback).
+  El comando solo llega a esas direcciones y solo abre puertos en ellas
+  (`egress.refused`, `egress.redirect_refused`, `egress.bind_refused`); una
+  regla que no lo es se rechaza con `egress.rule_invalid`. Comandos que se ciñen
+  a una lista: `osc_send`, `broadcast_send`, `http_request`,
+  `mqtt_publish_once`, `ws_exchange`, `experiment_start`,
+  `experiment_send_node`, `emulator_start`, `osc_monitor_start`, y los que no
+  llegan a nada: `app_info`, `jobs_list`, `job_stop`, `experiment_validate`,
+  `experiment_parse`, `experiment_runs`, `experiment_compare`, `signals_load`,
+  `emulators_load`, `emulator_check`, `emulator_exchanges`, `emulator_down`.
+  Cualquier otro se rechaza con `egress.unsupported`.
 - **Tareas**: un comando marcado con *Inicia una tarea* devuelve un
   [`JobInfo`](#type-jobinfo); el trabajo continúa hasta que termina o se
   detiene con [`job_stop`](#job_stop). Consulta [tareas](index.md#jobs).

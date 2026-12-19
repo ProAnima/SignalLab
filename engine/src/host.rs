@@ -1,6 +1,9 @@
 //! What the engine needs from whatever runs it: somewhere to deliver events,
 //! and the capture bus. The desktop app delivers events over Tauri, the server
 //! over WebSockets, tests into a recorder — nothing in the engine knows which.
+//! A host also says where the work it is handed may reach (`egress`): a
+//! command run for an assistant gets a host `within` the addresses a person
+//! allowed, and everything that command starts keeps to them.
 
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -8,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::egress::Egress;
 use crate::inspect::Capture;
 
 /// Delivers one event to the interface. Called from the engine's tasks, some
@@ -22,11 +26,23 @@ pub trait EventSink: Send + Sync + 'static {
 pub struct Host {
     events: Arc<dyn EventSink>,
     capture: Capture,
+    egress: Egress,
 }
 
 impl Host {
+    /// A host whose work may reach anything.
     pub fn new(events: Arc<dyn EventSink>, capture: Capture) -> Self {
-        Host { events, capture }
+        Host { events, capture, egress: Egress::any() }
+    }
+
+    /// The same host, for work that may reach only what `egress` allows.
+    pub fn within(&self, egress: Egress) -> Self {
+        Host { egress, ..self.clone() }
+    }
+
+    /// Where the work this host is handed may reach.
+    pub fn egress(&self) -> &Egress {
+        &self.egress
     }
 
     /// Deliver `payload` as `event`. A payload that does not serialize is an

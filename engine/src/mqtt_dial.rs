@@ -38,6 +38,8 @@ pub struct MqttFailure {
     pub cause: MqttCause,
     /// Technical detail (an OS error, a packet), possibly empty.
     pub text: String,
+    /// The broker is not among the addresses the caller may reach: nothing was dialled.
+    pub refusal: Option<EngineError>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,7 +58,12 @@ pub enum MqttCause {
 
 impl MqttFailure {
     pub(crate) fn new(cause: MqttCause, text: impl Into<String>) -> Self {
-        MqttFailure { cause, text: text.into() }
+        MqttFailure { cause, text: text.into(), refusal: None }
+    }
+
+    /// The broker the host's `egress` does not allow, said as its refusal.
+    pub(crate) fn refused(refusal: EngineError) -> Self {
+        MqttFailure { cause: MqttCause::Transport(Cause::Denied), text: String::new(), refusal: Some(refusal) }
     }
 
     pub(crate) fn io(error: &std::io::Error) -> Self {
@@ -65,6 +72,9 @@ impl MqttFailure {
 
     /// The failure as a person reads it, about `broker`; the text is its detail.
     pub fn error(self, broker: &str) -> EngineError {
+        if let Some(refusal) = self.refusal {
+            return refusal;
+        }
         let error = match self.cause {
             MqttCause::Transport(cause) => cause.error(broker),
             // The return codes 3.1.1 defines each have a fix of their own.
@@ -96,9 +106,11 @@ pub fn broker_of(cfg: &MqttConfig) -> String {
 /// moment later somewhere else. Also returns what came after the CONNACK in
 /// the same reads — a broker sends what it kept for a session, or a retained
 /// message, right behind it, often in the same segment; dropped, those
-/// messages were lost and the next packet read from its middle.
-pub(crate) async fn dial(cfg: &MqttConfig) -> Result<(TcpStream, String, Vec<u8>), MqttFailure> {
+/// messages were lost and the next packet read from its middle. A broker the
+/// host's `egress` does not allow is refused before its name is looked up.
+pub(crate) async fn dial(host: &Host, cfg: &MqttConfig) -> Result<(TcpStream, String, Vec<u8>), MqttFailure> {
     let broker = broker_of(cfg);
+    host.egress().host_port(&cfg.host, cfg.port).map_err(MqttFailure::refused)?;
     let mut stream = tokio::time::timeout(HANDSHAKE_TIMEOUT, TcpStream::connect(&broker))
         .await
         .map_err(|_| MqttFailure::new(MqttCause::Transport(Cause::Timeout), ""))?
@@ -240,7 +252,7 @@ pub async fn publish(
     let base: String = cfg.client_id.trim().chars().take(12).collect();
     cfg.client_id = format!("{base}-o{:x}", ONCE.fetch_add(1, Ordering::Relaxed) & 0xffff);
 
-    let (mut stream, broker, _) = dial(&cfg).await?;
+    let (mut stream, broker, _) = dial(&host, &cfg).await?;
     let qos = qos.min(2);
     let bytes = payload.into_bytes();
     let framed = encode_publish(&topic, &bytes, qos, retain, 1, false);

@@ -85,6 +85,7 @@ pub async fn arm_run(host: &Host, nodes: &[Node], params: &BTreeMap<String, Stri
         match &node.kind {
             NodeKind::Emulator { emulator } => {
                 let compiled = compile(emulator, params).map_err(at)?;
+                compiled.reach(host.egress()).map_err(at)?;
                 let emulation = Emulation::new(&compiled.name, emulator.kind.protocol(), compiled.bind, emulator.kind.rules());
                 armed.reports.push((node.id.clone(), emulation.clone()));
                 let bind = compiled.bind;
@@ -105,6 +106,7 @@ pub async fn arm_run(host: &Host, nodes: &[Node], params: &BTreeMap<String, Stri
             }
             NodeKind::WaitHttp { bind, .. } => {
                 let address = check_bind(bind).map_err(at)?;
+                host.egress().bind(address).map_err(|error| at(error.in_field(Field::new("bind"))))?;
                 http.entry(address).or_insert_with(|| (node.id.clone(), None));
             }
             _ => {}

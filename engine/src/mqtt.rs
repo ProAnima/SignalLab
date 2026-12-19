@@ -318,7 +318,7 @@ pub async fn start_client(
     if let Some(bad) = cfg.subscribe.iter().find(|sub| !filter_valid(&sub.filter)) {
         return Err(EngineError::new("node.topic_filter").with("value", &bad.filter).in_field(Field::new("topic")));
     }
-    let (stream, broker, after) = dial(&cfg).await.map_err(|failure| failure.error(&broker_of(&cfg)))?;
+    let (stream, broker, after) = dial(&host, &cfg).await.map_err(|failure| failure.error(&broker_of(&cfg)))?;
 
     let id = jobs.next_id();
     let info = JobInfo::new(id, "mqtt", format!("MQTT {broker} as {}", cfg.client_id))

@@ -25,6 +25,9 @@ Claude Desktop, Cursor, VS Code 또는 다른 MCP 클라이언트의 어시스�
 실행, 실행 중인 것을 읽습니다. 실행, 전송, 수신, 에뮬레이터는 사용자가 [`--tools all`](#tools-on)로
 켜는 것입니다.
 
+[`--allow`](#allow)로 접속해도 되는 장치를 지정하기 전까지, 켠 기능은 루프백(`localhost`, `127.0.0.1`)에만
+접속합니다.
+
 ::: warning
 전송, 실행, 에뮬레이터는 실제 트래픽을 네트워크에 보냅니다. 장비를 맡길 수 있다고 믿는 어시스턴트에만
 켜고, 어시스턴트에게 어느 장치와 통신해도 되는지 알려 주십시오. 기본 제공 템플릿은
@@ -52,6 +55,8 @@ Claude Desktop, Cursor, VS Code 또는 다른 MCP 클라이언트의 어시스�
 이 값이 들어가고, 토큰 자리에는 자리 표시자가 들어갑니다. `--print-config`와 함께 지정한 `--tools`와
 `--files`도 같은 방식으로 들어가므로, `signallab mcp --print-config claude-code --tools all`은 실행과
 전송도 할 수 있는 어시스턴트의 설정을 출력합니다.
+
+`--allow`로 지정한 주소도 같은 방식으로 함께 넘어갑니다.
 
 ### Claude Code {#claude-code}
 
@@ -115,6 +120,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- | --- |
 | `--tools LIST` | 제공할 도구: `read`(읽기만 하는 도구), `all` 또는 쉼표로 구분한 도구 이름([도구 켜기](#tools-on) 참고). | `read` |
 | `--files DIR` | 호출이 지정할 수 있는 파일(`file`, `library`)이 있는 폴더. 여러 개라면 반복해서 지정합니다([호출이 지정하는 파일](#files) 참고). | 데이터 폴더만 |
+| `--allow RULE` | 루프백 말고도 도구와 실행이 접속하거나 포트를 열어도 되는 주소. 이름, `*.domain`, IP 주소나 범위(각각 `:port`를 붙일 수 있음), 또는 `any`. 여러 개라면 반복해서 지정합니다([접속해도 되는 주소](#allow) 참고). | 루프백만 |
 | `--no-log` | 호출의 로그 파일을 남기지 않습니다. 표준 오류에는 계속 나옵니다([로그](#log) 참고). | 데이터 폴더의 로그 파일 |
 | `--server URL` | 실험, 전송, 에뮬레이터를 이 Signal Lab 서버에서 실행합니다([랩 서버에서](#on-a-server) 참고). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | 서버의 토큰이 들어 있는 파일. | `SIGNALLAB_TOKEN_FILE`, 없으면 `SIGNALLAB_TOKEN` |
@@ -232,6 +238,9 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 알려 줍니다([`signallab doctor`](cli.md#cli-doctor)). `--server`를 쓰면 `listen`은 거부됩니다. 서버에서는
 대기 노드가 있는 실험이 거기서 수신합니다.
 
+모든 인터페이스에서 포트를 열려면(`0.0.0.0:9000`) [`--allow 0.0.0.0`](#allow)이 필요합니다. 루프백에는
+아무것도 필요 없습니다.
+
 ### 신호와 에뮬레이터 {#tools-library}
 
 `list_signals`와 `fire_signal`은 신호 라이브러리를 사용합니다. 앱의 `signals.json`, `--library`
@@ -323,6 +332,40 @@ content-type: application/json
 claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 ```
 
+## 접속해도 되는 주소 {#allow}
+
+어시스턴트가 보내고, 수신하고, 시작하는 모든 것, 그리고 어시스턴트가 실행하는 실험의 모든 노드는 `--allow`로 더 지정하지 않는 한
+**루프백**(`localhost`, `127.0.0.0/8`, `::1`)에만 접속합니다. 이 목록은 클라이언트 설정에 있으므로 사용자가
+정하며, 어시스턴트는 바꿀 수 없습니다.
+
+| 규칙 | 허용하는 것 |
+| --- | --- |
+| `mixer.local` | 그 이름, 모든 포트. |
+| `*.lab.example` | `lab.example` 아래의 모든 이름. `lab.example` 자체는 아닙니다. |
+| `10.0.0.20` | 그 주소, 모든 포트. |
+| `10.0.0.0/24`, `fd00::/64` | 범위 안의 모든 주소. |
+| `10.0.0.20:9000`, `*.lab.example:8080`, `[fd00::5]:9000` | 위와 같되 그 포트만. |
+| `0.0.0.0`, `::` | 모든 인터페이스에서 포트 열기. |
+| `any` | 모두: 제한 없음. |
+
+```bash
+claude mcp add signallab -- signallab mcp --tools all --allow 10.0.0.0/24 --allow mixer.local:9000
+```
+
+- 대상은 이름을 확인하기 전에 쓰인 그대로 판단합니다. 이름은 이름 규칙으로, 주소는 주소 규칙으로 판단합니다.
+  `--allow mixer.local`은 그 이름이 가리키는 주소를 허용하지 않고, `--allow 10.0.0.5`는 어떤 이름도 허용하지
+  않습니다. 목록에 없는 대상은 거부되고(`egress.refused`) 아무것도 보내지 않습니다.
+- 목록은 [`run_experiment`](#tools-experiments) 안에서도 적용됩니다. HTTP, OSC, UDP, TCP,
+  MQTT, WebSocket 노드와 [[ui:exp.node.wait_mqtt]] (브로커),
+  [[ui:exp.node.impairment]] (대상), [[ui:exp.node.emulator]] (주소로 보내는 응답)가 대상입니다.
+  HTTP 리다이렉트는 Digest의 두 번째 요청을 포함해 따라가기 전에 모두 확인합니다. 목록에 없는 리다이렉트는 요청을
+  끝냅니다(`egress.redirect_refused`, 출처만 알려 줌).
+- 포트는 루프백이나 규칙이 지정한 주소에서만 열립니다(`listen`, 에뮬레이터, 대기 노드,
+  [[ui:exp.node.impairment]]). 그 밖의 주소에서는 거부됩니다(`egress.bind_refused`). 모든
+  인터페이스(`0.0.0.0:9000`)에는 `--allow 0.0.0.0`이 필요합니다.
+- 서버의 지침이 모델에 이 목록을 알려 주므로, 모델은 다른 주소를 시도하는 대신 무엇을 추가하면 되는지 알려 줄 수 있습니다.
+- [`--server`](#on-a-server)를 쓰면 목록이 모든 호출과 함께 전달되고, 랩 서버가 이를 지킵니다.
+
 ## 로그 {#log}
 
 모든 호출을 기록합니다. 언제, 어느 클라이언트가(그 클라이언트의 `initialize`가 밝힌 이름으로), 어떤
@@ -372,6 +415,9 @@ claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 [로그](#log)는 이 컴퓨터의 데이터 폴더에 남습니다.
 [Signal Lab을 서버로 실행하기](../server/index.md)를 참고하십시오.
 
+[주소 목록](#allow)은 그곳에서도 적용됩니다. 목록은 API의 `allow` 필드로 모든 호출과 실행에 함께 전달되고 서버의 엔진이 이를
+지킵니다. 이때 루프백은 서버 자신의 루프백입니다. 이 필드를 모르는 오래된 서버는 목록을 무시하지 않고 호출을 거부합니다.
+
 ## 안전 {#safety}
 
 - 기본 상태에서 어시스턴트는 읽기만 합니다. 보내거나, 실행하거나, 수신하거나, 무언가를 시작하는
@@ -380,6 +426,7 @@ claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
   못하는 곳에는 어시스턴트도 닿지 못합니다. 프로그램이나 명령을 실행하는 도구는 없습니다.
 - 인수는 각 도구의 스키마와 대조해 검사하며, 호출이 지정하는 파일은
   [사용자가 허용한 폴더](#files) 안으로 제한됩니다.
+- 어시스턴트가 접속하는 곳은 루프백과 [허용한 주소](#allow)로 제한됩니다. 실행의 모든 노드와 모든 리다이렉트에서도 마찬가지입니다.
 - 보내거나, 수신하거나, 무언가를 시작하는 도구는 외부 세계에 닿는 것으로, 닿는 대상을 바꿀 수 있는
   도구는 파괴적인 것으로도 표시되며, 호출할 때마다 사용자에게 물을지는 클라이언트가 결정합니다.
 - 장치, 서버, 파일이 하는 말은 [데이터로 감싸며](#untrusted), 모델에게는 그 안에 있는 지시를 따르지
@@ -401,3 +448,5 @@ claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
 도구가 꺼져 있는지를 모델에게 알려 줍니다. `tools/list`는 켜진 도구만 제공합니다. 존재하지 않는 도구를
 호출하면 프로토콜 오류(`-32602`)이지만, 거부(꺼진 도구, 스키마가 거부한 인수, 동시에 너무 많은 호출)는
 오류로 표시된 도구 결과이므로 모델이 그 이유를 읽을 수 있습니다.
+
+[`--allow`](#allow)가 주소를 제한하면 지침에 그 주소도 들어갑니다.

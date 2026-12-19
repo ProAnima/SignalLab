@@ -10,6 +10,7 @@ use super::emulator::{
     ArgType, Condition, Delimiter, Emulator, EmulatorKind, MqttOut, MqttRetained, MqttRule, OscOut, OscRule, Order, Outage, Response, Route, TcpRule,
     UdpRule, MAX_ARGS, MAX_DATAGRAM, MAX_DELAY_MS, MAX_HEADERS, MAX_NAME, MAX_OUTAGE_MS, MAX_RESPONSES, MAX_RULES, MAX_TEXT, MIN_OUTAGE_MS,
 };
+use super::egress::Egress;
 use super::emulator_match::{header_name_valid, RequestMatcher};
 use super::error::{EngineError, EngineResult, Field};
 use super::experiment_data as data;
@@ -104,6 +105,25 @@ pub(crate) struct Compiled {
     pub params: BTreeMap<String, String>,
     pub rules: Rules,
     pub outage: Option<Outage>,
+}
+
+impl Compiled {
+    /// Whether `egress` lets the emulator open its port and send every reply a
+    /// rule addresses (`to`); a reply to whoever sent is no new destination.
+    pub(crate) fn reach(&self, egress: &Egress) -> EngineResult<()> {
+        egress.bind(self.bind).map_err(|error| error.in_field(Field::new("bind")))?;
+        let addressed: Vec<Option<SocketAddr>> = match &self.rules {
+            Rules::Osc(rules) => rules.iter().map(|rule| rule.to).collect(),
+            Rules::Udp(rules) => rules.iter().map(|rule| rule.to).collect(),
+            _ => Vec::new(),
+        };
+        for (index, to) in addressed.into_iter().enumerate() {
+            if let Some(to) = to {
+                egress.address(to).map_err(|error| error.with("rule", index + 1).in_field(Field::new("to")))?;
+            }
+        }
+        Ok(())
+    }
 }
 
 pub(crate) enum Rules {

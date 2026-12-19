@@ -366,9 +366,12 @@ fn stream_failure(error: WsError, url: &str) -> EngineError {
 }
 
 /// Connect and upgrade: name resolution, TCP, TLS for `wss://`, the HTTP upgrade.
-pub async fn dial(cfg: &WsConfig) -> EngineResult<(Stream, Handshake)> {
+/// The host and port are checked against the host's `egress` before the name
+/// is looked up; what is connected to is what that lookup of them answers.
+pub async fn dial(host: &Host, cfg: &WsConfig) -> EngineResult<(Stream, Handshake)> {
     let url = cfg.url.trim();
     let target = authority(url)?;
+    host.egress().target(&target).map_err(|error| error.in_field(Field::new("url")))?;
     let mut request = url.into_client_request().map_err(|error| invalid_url(url).because(error))?;
     for (name, value) in &cfg.headers {
         if name.trim().is_empty() {
@@ -770,7 +773,7 @@ pub struct RunSocket {
 
 /// Open a connection whose messages a run's waits read.
 pub async fn open(host: &Host, cfg: &WsConfig, source: &'static str, job: Option<u64>) -> EngineResult<RunSocket> {
-    let (socket, handshake) = dial(cfg).await?;
+    let (socket, handshake) = dial(host, cfg).await?;
     let peer = handshake.peer.parse().unwrap_or_else(|_| SocketAddr::from(([0, 0, 0, 0], 0)));
     let sink = InboxSink::new(peer);
     let connection = Connection::spawn(host, socket, handshake, sink.clone(), source, job);
@@ -940,7 +943,7 @@ pub fn check_close_code(code: u16) -> EngineResult<()> {
 }
 
 pub async fn start_client(host: Host, jobs: JobRegistry, hub: WsHub, cfg: WsConfig) -> EngineResult<JobInfo> {
-    let (socket, handshake) = dial(&cfg).await?;
+    let (socket, handshake) = dial(&host, &cfg).await?;
     let id = jobs.next_id();
     let info = JobInfo::new(id, "websocket", format!("WebSocket {}", handshake.url)).with("url", &handshake.url);
     let sink = Arc::new(BatchSink(Mutex::new(Batch::default())));

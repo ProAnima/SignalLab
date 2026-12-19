@@ -12,8 +12,10 @@
 //! it. This module is the protocol and its guard rails: the tools a person
 //! turned on (`--tools`, the read-only ones by default), arguments checked
 //! against each tool's schema (`mcp_schema`), files a call names held to the
-//! folders a person allowed (`--files`), at most `MAX_CALLS` at once, text
-//! from outside fenced as data, and a log of every call (`mcp_log`). The tools
+//! folders a person allowed (`--files`), addresses held to loopback and what
+//! `--allow` names (the engine's `Egress`, also inside runs and on a server),
+//! at most `MAX_CALLS` at once, text from outside fenced as data, and a log of
+//! every call (`mcp_log`). The tools
 //! are `mcp_tools` (schemas, the experiment tools), `mcp_send` (one message,
 //! listening) and `mcp_library` (signals and emulators).
 
@@ -23,6 +25,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use serde_json::{json, Map, Value};
+use signal_lab_engine::egress::{self, Egress};
 use signal_lab_engine::error::EngineError;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::mpsc;
@@ -70,6 +73,8 @@ pub(crate) struct State {
     pub(crate) enabled: BTreeSet<String>,
     /// The folders whose files a call may name (`file`, `library`): the data folder and --files.
     pub(crate) roots: Vec<PathBuf>,
+    /// The addresses calls and runs may reach or open: loopback and --allow (the engine keeps to it too).
+    pub(crate) egress: Egress,
     pub(crate) log: CallLog,
     /// The client, as its `initialize` named it.
     pub(crate) client: Mutex<Option<String>>,
@@ -199,9 +204,23 @@ pub(crate) fn enabled(given: &[String]) -> Result<BTreeSet<String>, Failure> {
     Ok(enabled)
 }
 
-/// The server's instructions: how the tools fit, that outside text is data, and what is off.
-fn instructions(enabled: &BTreeSet<String>) -> String {
+/// The addresses `--allow` gives, on top of loopback; `any` among them lifts the limit.
+pub(crate) fn allowed(given: &[String]) -> Result<Egress, Failure> {
+    let rules: Vec<&str> = egress::LOOPBACK.iter().copied().chain(given.iter().map(|rule| rule.trim())).collect();
+    Egress::only(&rules).map_err(Failure::invalid)
+}
+
+/// The server's instructions: how the tools fit, that outside text is data, what is off, and where it may reach.
+fn instructions(enabled: &BTreeSet<String>, egress: &Egress) -> String {
     let mut text = format!("{INSTRUCTIONS} {DATA}");
+    if let Some(rules) = egress.rules() {
+        text.push_str(&format!(
+            " Addresses, as the user set this server up: sends, runs, emulators and listen reach or open only {}. Anything else is \
+refused (egress.refused, egress.bind_refused); do not look for a way around it. If the user wants another device, they add \
+--allow <address> to signallab mcp in the client's configuration.",
+            rules.join(", ")
+        ));
+    }
     let off: Vec<String> = tools().iter().filter_map(|tool| tool["name"].as_str()).filter(|name| !enabled.contains(*name)).map(str::to_string).collect();
     if !off.is_empty() {
         text.push_str(&format!(
@@ -288,20 +307,27 @@ pub async fn serve(ctx: Ctx, args: McpArgs) -> Exit {
         Ok(enabled) => enabled,
         Err(failure) => return failure.report(&ctx, "signallab mcp: "),
     };
+    let egress = match allowed(&args.allow) {
+        Ok(egress) => egress,
+        Err(failure) => return failure.report(&ctx, "signallab mcp: "),
+    };
     // The app's data folder unless told otherwise: an assistant's runs and their reports
     // land where the app keeps them, and stay after the session.
     let data_dir = args.data_dir.clone().or_else(|| args.place.server.is_none().then(signal_lab_engine::paths::data_dir));
     // Read from the app's folder even when the runs go elsewhere.
     let emulators = args.emulators.clone().or_else(|| Some(signal_lab_engine::emulator_files::library_path()));
-    let engine = match Engine::new(&args.place, data_dir.as_deref()) {
+    let mut engine = match Engine::new(&args.place, data_dir.as_deref()) {
         Ok(engine) => engine,
         Err(failure) => return failure.report(&ctx, "signallab mcp: "),
     };
+    // Here the engine keeps to the list; on a server every request carries it.
+    engine.keep_to(egress.clone());
     // The folder of this machine the log and the files a call names belong to.
     let local = args.data_dir.clone().unwrap_or_else(signal_lab_engine::paths::data_dir);
     let roots: Vec<PathBuf> = std::iter::once(local.clone()).chain(args.files.iter().cloned()).collect();
     let log = CallLog::open((!args.no_log).then(|| local.join("logs")));
-    log.write(json!({ "event": "start", "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "tools": tools_word(&enabled), "server": args.place.server }));
+    let allow = egress.rules().map_or_else(|| json!(egress::ANY), |rules| json!(rules));
+    log.write(json!({ "event": "start", "version": env!("CARGO_PKG_VERSION"), "pid": std::process::id(), "tools": tools_word(&enabled), "allow": allow, "server": args.place.server }));
 
     let (out, mut outgoing) = mpsc::unbounded_channel::<Value>();
     let writer = tokio::spawn(async move {
@@ -321,6 +347,7 @@ pub async fn serve(ctx: Ctx, args: McpArgs) -> Exit {
         emulators,
         enabled,
         roots,
+        egress,
         log,
         client: Mutex::default(),
         runs: Mutex::default(),
@@ -418,7 +445,7 @@ async fn handle(state: &Arc<State>, calls: &Calls, message: Value) {
                     "protocolVersion": version,
                     "capabilities": { "tools": { "listChanged": false } },
                     "serverInfo": { "name": "signallab", "title": "Signal Lab", "version": env!("CARGO_PKG_VERSION") },
-                    "instructions": instructions(&state.enabled),
+                    "instructions": instructions(&state.enabled, &state.egress),
                 }),
             ));
         }
@@ -505,6 +532,16 @@ fn print_config(ctx: &Ctx, client: &str, args: &McpArgs) -> Exit {
     for folder in &args.files {
         command_args.extend(["--files".into(), plain(folder.canonicalize().unwrap_or_else(|_| lexical(folder))).display().to_string()]);
     }
+    // So do the addresses: loopback goes without saying, the rest as the person wrote them.
+    match allowed(&args.allow) {
+        Ok(egress) if !egress.is_limited() => command_args.extend(["--allow".into(), egress::ANY.into()]),
+        Ok(_) => {
+            for rule in args.allow.iter().map(|rule| rule.trim()) {
+                command_args.extend(["--allow".into(), rule.to_string()]);
+            }
+        }
+        Err(failure) => return failure.report(ctx, "signallab mcp: "),
+    }
     let mut env = Map::new();
     if args.place.server.is_some() {
         env.insert("SIGNALLAB_TOKEN".into(), "<the server's token>".into());
@@ -552,6 +589,7 @@ pub(crate) mod tests {
             emulators: None,
             enabled: enabled(&given).unwrap(),
             roots: vec![dir.join("data")],
+            egress: allowed(&[]).unwrap(),
             log: CallLog::open(None),
             client: Mutex::default(),
             runs: Mutex::default(),
@@ -624,10 +662,25 @@ pub(crate) mod tests {
         let refused = answers.recv().await.unwrap();
         assert_eq!(refused["result"]["structuredContent"]["error"]["code"], "mcp.tool_off", "{refused}");
         assert!(refused["result"]["content"][0]["text"].as_str().unwrap().contains("--tools"), "{refused}");
-        assert!(instructions(&state.enabled).contains("send_udp"), "the model is told what is off");
-        assert!(!instructions(&enabled(&["all".into()]).unwrap()).contains("Off, as"), "nothing is off");
+        assert!(instructions(&state.enabled, &state.egress).contains("send_udp"), "the model is told what is off");
+        assert!(!instructions(&enabled(&["all".into()]).unwrap(), &state.egress).contains("Off, as"), "nothing is off");
         assert!(enabled(&["read".into(), "send_osc".into()]).unwrap().contains("send_osc"));
         assert_eq!(enabled(&["format_disk".into()]).unwrap_err().error.code, "mcp.tool_unknown");
+    }
+
+    #[test]
+    fn allow_adds_to_loopback_and_any_lifts_the_limit() {
+        let loopback = allowed(&[]).unwrap();
+        assert_eq!(loopback.rules().unwrap(), ["localhost", "127.0.0.0/8", "::1"]);
+        assert!(loopback.host_port("127.0.0.1", 9000).is_ok() && loopback.host_port("192.0.2.1", 9000).is_err());
+        let lab = allowed(&[" 10.0.0.0/24 ".into(), "*.lab.example:8080".into()]).unwrap();
+        assert!(lab.host_port("10.0.0.20", 9000).is_ok() && lab.host_port("mixer.lab.example", 8080).is_ok());
+        assert!(lab.host_port("mixer.lab.example", 80).is_err() && lab.host_port("localhost", 1).is_ok());
+        assert!(!allowed(&["any".into()]).unwrap().is_limited());
+        assert_eq!(allowed(&["bad host".into()]).unwrap_err().error.code, "egress.rule_invalid");
+        let told = instructions(&enabled(&["all".into()]).unwrap(), &lab);
+        assert!(told.contains("localhost, 127.0.0.0/8, ::1, 10.0.0.0/24, *.lab.example:8080") && told.contains("--allow"), "{told}");
+        assert!(!instructions(&enabled(&["all".into()]).unwrap(), &Egress::any()).contains("--allow"), "no limit, nothing to say");
     }
 
     #[test]
