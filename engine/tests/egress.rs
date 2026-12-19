@@ -231,7 +231,7 @@ fn chain(nodes: Vec<Value>) -> Experiment {
     all.push(node("end", 900.0, json!({ "type": "end" })));
     let port = |node: &Value| if node["type"].as_str().is_some_and(|kind| kind.starts_with("wait_")) { "matched" } else { "next" };
     let edges: Vec<Value> = all.windows(2).map(|pair| json!({ "from": pair[0]["id"], "to": pair[1]["id"], "port": port(&pair[0]) })).collect();
-    serde_json::from_value(json!({ "version": 9, "name": "Egress", "params": [], "profiles": [], "profile": null, "seed": 1, "nodes": all, "edges": edges })).unwrap()
+    serde_json::from_value(json!({ "version": 10, "name": "Egress", "params": [], "profiles": [], "profile": null, "seed": 1, "nodes": all, "edges": edges })).unwrap()
 }
 
 async fn run_within(service: &Service, doc: Experiment, egress: &Egress) -> Result<RunResult, EngineError> {
