@@ -51,6 +51,9 @@ Content-Type: application/json
 | `fault-phases` | جهاز UDP خلف مرحّل إضعاف، يُرسل إليه 8 ثوان بينما يصير المرحّل نظيفًا ثم فاقدًا ثم غير متصل ثم نظيفًا من جديد |
 | `dependency-outage` | واجهة API محاكاة (المعامل `api`) تُعطَّل ثانيتين بينما تسألها [[ui:exp.node.loop]] إلى أن تجيب 200 من جديد |
 | `websocket-echo` | اتصال بالمعامل `service` (`ws://127.0.0.1:9001/echo`)، ورسالة، وانتظار صداها، وفحص، وإغلاق |
+| `ssrf-canary` | POST يطلب من المعامل `api` (`http://127.0.0.1:8080`) أن يجلب عنوان URL لخدمة داخلية محاكاة، ثم [[ui:exp.node.wait_http]] يجب ألا يسمع شيئًا |
+| `access-matrix` | GET نفسه على `api` و`path` بدور المسؤول والمستخدم والضيف (السران `ADMIN_TOKEN` و`USER_TOKEN`)، وتُقارن كل حالة بالمعاملات `admin` و`user` و`guest` |
+| `rate-limit` | حمل على واجهة API محاكاة (المعامل `api`) تسمح بخمسة طلبات، ثم فحص 429 و`Retry-After` |
 
 يُفتح أحدها تحت [[ui:exp.templates]] لرؤية عقده ومعاملاته؛ وانظر [التجارب](../experiments/index.md).
 

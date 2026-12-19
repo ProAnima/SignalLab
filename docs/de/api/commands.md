@@ -235,7 +235,7 @@ Auf einem Server ist dies das Dokument, auf dem der Editor jedes Browsers arbeit
 ### experiment_parse {#experiment_parse}
 
 Liest ein Experiment aus JSON-Text, wie [[ui:exp.importJson]] es tut. Versionen 1
-bis 8 werden auf Version 9 migriert, die aktuelle; eine Datei von vor Version 8
+bis 9 werden auf Version 10 migriert, die aktuelle; eine Datei von vor Version 8
 öffnet mit `cookies` aus, sodass sie so läuft wie zuvor. Eine Byte-Order-Mark wird übersprungen.
 
 | Argument | Typ | Erforderlich | Bedeutung |

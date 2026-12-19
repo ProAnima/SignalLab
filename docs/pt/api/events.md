@@ -104,6 +104,7 @@ as mesmas etapas na resposta dela (veja [execuções](run.md)).
 | `error` | `EngineError` | Por que falhou, ou por que a tentativa falhou (`retry`); omitido nos demais casos |
 | `frame` | número | O quadro do Inspetor da mensagem com que uma espera (ou a resposta esperada de um envio) correspondeu, quando a captura estava armada; omitido nos demais casos |
 | `load` | objeto | O que uma carga mediu, com os limiares lidos — no último evento de uma etapa de carga, aprovada ou com falha; omitido nos demais casos. Veja [carga](../experiments/load.md) |
+| `verdicts` | objeto[] | O que uma etapa [[ui:exp.node.assert_schema]] ou [[ui:exp.node.assert_security]] julgou, aprovada ou com falha: um por violação ou regra, cada um com `rule` (`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state` (`passed`, `failed`, `skipped`), `reason` (o `exp.verdict.<rule>.<reason>` da interface) e `params`, os valores que leu; no máximo 50; omitido nos demais casos. Veja [Verificações de segurança de API](../experiments/security.md#results) |
 | `omitted` | número | Etapas logo antes desta que foram omitidas; omitido quando nenhuma. Uma execução informa as primeiras 5.000 etapas uma a uma, depois uma por segundo (e toda falha) e, ao terminar, as últimas 500 — de modo que um Laço de mil iterações continua legível |
 
 O nó [[ui:exp.node.end]] de uma execução mostra `running` quando o primeiro ramo chega a ele e

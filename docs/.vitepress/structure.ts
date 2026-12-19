@@ -14,7 +14,7 @@ export const SECTIONS: Section[] = [
   { id: "guide", pages: ["index", "install", "interface", "first-steps", "concepts"] },
   { id: "protocols", pages: ["osc", "udp-tcp", "http", "websocket", "mqtt", "broadcast"] },
   { id: "tools", pages: ["signals", "inspector", "emulators", "impairment", "storm", "scanner"] },
-  { id: "experiments", pages: ["index", "nodes", "data", "flow", "load", "faults", "runs"] },
+  { id: "experiments", pages: ["index", "nodes", "data", "flow", "load", "faults", "security", "runs"] },
   { id: "automation", pages: ["cli", "ci", "mcp"] },
   { id: "server", pages: ["index", "security"] },
   { id: "api", pages: ["index", "commands", "events", "run"] },

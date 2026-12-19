@@ -333,6 +333,8 @@ export async function startFixtures({ pongPort }) {
     pings: 0, statusPolls: 0, mqttConnections: 0, mqttPublishes: 0, mqttTopics: new Set(), mqttSubscriptions: [],
     wsUpgrades: [], wsMessages: [], wsCloses: [],
     digestChallenges: 0, digestAnswered: 0, me: [],
+    // URLs the careless API below fetched for a client (the SSRF canary's catch).
+    fetched: [],
     // What the hub's stand-in was sent (the app's SIGNALLAB_HUB_URL points here).
     feedback: [],
   };
@@ -375,6 +377,32 @@ export async function startFixtures({ pongPort }) {
             response.writeHead(202, json).end(JSON.stringify({ id: `e2e${counts.feedback.length}` }));
           })
           .catch((error) => response.writeHead(400, json).end(JSON.stringify({ error: { code: "feedback.invalid", params: {}, detail: String(error) } })));
+        return;
+      }
+      // An API that fetches any URL it is handed — the server-side request forgery the
+      // SSRF canary catches. It fetches only loopback, so the tour never reaches out.
+      if (request.url === "/fetch" && request.method === "POST") {
+        let target = null;
+        try { target = new URL(JSON.parse(Buffer.concat(chunks).toString("utf8")).url); } catch { /* not a URL */ }
+        if (target?.hostname !== "127.0.0.1") {
+          response.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "loopback only" }));
+          return;
+        }
+        counts.fetched.push(target.href);
+        fetch(target).then((reply) => reply.text())
+          .then((text) => response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ fetched: text })))
+          .catch((error) => response.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ error: String(error) })));
+        return;
+      }
+      // An account as a careful API returns it, and as one that leaks a field: the same headers.
+      if (request.url === "/account" || request.url === "/account/leaky") {
+        const account = { id: 7, name: "tour", ...(request.url.endsWith("/leaky") ? { password_hash: "$2b$10$tour" } : {}) };
+        response.writeHead(200, {
+          "content-type": "application/json",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'",
+          "set-cookie": "session=tour; Path=/; Secure; HttpOnly; SameSite=Strict",
+        }).end(JSON.stringify(account));
         return;
       }
       if (request.url === "/login") {

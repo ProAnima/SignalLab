@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import type { Experiment, ExperimentNode, SignalBody } from "../lib/api";
-import { addAfter, addBranch, anchorAfter, arrangeNodes, createNode, createNodeIn, hasRoom, placeAfter, MAX_NODES, NODE_HEIGHT as NODE_H, type Anchor, type NodeType, type Port } from "../lib/experimentGraph";
+import { addAfter, addBranch, anchorAfter, arrangeNodes, createNode, createNodeIn, hasRoom, patchNode as patchNodeIn, placeAfter, MAX_NODES, NODE_HEIGHT as NODE_H, type Anchor, type NodeType, type Port } from "../lib/experimentGraph";
 import { clipText, copyOf, freshCopy, moveNodes, placeCopy, readClip, removeNodes } from "../lib/experimentClipboard";
 import { copyNow } from "../lib/clipboardSink";
 import { useExperimentDocument } from "../lib/useExperimentDocument";
@@ -102,9 +102,8 @@ export function ExperimentView({ active, focusMode, setFocusMode, onShowFrame, o
     setProblem(null);
   }, [dispatch]);
   const commitEdit = () => { editGroup.current = null; dispatch({ type: "commit" }); };
-  const patchNode = (id: string, change: Partial<ExperimentNode>, group = editGroup.current) => edit((current) => ({
-    ...current, nodes: current.nodes.map((node) => node.id === id ? { ...node, ...change } as ExperimentNode : node),
-  }), group);
+  // Its wires follow its outputs (a wait that becomes a canary leaves by Next).
+  const patchNode = (id: string, change: Partial<ExperimentNode>, group = editGroup.current) => edit((current) => patchNodeIn(current, id, change), group);
   const cancelLink = () => { setLinkStart(null); setLinkPoint(null); };
 
   const focusNode = (id: string) => scrollRef.current?.querySelector<HTMLButtonElement>(`[data-node-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
@@ -336,7 +335,8 @@ export function ExperimentView({ active, focusMode, setFocusMode, onShowFrame, o
       {propertiesOpen && <ExperimentProperties panelRef={propertiesRef} doc={doc} node={selectedNode} count={selection.length} wire={canvas.selectedWire} busy={busy}
         problemNodeId={problemNodeId} validationError={validationError} storedSecrets={storedSecrets} preview={preview}
         test={selectedNode ? tests[selectedNode.id] : undefined} sending={sending} onSend={sendNode}
-        measured={selectedNode ? [...events].reverse().find((event) => event.node_id === selectedNode.id && event.load)?.load : undefined} onExtract={extractPicked} onShowEmulator={onShowEmulator}
+        measured={selectedNode ? [...events].reverse().find((event) => event.node_id === selectedNode.id && event.load)?.load : undefined}
+        judged={selectedNode ? [...events].reverse().find((event) => event.node_id === selectedNode.id && event.verdicts) : undefined} onExtract={extractPicked} onShowEmulator={onShowEmulator}
         onPatch={patchNode} onEdit={edit} onAddNext={canvas.openAddMenu} onCopy={copyFromPanel} onDuplicate={duplicateSelected} onDelete={removeSelected}
         onRemoveWire={canvas.removeWire} onLeave={focusNode} />}
     </div>

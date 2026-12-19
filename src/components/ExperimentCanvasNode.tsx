@@ -56,7 +56,7 @@ export function ExperimentCanvasNode({ node, selected, state, detached, invalid,
       <span className="experiment-node-subtitle">{summary}</span>
     </button>
     {node.type !== "start" && <button className={`experiment-port input ${linkStart ? "awaiting" : ""}`} data-tip={t("exp.inputPort")} aria-label={`${label}: ${t("exp.inputPort")}`} onClick={() => endLink(node.id)} />}
-    {outputPorts(node.type).map((port) => <button key={port}
+    {outputPorts(node).map((port) => <button key={port}
       className={`experiment-port output ${port} ${missing.has(`${node.id}:${port}`) ? "missing" : ""} ${linkStart?.from === node.id && linkStart.port === port ? "active" : ""}`}
       data-tip={`${portLabel(port, t)} — ${t("exp.portHint")}`} aria-label={`${label}: ${portLabel(port, t)}`}
       onPointerDown={(event) => onPortDown(event, { from: node.id, port })} onPointerMove={onPortMove} onPointerUp={onPortUp} onPointerCancel={onPortCancel}

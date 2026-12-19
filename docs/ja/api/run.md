@@ -47,6 +47,9 @@ Content-Type: application/json
 | `fault-phases` | 劣化リレーの向こうにある UDP デバイスに 8 秒間送信し、その間にリレーが、正常、ロスあり、オフライン、正常と切り替わる |
 | `dependency-outage` | 2 秒間ダウンさせるエミュレートされた API（パラメーター `api`）に、再び 200 が返るまで [[ui:exp.node.loop]] で尋ね続ける |
 | `websocket-echo` | パラメーター `service`（`ws://127.0.0.1:9001/echo`）への接続、メッセージ、そのエコーの待機、チェック、クローズ |
+| `ssrf-canary` | パラメーター `api`（`http://127.0.0.1:8080`）に、エミュレートされた内部サービスの URL を取得させる POST と、何も聞こえてはならない [[ui:exp.node.wait_http]] |
+| `access-matrix` | `api` と `path` への同じ GET を、管理者、ユーザー、ゲストとして送り（シークレット `ADMIN_TOKEN`、`USER_TOKEN`）、各ステータスをパラメーター `admin`、`user`、`guest` と比較する |
+| `rate-limit` | 5 件のリクエストだけを許すエミュレートされた API（パラメーター `api`）への負荷と、そのあとの 429 と `Retry-After` のチェック |
 
 ノードとパラメーターを見るには、[[ui:exp.templates]] で 1 つを開いてください。[実験](../experiments/index.md)を参照してください。
 

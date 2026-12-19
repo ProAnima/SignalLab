@@ -295,7 +295,7 @@ async function openDesktop(opts, work, env) {
 function plan(ports, fixtures, mode, dataDir, { feedbackHere }) {
   const { counts } = fixtures;
   const at = {};
-  const mark = () => { at.udp = counts.udp; at.http = counts.http; at.tcp = counts.tcpBytes; at.pings = counts.pings; at.polls = counts.statusPolls; };
+  const mark = () => { at.udp = counts.udp; at.http = counts.http; at.tcp = counts.tcpBytes; at.pings = counts.pings; at.polls = counts.statusPolls; at.fetched = counts.fetched.length; };
   return [
     // First: on fresh data the introduction tour is up and would cover every other step.
     { name: "onboarding", args: { mode } },
@@ -357,6 +357,11 @@ function plan(ports, fixtures, mode, dataDir, { feedbackHere }) {
     { name: "experimentEmulator", args: { port: ports.emulatorRun } },
     { name: "experimentFaults" },
     { name: "experimentAuth", args: { port: ports.http }, before: mark, after: (expect) => expect("the run's Digest request was answered and checked", counts.digestAnswered >= 2, `${counts.digestAnswered} answered`) },
+    { name: "experimentSecurity", args: { port: ports.http, canary: ports.canary }, before: mark, after: (expect) => {
+      const caught = `http://127.0.0.1:${ports.canary}/latest/meta-data/`;
+      const fetched = counts.fetched.slice(at.fetched);
+      expect("the careless API fetched the canary's URL once, in the run that failed", fetched.length === 1 && fetched[0] === caught, fetched.join(" | "));
+    } },
     { name: "experimentWs", args: { port: ports.ws }, after: (expect) => expect("the echo service saw the run's ping", counts.wsMessages.some((text) => text.startsWith('{"type":"ping"')), counts.wsMessages.join(" | ")) },
     { name: "experimentSelection" },
     // The layout step works on the parallel flows this one leaves open.
@@ -398,7 +403,7 @@ async function tour(target, opts, source) {
   const ports = {
     ...fixtures.ports, osc: await freePort("udp"), discovery: await freePort("udp"), relay: await freePort("udp"),
     // The emulators the tour makes listen on TCP ports of their own.
-    emulator: await freePort(), emulatorRun: await freePort(), broker: await freePort(), tcpRelay: await freePort(),
+    emulator: await freePort(), emulatorRun: await freePort(), canary: await freePort(), broker: await freePort(), tcpRelay: await freePort(),
   };
   const started = Date.now();
   console.log(`\n▶ ${label}`);

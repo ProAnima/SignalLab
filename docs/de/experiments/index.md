@@ -477,6 +477,9 @@ sagt der Editor, welche Datei und warum, und lässt sie in Ruhe. Ein anderes Exp
 | [[ui:exp.templateFaults]] | Datagramme an ein emuliertes Gerät durch ein Störungs-Relais, während ein paralleler Zweig das Netzwerk sauber, verlustbehaftet, offline und wieder sauber schaltet |
 | [[ui:exp.templateOutage]] | Eine emulierte API, die von einem parallelen Zweig zwei Sekunden lang abgeschaltet wird, und ein Client, der weiter fragt, bis sie wieder antwortet |
 | [[ui:exp.templateWsEcho]] | Verbindet sich mit einem Echo-Dienst unter `ws://127.0.0.1:9001/echo`, sendet ein JSON-Ping, erwartet es unverändert zurück und schließt |
+| [[ui:exp.templateSsrf]] | Bittet eine API unter `http://127.0.0.1:8080`, eine URL eines emulierten internen Dienstes abzurufen, und scheitert, wenn die API ihn je erreicht ([API-Sicherheitsprüfungen](security.md#canary)) |
+| [[ui:exp.templateAccess]] | Dieselbe Anfrage als Administrator, Nutzer und Gast, Tokens aus den Geheimnissen, jeder Status verglichen mit dem, was die Rolle bekommen sollte ([API-Sicherheitsprüfungen](security.md#access)) |
+| [[ui:exp.templateRateLimit]] | Ein Burst gegen eine emulierte API, die fünf Anfragen erlaubt, dann eine Anfrage, die 429 mit `Retry-After` bekommen muss ([API-Sicherheitsprüfungen](security.md#rate-limit)) |
 
 Dieselben Dateien laufen ohne den Editor: `signallab run experiment.json` — siehe
 [Die Kommandozeile](../automation/cli.md).

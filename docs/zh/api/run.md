@@ -47,6 +47,9 @@ Content-Type: application/json
 | `fault-phases` | 一个位于损伤中继之后的 UDP 设备，向它发送 8 s，期间中继依次为干净、丢包、离线、再次干净 |
 | `dependency-outage` | 一个模拟的 API（参数 `api`），停机 2 s，期间一个 [[ui:exp.node.loop]] 询问它直到它再次应答 200 |
 | `websocket-echo` | 连接到参数 `service`（`ws://127.0.0.1:9001/echo`），发送一条消息，等待它的回显，检查，关闭 |
+| `ssrf-canary` | 一个 POST，请求参数 `api`（`http://127.0.0.1:8080`）去获取一个模拟内部服务的 URL，随后一个必须什么都听不到的 [[ui:exp.node.wait_http]] |
+| `access-matrix` | 对 `api` 和 `path` 的同一个 GET，分别以管理员、用户和访客身份发出（机密 `ADMIN_TOKEN`、`USER_TOKEN`），每个状态与参数 `admin`、`user`、`guest` 比较 |
+| `rate-limit` | 对一个模拟 API（参数 `api`）的负载，它只允许五个请求，然后检查 429 和 `Retry-After` |
 
 在 [[ui:exp.templates]] 下打开一个即可查看其节点和参数；参见[实验](../experiments/index.md)。
 

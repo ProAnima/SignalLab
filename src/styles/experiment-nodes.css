@@ -54,6 +54,17 @@
 .experiment-verdicts li.held { color: var(--accent); }
 .experiment-verdicts li.broken { color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
 .experiment-verdicts li span:nth-child(2) { color: var(--text-dim); }
+/* A check's rule that did not apply: said, quietly. */
+.experiment-verdicts li.skipped { color: var(--text-faint); }
+.experiment-verdicts li.broken span:nth-child(2), .experiment-verdicts li.held span:nth-child(2) { overflow-wrap: anywhere; }
+.experiment-verdicts li b { font-weight: 600; color: inherit; }
+.experiment-verdicts-more { margin: 0 0 var(--space-2); font-size: 11px; color: var(--text-faint); }
+/* JSON Schema text: code, kept left to right in every language. */
+.experiment-schema { font: 11.5px/1.45 var(--mono); min-height: 140px; resize: vertical; tab-size: 2; }
+.experiment-schema.invalid { border-color: var(--red); }
+.experiment-field-error { margin: -9px 0 13px; font-size: 11px; color: var(--red); }
+.experiment-rules { border: 0; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.experiment-rules legend { padding: 0; margin-bottom: 6px; font-size: 11px; color: var(--text-dim); }
 .experiment-load-histogram { display: flex; align-items: flex-end; gap: 2px; height: 72px; margin: 0 0 var(--space-3); padding-bottom: 14px; position: relative; }
 .experiment-load-bin { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
 .experiment-load-bin .bar { display: block; width: 100%; background: color-mix(in srgb, var(--pa-data-2) 55%, transparent); border-radius: 2px 2px 0 0; }

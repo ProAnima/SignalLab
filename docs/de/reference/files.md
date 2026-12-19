@@ -66,12 +66,12 @@ das Experiment und beide Bibliotheken.
 
 ### experiment.json {#experiment-json}
 
-Das Experimentdokument, Version 9 — dasselbe JSON, das [[ui:exp.exportJson]]
+Das Experimentdokument, Version 10 — dasselbe JSON, das [[ui:exp.exportJson]]
 schreibt und [[ui:exp.importJson]] liest:
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -84,11 +84,12 @@ schreibt und [[ui:exp.importJson]] liest:
 ```
 
 - Höchstens 4 MiB und 1 bis 64 Knoten (`doc.node_count`).
-- Versionen 1 bis 8 werden beim Öffnen migriert. Eine Datei von vor Version 8
+- Versionen 1 bis 9 werden beim Öffnen migriert. Eine Datei von vor Version 8
   öffnet mit ausgeschaltetem `cookies`, damit sie läuft wie zuvor; die anderen
   Einstellungen, die jede Version hinzufügte (Parameter in 2, Profile in 3,
   Wiederholungen in 4, Repeat und Loops in 5, Emulatoren in 6, Impairments in 7,
-  WebSocket- und HTTP-Authentifizierung in 8, Load in 9), starten leer.
+  WebSocket- und HTTP-Authentifizierung in 8, Load in 9, der Canary und die
+  Schema- und Sicherheitsprüfungen in 10), starten leer.
 - Eine neuere Version, als dieses Signal Lab kennt, wird abgelehnt
   (`doc.version_unsupported`), statt ohne das geöffnet zu werden, was es nicht
   lesen kann.
@@ -160,14 +161,14 @@ eine Bibliothek wie diese enthält.
 
 ### Berichte von Durchläufen {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, Berichtversion 6: eine Datei pro Durchlauf,
+`runs/run-<started ms>-<job>.json`, Berichtversion 7: eine Datei pro Durchlauf,
 der bestanden oder fehlgeschlagen ist, nie überschrieben (ein zweiter Durchlauf
 desselben Namens erhält `-2`, `-3`… angehängt). Ein gestoppter Durchlauf
 speichert keinen.
 
 | Feld | Was es ist |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | Der Name des Experiments |
 | `document_version` | Die Version des Dokuments, das lief |
 | `seed`, `profile` | Womit er lief |
@@ -181,7 +182,8 @@ speichert keinen.
 | `impairments` | Was das Relais jedes [[ui:exp.node.impairment]]-Knotens tat, Phase für Phase (seit Version 4); weggelassen, wenn keiner |
 
 Die Messungen eines Load-Schritts stehen auf seinem letzten Schritt (seit
-Version 5). Der Durchlaufverlauf der Zeitleiste und [[ui:exp.compare]] lesen
+Version 5), die Urteile einer Schema- oder Sicherheitsprüfung auf ihrem Schritt
+(`verdicts`, seit Version 7). Der Durchlaufverlauf der Zeitleiste und [[ui:exp.compare]] lesen
 diese Dateien; ein Bericht, der nicht gelesen werden kann, fällt aus der Liste.
 Siehe [Durchläufe und Berichte](../experiments/runs.md).
 

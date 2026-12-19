@@ -139,7 +139,7 @@ async fn a_stopped_run_gives_its_ports_back_before_stop_answers() {
         kind["y"] = json!(0);
         kind
     };
-    let document = json!({ "version": 9, "name": "Held", "params": [], "profiles": [], "profile": null, "seed": 3,
+    let document = json!({ "version": 10, "name": "Held", "params": [], "profiles": [], "profile": null, "seed": 3,
         "nodes": [
             node("start", 0, json!({ "type": "start" })),
             node("device", 100, json!({ "type": "emulator", "emulator": { "name": "d", "bind": format!("127.0.0.1:{emulated}"), "protocol": "udp", "rules": [] } })),

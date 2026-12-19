@@ -81,6 +81,7 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
 | `error` | `EngineError` | 失敗した、または試行が失敗した理由（`retry`）。そうでなければ省略されます |
 | `frame` | number | 待機（または送信で期待した応答）が一致したメッセージのインスペクターのフレーム。キャプチャがオンだったときのみで、そうでなければ省略されます |
 | `load` | object | 負荷が測定したもの（しきい値の判定を含む）。負荷のステップの最後のイベントで、成功でも失敗でも付きます。そうでなければ省略されます。[負荷](../experiments/load.md)を参照 |
+| `verdicts` | object[] | [[ui:exp.node.assert_schema]] または [[ui:exp.node.assert_security]] のステップが下した判定。成功でも失敗でも付きます。違反またはルールごとに 1 つで、それぞれ `rule`（`schema`、`hsts`、`nosniff`、`csp`、`cors`、`cookies`）、`state`（`passed`、`failed`、`skipped`）、`reason`（インターフェースの `exp.verdict.<rule>.<reason>`）、読み取った値である `params` を持ちます。最大 50 件。そうでなければ省略されます。[API セキュリティチェック](../experiments/security.md#results)を参照 |
 | `omitted` | number | このステップの直前に省略されたステップの数。なければ省略されます。実行は、最初の 5,000 ステップを 1 つずつ、その後は 1 秒に 1 つ（とすべての失敗）、終了時に最後の 500 ステップを報告するので、1,000 回の反復を持つループも読みやすいままです |
 
 実行の [[ui:exp.node.end]] ノードは、最初のブランチが到達したときに `running` と表示し、すべてのブランチが失敗なしで終了すると `passed` と表示します。シークレットの値は、すべてのフィールドでマスクされます。

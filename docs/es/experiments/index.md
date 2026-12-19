@@ -450,6 +450,9 @@ dice qué archivo es y por qué, y no lo toca. Abrir otro experimento desde
 | [[ui:exp.templateFaults]] | Datagramas a un dispositivo emulado a través de un relé de degradación mientras una rama paralela cambia la red a limpia, con pérdidas, sin conexión y limpia otra vez |
 | [[ui:exp.templateOutage]] | Una API emulada caída durante dos segundos por una rama paralela, y un cliente que sigue preguntando hasta que vuelve a responder |
 | [[ui:exp.templateWsEcho]] | Se conecta a un servicio de eco en `ws://127.0.0.1:9001/echo`, envía un ping JSON, espera recibirlo sin cambios y se desconecta |
+| [[ui:exp.templateSsrf]] | Pide a una API en `http://127.0.0.1:8080` que descargue una URL de un servicio interno emulado, y falla si la API llega a alcanzarlo ([Comprobaciones de seguridad de API](security.md#canary)) |
+| [[ui:exp.templateAccess]] | La misma solicitud como administrador, usuario e invitado, con los tokens tomados de secretos, y cada estado comparado con lo que ese rol debería recibir ([Comprobaciones de seguridad de API](security.md#access)) |
+| [[ui:exp.templateRateLimit]] | Una ráfaga contra una API emulada que admite cinco solicitudes, y luego una solicitud que debe recibir 429 con `Retry-After` ([Comprobaciones de seguridad de API](security.md#rate-limit)) |
 
 Los mismos archivos se ejecutan sin el editor: `signallab run experiment.json` —consulta
 [La línea de comandos](../automation/cli.md).

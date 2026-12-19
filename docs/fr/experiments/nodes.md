@@ -378,12 +378,15 @@ arrive. Ils partagent ces règles :
   [[ui:exp.portMatched]]. Quand le temps s'écoule, il suit [[ui:exp.portTimeout]] si
   cette sortie a un fil ; sinon l'étape échoue, en indiquant combien d'autres
   messages sont arrivés.
+- **Ou que rien n'arrive.** Un [[ui:exp.node.wait_http]] peut n'attendre aucune
+  requête : c'est alors un [canari](#canary), qui réussit dans le silence et échoue
+  à la première requête qui correspond.
 - Chaque socket conserve les 1 024 derniers messages (et 64 Mio) ; les plus anciens
   sont abandonnés, et un délai d'attente indique combien l'ont été.
 - [[ui:exp.listenNow]] écoute avec cette seule étape, à partir de maintenant.
 
 Sorties : [[ui:exp.portMatched]] (obligatoire), [[ui:exp.portTimeout]] (facultatif).
-Réglages : Réessai.
+Réglages : Réessai — sauf un canari.
 
 ### Correspondance de charge utile {#payload-matching}
 
@@ -489,9 +492,37 @@ méthode, au chemin et à chaque condition.
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]` sur un `header`, un paramètre `query`, le `body` ou un chemin `json` ; chacune doit tenir | aucune ; 16 au plus | Oui, noms et valeurs |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5 000 (2 000 si absent) ; 1–120 000 | Non |
 | [[ui:exp.replyVariable]] | `variable` | | `request` (aussi si absent) | Non |
+| [[ui:exp.expect]] | `expect` | `request` : [[ui:exp.expect.request]] ; `none` : [[ui:exp.expect.none]] | `request` (aussi si absent) | Non |
 
 La requête stockée a `method`, `path`, `query`, `headers`, `body`, `json`, `params`,
 `from` et `ms` : `{{request.json.event}}`, `{{request.headers.x-key}}`.
+
+#### Un canari {#canary}
+
+Avec [[ui:exp.expect]] sur [[ui:exp.expect.none]], l'attente se retourne : elle
+réussit si rien de correspondant n'arrive avant son délai, et échoue à la première
+requête qui correspond. Pointez un système sous test vers une adresse que lui seul
+aurait pu apprendre — une URL dans le corps d'une requête, un rappel dans les réglages
+d'un webhook — et le canari prouve qu'il ne l'a jamais appelée. C'est ainsi qu'on
+détecte une falsification de requête côté serveur ou un rappel injecté : voir
+[Vérifications de sécurité des API](security.md#canary).
+
+- Il écoute dès le début de l'exécution et compte à partir de la dernière action de
+  sa branche, comme toute attente : une requête causée par l'action qui précède est
+  captée.
+- Une requête qu'il capte fait échouer l'étape avec `wait.unexpected`, en nommant la
+  méthode, le chemin, qui l'a envoyée et quand ; l'étape porte le numéro de trame de
+  l'Inspecteur de la requête quand la capture est armée.
+- Il a une seule sortie, [[ui:exp.outputPort]], n'écrit aucune variable et ne peut pas
+  être réessayé (`node.retry_canary`) : un deuxième essai réussirait sur la requête
+  même qu'il a captée.
+- Changer [[ui:exp.expect]] dans l'éditeur déplace les fils : [[ui:exp.portMatched]]
+  devient l'unique sortie, et un fil issu de [[ui:exp.portTimeout]] disparaît.
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -687,7 +718,7 @@ Pour en savoir plus sur les variables, voir [Données et modèles](data.md).
 
 ## Vérifications {#checks}
 
-Une vérification réussit, ou fait échouer l'exécution. Les quatre vérifications de
+Une vérification réussit, ou fait échouer l'exécution. Les six vérifications de
 réponse lisent la dernière réponse HTTP sur leur chemin, si bien qu'une requête HTTP —
 pas une sous charge — doit les précéder sur chaque chemin.
 
@@ -750,6 +781,77 @@ Sorties : [[ui:exp.outputPort]]. Aucun réglage.
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### Schéma JSON {#node-assert_schema}
+
+Vérifie le corps de la dernière réponse par rapport à un JSON Schema, et réussit
+quand il correspond. Chaque endroit où il ne correspond pas est un verdict à part,
+avec le pointeur JSON de la valeur. Avec `"additionalProperties": false`, le schéma
+nomme chaque champ que la réponse ne devrait pas porter — un hachage de mot de
+passe, un indicateur interne, un champ que le client a envoyé et que le serveur a
+accepté puis renvoyé.
+
+| Champ | Dans le fichier | Quoi | Défaut et limites | Modèles |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | Un JSON Schema, écrit en JSON : un objet, ou `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}` ; obligatoire | Non |
+
+- Le schéma est lu comme le brouillon 2020-12, sauf si son `$schema` en nomme un autre
+  (4, 6, 7 ou 2019-09). `format` est vérifié : `email`, `uuid`, `date-time`,
+  `ipv4` et les autres.
+- `$ref` n'atteint que l'intérieur du schéma (`#/$defs/…`). Une référence à un autre
+  document est refusée avant l'exécution (`schema.ref_unresolved`) : rien n'est
+  récupéré.
+- Un schéma qui n'en est pas un est refusé quand l'expérience est vérifiée
+  (`schema.invalid`), sur ce champ. Dans le panneau des propriétés, un texte qui n'est
+  pas du JSON est signalé et le nœud garde son dernier schéma valide.
+- Le corps doit être du JSON (`extract.not_json`) et entier : un corps plus long que
+  les 256 Kio conservés échoue (`check.body_truncated`).
+- Un échec indique combien d'endroits ont enfreint le schéma et le premier
+  (`check.schema_failed`). L'étape garde ses 50 premiers verdicts ; après une exécution,
+  les propriétés du nœud les listent sous [[ui:exp.verdicts]].
+
+Sorties : [[ui:exp.outputPort]]. Aucun réglage.
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### En-têtes de sécurité {#node-assert_security}
+
+Juge les en-têtes de sécurité de la dernière réponse, règle par règle. Chaque règle
+choisie donne un verdict : réussi, échoué, ou sans objet — une règle qui ne
+s'applique pas à cette réponse ne la fait pas échouer. L'étape échoue quand une règle
+a échoué (`check.security_failed`, en les nommant).
+
+| Champ | Dans le fichier | Quoi | Défaut et limites | Modèles |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | Parmi `hsts`, `nosniff`, `csp`, `cors`, `cookies` | Les cinq (aussi si absent) ; au moins une | Non |
+
+| Règle | Réussit quand | Sans objet quand |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]] (`hsts`) | `Strict-Transport-Security` a un `max-age` d'au moins 15 768 000 s (six mois) | La réponse n'est pas venue en https, après les redirections |
+| [[ui:exp.rule.nosniff]] (`nosniff`) | `X-Content-Type-Options` vaut `nosniff` | — |
+| [[ui:exp.rule.csp]] (`csp`) | Un en-tête `Content-Security-Policy` est présent ; `Content-Security-Policy-Report-Only` seul échoue | — |
+| [[ui:exp.rule.cors]] (`cors`) | La réponse ne donne pas à l'`Origin` de la requête un accès avec identifiants : `Access-Control-Allow-Origin` égal à cette origine, ou `null`, avec `Access-Control-Allow-Credentials: true` échoue | La requête n'a envoyé aucun `Origin` |
+| [[ui:exp.rule.cookies]] (`cookies`) | Chaque `Set-Cookie` a `Secure`, `HttpOnly` et `SameSite` — un verdict par cookie, nommant ce qui lui manque ; les valeurs ne sont jamais lues | La réponse ne pose aucun cookie |
+
+**CORS est éprouvé par la requête qui précède.** La vérification n'envoie rien
+elle-même : elle lit l'en-tête `Origin` que la requête [[ui:exp.node.http]] précédente
+a envoyé. Mettez une origine étrangère sur cette requête — `Origin: https://attacker.example` —
+et la vérification découvre si l'API donne à cette origine les identifiants de
+l'utilisateur. Une requête à elle renverrait la précédente — un POST deux fois — et
+mettrait dans l'exécution un trafic que le graphe ne montre pas.
+
+Après une exécution, les propriétés du nœud listent chaque verdict sous
+[[ui:exp.verdicts]].
+
+Sorties : [[ui:exp.outputPort]]. Aucun réglage.
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### Vérifier une valeur {#node-assert_value}

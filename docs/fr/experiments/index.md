@@ -446,6 +446,9 @@ dit quel fichier et pourquoi, et le laisse tranquille. Ouvrir une autre expérie
 | [[ui:exp.templateFaults]] | Des datagrammes vers un appareil émulé à travers un relais de dégradation pendant qu’une branche parallèle fait passer le réseau de propre à avec pertes, hors ligne, puis de nouveau propre |
 | [[ui:exp.templateOutage]] | Une API émulée mise en panne deux secondes par une branche parallèle, et un client qui continue de demander jusqu’à ce qu’elle réponde de nouveau |
 | [[ui:exp.templateWsEcho]] | Se connecte à un service d’écho à `ws://127.0.0.1:9001/echo`, envoie un ping JSON, s’attend à le recevoir inchangé, et ferme |
+| [[ui:exp.templateSsrf]] | Demande à une API à `http://127.0.0.1:8080` de récupérer une URL d’un service interne émulé, et échoue si l’API l’atteint jamais ([Vérifications de sécurité des API](security.md#canary)) |
+| [[ui:exp.templateAccess]] | La même requête en tant qu’administrateur, utilisateur et invité, jetons issus des secrets, chaque statut comparé à ce que ce rôle devrait obtenir ([Vérifications de sécurité des API](security.md#access)) |
+| [[ui:exp.templateRateLimit]] | Une rafale contre une API émulée qui accepte cinq requêtes, puis une requête qui doit recevoir 429 avec `Retry-After` ([Vérifications de sécurité des API](security.md#rate-limit)) |
 
 Les mêmes fichiers s’exécutent sans l’éditeur : `signallab run experiment.json` — voir
 [La ligne de commande](../automation/cli.md).

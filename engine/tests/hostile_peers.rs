@@ -239,7 +239,7 @@ async fn line_breaks_in_a_request_never_reach_the_wire_as_headers() {
     }
     // The same through an experiment: a parameter's value with a line break in a templated header.
     let document: signal_lab_engine::experiment::Experiment = serde_json::from_value(json!({
-        "version": 9, "name": "Inject", "params": [{ "name": "evil", "value": injected }], "profiles": [], "profile": null, "seed": 1,
+        "version": 10, "name": "Inject", "params": [{ "name": "evil", "value": injected }], "profiles": [], "profile": null, "seed": 1,
         "nodes": [
             { "id": "start", "x": 0, "y": 0, "type": "start" },
             { "id": "send", "x": 0, "y": 0, "type": "http", "request": { "method": "GET", "url": format!("http://127.0.0.1:{port}/t"),

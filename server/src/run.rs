@@ -63,6 +63,9 @@ pub const TEMPLATES: &[(&str, &str)] = &[
     ("fault-phases", include_str!("../../experiments/templates/fault-phases.json")),
     ("dependency-outage", include_str!("../../experiments/templates/dependency-outage.json")),
     ("websocket-echo", include_str!("../../experiments/templates/websocket-echo.json")),
+    ("ssrf-canary", include_str!("../../experiments/templates/ssrf-canary.json")),
+    ("access-matrix", include_str!("../../experiments/templates/access-matrix.json")),
+    ("rate-limit", include_str!("../../experiments/templates/rate-limit.json")),
 ];
 
 /// How often a quiet response says it is still there.

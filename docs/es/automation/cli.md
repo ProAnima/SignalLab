@@ -724,10 +724,15 @@ las de la propia aplicación:
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`, `canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`, `path` = `/users/1/orders`, `admin` = `200`, `user` = `200`, `guest` = `401`; secretos `ADMIN_TOKEN`, `USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-Todas las plantillas apuntan a loopback. `flaky-api`, `fault-phases` y
-`dependency-outage` traen sus propios emuladores, así que se ejecutan sin nada más
-escuchando: una forma rápida de ver `signallab` funcionar.
+Todas las plantillas apuntan a loopback. `flaky-api`, `fault-phases`,
+`dependency-outage` y `rate-limit` traen sus propios emuladores, así que se ejecutan
+sin nada más escuchando: una forma rápida de ver `signallab` funcionar. `ssrf-canary`
+y `access-matrix` necesitan la API que comprueban
+([Comprobaciones de seguridad de API](../experiments/security.md)).
 
 ## `nodes` {#cli-nodes}
 

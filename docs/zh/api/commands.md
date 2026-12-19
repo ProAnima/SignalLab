@@ -217,7 +217,7 @@ JSON，含有 `version`、`name`、`params`、`profiles`、`profile`、`seed`、
 ### experiment_parse {#experiment_parse}
 
 从 JSON 文本读取实验，正如 [[ui:exp.importJson]] 所做的那样。版本 1
-到 8 会迁移到版本 9，即当前版本；版本 8 之前的文件打开时 `cookies`
+到 9 会迁移到版本 10，即当前版本；版本 8 之前的文件打开时 `cookies`
 为关闭，因此会像从前一样运行。字节顺序标记会被跳过。
 
 | 参数 | 类型 | 必填 | 含义 |

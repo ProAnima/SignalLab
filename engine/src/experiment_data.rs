@@ -282,6 +282,8 @@ pub fn render_kind(kind: &NodeKind, renderer: &mut Renderer) -> EngineResult<Nod
 /// The variable a node writes, and the output it is set on.
 pub fn written_var(kind: &NodeKind) -> Option<(&str, &'static str)> {
     match kind {
+        // A canary passes only when nothing arrived: there is nothing to keep.
+        kind if kind.is_canary() => None,
         NodeKind::Extract { variable, .. } => Some((variable, "next")),
         // A timeout has no reply, so the variable exists on Matched only.
         NodeKind::WaitOsc { variable, .. } | NodeKind::WaitUdp { variable, .. } | NodeKind::WaitMqtt { variable, .. } | NodeKind::WaitHttp { variable, .. } | NodeKind::WaitWs { variable, .. } => Some((variable, "matched")),
@@ -595,6 +597,7 @@ pub fn mask_response(response: &HttpResponse, values: &[String]) -> HttpResponse
         headers: response.headers.iter().map(|(name, value)| (name.clone(), secrets::mask(value, values))).collect(),
         body: secrets::mask(&response.body, values),
         error: response.error.as_ref().map(|error| secrets::mask(error, values)),
+        url: response.url.as_ref().map(|url| secrets::mask(url, values)),
         ..response.clone()
     }
 }
@@ -678,6 +681,7 @@ mod tests {
             error: None,
             cause: None,
             digest: None,
+            url: None,
             refused: None,
         }
     }

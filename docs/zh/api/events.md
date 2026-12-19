@@ -81,6 +81,7 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
 | `error` | `EngineError` | 它为何失败，或该次尝试为何失败（`retry`）；否则省略 |
 | `frame` | number | 捕获开启时，某个等待（或发送的预期回复）所匹配消息的检查器帧号；否则省略 |
 | `load` | object | 一次负载测得的内容及读取到的阈值——在负载步骤的最后一个事件上，无论通过还是失败；否则省略。参见[负载](../experiments/load.md) |
+| `verdicts` | object[] | [[ui:exp.node.assert_schema]] 或 [[ui:exp.node.assert_security]] 步骤所作的判定，无论通过还是失败：每处违规或每条规则一条，各带 `rule`（`schema`、`hsts`、`nosniff`、`csp`、`cors`、`cookies`）、`state`（`passed`、`failed`、`skipped`）、`reason`（界面的 `exp.verdict.<rule>.<reason>`）和 `params`（它读取到的值）；最多 50 条；否则省略。参见 [API 安全检查](../experiments/security.md#results) |
 | `omitted` | number | 紧挨在此步骤之前被略去的步骤数；没有时省略。一次运行逐个报告它的前 5 000 个步骤，之后每秒一个（以及每次失败），并在结束时报告最后 500 个——因此一千次迭代的 Loop 仍然可读 |
 
 运行的 [[ui:exp.node.end]] 节点在第一个分支到达时显示 `running`，并在每个分支都无失败地完成后显示 `passed`。每个字段中的机密值都会被遮蔽。

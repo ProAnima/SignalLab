@@ -1,0 +1,34 @@
+{
+  "version": 10,
+  "name": "SSRF canary",
+  "params": [
+    { "name": "api", "value": "http://127.0.0.1:8080" },
+    { "name": "canary", "value": "http://127.0.0.1:18199" }
+  ],
+  "profiles": [],
+  "profile": null,
+  "seed": null,
+  "nodes": [
+    { "id": "start", "type": "start", "x": 40, "y": 110 },
+    { "id": "metadata", "type": "emulator", "x": 270, "y": 110,
+      "emulator": {
+        "name": "Internal metadata (canary)", "bind": "127.0.0.1:18199", "protocol": "http",
+        "routes": [
+          { "method": "ANY", "path": "/*", "when": [], "order": "sequence", "responses": [
+            { "status": 200, "headers": [["Content-Type", "application/json"]], "body": "{\"role\":\"canary\",\"token\":\"signal-lab-canary\"}", "delay_ms": 0, "jitter_ms": 0, "fault": "none", "weight": 1 }
+          ] }
+        ],
+        "fallback": null
+      } },
+    { "id": "fetch", "type": "http", "x": 500, "y": 110,
+      "request": { "method": "POST", "url": "{{api}}/fetch", "headers": [["Content-Type", "application/json"]], "body": "{\"url\":\"{{canary}}/latest/meta-data/\"}", "timeout_ms": 5000 } },
+    { "id": "quiet", "type": "wait_http", "x": 730, "y": 110, "bind": "127.0.0.1:18199", "method": "ANY", "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" },
+    { "id": "end", "type": "end", "x": 960, "y": 110 }
+  ],
+  "edges": [
+    { "from": "start", "to": "metadata", "port": "next" },
+    { "from": "metadata", "to": "fetch", "port": "next" },
+    { "from": "fetch", "to": "quiet", "port": "next" },
+    { "from": "quiet", "to": "end", "port": "next" }
+  ]
+}

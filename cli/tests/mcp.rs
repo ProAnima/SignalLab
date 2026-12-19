@@ -164,7 +164,7 @@ async fn every_tool_works_for_a_client_here() {
 
         // What an experiment is made of, and the templates to start from.
         let (_, catalogue, failed) = client.call("describe_nodes", json!({}));
-        assert!(!failed && catalogue["nodes"].as_array().unwrap().len() == 32, "{catalogue}");
+        assert!(!failed && catalogue["nodes"].as_array().unwrap().len() == 34, "{catalogue}");
         assert!(catalogue["emulators"]["protocols"]["http"]["fields"]["responses"].is_string(), "the emulator document is described too");
         let (text, _, _) = client.call("list_templates", json!({}));
         assert!(text.contains("osc-ping-reply") && text.contains("device="), "{text}");

@@ -10,6 +10,21 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Added
+
+- **API security checks in experiments.** A *Wait for HTTP request* can expect no
+  request: a canary that passes on silence and fails on the first request that
+  matches, naming it — how a server-side request forgery or an injected callback is
+  caught. *JSON schema* checks a response against a JSON Schema (draft 2020-12) and
+  names every field it should not carry by its JSON pointer. *Security headers*
+  judges HSTS, nosniff, CSP, CORS that hands any origin credentials, and cookie flags,
+  rule by rule. Each verdict is in the node's properties after a run, in the report,
+  on the command line and in the JUnit report.
+- **Three starter experiments for API security:** *SSRF canary*, *Access by role*
+  (the same request as administrator, user and guest, run with a matrix of paths) and
+  *Rate limit under load* (429 with `Retry-After`). All on loopback; see *API security
+  checks* in the documentation.
+
 ### Changed
 
 - **The setup's language reaches the app.** When you pick another language than your

@@ -22,6 +22,7 @@ use super::http::HttpResponse;
 use super::listen::{Inbox, Listener, Listeners, WaitOutcome};
 use super::matching::{self, Datagram, Matcher, OscMatcher, UdpMatcher};
 use super::netsim::Relay;
+use super::response_checks::{self as response_checks, Verdict, MAX_VERDICTS};
 use super::subscribe::{self, Subscription, Subscriptions};
 use super::ws::{self, By, Outgoing, RunSocket, WsConfig, WsMatcher};
 
@@ -35,6 +36,9 @@ pub type RunSockets = Arc<Mutex<HashMap<String, Arc<RunSocket>>>>;
 pub struct BranchContext {
     pub last_status: Option<u16>,
     pub last_response: Option<HttpResponse>,
+    /// The `Origin` the request behind `last_response` sent, if it sent one:
+    /// what *Check security headers* looks for echoed in CORS headers.
+    pub last_origin: Option<String>,
     pub vars: BTreeMap<String, Value>,
     /// When the latest network action on this branch started. A wait counts
     /// replies from then on — from the start of the run before any action.
@@ -54,6 +58,7 @@ impl BranchContext {
             }
             if state.last_response.is_some() {
                 merged.last_response = state.last_response.clone();
+                merged.last_origin = state.last_origin.clone();
             }
             merged.vars.extend(state.vars.iter().map(|(name, value)| (name.clone(), value.clone())));
             merged.last_action = match (merged.last_action, state.last_action) {
@@ -117,6 +122,9 @@ pub struct StepEnv<'a> {
     /// Inputs of the node (a Join reports how many it merged).
     pub inputs: usize,
     pub run_started: Instant,
+    /// What a check judged, rule by rule: set by the step, passed or failed,
+    /// and reported on its event.
+    pub verdicts: Mutex<Option<Vec<Verdict>>>,
 }
 
 /// A Loop is reached from outside (an iteration starts) or from its body (one
@@ -364,7 +372,11 @@ async fn wait(env: &StepEnv<'_>, kind: &NodeKind, context: &BranchContext) -> En
     let matcher = matcher(kind)?;
     let source = source_of(env, kind)?;
     let since = context.last_action.unwrap_or(env.run_started);
-    match source.inbox().wait(matcher.as_ref(), since, Duration::from_millis(*timeout_ms)).await? {
+    let outcome = source.inbox().wait(matcher.as_ref(), since, Duration::from_millis(*timeout_ms)).await?;
+    if kind.is_canary() {
+        return canary(&source, outcome, since, *timeout_ms);
+    }
+    match outcome {
         WaitOutcome::Matched(datagram, value) => {
             let Reply { value, summary, from, ms } = reply_of(&datagram, value, since);
             Ok(StepOutcome {
@@ -384,6 +396,65 @@ async fn wait(env: &StepEnv<'_>, kind: &NodeKind, context: &BranchContext) -> En
         }),
         WaitOutcome::TimedOut { unmatched } => Err(timed_out(&source, *timeout_ms, unmatched)),
     }
+}
+
+/// A wait that expects no request: quiet until its timeout is passed, on Next;
+/// a request that matches fails it at once, naming the request — its method,
+/// path, sender and when — and the Inspector frame it is (`frame`, which the
+/// timeline opens), so an SSRF or an injected call is seen where it happened.
+fn canary(source: &Source, outcome: WaitOutcome, since: Instant, timeout_ms: u64) -> EngineResult<StepOutcome> {
+    match outcome {
+        WaitOutcome::TimedOut { unmatched } => Ok(StepOutcome::next(format!("No request in {timeout_ms} ms · {unmatched} other"))
+            .said("exp.step.quiet", json!({ "ms": timeout_ms, "unmatched": unmatched }))),
+        WaitOutcome::Matched(datagram, value) => {
+            let Reply { value, from, ms, .. } = reply_of(&datagram, value, since);
+            let error = EngineError::new("wait.unexpected")
+                .with("method", value["method"].as_str().unwrap_or_default())
+                .with("path", matching::shorten(value["path"].as_str().unwrap_or_default()))
+                .with("from", from)
+                .with("ms", ms)
+                .with("target", source.target());
+            Err(match datagram.frame {
+                Some(frame) => error.with("frame", frame),
+                None => error,
+            })
+        }
+    }
+}
+
+/// *Check JSON schema* and *Check security headers*: the verdicts go on the
+/// step's event whether it passes or fails; it fails when any verdict did.
+fn check_verdicts(env: &StepEnv<'_>, kind: &NodeKind, context: &BranchContext) -> EngineResult<StepOutcome> {
+    let response = context.last_response.as_ref().ok_or_else(|| EngineError::new("check.no_response"))?;
+    let (mut verdicts, outcome) = match kind {
+        NodeKind::AssertSchema { schema } => {
+            let violations = response_checks::check_schema(schema, response)?;
+            let outcome = match violations.first() {
+                None => Ok(StepOutcome::next("Matches the schema").said("exp.step.schemaMatched", json!({}))),
+                Some(first) => Err(EngineError::new("check.schema_failed")
+                    .with("n", violations.len())
+                    .with("pointer", first.params.get("pointer").map(String::as_str).unwrap_or("/"))
+                    .with("keyword", first.params.get("keyword").map(String::as_str).unwrap_or_default())),
+            };
+            (violations, outcome)
+        }
+        NodeKind::AssertSecurity { rules } => {
+            let verdicts = response_checks::check_security(rules, response, context.last_origin.as_deref());
+            let failed = verdicts.iter().filter(|verdict| verdict.failed()).count();
+            let skipped = verdicts.iter().filter(|verdict| verdict.state == response_checks::VerdictState::Skipped).count();
+            let passed = verdicts.len() - failed - skipped;
+            let outcome = if failed == 0 {
+                Ok(StepOutcome::next(format!("{passed} passed · {skipped} not applicable")).said("exp.step.securityPassed", json!({ "n": passed, "skipped": skipped })))
+            } else {
+                Err(EngineError::new("check.security_failed").with("n", failed).with("rules", response_checks::failed_rules(&verdicts)))
+            };
+            (verdicts, outcome)
+        }
+        _ => return Err(EngineError::new("run.not_a_check")),
+    };
+    verdicts.truncate(MAX_VERDICTS);
+    *env.verdicts.lock().unwrap() = Some(verdicts);
+    outcome
 }
 
 /// An OSC message or datagram that expects an answer: sent from the socket the
@@ -439,6 +510,10 @@ pub async fn execute(env: &StepEnv<'_>, kind: &NodeKind, context: &mut BranchCon
             if let Some(response) = outcome.response {
                 context.last_status = Some(response.status);
                 context.last_response = Some(response);
+                context.last_origin = match kind {
+                    NodeKind::Http { request } => request.headers.iter().find(|(name, _)| name.trim().eq_ignore_ascii_case("origin")).map(|(_, value)| value.clone()),
+                    _ => None,
+                };
             }
             Ok(StepOutcome::next(outcome.detail))
         }
@@ -449,6 +524,7 @@ pub async fn execute(env: &StepEnv<'_>, kind: &NodeKind, context: &mut BranchCon
         NodeKind::AssertBody { .. } | NodeKind::AssertHeader { .. } | NodeKind::AssertLatency { .. } => {
             check_response(kind, context.last_response.as_ref())
         }
+        NodeKind::AssertSchema { .. } | NodeKind::AssertSecurity { .. } => check_verdicts(env, kind, context),
         NodeKind::AssertStatus { status } => match context.last_status {
             Some(actual) if actual == *status => Ok(StepOutcome::next(format!("HTTP {actual} = {status}"))),
             Some(actual) => Err(EngineError::new("check.status_failed").with("expected", status).with("actual", actual)),
@@ -545,6 +621,7 @@ mod tests {
             error: None,
             cause: None,
             digest: None,
+            url: None,
             refused: None,
         }
     }
@@ -616,6 +693,7 @@ mod tests {
             has_limit: false,
             inputs: 1,
             run_started: started,
+            verdicts: Mutex::new(None),
         }
     }
 

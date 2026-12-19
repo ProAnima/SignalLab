@@ -66,12 +66,12 @@ prochaine sauvegarde. Cela vaut pour l’expérience et les deux bibliothèques.
 
 ### experiment.json {#experiment-json}
 
-Le document d’expérience, version 9 — le même JSON que [[ui:exp.exportJson]] écrit
+Le document d’expérience, version 10 — le même JSON que [[ui:exp.exportJson]] écrit
 et qu’[[ui:exp.importJson]] lit :
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -84,12 +84,12 @@ et qu’[[ui:exp.importJson]] lit :
 ```
 
 - Au plus 4 Mio, et 1 à 64 nœuds (`doc.node_count`).
-- Les versions 1 à 8 sont migrées à l’ouverture. Un fichier antérieur à la
+- Les versions 1 à 9 sont migrées à l’ouverture. Un fichier antérieur à la
   version 8 s’ouvre avec `cookies` désactivé, pour qu’il s’exécute comme avant ;
   les autres réglages que chaque version a ajoutés (les paramètres en 2, les
   profils en 3, les réessais en 4, les répétitions et les boucles en 5, les
   émulateurs en 6, les dégradations en 7, l’authentification WebSocket et HTTP
-  en 8, la charge en 9) démarrent vides.
+  en 8, la charge en 9, le canari et les vérifications de schéma et de sécurité en 10) démarrent vides.
 - Une version plus récente que celle que connaît ce Signal Lab est refusée
   (`doc.version_unsupported`) plutôt qu’ouverte sans ce qu’il ne peut pas lire.
 - Un fichier qui ne s’analyse pas est signalé avec son chemin, sa ligne et sa
@@ -158,13 +158,13 @@ contenant un émulateur, une liste de ceux-ci, ou une bibliothèque comme celle-
 
 ### Rapports d’exécution {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, version de rapport 6 : un fichier par
+`runs/run-<started ms>-<job>.json`, version de rapport 7 : un fichier par
 exécution réussie ou échouée, jamais écrasé (une seconde exécution du même nom
 reçoit `-2`, `-3`…). Une exécution arrêtée n’en enregistre aucun.
 
 | Champ | Ce que c’est |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | Le nom de l’expérience |
 | `document_version` | La version du document exécuté |
 | `seed`, `profile` | Ce avec quoi elle a tourné |
@@ -177,7 +177,8 @@ reçoit `-2`, `-3`…). Une exécution arrêtée n’en enregistre aucun.
 | `emulators` | Ce que chaque nœud [[ui:exp.node.emulator]] a reçu et répondu (depuis la version 3) ; omis lorsqu’il n’y en a aucun |
 | `impairments` | Ce qu’a fait le relais de chaque nœud [[ui:exp.node.impairment]], phase par phase (depuis la version 4) ; omis lorsqu’il n’y en a aucun |
 
-Les mesures d’une étape de charge sont sur sa dernière étape (depuis la version 5).
+Les mesures d’une étape de charge sont sur sa dernière étape (depuis la version 5), les verdicts d’une vérification de schéma ou de
+sécurité sur son étape (`verdicts`, depuis la version 7).
 L’historique des exécutions de la chronologie et [[ui:exp.compare]] lisent ces
 fichiers ; un rapport qui ne peut pas être lu est écarté de la liste. Voir
 [exécutions et rapports](../experiments/runs.md).

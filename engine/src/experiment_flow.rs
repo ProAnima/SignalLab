@@ -31,6 +31,7 @@ use super::experiment_steps::{self as steps, BranchContext, RunSockets, StepEnv,
 use super::experiment_fields::{check_bind, check_reply_bind};
 use super::jobs::{now_ms, TaskGuard};
 use super::listen::{FrameSink, Listener, Listeners, Tap};
+use super::response_checks::Verdict;
 use super::secrets;
 use super::subscribe::{self, Subscription, Subscriptions};
 use super::template::{Renderer, Scope};
@@ -225,15 +226,17 @@ struct Step {
     error: Option<EngineError>,
     frame: Option<u64>,
     load: Option<Box<LoadMetrics>>,
+    /// What a check judged, rule by rule.
+    verdicts: Option<Vec<Verdict>>,
 }
 
 impl Step {
     fn running() -> Self {
-        Step { state: "running", detail: String::new(), message: None, vars: None, error: None, frame: None, load: None }
+        Step { state: "running", detail: String::new(), message: None, vars: None, error: None, frame: None, load: None, verdicts: None }
     }
 
     fn failed(error: EngineError) -> Self {
-        Step { state: "failed", detail: String::new(), message: None, vars: None, error: Some(error), frame: None, load: None }
+        Step { state: "failed", detail: String::new(), message: None, vars: None, error: Some(error), frame: None, load: None, verdicts: None }
     }
 
     /// A load's progress: what it has sent so far, how fast, how slow.
@@ -247,6 +250,7 @@ impl Step {
             error: None,
             frame: None,
             load: None,
+            verdicts: None,
         }
     }
 
@@ -260,7 +264,7 @@ impl Step {
                 "total": format!("{:.1}", repeat.duration_ms as f64 / 1000.0),
             })),
         };
-        Step { state: "repeating", detail: format!("Sent {sent} times"), message: Some((key, params)), vars: None, error: None, frame: None, load: None }
+        Step { state: "repeating", detail: format!("Sent {sent} times"), message: Some((key, params)), vars: None, error: None, frame: None, load: None, verdicts: None }
     }
 
     /// An attempt failed and the step will run again after `pause`.
@@ -274,6 +278,7 @@ impl Step {
             error: Some(error),
             frame: None,
             load: None,
+            verdicts: None,
         }
     }
 }
@@ -293,6 +298,7 @@ fn emit(shared: &EngineShared, node_id: &str, step: Step) {
         error: step.error.map(|error| error.masked(masked)),
         frame: step.frame,
         load: step.load,
+        verdicts: step.verdicts.map(|verdicts| verdicts.into_iter().map(|verdict| Verdict { params: verdict.params.into_iter().map(|(name, value)| (name, secrets::mask(&value, masked))).collect(), ..verdict }).collect()),
         omitted: None,
     };
     // Decided and sent under the log's lock, so every follower gets the steps in the log's order.
@@ -323,7 +329,15 @@ fn fail(shared: &EngineShared, node_id: &str, error: EngineError) {
 
 /// A failure, with what a load measured before it — a threshold that did not hold.
 fn fail_measured(shared: &EngineShared, node_id: &str, error: EngineError, load: Option<Box<LoadMetrics>>) {
+    fail_judged(shared, node_id, error, load, None);
+}
+
+/// A failure with what the step measured or judged. An error about a message
+/// the Inspector holds (a canary's request) names its frame, which the
+/// timeline then opens, as it does a wait's match.
+fn fail_judged(shared: &EngineShared, node_id: &str, error: EngineError, load: Option<Box<LoadMetrics>>, verdicts: Option<Vec<Verdict>>) {
     let error = error.at(node_id);
+    let frame = error.params.get("frame").and_then(|frame| frame.parse().ok());
     shared.stop_flag.store(true, Ordering::SeqCst);
     {
         let mut first = shared.first_error.lock().unwrap();
@@ -331,7 +345,7 @@ fn fail_measured(shared: &EngineShared, node_id: &str, error: EngineError, load:
             *first = Some(error.clone());
         }
     }
-    emit(shared, node_id, Step { load, ..Step::failed(error) });
+    emit(shared, node_id, Step { load, verdicts, frame, ..Step::failed(error) });
 }
 
 fn spawn_branch(
@@ -455,6 +469,7 @@ async fn run_branch(
             has_limit: shared.outgoing.contains_key(&(current.clone(), "limit".to_string())),
             inputs: shared.joins.lock().ok().and_then(|joins| joins.get(&current).map(|barrier| barrier.expected)).unwrap_or(1),
             run_started: shared.started,
+            verdicts: Mutex::new(None),
         };
         // A template that does not resolve is neither retried, repeated nor loaded.
         let mut measured = None;
@@ -468,12 +483,14 @@ async fn run_branch(
         };
         let port = match result {
             Ok(outcome) => {
-                let step = Step { state: "passed", detail: outcome.detail, message: outcome.message, vars: outcome.written, error: None, frame: outcome.frame, load: measured };
+                let verdicts = env.verdicts.lock().unwrap().take();
+                let step = Step { state: "passed", detail: outcome.detail, message: outcome.message, vars: outcome.written, error: None, frame: outcome.frame, load: measured, verdicts };
                 emit(&shared, &current, step);
                 outcome.port
             }
             Err(error) => {
-                fail_measured(&shared, &current, error, measured);
+                let verdicts = env.verdicts.lock().unwrap().take();
+                fail_judged(&shared, &current, error, measured, verdicts);
                 break;
             }
         };
@@ -757,7 +774,7 @@ pub(crate) async fn run(host: &Host, followers: Followers, job_id: u64, doc: &Ex
     // Every branch has finished: now the run is complete.
     if shared.first_error.lock().unwrap().is_none() {
         if let Some(end) = doc.nodes.iter().find(|node| matches!(node.kind, NodeKind::End)) {
-            let complete = Step { state: "passed", detail: "Complete".into(), message: Some(("exp.step.complete", serde_json::json!({}))), vars: None, error: None, frame: None, load: None };
+            let complete = Step { state: "passed", detail: "Complete".into(), message: Some(("exp.step.complete", serde_json::json!({}))), vars: None, error: None, frame: None, load: None, verdicts: None };
             emit(&shared, &end.id, complete);
         }
     }

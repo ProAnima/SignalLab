@@ -54,6 +54,9 @@ The bundled templates — the experiments the editor offers under [[ui:exp.templ
 | `fault-phases` | A UDP device behind an impairment relay, sent to for 8 s while the relay goes clean, lossy, offline and clean again |
 | `dependency-outage` | An emulated API (parameter `api`) taken down for 2 s while a [[ui:exp.node.loop]] asks it until it answers 200 again |
 | `websocket-echo` | A connection to the parameter `service` (`ws://127.0.0.1:9001/echo`), a message, a wait for its echo, a check, a close |
+| `ssrf-canary` | A POST asking the parameter `api` (`http://127.0.0.1:8080`) to fetch a URL of an emulated internal service, then a [[ui:exp.node.wait_http]] that must hear nothing |
+| `access-matrix` | The same GET of `api` and `path` as administrator, user and guest (secrets `ADMIN_TOKEN`, `USER_TOKEN`), each status compared with the parameters `admin`, `user`, `guest` |
+| `rate-limit` | A load against an emulated API (parameter `api`) that allows five requests, then a check for 429 and `Retry-After` |
 
 Open one under [[ui:exp.templates]] to see its nodes and parameters; see
 [experiments](../experiments/index.md).

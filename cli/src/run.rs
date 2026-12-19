@@ -15,6 +15,7 @@ use signal_lab_engine::load::{shown, LoadMetrics, Metric};
 use signal_lab_engine::experiment::Experiment;
 use signal_lab_engine::experiment_files;
 use signal_lab_engine::experiment_run::{Progress, RunOptions};
+use signal_lab_engine::response_checks::{Verdict, VerdictState};
 use signal_lab_engine::host::NoEvents;
 use signal_lab_engine::secrets::{FileStore, SecretStore, SystemStore};
 use signal_lab_engine::{paths, Capture, Host, Mode, Service};
@@ -51,6 +52,9 @@ pub struct Step {
     /// What a load measured, on its last step.
     #[serde(default)]
     pub load: Option<LoadMetrics>,
+    /// What a schema or security check judged, rule by rule.
+    #[serde(default)]
+    pub verdicts: Option<Vec<Verdict>>,
 }
 
 /// The end of a run.
@@ -378,7 +382,7 @@ impl<'a> Printer<'a> {
                 let state = texts.plain(&format!("exp.{}", step.state));
                 let text = if said.is_empty() { state } else { format!("{state} · {said}") };
                 eprintln!("  {at:>8.3}  {label:<width$}  {text}", width = self.width);
-                for verdict in step.load.as_ref().map(|load| verdict_lines(texts, load)).unwrap_or_default() {
+                for verdict in step_lines(texts, &step) {
                     eprintln!("  {:>8}  {:<width$}    {verdict}", "", "", width = self.width);
                 }
             }
@@ -438,6 +442,33 @@ pub fn verdict_lines(texts: &Texts, load: &LoadMetrics) -> Vec<String> {
             format!("{} {metric} {} {} · {}", if verdict.held { "✓" } else { "✕" }, verdict.op.symbol(), value(verdict.value), value(verdict.actual))
         })
         .collect()
+}
+
+/// Each verdict of a schema or security check, as the app's result lists it:
+/// `✕ CORS · Origin https://x.example echoed back with …`; a rule that did not
+/// apply is marked `–`.
+pub fn check_lines(texts: &Texts, verdicts: &[Verdict]) -> Vec<String> {
+    verdicts
+        .iter()
+        .map(|verdict| {
+            let mark = match verdict.state {
+                VerdictState::Passed => "✓",
+                VerdictState::Failed => "✕",
+                VerdictState::Skipped => "–",
+            };
+            let params = texts.message_params(&serde_json::to_value(&verdict.params).unwrap_or_default());
+            let said = texts.t(&format!("exp.verdict.{}.{}", verdict.rule, verdict.reason), &params);
+            let rule = format!("exp.rule.{}", verdict.rule);
+            if texts.has(&rule) { format!("{mark} {} · {said}", texts.plain(&rule)) } else { format!("{mark} {said}") }
+        })
+        .collect()
+}
+
+/// The lines under a step: a load's thresholds, a check's verdicts.
+pub fn step_lines(texts: &Texts, step: &Step) -> Vec<String> {
+    let mut lines = step.load.as_ref().map(|load| verdict_lines(texts, load)).unwrap_or_default();
+    lines.extend(step.verdicts.as_deref().map(|verdicts| check_lines(texts, verdicts)).unwrap_or_default());
+    lines
 }
 
 /// What a step did or why it failed, in words — the app's timeline row.

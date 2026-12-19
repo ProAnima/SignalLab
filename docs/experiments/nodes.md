@@ -367,12 +367,15 @@ They share these rules:
   [[ui:exp.portMatched]]. When the time runs out, it follows
   [[ui:exp.portTimeout]] if that output has a wire; otherwise the step fails,
   saying how many other messages arrived.
+- **Or that nothing arrives.** A [[ui:exp.node.wait_http]] can expect no
+  request at all: then it is a [canary](#canary), which passes on silence and
+  fails on the first request that matches.
 - Each socket keeps the latest 1 024 messages (and 64 MiB); older ones are
   dropped, and a timeout says how many were.
 - [[ui:exp.listenNow]] listens with that one step, from now on.
 
 Outputs: [[ui:exp.portMatched]] (required), [[ui:exp.portTimeout]] (optional).
-Settings: Retry.
+Settings: Retry — except a canary.
 
 ### Payload matching {#payload-matching}
 
@@ -476,9 +479,36 @@ emulator there, to a listener of the run's own that answers every request with
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]` on a `header`, a `query` parameter, the `body` or a `json` path; every one must hold | none; at most 16 | Yes, names and values |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5 000 (2 000 if absent); 1–120 000 | No |
 | [[ui:exp.replyVariable]] | `variable` | | `request` (also if absent) | No |
+| [[ui:exp.expect]] | `expect` | `request`: [[ui:exp.expect.request]]; `none`: [[ui:exp.expect.none]] | `request` (also if absent) | No |
 
 The stored request has `method`, `path`, `query`, `headers`, `body`, `json`,
 `params`, `from` and `ms`: `{{request.json.event}}`, `{{request.headers.x-key}}`.
+
+#### A canary {#canary}
+
+With [[ui:exp.expect]] set to [[ui:exp.expect.none]], the wait turns round: it
+passes when nothing matching arrives before its timeout, and fails on the first
+request that does. Point a system under test at an address only it could have
+learned — a URL inside a request body, a callback in a webhook's settings — and
+the canary proves it never fetched it. That is how a server-side request
+forgery or an injected callback is caught: see [API security checks](security.md#canary).
+
+- It listens from the start of the run and counts from the latest action on its
+  branch, like every wait: a request the action before it caused is caught.
+- A request it catches fails the step with `wait.unexpected`, naming the method,
+  the path, who sent it and when; the step carries the request's Inspector frame
+  when capture is armed.
+- It has one output, [[ui:exp.outputPort]], writes no variable and cannot retry
+  (`node.retry_canary`): a second attempt would pass on the very request it
+  caught.
+- Switching [[ui:exp.expect]] in the editor carries the wires:
+  [[ui:exp.portMatched]] becomes the one output, and a wire from
+  [[ui:exp.portTimeout]] goes.
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -666,7 +696,7 @@ More on variables in [Data and templates](data.md).
 
 ## Checks {#checks}
 
-A check passes, or fails the run. The four response checks read the latest HTTP
+A check passes, or fails the run. The six response checks read the latest HTTP
 response on their path, so an HTTP request — not one under load — must come
 before them on every path.
 
@@ -729,6 +759,75 @@ Outputs: [[ui:exp.outputPort]]. No settings.
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### JSON schema {#node-assert_schema}
+
+Checks the latest response's body against a JSON Schema, and passes when it
+matches. Each place where it does not is a verdict of its own, with the JSON
+pointer of the value. With `"additionalProperties": false` the schema names
+every field the response should not carry — a password hash, an internal flag,
+a field the client sent that the server took and echoed back.
+
+| Field | In the file | What | Default and limits | Templates |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | A JSON Schema, written as JSON: an object, or `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`; required | No |
+
+- The schema is read as draft 2020-12, unless its `$schema` names another draft
+  (4, 6, 7 or 2019-09). `format` is checked: `email`, `uuid`, `date-time`,
+  `ipv4` and the rest.
+- `$ref` reaches only inside the schema (`#/$defs/…`). A reference to another
+  document is refused before the run (`schema.ref_unresolved`): nothing is
+  fetched.
+- A schema that is not one is refused when the experiment is checked
+  (`schema.invalid`), on this field. In the properties pane, text that is not
+  JSON is marked and the node keeps its last valid schema.
+- The body must be JSON (`extract.not_json`) and whole: a body longer than the
+  256 KiB kept fails (`check.body_truncated`).
+- A failure says how many places broke the schema and the first one
+  (`check.schema_failed`). The step keeps its first 50 verdicts; after a run the
+  node's properties list them under [[ui:exp.verdicts]].
+
+Outputs: [[ui:exp.outputPort]]. No settings.
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### Security headers {#node-assert_security}
+
+Judges the latest response's security headers, rule by rule. Each chosen rule
+gives a verdict: passed, failed, or not applicable — a rule that does not apply
+to this response does not fail it. The step fails when any rule failed
+(`check.security_failed`, naming them).
+
+| Field | In the file | What | Default and limits | Templates |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | Any of `hsts`, `nosniff`, `csp`, `cors`, `cookies` | All five (also if absent); at least one | No |
+
+| Rule | Passes when | Not applicable when |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]] (`hsts`) | `Strict-Transport-Security` has a `max-age` of at least 15 768 000 s (six months) | The response did not come over https, after redirects |
+| [[ui:exp.rule.nosniff]] (`nosniff`) | `X-Content-Type-Options` is `nosniff` | — |
+| [[ui:exp.rule.csp]] (`csp`) | A `Content-Security-Policy` header is there; `Content-Security-Policy-Report-Only` alone fails | — |
+| [[ui:exp.rule.cors]] (`cors`) | The response does not hand the request's `Origin` credentialed access: `Access-Control-Allow-Origin` equal to that origin, or `null`, together with `Access-Control-Allow-Credentials: true` fails | The request sent no `Origin` |
+| [[ui:exp.rule.cookies]] (`cookies`) | Every `Set-Cookie` has `Secure`, `HttpOnly` and `SameSite` — a verdict per cookie, naming what it lacks; values are never read | The response sets no cookie |
+
+**CORS is tried by the request before it.** The check sends nothing of its own:
+it reads the `Origin` header the [[ui:exp.node.http]] request before it sent.
+Put a foreign origin on that request — `Origin: https://attacker.example` — and
+the check finds out whether the API gives that origin the user's credentials. A
+request of its own would send the previous one again — a POST twice — and put
+traffic in the run that the graph does not show.
+
+After a run, the node's properties list each verdict under [[ui:exp.verdicts]].
+
+Outputs: [[ui:exp.outputPort]]. No settings.
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### Check value {#node-assert_value}

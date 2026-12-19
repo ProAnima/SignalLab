@@ -104,6 +104,7 @@ the same steps on its response (see [runs](run.md)).
 | `error` | `EngineError` | Why it failed, or why the attempt did (`retry`); left out otherwise |
 | `frame` | number | The Inspector frame of the message a wait (or a send's expected reply) matched, when capture was armed; left out otherwise |
 | `load` | object | What a load measured, its thresholds read — on a load step's last event, passed or failed; left out otherwise. See [load](../experiments/load.md) |
+| `verdicts` | object[] | What a [[ui:exp.node.assert_schema]] or [[ui:exp.node.assert_security]] step judged, passed or failed: one per violation or rule, each with `rule` (`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state` (`passed`, `failed`, `skipped`), `reason` (the interface's `exp.verdict.<rule>.<reason>`) and `params`, the values it read; at most 50; left out otherwise. See [API security checks](../experiments/security.md#results) |
 | `omitted` | number | Steps just before this one that were left out; left out when none. A run reports its first 5 000 steps one by one, then one a second (and every failure), and as it ends its last 500 — so a Loop of a thousand iterations stays readable |
 
 A run's [[ui:exp.node.end]] node shows `running` when the first branch reaches it and

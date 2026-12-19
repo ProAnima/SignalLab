@@ -83,7 +83,7 @@ description: 実験の値または別の値での実行の開始、タイムラ�
 | --- | --- |
 | `version` | レポートの形式。現在は 6 |
 | `experiment` | 実験の名前 |
-| `document_version` | 実験のバージョン。現在は 9 |
+| `document_version` | 実験のバージョン。現在は 10 |
 | `seed` | 実行が使ったシード |
 | `profile` | 実行に使ったプロファイル。既定値では `null` |
 | `overrides` | [[ui:exp.runWith]] で入力した値 |
@@ -165,16 +165,16 @@ description: 実験の値または別の値での実行の開始、タイムラ�
 
 ツールバーの ☰ ボタンは [[ui:exp.documents]] を開きます。
 
-- [[ui:exp.templates]]: [[ui:exp.templateEmpty]]、[[ui:exp.templateHttp]]、[[ui:exp.templateBranch]]、[[ui:exp.templateParallel]]、[[ui:exp.templatePingReply]]、[[ui:exp.templatePoll]]、[[ui:exp.templateFlaky]]、[[ui:exp.templateFaults]]、[[ui:exp.templateOutage]]、[[ui:exp.templateWsEcho]]。宛先は `127.0.0.1` です。
+- [[ui:exp.templates]]: [[ui:exp.templateEmpty]]、[[ui:exp.templateHttp]]、[[ui:exp.templateBranch]]、[[ui:exp.templateParallel]]、[[ui:exp.templatePingReply]]、[[ui:exp.templatePoll]]、[[ui:exp.templateFlaky]]、[[ui:exp.templateFaults]]、[[ui:exp.templateOutage]]、[[ui:exp.templateWsEcho]]、[[ui:exp.templateSsrf]]、[[ui:exp.templateAccess]]、[[ui:exp.templateRateLimit]]。宛先は `127.0.0.1` です。
 - [[ui:exp.importJson]] は、最大 4 MiB のファイルを読み込みます。この版、または以前の版の実験形式のファイルで、以前の版のものは開くときに最新の形式に更新されます。名前とノード数、接続数を表示する前に、ファイルをチェックします。ファイルは、エディターが書き出す形（インデント付き）でも 4 MiB に収まらなければならないので、上限に近いコンパクトなファイルは拒否されることがあります。壊れたファイルは、問題の行と列とともに拒否され、新しい Signal Lab のファイルは `doc.version_unsupported` で拒否され、現在の実験はそのまま残ります。
 - [[ui:exp.openDocument]] は、現在の実験を選んだものに置き換えます。<kbd>Ctrl</kbd>+<kbd>Z</kbd> で、このセッションの間は前の実験に戻せます。実験を開いても、実行はされません。
 - [[ui:exp.exportJson]] は、データフォルダーの `exports` フォルダーに `experiment-<time in ms>-<random>.json` という名前でコピーを書き出します。別のコピーを上書きすることはありません。ブラウザーでは、[[ui:common.download]] で取得します。
 
-コマンドラインと API も同じファイルを受け付け、テンプレートは名前で指定できます。`empty`、`http-check`、`status-branch`、`parallel-flows`、`osc-ping-reply`、`poll-until-ready`、`flaky-api`、`fault-phases`、`dependency-outage`、`websocket-echo` です。
+コマンドラインと API も同じファイルを受け付け、テンプレートは名前で指定できます。`empty`、`http-check`、`status-branch`、`parallel-flows`、`osc-ping-reply`、`poll-until-ready`、`flaky-api`、`fault-phases`、`dependency-outage`、`websocket-echo`、`ssrf-canary`、`access-matrix`、`rate-limit` です。
 
 ### ドキュメントのバージョン {#versions}
 
-実験ファイルには `version` があります。この Signal Lab はバージョン 9 を書き出し、それ以前のすべてのバージョンを開き、古いファイルが持てなかったものを補います。バージョン 9 より新しいファイルは、持っているものなしに開くのではなく、拒否されます（`doc.version_unsupported`）。
+実験ファイルには `version` があります。この Signal Lab はバージョン 10 を書き出し、それ以前のすべてのバージョンを開き、古いファイルが持てなかったものを補います。バージョン 10 より新しいファイルは、持っているものなしに開くのではなく、拒否されます（`doc.version_unsupported`）。
 
 | バージョン | 追加されたもの |
 | --- | --- |
@@ -186,8 +186,9 @@ description: 実験の値または別の値での実行の開始、タイムラ�
 | 7 | [[ui:exp.node.impairment]]、[[ui:exp.node.impairment_change]]、[[ui:exp.node.emulator_state]] |
 | 8 | WebSocket ノード、HTTP 認証、Cookie ジャー |
 | 9 | HTTP リクエストの負荷、TCP での劣化 |
+| 10 | [[ui:exp.node.assert_schema]]、[[ui:exp.node.assert_security]]、リクエストが来ないことを期待する [[ui:exp.node.wait_http]] |
 
-バージョン 8 より前のファイルは [[ui:exp.cookies]] がオフの状態で開くので、以前と同じように実行されます。新しいファイルは、自身の設定を保ちます。再び保存すると、どのファイルもバージョン 9 になります。
+バージョン 8 より前のファイルは [[ui:exp.cookies]] がオフの状態で開くので、以前と同じように実行されます。新しいファイルは、自身の設定を保ちます。再び保存すると、どのファイルもバージョン 10 になります。
 
 ## コマンドラインまたはサーバーから {#automation}
 

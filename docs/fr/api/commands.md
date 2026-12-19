@@ -235,7 +235,7 @@ Sur un serveur, c’est le document sur lequel travaille l’éditeur de chaque 
 ### experiment_parse {#experiment_parse}
 
 Lit une expérience à partir de texte JSON, comme le fait [[ui:exp.importJson]]. Les
-versions 1 à 8 sont migrées vers la version 9, l’actuelle ; un fichier antérieur à la
+versions 1 à 9 sont migrées vers la version 10, l’actuelle ; un fichier antérieur à la
 version 8 s’ouvre avec `cookies` désactivé, si bien qu’il s’exécute comme avant. Un
 indicateur d’ordre des octets est ignoré.
 

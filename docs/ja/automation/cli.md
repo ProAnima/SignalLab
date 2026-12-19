@@ -570,8 +570,11 @@ signallab templates
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`、`canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`、`path` = `/users/1/orders`、`admin` = `200`、`user` = `200`、`guest` = `401`。シークレット `ADMIN_TOKEN`、`USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-すべてのテンプレートは、ループバックを指しています。`flaky-api`、`fault-phases`、`dependency-outage` は独自のエミュレーターを持っているので、ほかに何も待ち受けていなくても実行でき、`signallab` が動くのを手早く確かめられます。
+すべてのテンプレートは、ループバックを指しています。`flaky-api`、`fault-phases`、`dependency-outage`、`rate-limit` は独自のエミュレーターを持っているので、ほかに何も待ち受けていなくても実行でき、`signallab` が動くのを手早く確かめられます。`ssrf-canary` と `access-matrix` は、チェックの対象となる API が必要です（[API セキュリティチェック](../experiments/security.md)）。
 
 ## `nodes` {#cli-nodes}
 

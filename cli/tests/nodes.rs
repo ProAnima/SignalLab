@@ -13,8 +13,9 @@ use common::*;
 use serde_json::{json, Value};
 
 /// Every node type the engine has; the document below must use each one.
-const KINDS: [&str; 32] = [
+const KINDS: [&str; 34] = [
     "start", "end", "fork", "join", "log", "tcp", "delay", "http", "assert_status", "assert_body", "assert_header", "assert_latency",
+    "assert_schema", "assert_security",
     "mqtt", "branch_status", "osc", "udp", "extract", "assert_value", "branch_value", "wait_osc", "wait_mqtt", "loop", "wait_udp",
     "emulator", "wait_http", "impairment", "impairment_change", "emulator_state", "ws_connect", "ws_send", "wait_ws", "ws_close",
 ];
@@ -27,12 +28,14 @@ fn node(id: &str, x: i32, y: i32, body: Value) -> Value {
     node
 }
 
-/// Start → an emulator for the run → log → delay → HTTP and its checks →
+/// Start → an emulator for the run → log → delay → HTTP and its checks (its
+/// JSON against a schema, its security headers) →
 /// extract → check → branch on the value, then on the status → fork: OSC with
 /// its reply then a wait, UDP with its reply then a wait → join → TCP → the API
 /// under a short load, judged by thresholds → faults →
 /// a WebSocket: connect, its greeting, a message and its echo, close → MQTT →
-/// wait for it → a request to the emulator and a wait that sees it → a loop → End.
+/// wait for it → a request to the emulator and a wait that sees it → a canary
+/// on the same port that hears nothing → a loop → End.
 fn everything(gear: &Gear, mock_port: u16, relay_port: u16) -> Value {
     let (mqtt_port, tcp_port) = (gear.mqtt.port(), gear.tcp.port());
     let mock = format!("127.0.0.1:{mock_port}");
@@ -45,11 +48,14 @@ fn everything(gear: &Gear, mock_port: u16, relay_port: u16) -> Value {
         node("relay", 100, 0, json!({ "type": "impairment", "listen": relay, "target": gear.udp.to_string(), "profile": { "name": "lan" } })),
         node("log", 200, 200, json!({ "type": "log", "message": "hello {{who}}" })),
         node("pause", 400, 200, json!({ "type": "delay", "ms": 10 })),
-        node("get", 600, 200, json!({ "type": "http", "request": { "method": "GET", "url": "{{api}}/status", "headers": [["Accept", "application/json"]], "timeout_ms": 3000 } })),
+        node("get", 600, 200, json!({ "type": "http", "request": { "method": "GET", "url": "{{api}}/status", "headers": [["Accept", "application/json"], ["Origin", "https://elsewhere.example"]], "timeout_ms": 3000 } })),
         node("status", 800, 200, json!({ "type": "assert_status", "status": 200 })),
         node("body", 1000, 200, json!({ "type": "assert_body", "contains": "ready" })),
         node("header", 1200, 200, json!({ "type": "assert_header", "name": "X-Lab", "contains": "ready" })),
         node("latency", 1400, 200, json!({ "type": "assert_latency", "max_ms": 5000 })),
+        node("shape", 1450, 100, json!({ "type": "assert_schema", "schema": { "type": "object", "required": ["state", "items"], "additionalProperties": false,
+            "properties": { "state": { "enum": ["ready", "busy"] }, "items": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" } } } } } } })),
+        node("guard", 1500, 100, json!({ "type": "assert_security", "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] })),
         node("take", 1600, 200, json!({ "type": "extract", "variable": "state", "from": "json", "expr": "$.state" })),
         node("check", 1800, 200, json!({ "type": "assert_value", "value": "{{state}}", "op": "eq", "expected": "ready" })),
         node("which", 2000, 200, json!({ "type": "branch_value", "value": "{{state}}", "op": "eq", "expected": "ready" })),
@@ -82,6 +88,7 @@ fn everything(gear: &Gear, mock_port: u16, relay_port: u16) -> Value {
         node("hook", 3800, 200, json!({ "type": "http", "request": { "method": "POST", "url": format!("http://{mock}/hooks/deploy"), "headers": [], "body": "{\"build\":7}", "timeout_ms": 3000 } })),
         node("hooked", 4000, 200, json!({ "type": "wait_http", "bind": mock, "method": "POST", "path": "/hooks/:name",
             "when": [{ "on": "json", "name": "$.build", "op": "eq", "value": "7" }], "timeout_ms": 3000, "variable": "hit" })),
+        node("quiet", 4100, 100, json!({ "type": "wait_http", "bind": mock, "method": "ANY", "path": "/canary/*", "when": [], "timeout_ms": 200, "variable": "request", "expect": "none" })),
         node("again", 4200, 200, json!({ "type": "loop", "max": 3, "until": { "value": "{{hit.params.name}}", "op": "eq", "expected": "deploy" } })),
         node("beat", 4200, 400, json!({ "type": "delay", "ms": 5 })),
         node("end", 4400, 200, json!({ "type": "end" })),
@@ -89,7 +96,8 @@ fn everything(gear: &Gear, mock_port: u16, relay_port: u16) -> Value {
     let wire = |from: &str, to: &str, port: &str| json!({ "from": from, "to": to, "port": port });
     let edges = vec![
         wire("start", "mock", "next"), wire("mock", "relay", "next"), wire("relay", "log", "next"), wire("log", "pause", "next"), wire("pause", "get", "next"), wire("get", "status", "next"),
-        wire("status", "body", "next"), wire("body", "header", "next"), wire("header", "latency", "next"), wire("latency", "take", "next"),
+        wire("status", "body", "next"), wire("body", "header", "next"), wire("header", "latency", "next"), wire("latency", "shape", "next"),
+        wire("shape", "guard", "next"), wire("guard", "take", "next"),
         wire("take", "check", "next"), wire("check", "which", "next"),
         wire("which", "code", "yes"), wire("which", "odd_value", "no"), wire("odd_value", "end", "next"),
         wire("code", "split", "yes"), wire("code", "odd_status", "no"), wire("odd_status", "end", "next"),
@@ -97,11 +105,11 @@ fn everything(gear: &Gear, mock_port: u16, relay_port: u16) -> Value {
         wire("split", "hi", "branch2"), wire("hi", "heard", "next"), wire("heard", "both", "matched"),
         wire("both", "line", "next"), wire("line", "pressure", "next"), wire("pressure", "rougher", "next"), wire("rougher", "pull", "next"), wire("pull", "plug", "next"), wire("plug", "socket", "next"),
         wire("socket", "greeted", "next"), wire("greeted", "say", "matched"), wire("say", "said", "next"), wire("said", "bye", "matched"), wire("bye", "publish", "next"), wire("publish", "echoed", "next"), wire("echoed", "hook", "matched"),
-        wire("hook", "hooked", "next"), wire("hooked", "again", "matched"),
+        wire("hook", "hooked", "next"), wire("hooked", "quiet", "matched"), wire("quiet", "again", "next"),
         wire("again", "beat", "body"), wire("beat", "again", "next"), wire("again", "end", "done"),
     ];
     json!({
-        "version": 9,
+        "version": 10,
         "name": "Every node",
         "params": [{ "name": "who", "value": "world" }, { "name": "api", "value": format!("http://{}", gear.http) }],
         "nodes": nodes,

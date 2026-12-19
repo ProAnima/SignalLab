@@ -54,6 +54,9 @@ Content-Type: application/json
 | `fault-phases` | 장애 릴레이 뒤의 UDP 장치, 릴레이가 깨끗함, 손실 있음, 오프라인, 다시 깨끗함으로 변하는 동안 8초 동안 전송 |
 | `dependency-outage` | 에뮬레이션된 API(매개변수 `api`)를 2초 동안 다운시키고, [[ui:exp.node.loop]]가 다시 200이라고 답할 때까지 물어봄 |
 | `websocket-echo` | 매개변수 `service`(`ws://127.0.0.1:9001/echo`)에 대한 연결, 메시지, 메아리 대기, 검사, 닫기 |
+| `ssrf-canary` | 매개변수 `api`(`http://127.0.0.1:8080`)에 에뮬레이션된 내부 서비스의 URL을 가져오라고 요청하는 POST, 그다음 아무것도 듣지 않아야 하는 [[ui:exp.node.wait_http]] |
+| `access-matrix` | `api`와 `path`에 대한 같은 GET을 관리자, 사용자, 게스트로 보내고(시크릿 `ADMIN_TOKEN`, `USER_TOKEN`), 각 상태를 매개변수 `admin`, `user`, `guest`와 비교 |
+| `rate-limit` | 다섯 개의 요청을 허용하는 에뮬레이션된 API(매개변수 `api`)에 대한 부하, 그다음 429와 `Retry-After`를 확인하는 검사 |
 
 [[ui:exp.templates]] 아래에서 하나를 열면 그 노드와 매개변수를 볼 수 있습니다.
 [실험](../experiments/index.md)을 참고하십시오.

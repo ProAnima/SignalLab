@@ -1,4 +1,4 @@
-import type { ArgRule, CompareOp, Experiment, ExperimentNode, ExtractFrom, UdpMode } from "../lib/api";
+import type { ArgRule, CompareOp, Experiment, ExperimentNode, ExtractFrom, UdpMode, WaitExpect } from "../lib/api";
 import { ExperimentOscFields } from "./ExperimentOscFields";
 import { ReplyFields } from "./ExperimentNodeOptions";
 import { TemplateField } from "./TemplateField";
@@ -7,6 +7,7 @@ import { ExperimentEmulatorFields } from "./ExperimentEmulatorFields";
 import { ExperimentFaultFields } from "./ExperimentFaultFields";
 import { ExperimentWsFields } from "./ExperimentWsFields";
 import { HttpAuthFields } from "./HttpAuthFields";
+import { SchemaField, SecurityRulesField } from "./ExperimentCheckFields";
 import { useT, type TKey } from "../lib/i18n";
 import { Icon } from "./Icon";
 
@@ -26,6 +27,8 @@ export function ExperimentNodeFields({ node, doc, patch }: { node: ExperimentNod
     {node.type === "assert_body" && <label>{t("exp.contains")}<TemplateField multiline primary value={node.contains} onChange={contains => patch({ contains })} /></label>}
     {node.type === "assert_header" && <><label>{t("exp.headerName")}<TemplateField primary value={node.name} onChange={name => patch({ name })} /></label><label>{t("exp.contains")}<TemplateField value={node.contains} onChange={contains => patch({ contains })} /></label></>}
     {node.type === "assert_latency" && <label>{t("exp.maxLatency")}<input data-primary type="number" min="1" max="120000" value={node.max_ms} onChange={event => patch({ max_ms: Number(event.target.value) })} /></label>}
+    {node.type === "assert_schema" && <SchemaField key={node.id} schema={node.schema} onChange={schema => patch({ schema })} />}
+    {node.type === "assert_security" && <SecurityRulesField rules={node.rules} onChange={rules => patch({ rules })} />}
     {node.type === "log" && <label>{t("exp.logMessage")}<TemplateField multiline primary value={node.message} onChange={message => patch({ message })} /></label>}
     {node.type === "tcp" && <>
       <label>{t("exp.host")}<TemplateField primary value={node.host} onChange={host => patch({ host })} /></label>
@@ -99,6 +102,10 @@ export function ExperimentNodeFields({ node, doc, patch }: { node: ExperimentNod
       {node.mode !== "any" && <label>{t("field.pattern")}<TemplateField primary value={node.pattern} placeholder={MODE_PLACEHOLDER[node.mode]} onChange={pattern => patch({ pattern })} /></label>}
     </>}
     {node.type === "wait_http" && <>
+      {/* A canary cannot retry (its retry goes) and has one output (its wires follow). */}
+      <label data-tip={t("exp.expectHint")}>{t("exp.expect")}<select value={node.expect ?? "request"}
+        onChange={event => patch(event.target.value === "none" ? { expect: "none" as WaitExpect, retry: undefined } : { expect: undefined })}>
+        <option value="request">{t("exp.expect.request")}</option><option value="none">{t("exp.expect.none")}</option></select></label>
       <label data-tip={t("exp.waitHttpHint", { name: node.variable || "request" })}>{t("exp.listenOn")}
         <input value={node.bind} spellCheck={false} placeholder="127.0.0.1:18080" onChange={event => patch({ bind: event.target.value.trim() })} /></label>
       <label>{t("exp.method")}<select value={node.method.toUpperCase()} onChange={event => patch({ method: event.target.value })}>
@@ -110,7 +117,7 @@ export function ExperimentNodeFields({ node, doc, patch }: { node: ExperimentNod
     {(node.type === "impairment" || node.type === "impairment_change" || node.type === "emulator_state") && <ExperimentFaultFields node={node} doc={doc} patch={patch} />}
     {(node.type === "wait_osc" || node.type === "wait_udp" || node.type === "wait_mqtt" || node.type === "wait_http" || node.type === "wait_ws") && <>
       <label>{t("exp.waitTimeout")}<input type="number" min="1" max="120000" value={node.timeout_ms} onChange={event => patch({ timeout_ms: Number(event.target.value) })} /></label>
-      <label>{t("exp.replyVariable")}<input value={node.variable} spellCheck={false} onChange={event => patch({ variable: event.target.value.replace(/\s+/g, "_") })} /></label>
+      {!(node.type === "wait_http" && node.expect === "none") && <label>{t("exp.replyVariable")}<input value={node.variable} spellCheck={false} onChange={event => patch({ variable: event.target.value.replace(/\s+/g, "_") })} /></label>}
     </>}
   </>;
 }

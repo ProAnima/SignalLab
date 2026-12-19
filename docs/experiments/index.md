@@ -449,6 +449,9 @@ says which file and why, and leaves it alone. Opening another experiment from
 | [[ui:exp.templateFaults]] | Datagrams to an emulated device through an impairment relay while a parallel branch switches the network clean, lossy, offline and clean again |
 | [[ui:exp.templateOutage]] | An emulated API taken down for two seconds by a parallel branch, and a client that keeps asking until it answers again |
 | [[ui:exp.templateWsEcho]] | Connects to an echo service at `ws://127.0.0.1:9001/echo`, sends a JSON ping, expects it back unchanged, and closes |
+| [[ui:exp.templateSsrf]] | Asks an API at `http://127.0.0.1:8080` to fetch a URL of an emulated internal service, and fails if the API ever reaches it ([API security checks](security.md#canary)) |
+| [[ui:exp.templateAccess]] | The same request as administrator, user and guest, tokens from secrets, each status compared with what that role should get ([API security checks](security.md#access)) |
+| [[ui:exp.templateRateLimit]] | A burst against an emulated API that allows five requests, then a request that must get 429 with `Retry-After` ([API security checks](security.md#rate-limit)) |
 
 The same files run without the editor: `signallab run experiment.json` — see
 [The command line](../automation/cli.md).

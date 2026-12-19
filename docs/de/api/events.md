@@ -108,6 +108,7 @@ seiner Antwort (siehe [Durchläufe](run.md)).
 | `error` | `EngineError` | Warum er fehlschlug oder warum der Versuch fehlschlug (`retry`); sonst weggelassen |
 | `frame` | number | Der Inspektor-Frame der Nachricht, die ein Warten (oder die erwartete Antwort eines Sendens) traf, als der Mitschnitt lief; sonst weggelassen |
 | `load` | object | Was eine Last gemessen hat, ihre Schwellenwerte gelesen — beim letzten Ereignis eines Lastschritts, bestanden oder fehlgeschlagen; sonst weggelassen. Siehe [Last](../experiments/load.md) |
+| `verdicts` | object[] | Was ein Schritt [[ui:exp.node.assert_schema]] oder [[ui:exp.node.assert_security]] beurteilt hat, bestanden oder fehlgeschlagen: eines pro Verstoß oder Regel, jedes mit `rule` (`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state` (`passed`, `failed`, `skipped`), `reason` (das `exp.verdict.<rule>.<reason>` der Oberfläche) und `params`, den gelesenen Werten; höchstens 50; sonst weggelassen. Siehe [API-Sicherheitsprüfungen](../experiments/security.md#results) |
 | `omitted` | number | Schritte unmittelbar vor diesem, die weggelassen wurden; weggelassen, wenn keine. Ein Durchlauf meldet seine ersten 5 000 Schritte einzeln, dann einen pro Sekunde (und jeden Fehler), und wenn er endet, seine letzten 500 — so bleibt ein Loop mit tausend Iterationen lesbar |
 
 Ein Knoten [[ui:exp.node.end]] eines Durchlaufs zeigt `running`, wenn der erste

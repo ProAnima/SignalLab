@@ -61,11 +61,11 @@ Windows에서 앱은 Windows가 문서를 다른 곳(OneDrive)에 보관하더�
 
 ### experiment.json {#experiment-json}
 
-실험 문서, 버전 9 — [[ui:exp.exportJson]]이 쓰고 [[ui:exp.importJson]]이 읽는 것과 같은 JSON:
+실험 문서, 버전 10 — [[ui:exp.exportJson]]이 쓰고 [[ui:exp.importJson]]이 읽는 것과 같은 JSON:
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -78,10 +78,10 @@ Windows에서 앱은 Windows가 문서를 다른 곳(OneDrive)에 보관하더�
 ```
 
 - 최대 4 MiB, 노드 1~64개(`doc.node_count`).
-- 버전 1~8은 열 때 마이그레이션됩니다. 버전 8 이전의 파일은 `cookies`가 꺼진 채로 열려
+- 버전 1~9는 열 때 마이그레이션됩니다. 버전 8 이전의 파일은 `cookies`가 꺼진 채로 열려
   원래대로 실행됩니다. 각 버전이 추가한 다른 설정(버전 2의 매개변수, 3의 프로파일, 4의
   재시도, 5의 반복과 루프, 6의 에뮬레이터, 7의 임페어먼트, 8의 WebSocket과 HTTP 인증, 9의
-  부하)은 빈 상태로 시작합니다.
+  부하, 10의 카나리와 스키마 및 보안 검사)은 빈 상태로 시작합니다.
 - 이 Signal Lab이 아는 것보다 새로운 버전은, 읽을 수 없는 부분 없이 여는 대신 거부됩니다
   (`doc.version_unsupported`).
 - 파싱되지 않는 파일은 경로, 줄, 열과 함께 보고되며 절대 교체되지 않습니다.
@@ -145,13 +145,13 @@ Windows에서 앱은 Windows가 문서를 다른 곳(OneDrive)에 보관하더�
 
 ### 실행 보고서 {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, 보고서 버전 6: 통과하거나 실패한 실행마다 파일 하나, 절대
+`runs/run-<started ms>-<job>.json`, 보고서 버전 7: 통과하거나 실패한 실행마다 파일 하나, 절대
 덮어쓰지 않습니다(같은 이름의 두 번째 실행은 `-2`, `-3`…이 붙습니다). 중지된 실행은 아무것도
 저장하지 않습니다.
 
 | 필드 | 무엇인지 |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | 실험의 이름 |
 | `document_version` | 실행된 문서의 버전 |
 | `seed`, `profile` | 실행에 사용된 값 |
@@ -164,7 +164,8 @@ Windows에서 앱은 Windows가 문서를 다른 곳(OneDrive)에 보관하더�
 | `emulators` | 각 [[ui:exp.node.emulator]] 노드가 받고 응답한 것(버전 3부터). 없으면 생략 |
 | `impairments` | 각 [[ui:exp.node.impairment]] 노드의 릴레이가 단계별로 한 일(버전 4부터). 없으면 생략 |
 
-부하 단계의 측정값은 마지막 단계에 있습니다(버전 5부터). 타임라인의 실행 기록과
+부하 단계의 측정값은 마지막 단계에 있고(버전 5부터), 스키마나 보안 검사의 판정은 그 단계에
+있습니다(`verdicts`, 버전 7부터). 타임라인의 실행 기록과
 [[ui:exp.compare]]가 이 파일들을 읽습니다. 읽을 수 없는 보고서는 목록에서 빠집니다.
 [실행과 보고서](../experiments/runs.md)를 참고하십시오.
 

@@ -107,7 +107,7 @@ description: بدء تشغيل بقيم التجربة أو بقيم أخرى، 
 | --- | --- |
 | `version` | صيغة التقرير، وهي الآن 6 |
 | `experiment` | اسم التجربة |
-| `document_version` | إصدار التجربة، وهو الآن 9 |
+| `document_version` | إصدار التجربة، وهو الآن 10 |
 | `seed` | البذرة التي استخدمها التشغيل |
 | `profile` | ملف التعريف الذي عمل به، أو `null` للقيم الافتراضية |
 | `overrides` | القيم المكتوبة في [[ui:exp.runWith]] |
@@ -212,7 +212,8 @@ description: بدء تشغيل بقيم التجربة أو بقيم أخرى، 
 - [[ui:exp.templates]]: [[ui:exp.templateEmpty]] و[[ui:exp.templateHttp]] و[[ui:exp.templateBranch]]
   و[[ui:exp.templateParallel]] و[[ui:exp.templatePingReply]] و[[ui:exp.templatePoll]]
   و[[ui:exp.templateFlaky]] و[[ui:exp.templateFaults]] و[[ui:exp.templateOutage]]
-  و[[ui:exp.templateWsEcho]]. وأهدافها على `127.0.0.1`.
+  و[[ui:exp.templateWsEcho]] و[[ui:exp.templateSsrf]] و[[ui:exp.templateAccess]]
+  و[[ui:exp.templateRateLimit]]. وأهدافها على `127.0.0.1`.
 - [[ui:exp.importJson]] يقرأ ملفًّا حتى 4 MiB — من هذا الإصدار من صيغة التجربة أو من إصدار أقدم، يُحدَّث أثناء
   فتحه — ويفحصه قبل أن يعرض اسمه وعدد عقده واتصالاته. ويجب أن يتسع الملف أيضًا في 4 MiB كما يكتبه المحرر،
   بالمسافات البادئة، فقد يُرفض ملف مضغوط قريب من الحد. والملف المعطوب يُرفض مع سطر المشكلة وعمودها، والملف من
@@ -224,12 +225,12 @@ description: بدء تشغيل بقيم التجربة أو بقيم أخرى، 
 
 يقبل سطر الأوامر وواجهة API الملفات نفسها، والقوالب بأسمائها: `empty` و`http-check` و`status-branch`
 و`parallel-flows` و`osc-ping-reply` و`poll-until-ready` و`flaky-api` و`fault-phases` و`dependency-outage`
-و`websocket-echo`.
+و`websocket-echo` و`ssrf-canary` و`access-matrix` و`rate-limit`.
 
 ### إصدارات المستند {#versions}
 
-لملف التجربة `version`؛ وهذا الإصدار من Signal Lab يكتب الإصدار 9 ويفتح كل ما سبقه، ويملأ ما لم يستطع الملف
-الأقدم حمله. والملف من إصدار أحدث من 9 يُرفض (`doc.version_unsupported`) بدل أن يُفتح دون ما يحويه.
+لملف التجربة `version`؛ وهذا الإصدار من Signal Lab يكتب الإصدار 10 ويفتح كل ما سبقه، ويملأ ما لم يستطع الملف
+الأقدم حمله. والملف من إصدار أحدث من 10 يُرفض (`doc.version_unsupported`) بدل أن يُفتح دون ما يحويه.
 
 | الإصدار | ما أُضيف |
 | --- | --- |
@@ -241,9 +242,10 @@ description: بدء تشغيل بقيم التجربة أو بقيم أخرى، 
 | 7 | [[ui:exp.node.impairment]] و[[ui:exp.node.impairment_change]] و[[ui:exp.node.emulator_state]] |
 | 8 | عقد WebSocket، ومصادقة HTTP، ومخزن ملفات تعريف الارتباط |
 | 9 | الحمل على طلب HTTP، والإضعاف عبر TCP |
+| 10 | [[ui:exp.node.assert_schema]] و[[ui:exp.node.assert_security]]، وعقدة [[ui:exp.node.wait_http]] لا تتوقع أي طلب |
 
 الملف من قبل الإصدار 8 يُفتح و[[ui:exp.cookies]] معطّل، فيعمل كما كان؛ أما الملف الأحدث فيحتفظ بإعداده. وإذا
-حُفظ من جديد صار أي ملف الإصدار 9.
+حُفظ من جديد صار أي ملف الإصدار 10.
 
 ## من سطر الأوامر أو من خادم {#automation}
 

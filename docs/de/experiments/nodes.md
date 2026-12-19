@@ -393,12 +393,15 @@ eintrifft. Sie teilen diese Regeln:
   folgt [[ui:exp.portMatched]]. Wenn die Zeit abläuft, folgt er
   [[ui:exp.portTimeout]], wenn dieser Ausgang verdrahtet ist; andernfalls schlägt
   der Schritt fehl und sagt, wie viele andere Nachrichten eintrafen.
+- **Oder dass nichts eintrifft.** Ein [[ui:exp.node.wait_http]] kann erwarten,
+  dass gar keine Anfrage kommt: Dann ist er ein [Canary](#canary), der bei Stille
+  besteht und an der ersten passenden Anfrage scheitert.
 - Jeder Socket behält die neuesten 1 024 Nachrichten (und 64 MiB); ältere werden
   verworfen, und eine Zeitüberschreitung sagt, wie viele.
 - [[ui:exp.listenNow]] lauscht mit diesem einen Schritt, von jetzt an.
 
 Ausgänge: [[ui:exp.portMatched]] (erforderlich), [[ui:exp.portTimeout]]
-(optional). Einstellungen: Neuversuch.
+(optional). Einstellungen: Neuversuch — außer bei einem Canary.
 
 ### Nutzdaten abgleichen {#payload-matching}
 
@@ -505,10 +508,39 @@ zum Pfad und zu jeder Bedingung passen.
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]` zu einem `header`, einem `query`-Parameter, dem `body` oder einem `json`-Pfad; jede muss gelten | keine; höchstens 16 | Ja, Namen und Werte |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5 000 (2 000 falls nicht vorhanden); 1–120 000 | Nein |
 | [[ui:exp.replyVariable]] | `variable` | | `request` (auch falls nicht vorhanden) | Nein |
+| [[ui:exp.expect]] | `expect` | `request`: [[ui:exp.expect.request]]; `none`: [[ui:exp.expect.none]] | `request` (auch falls nicht vorhanden) | Nein |
 
 Die gespeicherte Anfrage hat `method`, `path`, `query`, `headers`, `body`, `json`,
 `params`, `from` und `ms`: `{{request.json.event}}`,
 `{{request.headers.x-key}}`.
+
+#### Ein Canary {#canary}
+
+Steht [[ui:exp.expect]] auf [[ui:exp.expect.none]], dreht sich das Warten um: Es
+besteht, wenn vor dem Timeout nichts Passendes eintrifft, und scheitert an der
+ersten passenden Anfrage. Geben Sie einem zu prüfenden System eine Adresse, die nur
+es erfahren haben kann — eine URL im Body einer Anfrage, einen Callback in den
+Einstellungen eines Webhooks —, und der Canary beweist, dass es sie nie abgerufen
+hat. So wird eine Server-Side Request Forgery oder ein eingeschleuster Callback
+gefunden: siehe [API-Sicherheitsprüfungen](security.md#canary).
+
+- Er lauscht vom Start des Durchlaufs an und zählt ab der letzten Aktion auf seinem
+  Zweig, wie jedes Warten: Eine Anfrage, die die Aktion davor auslöste, wird
+  gefangen.
+- Eine Anfrage, die er fängt, lässt den Schritt mit `wait.unexpected` scheitern und
+  nennt Methode, Pfad, Absender und Zeitpunkt; der Schritt trägt den
+  Inspector-Frame der Anfrage, wenn die Aufzeichnung scharf ist.
+- Er hat einen Ausgang, [[ui:exp.outputPort]], schreibt keine Variable und kann
+  nicht erneut versuchen (`node.retry_canary`): Ein zweiter Versuch würde an
+  genau der Anfrage bestehen, die er gefangen hat.
+- Das Umschalten von [[ui:exp.expect]] im Editor nimmt die Verbindungen mit:
+  [[ui:exp.portMatched]] wird zum einen Ausgang, und eine Verbindung von
+  [[ui:exp.portTimeout]] entfällt.
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -707,7 +739,7 @@ Mehr über Variablen in [Daten und Vorlagen](data.md).
 
 ## Prüfungen {#checks}
 
-Eine Prüfung besteht oder lässt den Durchlauf fehlschlagen. Die vier
+Eine Prüfung besteht oder lässt den Durchlauf fehlschlagen. Die sechs
 Antwortprüfungen lesen die neueste HTTP-Antwort auf ihrem Pfad, daher muss eine
 HTTP-Anfrage — keine unter Last — auf jedem Pfad vor ihnen kommen.
 
@@ -770,6 +802,78 @@ Ausgänge: [[ui:exp.outputPort]]. Keine Einstellungen.
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### JSON-Schema {#node-assert_schema}
+
+Prüft den Body der neuesten Antwort gegen ein JSON Schema und besteht, wenn er
+passt. Jede Stelle, an der er nicht passt, ist ein eigenes Urteil mit dem
+JSON-Pointer des Werts. Mit `"additionalProperties": false` benennt das Schema
+jedes Feld, das die Antwort nicht tragen soll — einen Passwort-Hash, ein internes
+Flag, ein Feld, das der Client sandte und der Server annahm und zurückgab.
+
+| Feld | In der Datei | Was | Standard und Grenzen | Vorlagen |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | Ein JSON Schema, als JSON geschrieben: ein Objekt oder `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`; erforderlich | Nein |
+
+- Das Schema wird als Draft 2020-12 gelesen, sofern sein `$schema` nicht einen
+  anderen Draft nennt (4, 6, 7 oder 2019-09). `format` wird geprüft: `email`,
+  `uuid`, `date-time`, `ipv4` und die übrigen.
+- `$ref` reicht nur ins Schema hinein (`#/$defs/…`). Ein Verweis auf ein anderes
+  Dokument wird vor dem Durchlauf abgelehnt (`schema.ref_unresolved`): Nichts wird
+  abgerufen.
+- Ein Schema, das keines ist, wird beim Prüfen des Experiments abgelehnt
+  (`schema.invalid`), an diesem Feld. Im Eigenschaftenbereich wird Text, der kein
+  JSON ist, markiert, und der Knoten behält sein letztes gültiges Schema.
+- Der Body muss JSON sein (`extract.not_json`) und vollständig: Ein Body, der
+  länger ist als die gespeicherten 256 KiB, scheitert (`check.body_truncated`).
+- Ein Fehlschlag sagt, an wie vielen Stellen das Schema verletzt wurde, und nennt
+  die erste (`check.schema_failed`). Der Schritt behält seine ersten 50 Urteile;
+  nach einem Durchlauf listen die Eigenschaften des Knotens sie unter
+  [[ui:exp.verdicts]].
+
+Ausgänge: [[ui:exp.outputPort]]. Keine Einstellungen.
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### Sicherheits-Header {#node-assert_security}
+
+Beurteilt die Sicherheits-Header der neuesten Antwort, Regel für Regel. Jede
+gewählte Regel ergibt ein Urteil: bestanden, fehlgeschlagen oder nicht
+anwendbar — eine Regel, die auf diese Antwort nicht zutrifft, lässt sie nicht
+scheitern. Der Schritt scheitert, wenn irgendeine Regel fehlschlug
+(`check.security_failed`, mit ihrer Nennung).
+
+| Feld | In der Datei | Was | Standard und Grenzen | Vorlagen |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | Beliebige von `hsts`, `nosniff`, `csp`, `cors`, `cookies` | Alle fünf (auch falls nicht vorhanden); mindestens eine | Nein |
+
+| Regel | Besteht, wenn | Nicht anwendbar, wenn |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]] (`hsts`) | `Strict-Transport-Security` ein `max-age` von mindestens 15 768 000 s (sechs Monate) hat | Die Antwort kam nach Weiterleitungen nicht über https |
+| [[ui:exp.rule.nosniff]] (`nosniff`) | `X-Content-Type-Options` ist `nosniff` | — |
+| [[ui:exp.rule.csp]] (`csp`) | Ein `Content-Security-Policy`-Header ist da; `Content-Security-Policy-Report-Only` allein scheitert | — |
+| [[ui:exp.rule.cors]] (`cors`) | Die Antwort gibt dem `Origin` der Anfrage keinen Zugriff mit Anmeldedaten: `Access-Control-Allow-Origin` gleich diesem Origin oder `null`, zusammen mit `Access-Control-Allow-Credentials: true`, scheitert | Die Anfrage sandte keinen `Origin` |
+| [[ui:exp.rule.cookies]] (`cookies`) | Jedes `Set-Cookie` hat `Secure`, `HttpOnly` und `SameSite` — ein Urteil pro Cookie, das nennt, was fehlt; Werte werden nie gelesen | Die Antwort setzt kein Cookie |
+
+**CORS wird von der Anfrage davor geprüft.** Die Prüfung sendet nichts selbst: Sie
+liest den `Origin`-Header, den die [[ui:exp.node.http]]-Anfrage davor sandte.
+Setzen Sie auf diese Anfrage einen fremden Origin — `Origin: https://attacker.example` —,
+und die Prüfung findet heraus, ob die API diesem Origin die Anmeldedaten des Nutzers
+gibt. Eine eigene Anfrage würde die vorige noch einmal senden — ein POST doppelt —
+und Verkehr in den Durchlauf bringen, den der Graph nicht zeigt.
+
+Nach einem Durchlauf listen die Eigenschaften des Knotens jedes Urteil unter
+[[ui:exp.verdicts]].
+
+Ausgänge: [[ui:exp.outputPort]]. Keine Einstellungen.
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### Wert prüfen {#node-assert_value}

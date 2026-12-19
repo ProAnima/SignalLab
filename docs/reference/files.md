@@ -65,12 +65,12 @@ next save. That holds for the experiment and both libraries.
 
 ### experiment.json {#experiment-json}
 
-The experiment document, version 9 — the same JSON that
+The experiment document, version 10 — the same JSON that
 [[ui:exp.exportJson]] writes and [[ui:exp.importJson]] reads:
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -83,11 +83,11 @@ The experiment document, version 9 — the same JSON that
 ```
 
 - At most 4 MiB, and 1 to 64 nodes (`doc.node_count`).
-- Versions 1 to 8 are migrated on opening. A file from before version 8 opens
+- Versions 1 to 9 are migrated on opening. A file from before version 8 opens
   with `cookies` off, so it runs as it did; the other settings each version
   added (parameters in 2, profiles in 3, retries in 4, repeats and loops in 5,
   emulators in 6, impairments in 7, WebSocket and HTTP authentication in 8,
-  load in 9) start empty.
+  load in 9, the canary and the schema and security checks in 10) start empty.
 - A newer version than this Signal Lab knows is refused
   (`doc.version_unsupported`) rather than opened without what it cannot read.
 - A file that does not parse is reported with its path, line and column, and
@@ -155,13 +155,13 @@ one emulator, a list of them, or a library like this one.
 
 ### Run reports {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, report version 6: one file per run that
+`runs/run-<started ms>-<job>.json`, report version 7: one file per run that
 passed or failed, never written over (a second run with the same name gets
 `-2`, `-3`… added). A run that was stopped saves none.
 
 | Field | What it is |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | The experiment's name |
 | `document_version` | The version of the document that ran |
 | `seed`, `profile` | What it ran with |
@@ -174,7 +174,8 @@ passed or failed, never written over (a second run with the same name gets
 | `emulators` | What each [[ui:exp.node.emulator]] node received and answered (since version 3); left out when none |
 | `impairments` | What each [[ui:exp.node.impairment]] node's relay did, phase by phase (since version 4); left out when none |
 
-A load step's measurements are on its last step (since version 5). The
+A load step's measurements are on its last step (since version 5), a schema or
+security check's verdicts on its step (`verdicts`, since version 7). The
 timeline's run history and [[ui:exp.compare]] read these files; a report that
 cannot be read is left out of the list. See
 [runs and reports](../experiments/runs.md).

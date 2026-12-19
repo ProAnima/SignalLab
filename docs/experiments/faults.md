@@ -206,7 +206,7 @@ Save it as a `.json` file and open it with [[ui:exp.importJson]] in
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "Outage behind a slow link",
   "params": [{ "name": "api", "value": "http://127.0.0.1:18091" }],
   "profiles": [],

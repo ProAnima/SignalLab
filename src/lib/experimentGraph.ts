@@ -1,4 +1,5 @@
 import type { ArgRule, Experiment, ExperimentNode, ExperimentPort, HttpRequest, OscArg } from "./api";
+import { SECURITY_RULES } from "./experimentCatalog.ts";
 import { blankEmulator } from "./emulators.ts";
 import { presetProfile } from "./impairments.ts";
 
@@ -34,6 +35,9 @@ export function createNode(type: NodeType, x: number, y: number): ExperimentNode
     case "assert_body": return { ...base, type, contains: "ok" };
     case "assert_header": return { ...base, type, name: "content-type", contains: "application/json" };
     case "assert_latency": return { ...base, type, max_ms: 1000 };
+    // Any JSON object to start with; additionalProperties: false is what finds the fields a response should not have.
+    case "assert_schema": return { ...base, type, schema: { type: "object", required: [], properties: {}, additionalProperties: true } };
+    case "assert_security": return { ...base, type, rules: [...SECURITY_RULES] };
     case "mqtt": return { ...base, type, host: "127.0.0.1", port: 1883, topic: "lab/test", payload: "hello", qos: 0, retain: false };
     case "branch_status": return { ...base, type, status: 200 };
     case "fork": return { ...base, type };
@@ -153,9 +157,14 @@ export function waitForMqttMessage(host: string, port: number, topic: string): E
   return { ...createNode("wait_mqtt", 0, 0), type: "wait_mqtt", host, port, topic, mode: "any", pattern: "", timeout_ms: 2000, variable: "reply" };
 }
 
-/** Every output a node can have, in the order they are drawn. */
-export function validPortsFor(type: NodeType): Port[] {
-  switch (type) {
+/**
+ * Every output a node can have, in the order they are drawn. Given a node, not
+ * just its type: a Wait for HTTP request that expects no request (a canary) has
+ * only Next.
+ */
+export function validPortsFor(of: NodeType | ExperimentNode): Port[] {
+  if (typeof of !== "string" && of.type === "wait_http" && of.expect === "none") return ["next"];
+  switch (typeof of === "string" ? of : of.type) {
     case "branch_status": case "branch_value": return ["yes", "no"];
     case "fork": return ["branch1", "branch2"];
     case "wait_osc": case "wait_udp": case "wait_mqtt": case "wait_http": case "wait_ws": return ["matched", "timeout"];
@@ -169,8 +178,29 @@ export function validPortsFor(type: NodeType): Port[] {
  * Outputs a runnable graph must connect. A wait's Timeout and a Loop's Limit
  * are optional: unwired, a timeout or running out of iterations fails the step.
  */
-export function requiredPortsFor(type: NodeType): Port[] {
-  return validPortsFor(type).filter((port) => port !== "timeout" && port !== "limit");
+export function requiredPortsFor(of: NodeType | ExperimentNode): Port[] {
+  return validPortsFor(of).filter((port) => port !== "timeout" && port !== "limit");
+}
+
+/**
+ * A node's fields changed, and its wires follow its outputs: a wait that comes
+ * to expect no request leaves by Next what left by Matched, and loses its
+ * Timeout; back, Next is Matched again. A wire from an output the node no
+ * longer has is dropped.
+ */
+export function patchNode(doc: Experiment, id: string, change: Partial<ExperimentNode>): Experiment {
+  const nodes = doc.nodes.map((node) => node.id === id ? { ...node, ...change } as ExperimentNode : node);
+  const node = nodes.find((item) => item.id === id);
+  if (!node) return doc;
+  const ports = validPortsFor(node);
+  const kept = (port: Port): Port | null => ports.includes(port) ? port
+    : port === "matched" && ports.includes("next") ? "next" : port === "next" && ports.includes("matched") ? "matched" : null;
+  const edges = doc.edges.flatMap((edge) => {
+    if (edge.from !== id) return [edge];
+    const port = kept(portOf(edge));
+    return port === portOf(edge) ? [edge] : port ? [{ ...edge, port }] : [];
+  });
+  return { ...doc, nodes, edges };
 }
 
 /**
@@ -229,7 +259,7 @@ export function isWired(doc: Experiment, from: string, port: Port, to: string): 
 /** The first unconnected output, else the first output (a new node then splices in). */
 export function defaultPort(doc: Experiment, id: string): Port | null {
   const node = doc.nodes.find((item) => item.id === id);
-  const ports = node ? validPortsFor(node.type) : [];
+  const ports = node ? validPortsFor(node) : [];
   return ports.find((port) => !doc.edges.some((edge) => edge.from === id && portOf(edge) === port)) ?? ports[0] ?? null;
 }
 
@@ -261,7 +291,7 @@ export function placeAfter(doc: Experiment, anchor: Anchor): { x: number; y: num
   const source = doc.nodes.find((node) => node.id === anchor.from);
   if (!source) return { x: 40, y: 40 };
   const x = source.x + STEP_X;
-  let y = source.y + Math.max(0, validPortsFor(source.type).indexOf(anchor.port)) * STEP_Y;
+  let y = source.y + Math.max(0, validPortsFor(source).indexOf(anchor.port)) * STEP_Y;
   // Splicing into a wire shifts what follows it, so its own target does not count.
   const target = wireOf(doc, anchor)?.to;
   while (overlaps(doc.nodes.filter((node) => node.id !== target), x, y)) y += STEP_Y;
@@ -275,7 +305,7 @@ export function placeAfter(doc: Experiment, anchor: Anchor): { x: number; y: num
  */
 export function addAfter(doc: Experiment, anchor: Anchor | null, node: ExperimentNode): Experiment {
   const source = anchor && doc.nodes.find((item) => item.id === anchor.from);
-  if (!anchor || !source || !validPortsFor(source.type).includes(anchor.port)) return { ...doc, nodes: [...doc.nodes, node] };
+  if (!anchor || !source || !validPortsFor(source).includes(anchor.port)) return { ...doc, nodes: [...doc.nodes, node] };
   const edge = wireOf(doc, anchor);
   if (edge) return insertOnEdge(doc, edge, node);
   return closeLoop({ ...doc, nodes: [...doc.nodes, node], edges: [...doc.edges, { from: anchor.from, to: node.id, port: anchor.port }] }, anchor, node);
@@ -287,7 +317,7 @@ export function addAfter(doc: Experiment, anchor: Anchor | null, node: Experimen
  */
 function closeLoop(doc: Experiment, anchor: Anchor, node: ExperimentNode): Experiment {
   const source = doc.nodes.find((item) => item.id === anchor.from);
-  const outputs = validPortsFor(node.type);
+  const outputs = validPortsFor(node);
   const firstOnBody = source?.type === "loop" && anchor.port === "body" && doc.edges.filter((edge) => edge.from === source.id && portOf(edge) === "body").length === 1;
   if (!firstOnBody || outputs.length !== 1) return doc;
   return { ...doc, edges: [...doc.edges, { from: node.id, to: anchor.from, port: outputs[0] }] };
@@ -300,14 +330,14 @@ function closeLoop(doc: Experiment, anchor: Anchor, node: ExperimentNode): Exper
  */
 export function addBranch(doc: Experiment, anchor: Anchor | null, node: ExperimentNode): Experiment {
   const source = anchor && doc.nodes.find((item) => item.id === anchor.from);
-  if (!anchor || !source || !validPortsFor(source.type).includes(anchor.port)) return { ...doc, nodes: [...doc.nodes, node] };
+  if (!anchor || !source || !validPortsFor(source).includes(anchor.port)) return { ...doc, nodes: [...doc.nodes, node] };
   return closeLoop({ ...doc, nodes: [...doc.nodes, node], edges: [...doc.edges, { from: anchor.from, to: node.id, port: anchor.port }] }, anchor, node);
 }
 
 /** Outputs that must be wired before the graph can run, as `id:port`. */
 export function missingOutputs(doc: Experiment): Set<string> {
   const missing = new Set<string>();
-  for (const node of doc.nodes) for (const port of requiredPortsFor(node.type)) {
+  for (const node of doc.nodes) for (const port of requiredPortsFor(node)) {
     if (!doc.edges.some((edge) => edge.from === node.id && portOf(edge) === port)) missing.add(`${node.id}:${port}`);
   }
   return missing;
@@ -350,7 +380,7 @@ export function connect(doc: Experiment, from: string, port: Port, to: string): 
   const source = doc.nodes.find((node) => node.id === from);
   const target = doc.nodes.find((node) => node.id === to);
   if (!source || !target || from === to || source.type === "end" || target.type === "start") return doc;
-  if (!validPortsFor(source.type).includes(port) || isWired(doc, from, port, to)) return doc;
+  if (!validPortsFor(source).includes(port) || isWired(doc, from, port, to)) return doc;
   const added = { ...doc, edges: [...doc.edges, { from, to, port }] };
   const closesLoop = target.type === "loop" && reaches(forwardEdges(doc).filter((edge) => !(edge.from === to && portOf(edge) !== "body")), to, from);
   if (closesLoop) return added;
@@ -383,7 +413,7 @@ export function insertOnEdge(doc: Experiment, edge: GraphEdge, node: ExperimentN
   // Only this wire is cut; the output's other wires keep their nodes.
   const before = doc.edges.filter((candidate) => !(candidate.from === edge.from && portOf(candidate) === portOf(edge) && candidate.to === edge.to));
   // A Loop continues the flow through Done; its Body is the new loop's inside.
-  const defaultOutPort = node.type === "loop" ? "done" : validPortsFor(node.type)[0] ?? "next";
+  const defaultOutPort = node.type === "loop" ? "done" : validPortsFor(node)[0] ?? "next";
   return {
     ...doc,
     nodes: [...doc.nodes.map((item) => downstream.has(item.id) ? { ...item, x: item.x + shift } : item), { ...node, x }],

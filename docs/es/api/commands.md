@@ -245,7 +245,7 @@ los navegadores.
 ### experiment_parse {#experiment_parse}
 
 Lee un experimento desde texto JSON, como hace [[ui:exp.importJson]]. Las
-versiones 1 a 8 se migran a la versión 9, la actual; un archivo anterior a la
+versiones 1 a 9 se migran a la versión 10, la actual; un archivo anterior a la
 versión 8 se abre con `cookies` desactivado, así que se ejecuta como antes. Se
 omite una marca de orden de bytes.
 

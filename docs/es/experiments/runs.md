@@ -124,7 +124,7 @@ escribir, el editor dice por qué.
 | --- | --- |
 | `version` | el formato del informe, ahora 6 |
 | `experiment` | el nombre del experimento |
-| `document_version` | la versión del experimento, ahora 9 |
+| `document_version` | la versión del experimento, ahora 10 |
 | `seed` | la semilla que usó la ejecución |
 | `profile` | el perfil con el que se ejecutó, o `null` para los predeterminados |
 | `overrides` | los valores escritos en [[ui:exp.runWith]] |
@@ -242,7 +242,8 @@ El botón ☰ de la barra de herramientas abre [[ui:exp.documents]]:
 - [[ui:exp.templates]]: [[ui:exp.templateEmpty]], [[ui:exp.templateHttp]],
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]], [[ui:exp.templatePingReply]],
   [[ui:exp.templatePoll]], [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. Sus destinos están en `127.0.0.1`.
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]], [[ui:exp.templateAccess]],
+  [[ui:exp.templateRateLimit]]. Sus destinos están en `127.0.0.1`.
 - [[ui:exp.importJson]] lee un archivo de hasta 4 MiB — de esta versión del formato de experimento o
   de una anterior, que se pone al día al abrirlo — y lo comprueba antes de mostrar su nombre y
   cuántos nodos y conexiones tiene. El archivo también debe caber en 4 MiB tal como lo escribe el
@@ -257,13 +258,13 @@ El botón ☰ de la barra de herramientas abre [[ui:exp.documents]]:
 
 La línea de comandos y la API toman los mismos archivos, y las plantillas por su nombre: `empty`,
 `http-check`, `status-branch`, `parallel-flows`, `osc-ping-reply`, `poll-until-ready`, `flaky-api`,
-`fault-phases`, `dependency-outage`, `websocket-echo`.
+`fault-phases`, `dependency-outage`, `websocket-echo`, `ssrf-canary`, `access-matrix`, `rate-limit`.
 
 ### Versiones del documento {#versions}
 
-Un archivo de experimento tiene una `version`; este Signal Lab escribe la versión 9 y abre todas las
+Un archivo de experimento tiene una `version`; este Signal Lab escribe la versión 10 y abre todas las
 anteriores, rellenando lo que el archivo antiguo no podía contener. Un archivo de una versión más
-nueva que la 9 se rechaza (`doc.version_unsupported`) en lugar de abrirse sin lo que contiene.
+nueva que la 10 se rechaza (`doc.version_unsupported`) en lugar de abrirse sin lo que contiene.
 
 | Versión | Añadió |
 | --- | --- |
@@ -275,10 +276,11 @@ nueva que la 9 se rechaza (`doc.version_unsupported`) en lugar de abrirse sin lo
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] y [[ui:exp.node.emulator_state]] |
 | 8 | los nodos WebSocket, la autenticación HTTP y el almacén de cookies |
 | 9 | la carga en una solicitud HTTP, y la degradación sobre TCP |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]] y un [[ui:exp.node.wait_http]] que no espera ninguna solicitud |
 
 Un archivo anterior a la versión 8 se abre con [[ui:exp.cookies]] desactivado, así que se ejecuta
 como lo hacía; un archivo más nuevo conserva su propio ajuste. Guardado otra vez, cualquier archivo
-pasa a ser la versión 9.
+pasa a ser la versión 10.
 
 ## Desde la línea de comandos o un servidor {#automation}
 

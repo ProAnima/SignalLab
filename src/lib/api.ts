@@ -77,6 +77,8 @@ export interface HttpResponse {
   cause?: TransportCause | null;
   /** A Digest request: its 401 challenge answered (`challenged`), or why it could not be. */
   digest?: { challenged: boolean; error: EngineError | null } | null;
+  /** The URL that answered, after redirects. */
+  url?: string | null;
 }
 
 /** Why a network operation failed (`engine/transport.rs`). */
@@ -168,6 +170,12 @@ export interface LoadMetrics {
   histogram: { upto_ms: number | null; count: number }[];
   thresholds: Verdict[];
 }
+/** What a Wait for HTTP request expects: a request (the default), or none — a canary, passed when nothing matching arrives. */
+export type WaitExpect = "request" | "none";
+/** A rule a Security headers node can judge (`SECURITY_RULES` lists them in the order they are judged). */
+export type SecurityRule = "hsts" | "nosniff" | "csp" | "cors" | "cookies";
+/** One rule a check judged: `rule` (a security rule, or `schema`), its state, why (`exp.verdict.<rule>.<reason>`) and the values it read. */
+export interface Verdict { rule: SecurityRule | "schema"; state: "passed" | "failed" | "skipped"; reason: string; params?: Record<string, string> }
 /** The answer an OSC message waits for in the same step (the matching of Wait for OSC). */
 export interface OscReply { bind: string; address: string; args: ArgRule[]; timeout_ms: number; variable: string }
 /** The answer a datagram waits for in the same step (the matching of Wait for UDP). */
@@ -191,6 +199,10 @@ export type ExperimentNode = {
   | { type: "assert_body"; contains: string }
   | { type: "assert_header"; name: string; contains: string }
   | { type: "assert_latency"; max_ms: number }
+  /** The last response's JSON against a JSON Schema (draft 2020-12 unless its `$schema` names another): a verdict per violation. */
+  | { type: "assert_schema"; schema: unknown }
+  /** The last response's security headers, a verdict per chosen rule. */
+  | { type: "assert_security"; rules: SecurityRule[] }
   | { type: "mqtt"; host: string; port: number; topic: string; payload: string; qos: number; retain: boolean }
   | { type: "branch_status"; status: number }
   | { type: "osc"; target: string; address: string; args: OscArg[]; reply?: OscReply }
@@ -206,7 +218,7 @@ export type ExperimentNode = {
   /** Serves for the whole run: opened before the first step, closed with the run. */
   | { type: "emulator"; emulator: Emulator }
   /** A request to the run's HTTP emulator on `bind`, or to a listener of the run's own that answers 204. */
-  | { type: "wait_http"; bind: string; method: string; path: string; when: Condition[]; timeout_ms: number; variable: string }
+  | { type: "wait_http"; bind: string; method: string; path: string; when: Condition[]; timeout_ms: number; variable: string; expect?: WaitExpect }
   /** A UDP impairment relay for the whole run: `listen` → `target`; addresses take parameters only. */
   | { type: "impairment"; listen: string; target: string; profile: ImpairProfile; protocol?: RelayProtocol }
   /** The run's Impairment `relay` (a node id) impairs with `profile` from now on. */
@@ -345,6 +357,8 @@ export interface ExperimentStep {
   error?: EngineError;
   /** What a load measured: on its last event, passed or failed. */
   load?: LoadMetrics;
+  /** What a schema or security check judged, rule by rule: on its event, passed or failed. */
+  verdicts?: Verdict[];
   /** Steps just before this one that were left out: past the first 5 000 a run reports one a second and its last 500. */
   omitted?: number;
 }

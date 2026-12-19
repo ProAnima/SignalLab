@@ -192,7 +192,7 @@ Salve-o como arquivo `.json` e abra-o com [[ui:exp.importJson]] em [[ui:exp.docu
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "Outage behind a slow link",
   "params": [{ "name": "api", "value": "http://127.0.0.1:18091" }],
   "profiles": [],

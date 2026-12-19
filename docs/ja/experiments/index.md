@@ -261,6 +261,9 @@ description: ノードキャンバスで実験を作成・編集・実行しま�
 | [[ui:exp.templateFaults]] | 劣化リレーを通してエミュレートされたデバイスへデータグラムを送り、その間に並列ブランチがネットワークを、正常、ロスあり、オフライン、正常の順に切り替えます |
 | [[ui:exp.templateOutage]] | 並列ブランチが 2 秒間ダウンさせるエミュレートされた API と、再び応答するまで尋ね続けるクライアントです |
 | [[ui:exp.templateWsEcho]] | `ws://127.0.0.1:9001/echo` のエコーサービスに接続し、JSON の ping を送って、そのまま返ってくることを確認し、クローズします |
+| [[ui:exp.templateSsrf]] | `http://127.0.0.1:8080` の API に、エミュレートされた内部サービスの URL を取得させ、API がそこに到達したら失敗します（[API セキュリティチェック](security.md#canary)） |
+| [[ui:exp.templateAccess]] | 同じリクエストを管理者、ユーザー、ゲストとして送り、トークンはシークレットから取り、各ステータスをそのロールが得るべきものと比べます（[API セキュリティチェック](security.md#access)） |
+| [[ui:exp.templateRateLimit]] | 5 件のリクエストだけを許すエミュレートされた API へのバーストと、そのあとの、`Retry-After` 付きの 429 が返らなければならないリクエスト（[API セキュリティチェック](security.md#rate-limit)） |
 
 同じファイルは、エディターなしでも実行できます。`signallab run experiment.json` です（[コマンドライン](../automation/cli.md)を参照）。
 

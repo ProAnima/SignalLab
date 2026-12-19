@@ -20,6 +20,7 @@ import { emulatorMqtt, emulators } from "./steps/emulators";
 import { experimentAuth, experimentEmulator, experimentExport, experimentFaults, experimentHttp, experimentLoad, experimentLoop, experimentOsc, experimentParallel, experimentRepeat, experimentSelection, experimentTcp } from "./steps/experiment";
 import { layout } from "./steps/layout";
 import { experimentWs, websocket } from "./steps/websocket";
+import { experimentSecurity } from "./steps/security";
 import { feedback } from "./steps/about";
 import { onboarding, onboardingEnd, onboardingWalk } from "./steps/onboarding";
 
@@ -29,7 +30,7 @@ export type { Check };
 
 const STEPS: Record<string, (expect: Expect, args: StepArgs) => Promise<Record<string, unknown> | void>> = {
   onboarding, onboardingWalk, onboardingEnd, shell, inspectArm, osc, signals, oscStop, mqtt, broadcast, netsimStart, netsimCheck, netsimTcp, storm, inspectWhole, scan, http, websocket,
-  library, emulators, emulatorMqtt, experimentHttp, experimentTcp, experimentOsc, experimentRepeat, experimentLoop, experimentLoad, experimentParallel, experimentEmulator, experimentFaults, experimentAuth, experimentWs, experimentSelection, experimentExport, layout,
+  library, emulators, emulatorMqtt, experimentHttp, experimentTcp, experimentOsc, experimentRepeat, experimentLoop, experimentLoad, experimentParallel, experimentEmulator, experimentFaults, experimentAuth, experimentSecurity, experimentWs, experimentSelection, experimentExport, layout,
   inspectCheck, feedback, russian, languages, docs, cleanup,
 };
 

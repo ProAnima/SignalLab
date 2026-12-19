@@ -31,7 +31,7 @@ fn service() -> (Service, Arc<Recorder>) {
 }
 
 fn document(name: &str, nodes: Vec<Value>, edges: Vec<Value>) -> Value {
-    json!({ "version": 9, "name": name, "params": [], "profiles": [], "profile": null, "seed": 7, "nodes": nodes, "edges": edges })
+    json!({ "version": 10, "name": name, "params": [], "profiles": [], "profile": null, "seed": 7, "nodes": nodes, "edges": edges })
 }
 
 /// Start → Loop (max 1000) → `body` Log nodes → back to the Loop; Done → End.
@@ -109,7 +109,7 @@ async fn the_largest_loop_reports_its_start_a_sample_and_its_end_with_the_gaps_c
 
     // The report holds what the timeline got.
     let report: Value = serde_json::from_slice(&std::fs::read(ended["report_path"].as_str().unwrap()).unwrap()).unwrap();
-    assert_eq!(report["version"], 6);
+    assert_eq!(report["version"], 7);
     let kept = report["steps"].as_array().unwrap();
     assert_eq!(kept.len(), steps.len());
     assert_eq!(kept.iter().filter_map(|step| step["omitted"].as_u64()).sum::<u64>(), omitted);

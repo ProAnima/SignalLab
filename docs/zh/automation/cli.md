@@ -570,8 +570,11 @@ signallab templates
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`、`canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`、`path` = `/users/1/orders`、`admin` = `200`、`user` = `200`、`guest` = `401`；机密 `ADMIN_TOKEN`、`USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-每个模板都指向环回地址。`flaky-api`、`fault-phases` 和 `dependency-outage` 自带模拟器，因此不需要其他东西在监听就能运行——这是快速查看 `signallab` 工作方式的办法。
+每个模板都指向环回地址。`flaky-api`、`fault-phases`、`dependency-outage` 和 `rate-limit` 自带模拟器，因此不需要其他东西在监听就能运行——这是快速查看 `signallab` 工作方式的办法。`ssrf-canary` 和 `access-matrix` 需要它们所检查的 API（[API 安全检查](../experiments/security.md)）。
 
 ## `nodes` {#cli-nodes}
 

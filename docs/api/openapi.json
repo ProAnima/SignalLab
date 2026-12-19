@@ -255,7 +255,7 @@
         "additionalProperties": false,
         "properties": {
           "document": { "type": "object", "description": "An experiment as the app saves and exports it; older versions are migrated" },
-          "template": { "type": "string", "enum": ["empty", "http-check", "status-branch", "parallel-flows", "osc-ping-reply", "poll-until-ready", "flaky-api", "fault-phases", "dependency-outage", "websocket-echo"], "description": "A bundled template by file name (`.json` optional)" },
+          "template": { "type": "string", "enum": ["empty", "http-check", "status-branch", "parallel-flows", "osc-ping-reply", "poll-until-ready", "flaky-api", "fault-phases", "dependency-outage", "websocket-echo", "ssrf-canary", "access-matrix", "rate-limit"], "description": "A bundled template by file name (`.json` optional)" },
           "overrides": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Parameter values for this run only; each must be a parameter of the experiment" },
           "profile": { "type": "string", "description": "The profile to run with; an empty string runs with the defaults" },
           "seed": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "Random values repeat with the same seed" },
@@ -291,7 +291,21 @@
           "vars": { "type": "object", "description": "Variables the step wrote" },
           "error": { "$ref": "#/components/schemas/EngineError" },
           "frame": { "type": "integer", "description": "The Inspector frame a wait matched" },
-          "load": { "$ref": "#/components/schemas/LoadMetrics" }
+          "load": { "$ref": "#/components/schemas/LoadMetrics" },
+          "verdicts": {
+            "type": "array",
+            "description": "What a schema or security check judged, one per violation or rule (at most 50)",
+            "items": {
+              "type": "object",
+              "required": ["rule", "state", "reason"],
+              "properties": {
+                "rule": { "type": "string", "enum": ["schema", "hsts", "nosniff", "csp", "cors", "cookies"] },
+                "state": { "type": "string", "enum": ["passed", "failed", "skipped"] },
+                "reason": { "type": "string", "description": "Why, as a code: the text is `exp.verdict.<rule>.<reason>`" },
+                "params": { "type": "object", "additionalProperties": { "type": "string" }, "description": "What it read: a header's value, a cookie's name, a JSON pointer" }
+              }
+            }
+          }
         }
       },
       "LoadMetrics": {

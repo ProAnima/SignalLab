@@ -1,0 +1,46 @@
+{
+  "version": 10,
+  "name": "Access by role",
+  "params": [
+    { "name": "api", "value": "http://127.0.0.1:8080" },
+    { "name": "path", "value": "/users/1/orders" },
+    { "name": "admin", "value": "200" },
+    { "name": "user", "value": "200" },
+    { "name": "guest", "value": "401" }
+  ],
+  "profiles": [],
+  "profile": null,
+  "seed": null,
+  "nodes": [
+    { "id": "start", "type": "start", "x": 40, "y": 240 },
+    { "id": "as_admin", "type": "http", "x": 270, "y": 80,
+      "request": { "method": "GET", "url": "{{api}}{{path}}", "headers": [], "body": null, "timeout_ms": 5000, "auth": { "scheme": "bearer", "token": "{{secret.ADMIN_TOKEN}}" } } },
+    { "id": "admin_got", "type": "extract", "x": 500, "y": 80, "variable": "admin_status", "from": "status", "expr": "" },
+    { "id": "admin_expected", "type": "assert_value", "x": 730, "y": 80, "value": "{{admin_status}}", "op": "eq", "expected": "{{admin}}" },
+    { "id": "as_user", "type": "http", "x": 270, "y": 240,
+      "request": { "method": "GET", "url": "{{api}}{{path}}", "headers": [], "body": null, "timeout_ms": 5000, "auth": { "scheme": "bearer", "token": "{{secret.USER_TOKEN}}" } } },
+    { "id": "user_got", "type": "extract", "x": 500, "y": 240, "variable": "user_status", "from": "status", "expr": "" },
+    { "id": "user_expected", "type": "assert_value", "x": 730, "y": 240, "value": "{{user_status}}", "op": "eq", "expected": "{{user}}" },
+    { "id": "as_guest", "type": "http", "x": 270, "y": 400,
+      "request": { "method": "GET", "url": "{{api}}{{path}}", "headers": [], "body": null, "timeout_ms": 5000 } },
+    { "id": "guest_got", "type": "extract", "x": 500, "y": 400, "variable": "guest_status", "from": "status", "expr": "" },
+    { "id": "guest_expected", "type": "assert_value", "x": 730, "y": 400, "value": "{{guest_status}}", "op": "eq", "expected": "{{guest}}" },
+    { "id": "every_role", "type": "join", "x": 960, "y": 240 },
+    { "id": "end", "type": "end", "x": 1190, "y": 240 }
+  ],
+  "edges": [
+    { "from": "start", "to": "as_admin", "port": "next" },
+    { "from": "start", "to": "as_user", "port": "next" },
+    { "from": "start", "to": "as_guest", "port": "next" },
+    { "from": "as_admin", "to": "admin_got", "port": "next" },
+    { "from": "admin_got", "to": "admin_expected", "port": "next" },
+    { "from": "admin_expected", "to": "every_role", "port": "next" },
+    { "from": "as_user", "to": "user_got", "port": "next" },
+    { "from": "user_got", "to": "user_expected", "port": "next" },
+    { "from": "user_expected", "to": "every_role", "port": "next" },
+    { "from": "as_guest", "to": "guest_got", "port": "next" },
+    { "from": "guest_got", "to": "guest_expected", "port": "next" },
+    { "from": "guest_expected", "to": "every_role", "port": "next" },
+    { "from": "every_role", "to": "end", "port": "next" }
+  ]
+}

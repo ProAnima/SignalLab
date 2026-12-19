@@ -124,7 +124,7 @@ API на сервере, — такая же задача, как любая д�
 | --- | --- |
 | `version` | формат отчёта, сейчас 6 |
 | `experiment` | название эксперимента |
-| `document_version` | версия эксперимента, сейчас 9 |
+| `document_version` | версия эксперимента, сейчас 10 |
 | `seed` | seed, который использовал запуск |
 | `profile` | профиль, с которым шёл запуск, или `null` для значений по умолчанию |
 | `overrides` | значения, введённые в [[ui:exp.runWith]] |
@@ -245,7 +245,8 @@ Seed определяет всё случайное, что делает зап�
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]],
   [[ui:exp.templatePingReply]], [[ui:exp.templatePoll]],
   [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. Их цели находятся на
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]. Их цели находятся на
   `127.0.0.1`.
 - [[ui:exp.importJson]] читает файл до 4 МиБ — этой версии формата эксперимента или более
   старой, которая при открытии обновляется, — и проверяет его, прежде чем показать название и
@@ -262,12 +263,13 @@ Seed определяет всё случайное, что делает зап�
 
 Командная строка и API принимают те же файлы, а шаблоны — по имени: `empty`, `http-check`,
 `status-branch`, `parallel-flows`, `osc-ping-reply`, `poll-until-ready`, `flaky-api`,
-`fault-phases`, `dependency-outage`, `websocket-echo`.
+`fault-phases`, `dependency-outage`, `websocket-echo`, `ssrf-canary`, `access-matrix`,
+`rate-limit`.
 
 ### Версии документа {#versions}
 
-У файла эксперимента есть `version`; эта версия Signal Lab записывает версию 9 и открывает
-любую более раннюю, заполняя то, что старый файл не мог содержать. Файл версии новее 9
+У файла эксперимента есть `version`; эта версия Signal Lab записывает версию 10 и открывает
+любую более раннюю, заполняя то, что старый файл не мог содержать. Файл версии новее 10
 отклоняется (`doc.version_unsupported`), а не открывается без того, что в нём есть.
 
 | Версия | Что добавлено |
@@ -280,10 +282,11 @@ Seed определяет всё случайное, что делает зап�
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] и [[ui:exp.node.emulator_state]] |
 | 8 | узлы WebSocket, аутентификация HTTP и банка cookie |
 | 9 | нагрузка на HTTP-запрос и помехи по TCP |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]] и [[ui:exp.node.wait_http]], который ждёт отсутствия запроса |
 
 Файл до версии 8 открывается с выключенным флажком [[ui:exp.cookies]], поэтому работает как
 прежде; более новый файл сохраняет собственную настройку. После повторного сохранения любой
-файл становится версией 9.
+файл становится версией 10.
 
 ## Из командной строки или с сервера {#automation}
 

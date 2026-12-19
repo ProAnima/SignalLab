@@ -58,6 +58,9 @@ Die mitgelieferten Vorlagen — die Experimente, die der Editor unter
 | `fault-phases` | Ein UDP-Gerät hinter einem Störungs-Relais, das 8 s lang angesprochen wird, während das Relais sauber, verlustbehaftet, offline und wieder sauber wird |
 | `dependency-outage` | Eine emulierte API (Parameter `api`), die 2 s lang heruntergefahren wird, während eine [[ui:exp.node.loop]] sie fragt, bis sie wieder 200 antwortet |
 | `websocket-echo` | Eine Verbindung zum Parameter `service` (`ws://127.0.0.1:9001/echo`), eine Nachricht, ein Warten auf ihr Echo, eine Prüfung, ein Schließen |
+| `ssrf-canary` | Ein POST, der den Parameter `api` (`http://127.0.0.1:8080`) bittet, eine URL eines emulierten internen Dienstes abzurufen, dann ein [[ui:exp.node.wait_http]], das nichts hören darf |
+| `access-matrix` | Dasselbe GET von `api` und `path` als Administrator, Nutzer und Gast (Geheimnisse `ADMIN_TOKEN`, `USER_TOKEN`), jeder Status verglichen mit den Parametern `admin`, `user`, `guest` |
+| `rate-limit` | Eine Last gegen eine emulierte API (Parameter `api`), die fünf Anfragen erlaubt, dann eine Prüfung auf 429 und `Retry-After` |
 
 Öffnen Sie eine unter [[ui:exp.templates]], um ihre Knoten und Parameter zu
 sehen; siehe [Experimente](../experiments/index.md).

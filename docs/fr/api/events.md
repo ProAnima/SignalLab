@@ -110,6 +110,7 @@ démarrée avec `/api/run` envoie les mêmes étapes sur sa réponse (voir
 | `error` | `EngineError` | Pourquoi elle a échoué, ou pourquoi la tentative l’a fait (`retry`) ; omis sinon |
 | `frame` | number | La trame de l’Inspecteur du message qu’une attente (ou la réponse attendue d’un envoi) a pris, quand la capture était active ; omis sinon |
 | `load` | object | Ce qu’une charge a mesuré, ses seuils lus — sur le dernier événement d’une étape de charge, réussie ou échouée ; omis sinon. Voir [charge](../experiments/load.md) |
+| `verdicts` | object[] | Ce qu’une étape [[ui:exp.node.assert_schema]] ou [[ui:exp.node.assert_security]] a jugé, réussie ou échouée : un par infraction ou par règle, chacun avec `rule` (`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state` (`passed`, `failed`, `skipped`), `reason` (le `exp.verdict.<rule>.<reason>` de l’interface) et `params`, les valeurs lues ; 50 au plus ; omis sinon. Voir [Vérifications de sécurité des API](../experiments/security.md#results) |
 | `omitted` | number | Les étapes juste avant celle-ci qui ont été omises ; omis quand il n’y en a aucune. Une exécution rapporte ses 5 000 premières étapes une à une, puis une par seconde (et chaque échec), et à sa fin ses 500 dernières — de sorte qu’une boucle de mille itérations reste lisible |
 
 Le nœud [[ui:exp.node.end]] d’une exécution indique `running` quand la première

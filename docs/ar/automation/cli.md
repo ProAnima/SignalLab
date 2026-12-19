@@ -644,9 +644,13 @@ signallab templates
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`، `canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`، `path` = `/users/1/orders`، `admin` = `200`، `user` = `200`، `guest` = `401`؛ السران `ADMIN_TOKEN` و`USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-كل قالب يشير إلى عنوان الاسترجاع. و`flaky-api` و`fault-phases` و`dependency-outage` تأتي بمحاكياتها الخاصة،
-فتعمل دون أن يستمع شيء آخر — طريقة سريعة لرؤية `signallab` يعمل.
+كل قالب يشير إلى عنوان الاسترجاع. و`flaky-api` و`fault-phases` و`dependency-outage` و`rate-limit` تأتي
+بمحاكياتها الخاصة، فتعمل دون أن يستمع شيء آخر — طريقة سريعة لرؤية `signallab` يعمل. أما `ssrf-canary`
+و`access-matrix` فتحتاجان إلى الـ API التي تفحصانها ([فحوص أمان API](../experiments/security.md)).
 
 ## `nodes` {#cli-nodes}
 

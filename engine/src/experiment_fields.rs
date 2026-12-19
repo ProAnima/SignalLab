@@ -69,6 +69,10 @@ pub fn check_reply_bind(bind: &str) -> EngineResult<SocketAddr> {
 pub const MAX_ATTEMPTS: u32 = 10;
 
 pub(crate) fn check_retry(kind: &NodeKind, retry: &Retry) -> EngineResult<()> {
+    // A request that reached a canary has reached it: another attempt must not pass.
+    if kind.is_canary() {
+        return Err(EngineError::new("node.retry_canary").in_field(Field::new("retry")));
+    }
     if !kind.retries() {
         return Err(EngineError::new("node.retry_unsupported").in_field(Field::new("retry")));
     }
@@ -213,6 +217,13 @@ pub(crate) fn check_node(kind: &NodeKind, params: &BTreeMap<String, String>) -> 
             return Err(range(Field::new("max_ms"), 1, MAX_TIMEOUT_MS));
         }
         NodeKind::AssertLatency { .. } => {}
+        // Compiled as the step will compile it: a broken schema, or one that
+        // reaches outside itself, is found before the run.
+        NodeKind::AssertSchema { schema } => {
+            crate::response_checks::compile_schema(schema)?;
+        }
+        NodeKind::AssertSecurity { rules } if rules.is_empty() => return Err(required(Field::new("rules"))),
+        NodeKind::AssertSecurity { .. } => {}
         NodeKind::Mqtt { host, port, topic, qos, .. } => {
             if host.trim().is_empty() {
                 return Err(required(Field::new("broker")));

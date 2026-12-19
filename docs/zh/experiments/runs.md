@@ -116,7 +116,7 @@ description: 使用实验的值或其他值启动运行、时间线、停止、�
 | --- | --- |
 | `version` | 报告的格式，现为 6 |
 | `experiment` | 实验的名称 |
-| `document_version` | 实验的版本，现为 9 |
+| `document_version` | 实验的版本，现为 10 |
 | `seed` | 本次运行使用的种子 |
 | `profile` | 它运行所用的配置，默认值时为 `null` |
 | `overrides` | 在 [[ui:exp.runWith]] 中输入的值 |
@@ -234,7 +234,8 @@ description: 使用实验的值或其他值启动运行、时间线、停止、�
   [[ui:exp.templateBranch]]、[[ui:exp.templateParallel]]、
   [[ui:exp.templatePingReply]]、[[ui:exp.templatePoll]]、
   [[ui:exp.templateFlaky]]、[[ui:exp.templateFaults]]、
-  [[ui:exp.templateOutage]]、[[ui:exp.templateWsEcho]]。它们的目标都在
+  [[ui:exp.templateOutage]]、[[ui:exp.templateWsEcho]]、[[ui:exp.templateSsrf]]、
+  [[ui:exp.templateAccess]]、[[ui:exp.templateRateLimit]]。它们的目标都在
   `127.0.0.1` 上。
 - [[ui:exp.importJson]] 读取一个最大 4 MiB 的文件——属于实验格式的此版本
   或更旧的版本，打开时会更新到最新——
@@ -252,12 +253,12 @@ description: 使用实验的值或其他值启动运行、时间线、停止、�
 命令行和 API 接受相同的文件，以及按名称指定的模板：
 `empty`、`http-check`、`status-branch`、`parallel-flows`、`osc-ping-reply`、
 `poll-until-ready`、`flaky-api`、`fault-phases`、`dependency-outage`、
-`websocket-echo`。
+`websocket-echo`、`ssrf-canary`、`access-matrix`、`rate-limit`。
 
 ### 文档版本 {#versions}
 
-实验文件有一个 `version`；此 Signal Lab 写入版本 9，并能
-打开所有更早的版本，补齐旧文件无法保存的内容。版本比 9 新的
+实验文件有一个 `version`；此 Signal Lab 写入版本 10，并能
+打开所有更早的版本，补齐旧文件无法保存的内容。版本比 10 新的
 文件会被拒绝（`doc.version_unsupported`），而不是在缺少
 其内容的情况下打开。
 
@@ -271,10 +272,11 @@ description: 使用实验的值或其他值启动运行、时间线、停止、�
 | 7 | [[ui:exp.node.impairment]]、[[ui:exp.node.impairment_change]] 和 [[ui:exp.node.emulator_state]] |
 | 8 | WebSocket 节点、HTTP 认证和 Cookie 存储 |
 | 9 | HTTP 请求的负载，以及 TCP 上的损伤 |
+| 10 | [[ui:exp.node.assert_schema]]、[[ui:exp.node.assert_security]]，以及期望没有请求的 [[ui:exp.node.wait_http]] |
 
 版本 8 之前的文件打开时 [[ui:exp.cookies]] 关闭，因此它会像以前那样
 运行；更新的文件保留自己的设置。再次保存后，任何文件都会变成版本
-9。
+10。
 
 ## 从命令行或服务器 {#automation}
 

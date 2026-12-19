@@ -690,10 +690,14 @@ signallab templates
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`, `canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`, `path` = `/users/1/orders`, `admin` = `200`, `user` = `200`, `guest` = `401`; सीक्रेट `ADMIN_TOKEN`, `USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-हर टेम्पलेट लूपबैक की ओर इशारा करता है। `flaky-api`, `fault-phases` और `dependency-outage`
-अपने एमुलेटर साथ लाते हैं, इसलिए वे बिना कुछ और सुने चलते हैं — `signallab` को काम करते देखने
-का एक तेज़ तरीका।
+हर टेम्पलेट लूपबैक की ओर इशारा करता है। `flaky-api`, `fault-phases`, `dependency-outage` और
+`rate-limit` अपने एमुलेटर साथ लाते हैं, इसलिए वे बिना कुछ और सुने चलते हैं — `signallab` को
+काम करते देखने का एक तेज़ तरीका। `ssrf-canary` और `access-matrix` को वह API चाहिए जिसे वे
+जाँचते हैं ([API सुरक्षा जाँचें](../experiments/security.md))।
 
 ## `nodes` {#cli-nodes}
 

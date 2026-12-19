@@ -127,7 +127,7 @@ outro. Se ele não pode ser escrito, o editor diz por quê.
 | --- | --- |
 | `version` | o formato do relatório, atualmente 6 |
 | `experiment` | o nome do experimento |
-| `document_version` | a versão do experimento, atualmente 9 |
+| `document_version` | a versão do experimento, atualmente 10 |
 | `seed` | a semente que a execução usou |
 | `profile` | o perfil com que executou, ou `null` para os padrões |
 | `overrides` | os valores digitados em [[ui:exp.runWith]] |
@@ -253,7 +253,8 @@ O botão ☰ na barra de ferramentas abre [[ui:exp.documents]]:
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]],
   [[ui:exp.templatePingReply]], [[ui:exp.templatePoll]],
   [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. Os destinos deles ficam em
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]. Os destinos deles ficam em
   `127.0.0.1`.
 - [[ui:exp.importJson]] lê um arquivo de até 4 MiB — desta versão do formato de
   experimento ou de uma anterior, que é atualizada ao abrir — e o
@@ -272,13 +273,13 @@ O botão ☰ na barra de ferramentas abre [[ui:exp.documents]]:
 A linha de comando e a API aceitam os mesmos arquivos, e os modelos pelo nome:
 `empty`, `http-check`, `status-branch`, `parallel-flows`, `osc-ping-reply`,
 `poll-until-ready`, `flaky-api`, `fault-phases`, `dependency-outage`,
-`websocket-echo`.
+`websocket-echo`, `ssrf-canary`, `access-matrix`, `rate-limit`.
 
 ### Versões do documento {#versions}
 
-Um arquivo de experimento tem uma `version`; este Signal Lab escreve a versão 9 e abre
+Um arquivo de experimento tem uma `version`; este Signal Lab escreve a versão 10 e abre
 todas as anteriores, preenchendo o que o arquivo mais antigo não podia guardar. Um arquivo de
-uma versão mais nova que a 9 é recusado (`doc.version_unsupported`) em vez de aberto
+uma versão mais nova que a 10 é recusado (`doc.version_unsupported`) em vez de aberto
 sem o que ele contém.
 
 | Versão | Acrescentou |
@@ -291,10 +292,11 @@ sem o que ele contém.
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] e [[ui:exp.node.emulator_state]] |
 | 8 | os nós WebSocket, a autenticação HTTP e o armazenamento de cookies |
 | 9 | carga em uma requisição HTTP e degradação sobre TCP |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]] e um [[ui:exp.node.wait_http]] que não espera nenhuma requisição |
 
 Um arquivo anterior à versão 8 abre com [[ui:exp.cookies]] desligado, de modo que executa como
 executava; um arquivo mais novo mantém a própria configuração. Salvo de novo, qualquer arquivo vira a versão
-9.
+10.
 
 ## Pela linha de comando ou por um servidor {#automation}
 

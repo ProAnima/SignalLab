@@ -105,6 +105,7 @@ los mismos pasos en su respuesta (consulta [ejecuciones](run.md)).
 | `error` | `EngineError` | Por qué falló, o por qué falló el intento (`retry`); se omite en caso contrario |
 | `frame` | number | La trama del Inspector del mensaje con el que coincidió una espera (o la respuesta esperada de un envío), cuando la captura estaba activada; se omite en caso contrario |
 | `load` | object | Lo que midió una carga, leídos sus umbrales — en el último evento de un paso de carga, superado o fallido; se omite en caso contrario. Consulta [carga](../experiments/load.md) |
+| `verdicts` | object[] | Lo que juzgó un paso [[ui:exp.node.assert_schema]] o [[ui:exp.node.assert_security]], superado o fallido: uno por infracción o por regla, cada uno con `rule` (`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state` (`passed`, `failed`, `skipped`), `reason` (el `exp.verdict.<rule>.<reason>` de la interfaz) y `params`, los valores que leyó; como máximo 50; se omite en caso contrario. Consulta [Comprobaciones de seguridad de API](../experiments/security.md#results) |
 | `omitted` | number | Pasos justo antes de este que se dejaron fuera; se omite cuando no hay ninguno. Una ejecución informa de sus primeros 5 000 pasos uno por uno, luego uno por segundo (y cada fallo), y al terminar de los últimos 500 — así un Bucle de mil iteraciones sigue siendo legible |
 
 El nodo [[ui:exp.node.end]] de una ejecución muestra `running` cuando la primera rama lo alcanza y

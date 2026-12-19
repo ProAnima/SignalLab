@@ -127,7 +127,7 @@ un autre. S’il ne peut pas être écrit, l’éditeur en dit la raison.
 | --- | --- |
 | `version` | le format du rapport, désormais 6 |
 | `experiment` | le nom de l’expérience |
-| `document_version` | la version de l’expérience, désormais 9 |
+| `document_version` | la version de l’expérience, désormais 10 |
 | `seed` | la graine que l’exécution a utilisée |
 | `profile` | le profil avec lequel elle a été exécutée, ou `null` pour les valeurs par défaut |
 | `overrides` | les valeurs saisies dans [[ui:exp.runWith]] |
@@ -253,7 +253,8 @@ Le bouton ☰ dans la barre d’outils ouvre [[ui:exp.documents]] :
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]],
   [[ui:exp.templatePingReply]], [[ui:exp.templatePoll]],
   [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. Leurs cibles sont sur
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]. Leurs cibles sont sur
   `127.0.0.1`.
 - [[ui:exp.importJson]] lit un fichier de 4 Mio au plus — de cette version du
   format d’expérience ou d’une plus ancienne, qui est mise à jour à l’ouverture —
@@ -272,13 +273,13 @@ Le bouton ☰ dans la barre d’outils ouvre [[ui:exp.documents]] :
 La ligne de commande et l’API prennent les mêmes fichiers, et les modèles par leur nom :
 `empty`, `http-check`, `status-branch`, `parallel-flows`, `osc-ping-reply`,
 `poll-until-ready`, `flaky-api`, `fault-phases`, `dependency-outage`,
-`websocket-echo`.
+`websocket-echo`, `ssrf-canary`, `access-matrix`, `rate-limit`.
 
 ### Versions du document {#versions}
 
-Un fichier d’expérience a une `version` ; ce Signal Lab écrit la version 9 et ouvre
+Un fichier d’expérience a une `version` ; ce Signal Lab écrit la version 10 et ouvre
 toutes les précédentes, en comblant ce que le fichier plus ancien ne pouvait pas contenir. Un fichier d’une
-version plus récente que 9 est refusé (`doc.version_unsupported`) plutôt qu’ouvert
+version plus récente que 10 est refusé (`doc.version_unsupported`) plutôt qu’ouvert
 sans ce qu’il contient.
 
 | Version | Ajout |
@@ -291,10 +292,11 @@ sans ce qu’il contient.
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] et [[ui:exp.node.emulator_state]] |
 | 8 | les nœuds WebSocket, l’authentification HTTP et la réserve de cookies |
 | 9 | la charge sur une requête HTTP, et la dégradation sur TCP |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]], et un [[ui:exp.node.wait_http]] qui n’attend aucune requête |
 
 Un fichier d’avant la version 8 s’ouvre avec [[ui:exp.cookies]] désactivé, si bien qu’il s’exécute comme il
 le faisait ; un fichier plus récent garde son propre réglage. Enregistré de nouveau, tout fichier devient la version
-9.
+10.
 
 ## Depuis la ligne de commande ou un serveur {#automation}
 

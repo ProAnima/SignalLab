@@ -234,7 +234,7 @@ On a server this is the document every browser's editor works on.
 ### experiment_parse {#experiment_parse}
 
 Reads an experiment from JSON text, as [[ui:exp.importJson]] does. Versions 1
-to 8 are migrated to version 9, the current one; a file from before version 8
+to 9 are migrated to version 10, the current one; a file from before version 8
 opens with `cookies` off, so it runs as it did. A byte-order mark is skipped.
 
 | Argument | Type | Required | Meaning |

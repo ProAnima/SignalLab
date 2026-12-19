@@ -398,6 +398,9 @@ JSON이므로 파일이나 메시지에 보관할 수도 있습니다.
 | [[ui:exp.templateFaults]] | 병렬 분기가 네트워크를 정상, 손실, 오프라인, 다시 정상으로 전환하는 동안 장애 릴레이를 거쳐 에뮬레이션된 장치로 데이터그램을 보냄 |
 | [[ui:exp.templateOutage]] | 병렬 분기가 에뮬레이션된 API를 2초 동안 다운시키고, 클라이언트는 다시 응답할 때까지 계속 물음 |
 | [[ui:exp.templateWsEcho]] | `ws://127.0.0.1:9001/echo`의 에코 서비스에 연결해 JSON ping을 보내고, 그대로 돌아오는지 확인한 뒤 연결을 닫음 |
+| [[ui:exp.templateSsrf]] | `http://127.0.0.1:8080`의 API에 에뮬레이션된 내부 서비스의 URL을 가져오라고 요청하고, API가 그곳에 닿으면 실패함([API 보안 검사](security.md#canary)) |
+| [[ui:exp.templateAccess]] | 같은 요청을 관리자, 사용자, 게스트로 보내고, 토큰은 시크릿에서 가져오며, 각 상태를 그 역할이 받아야 하는 것과 비교함([API 보안 검사](security.md#access)) |
+| [[ui:exp.templateRateLimit]] | 요청 다섯 개를 허용하는 에뮬레이션된 API에 대한 버스트, 그다음 `Retry-After`와 함께 429를 받아야 하는 요청 하나([API 보안 검사](security.md#rate-limit)) |
 
 같은 파일은 편집기 없이도 실행됩니다: `signallab run experiment.json` —
 [명령줄](../automation/cli.md) 참고.

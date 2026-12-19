@@ -81,7 +81,7 @@ async fn server(behaviour: Behaviour) -> (String, Arc<Mutex<Vec<String>>>) {
 fn document(nodes: Vec<Value>) -> Experiment {
     let ids: Vec<&str> = nodes.iter().map(|node| node["id"].as_str().unwrap()).collect();
     let edges: Vec<Value> = ids.windows(2).map(|pair| json!({ "from": pair[0], "to": pair[1], "port": "next" })).collect();
-    serde_json::from_value(json!({ "version": 9, "name": "Load", "params": [], "profiles": [], "profile": null, "seed": 5, "nodes": nodes, "edges": edges })).unwrap()
+    serde_json::from_value(json!({ "version": 10, "name": "Load", "params": [], "profiles": [], "profile": null, "seed": 5, "nodes": nodes, "edges": edges })).unwrap()
 }
 
 fn ends() -> [Value; 2] {
@@ -141,7 +141,7 @@ async fn a_ramp_fails_its_p95_threshold_for_the_right_reason() {
     assert!(began.elapsed() < Duration::from_secs(5), "{:?}", began.elapsed());
 
     let report: Value = serde_json::from_str(&std::fs::read_to_string(result.report_path.as_deref().unwrap()).unwrap()).unwrap();
-    assert_eq!(report["version"], 6);
+    assert_eq!(report["version"], 7);
     let reported = report["steps"].as_array().unwrap().iter().find(|step| step["node_id"] == "load" && step["state"] == "failed").unwrap();
     assert_eq!((reported["load"]["planned"].as_u64(), reported["load"]["thresholds"][1]["metric"].as_str()), (Some(90), Some("p95_ms")));
 }

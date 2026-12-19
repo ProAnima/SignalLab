@@ -16,8 +16,9 @@ use super::paths::data_dir;
 /// Version of the run report file: 3 added the emulators' counters, 4 the
 /// impairments' phases, 5 a load step's measurements (`load` on its step), 6
 /// the steps past the first `STEPS_KEPT` as a sample and the last ones, a gap
-/// counted in `omitted` on the step after it.
-const REPORT_VERSION: u32 = 6;
+/// counted in `omitted` on the step after it, 7 the verdicts of a schema or
+/// security check (`verdicts` on its step).
+const REPORT_VERSION: u32 = 7;
 
 #[derive(Serialize)]
 struct RunReport<'a> {

@@ -970,6 +970,7 @@ mod tests {
             error: None,
             cause: None,
             digest: None,
+            url: None,
             refused: None,
         };
         stats.record(&response(200, 4.0), 0);

@@ -13,18 +13,21 @@ use super::load::Load;
 use super::matching::{ArgRule, UdpMode};
 use super::netsim::{ImpairProfile, RelayProtocol};
 use super::osc_codec::OscArg;
+use super::response_checks::{all_rules, SecurityRule};
 use super::template::Rng;
 
-pub const VERSION: u32 = 9;
+pub const VERSION: u32 = 10;
 /// Read and migrated on load (see `experiment_files::parse`): 1 had no
 /// parameters, 2 had no profiles, 3 had no retries or expected replies, 4 had
 /// no repeats or loops, 5 had no emulators or HTTP waits, 6 no impairments
 /// or emulator switches, 7 no WebSocket nodes, HTTP authentication or a
 /// cookie jar (off for them, so they run as before), 8 no load on an HTTP
-/// node or TCP impairment; serde defaults supply what is missing. Each new version exists so
+/// node or TCP impairment, 9 no wait for no request (`expect: none`), schema
+/// or security header checks; serde defaults supply what is missing. Each new version exists so
 /// that an older Signal Lab refuses a newer file instead of silently dropping
-/// those settings.
-pub const LEGACY_VERSIONS: &[u32] = &[1, 2, 3, 4, 5, 6, 7, 8];
+/// those settings — a canary read as an ordinary wait would pass on the very
+/// request it is there to catch.
+pub const LEGACY_VERSIONS: &[u32] = &[1, 2, 3, 4, 5, 6, 7, 8, 9];
 /// A run that takes longer than this is stopped.
 pub const RUN_LIMIT: Duration = Duration::from_secs(300);
 pub const MAX_NODES: usize = 64;
@@ -237,6 +240,17 @@ pub enum NodeKind {
     AssertLatency {
         max_ms: u64,
     },
+    /// The latest response's body, parsed as JSON, against a JSON Schema
+    /// (draft 2020-12): each violation reported by its JSON pointer.
+    AssertSchema {
+        schema: serde_json::Value,
+    },
+    /// The latest response judged by the chosen rules — HSTS, nosniff, CSP,
+    /// CORS, cookie flags — each a verdict of its own.
+    AssertSecurity {
+        #[serde(default = "all_rules")]
+        rules: Vec<SecurityRule>,
+    },
     Mqtt {
         host: String,
         port: u16,
@@ -335,7 +349,9 @@ pub enum NodeKind {
     },
     /// Wait for an HTTP request on `bind` — to the run's emulator there, or to
     /// a listener of the run's own that answers 204 — whose method, path and
-    /// conditions match.
+    /// conditions match. With `expect: none` it is a canary: the step passes
+    /// when no such request arrives within the timeout and fails, naming the
+    /// request, when one does.
     WaitHttp {
         bind: String,
         #[serde(default = "default_method")]
@@ -348,6 +364,8 @@ pub enum NodeKind {
         timeout_ms: u64,
         #[serde(default = "default_request_variable")]
         variable: String,
+        #[serde(default, skip_serializing_if = "Expect::is_request")]
+        expect: Expect,
     },
     /// An impairment relay for the whole run — clients send to (or connect
     /// to) `listen`, it forwards to `target` and back — opened before the
@@ -419,6 +437,23 @@ pub enum NodeKind {
     },
 }
 
+/// What a *Wait for HTTP request* expects.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Expect {
+    /// A matching request: Matched when one arrives, Timeout (or a failure) when none does.
+    #[default]
+    Request,
+    /// No matching request: passed when none arrives in time, failed when one does.
+    None,
+}
+
+impl Expect {
+    pub fn is_request(&self) -> bool {
+        *self == Expect::Request
+    }
+}
+
 /// A Loop's exit condition: the comparison of *Check value*.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Until {
@@ -441,11 +476,14 @@ impl NodeKind {
             NodeKind::End => &[],
             NodeKind::BranchStatus { .. } | NodeKind::BranchValue { .. } => &["yes", "no"],
             NodeKind::Fork => &["branch1", "branch2"],
+            // A canary passes on Next; a request that arrives fails it.
+            kind if kind.is_canary() => &["next"],
             kind if kind.is_wait() => &["matched"],
             NodeKind::Loop { .. } => &["body", "done"],
             _ => &["next"],
         };
         let optional: &'static [&'static str] = match self {
+            kind if kind.is_canary() => &[],
             // Without a Timeout wire, a timeout fails the step.
             kind if kind.is_wait() => &["timeout"],
             // Without a Limit wire, running out of iterations before the exit condition fails the step.
@@ -477,6 +515,11 @@ impl NodeKind {
         matches!(self, NodeKind::WaitOsc { .. } | NodeKind::WaitUdp { .. } | NodeKind::WaitMqtt { .. } | NodeKind::WaitHttp { .. } | NodeKind::WaitWs { .. })
     }
 
+    /// A *Wait for HTTP request* that expects none: an SSRF or indirect-injection canary.
+    pub fn is_canary(&self) -> bool {
+        matches!(self, NodeKind::WaitHttp { expect: Expect::None, .. })
+    }
+
     /// The *WebSocket connect* (its id) whose connection this node uses.
     pub fn connection(&self) -> Option<&str> {
         match self {
@@ -502,6 +545,8 @@ impl NodeKind {
                 | NodeKind::AssertBody { .. }
                 | NodeKind::AssertHeader { .. }
                 | NodeKind::AssertLatency { .. }
+                | NodeKind::AssertSchema { .. }
+                | NodeKind::AssertSecurity { .. }
                 | NodeKind::Extract { .. }
         )
     }
@@ -523,8 +568,9 @@ impl NodeKind {
     }
 
     /// Can be retried: it sends or listens, so a second attempt may succeed.
+    /// Not a canary: a request that came has come, and trying again must not pass.
     pub fn retries(&self) -> bool {
-        self.is_action() || self.is_wait()
+        (self.is_action() || self.is_wait()) && !self.is_canary()
     }
 }
 

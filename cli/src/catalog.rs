@@ -34,6 +34,16 @@ const KINDS: &[Kind] = &[
     Kind { kind: "assert_body", fields: &[("contains", "text the last response body must contain, templated")], example: || json!({ "contains": "ready" }) },
     Kind { kind: "assert_header", fields: &[("name", "header name, any case, templated"), ("contains", "text its value must contain, templated")], example: || json!({ "name": "Content-Type", "contains": "json" }) },
     Kind { kind: "assert_latency", fields: &[("max_ms", "the last response's time limit")], example: || json!({ "max_ms": 250 }) },
+    Kind {
+        kind: "assert_schema",
+        fields: &[("schema", "a JSON Schema (draft 2020-12 unless its $schema names another), not templated, checked with the document; $ref only inside it, nothing is fetched. The last response's body must be JSON and match it: each violation is a verdict with its JSON pointer, and additionalProperties: false names every field the response should not have (excessive data exposure, mass assignment)")],
+        example: || json!({ "schema": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }, "additionalProperties": false } }),
+    },
+    Kind {
+        kind: "assert_security",
+        fields: &[("rules", "any of hsts, nosniff, csp, cors, cookies (default: all five), each judged on the last response: hsts — Strict-Transport-Security with max-age of at least 15768000 on https, skipped on http; nosniff — X-Content-Type-Options: nosniff; csp — a Content-Security-Policy header, Report-Only alone fails; cors — the Origin the last HTTP request sent, echoed back with Access-Control-Allow-Credentials: true, fails (put a foreign Origin header on that request; none sent: skipped); cookies — every Set-Cookie has Secure, HttpOnly and SameSite (values are never read; none set: skipped)")],
+        example: || json!({ "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }),
+    },
     Kind { kind: "branch_status", fields: &[("status", "yes when the last response has it, else no")], example: || json!({ "status": 200 }) },
     Kind {
         kind: "extract",
@@ -116,6 +126,7 @@ const KINDS: &[Kind] = &[
             ("when", "[{on: header|query|body|json, name, op, value}], every one must hold; templated"),
             ("timeout_ms", "milliseconds"),
             ("variable", "the request as {{request.method}}, .path, .query, .headers, .body, .json, .params, .from, .ms"),
+            ("expect", "optional: request (default) passes on the first matching request; none is a canary — it passes when nothing matching arrives within timeout_ms and fails on the first request that does (SSRF, an injected callback). A canary has one output, next, writes no variable and cannot retry"),
         ],
         example: || json!({ "bind": "127.0.0.1:18081", "method": "POST", "path": "/hooks/:name", "when": [{ "on": "json", "name": "$.event", "op": "eq", "value": "deploy" }], "timeout_ms": 5000, "variable": "request" }),
     },
@@ -305,6 +316,7 @@ pub fn describe(texts: &Texts) -> Value {
                 "A loop's body (from its body output) must lead back to the loop; the loop continues by done, or limit when the iterations ran out.",
                 "Waits listen from the start of the run, so a fast answer is not missed; an action followed by a wait is how a reply is checked.",
                 "An emulator node plays a dependency for the whole run; wait_http then checks what the system under test sent it.",
+                "assert_schema and assert_security put their verdicts on the step, one per rule or violation: verdicts: [{rule, state: passed|failed|skipped, reason, params}]; the step fails when any verdict failed.",
                 "retry: {attempts, delay_ms, backoff: fixed|exponential} on an action or wait tries it again; repeat: {until: count|duration, count, duration_ms, interval_ms, jitter_ms} on an action other than ws_connect sends it again.",
             ],
         },

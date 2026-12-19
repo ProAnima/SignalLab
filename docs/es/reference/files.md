@@ -68,12 +68,12 @@ nueva se perdería en el siguiente guardado. Eso vale para el experimento y las 
 
 ### experiment.json {#experiment-json}
 
-El documento del experimento, versión 9 — el mismo JSON que
+El documento del experimento, versión 10 — el mismo JSON que
 [[ui:exp.exportJson]] escribe y [[ui:exp.importJson]] lee:
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -86,11 +86,11 @@ El documento del experimento, versión 9 — el mismo JSON que
 ```
 
 - Como máximo 4 MiB, y de 1 a 64 nodos (`doc.node_count`).
-- Las versiones 1 a 8 se migran al abrir. Un archivo anterior a la versión 8 se
+- Las versiones 1 a 9 se migran al abrir. Un archivo anterior a la versión 8 se
   abre con `cookies` desactivado, para que se ejecute como lo hacía; los demás
   ajustes que añadió cada versión (parámetros en 2, perfiles en 3, reintentos en
   4, repeticiones y bucles en 5, emuladores en 6, degradaciones en 7, WebSocket
-  y autenticación HTTP en 8, carga en 9) empiezan vacíos.
+  y autenticación HTTP en 8, carga en 9, el canario y las comprobaciones de esquema y de seguridad en 10) empiezan vacíos.
 - Una versión más reciente que la que conoce este Signal Lab se rechaza
   (`doc.version_unsupported`) en lugar de abrirse sin lo que no puede leer.
 - Un archivo que no se analiza se reporta con su ruta, línea y columna, y nunca
@@ -159,14 +159,14 @@ que contiene un emulador, una lista de ellos, o una biblioteca como esta.
 
 ### Informes de ejecución {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, informe versión 6: un archivo por cada
+`runs/run-<started ms>-<job>.json`, informe versión 7: un archivo por cada
 ejecución que se superó o falló, nunca se escribe encima (una segunda ejecución
 con el mismo nombre recibe `-2`, `-3`… añadidos). Una ejecución detenida no
 guarda ninguno.
 
 | Campo | Qué es |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | El nombre del experimento |
 | `document_version` | La versión del documento que se ejecutó |
 | `seed`, `profile` | Con qué se ejecutó |
@@ -179,7 +179,8 @@ guarda ninguno.
 | `emulators` | Lo que recibió y respondió cada nodo [[ui:exp.node.emulator]] (desde la versión 3); se omite cuando no hay ninguno |
 | `impairments` | Lo que hizo el relé de cada nodo [[ui:exp.node.impairment]], fase por fase (desde la versión 4); se omite cuando no hay ninguno |
 
-Las mediciones de un paso de carga están en su último paso (desde la versión 5).
+Las mediciones de un paso de carga están en su último paso (desde la versión 5), y los veredictos de una comprobación de esquema o
+de seguridad en su paso (`verdicts`, desde la versión 7).
 El historial de ejecuciones de la línea de tiempo y [[ui:exp.compare]] leen estos
 archivos; un informe que no se puede leer queda fuera de la lista. Consulta
 [ejecuciones e informes](../experiments/runs.md).

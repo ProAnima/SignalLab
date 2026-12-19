@@ -91,7 +91,10 @@ function summary(node: ExperimentNode, t: Translate): string {
     case "wait_osc": return `${node.address} ⇠ ${bindPort(node.bind)} · ${node.timeout_ms} ms`;
     case "wait_udp": return `${node.mode === "any" ? "*" : node.pattern || "∅"} ⇠ ${bindPort(node.bind)} · ${node.timeout_ms} ms`;
     case "wait_mqtt": return `${node.topic} ⇠ ${node.host}:${node.port} · ${node.timeout_ms} ms`;
-    case "wait_http": return `${anyMethod(node.method)} ${node.path} ⇠ ${bindPort(node.bind)} · ${node.timeout_ms} ms`;
+    // A canary: ✕ — nothing should match.
+    case "wait_http": return `${node.expect === "none" ? "✕ " : ""}${anyMethod(node.method)} ${node.path} ⇠ ${bindPort(node.bind)} · ${node.timeout_ms} ms`;
+    case "assert_schema": return schemaSummary(node.schema);
+    case "assert_security": return node.rules.map((rule) => t(`exp.rule.${rule}`)).join(" · ");
     case "emulator": return `${node.emulator.protocol.toUpperCase()} ${bindPort(node.emulator.bind)} · ${node.emulator.name}`;
     case "impairment": return `${node.protocol === "tcp" ? "TCP " : ""}${bindPort(node.listen)} → ${node.target} · ${presetLabel(node.profile, t, node.protocol)}`;
     case "impairment_change": return `${node.relay || "?"} → ${presetLabel(node.profile, t)}`;
@@ -102,6 +105,20 @@ function summary(node: ExperimentNode, t: Translate): string {
     case "ws_close": return `${node.code} → ${node.connection || "?"}`;
     default: return "";
   }
+}
+
+/** A schema in its own notation: its type, what it requires, and whether it forbids more. */
+export function schemaSummary(schema: unknown): string {
+  if (typeof schema === "boolean") return String(schema);
+  if (!schema || typeof schema !== "object" || Array.isArray(schema)) return "";
+  const { type, required, additionalProperties } = schema as { type?: unknown; required?: unknown; additionalProperties?: unknown };
+  const parts = [
+    ...(typeof type === "string" ? [type] : Array.isArray(type) ? [type.join(" | ")] : []),
+    ...(Array.isArray(required) && required.length ? [`required: ${required.join(", ")}`] : []),
+    ...(additionalProperties === false ? ["additionalProperties: false"] : []),
+  ];
+  const text = parts.join(" · ") || "{…}";
+  return text.length > 80 ? `${text.slice(0, 79)}…` : text;
 }
 
 /** An impairment profile as the canvas names it: a preset in the reader's language, else what it does. */
@@ -132,7 +149,7 @@ export function portLabel(port: Port, t: Translate): string {
 export function anchorLabel(nodes: ExperimentNode[], anchor: Anchor, t: Translate): string {
   const node = nodes.find((item) => item.id === anchor.from);
   if (!node) return "";
-  return validPortsFor(node.type).length > 1 ? `${nodeLabel(node.type, t)} · ${portLabel(anchor.port, t)}` : nodeLabel(node.type, t);
+  return validPortsFor(node).length > 1 ? `${nodeLabel(node.type, t)} · ${portLabel(anchor.port, t)}` : nodeLabel(node.type, t);
 }
 
 /** "Start → OSC message", with the output named when the node has several. */

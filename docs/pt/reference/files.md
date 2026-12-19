@@ -65,12 +65,12 @@ duas bibliotecas.
 
 ### experiment.json {#experiment-json}
 
-O documento do experimento, versão 9 — o mesmo JSON que [[ui:exp.exportJson]] grava e
+O documento do experimento, versão 10 — o mesmo JSON que [[ui:exp.exportJson]] grava e
 [[ui:exp.importJson]] lê:
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -83,10 +83,10 @@ O documento do experimento, versão 9 — o mesmo JSON que [[ui:exp.exportJson]]
 ```
 
 - No máximo 4 MiB, e de 1 a 64 nós (`doc.node_count`).
-- As versões 1 a 8 são migradas ao abrir. Um arquivo anterior à versão 8 abre com `cookies`
+- As versões 1 a 9 são migradas ao abrir. Um arquivo anterior à versão 8 abre com `cookies`
   desligado, para rodar como rodava; as outras configurações que cada versão acrescentou
   (parâmetros na 2, perfis na 3, novas tentativas na 4, repetições e laços na 5, emuladores na
-  6, degradações na 7, WebSocket e autenticação HTTP na 8, carga na 9) começam vazias.
+  6, degradações na 7, WebSocket e autenticação HTTP na 8, carga na 9, o canário e as verificações de schema e de segurança na 10) começam vazias.
 - Uma versão mais nova do que este Signal Lab conhece é recusada (`doc.version_unsupported`)
   em vez de aberta sem o que ele não consegue ler.
 - Um arquivo que não é lido é relatado com o seu caminho, linha e coluna, e nunca substituído.
@@ -151,13 +151,13 @@ arquivo próprio que contém um emulador, uma lista deles ou uma biblioteca como
 
 ### Relatórios de execução {#run-reports}
 
-`runs/run-<started ms>-<job>.json`, relatório versão 6: um arquivo por execução aprovada ou com
+`runs/run-<started ms>-<job>.json`, relatório versão 7: um arquivo por execução aprovada ou com
 falha, nunca sobrescrito (uma segunda execução com o mesmo nome ganha `-2`, `-3`… no fim). Uma
 execução que foi interrompida não salva nenhum.
 
 | Campo | O que é |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | O nome do experimento |
 | `document_version` | A versão do documento que rodou |
 | `seed`, `profile` | Com o que rodou |
@@ -170,7 +170,8 @@ execução que foi interrompida não salva nenhum.
 | `emulators` | O que cada nó [[ui:exp.node.emulator]] recebeu e respondeu (desde a versão 3); omitido quando não há nenhum |
 | `impairments` | O que o retransmissor de cada nó [[ui:exp.node.impairment]] fez, fase por fase (desde a versão 4); omitido quando não há nenhum |
 
-As medições de uma etapa de carga ficam na última etapa dela (desde a versão 5). O histórico
+As medições de uma etapa de carga ficam na última etapa dela (desde a versão 5), e os vereditos
+de uma verificação de schema ou de segurança na etapa dela (`verdicts`, desde a versão 7). O histórico
 de execuções da linha do tempo e [[ui:exp.compare]] leem esses arquivos; um relatório que não
 pode ser lido fica de fora da lista. Veja [execuções e relatórios](../experiments/runs.md).
 

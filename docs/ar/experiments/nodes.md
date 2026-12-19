@@ -326,10 +326,12 @@ description: كل أنواع عقد التجربة — ما تفعله وحقو�
 - **[[ui:exp.portMatched]] أو [[ui:exp.portTimeout]].** عند المطابقة تُخزَّن الرسالة في متغير العقدة ويتبع
   التدفق [[ui:exp.portMatched]]. وحين ينتهي الوقت يتبع [[ui:exp.portTimeout]] إن كان لذلك المخرج سلك؛
   وإلا فشلت الخطوة، مع ذكر عدد الرسائل الأخرى التي وصلت.
+- **أو ألا يصل شيء.** يمكن لعقدة [[ui:exp.node.wait_http]] أن تتوقع ألا يصل أي طلب: عندئذ تكون
+  [كناري](#canary)، تنجح بالصمت وتفشل عند أول طلب مطابق.
 - يحتفظ كل مقبس بآخر 1 024 رسالة (و64 MiB)؛ وتُسقط الأقدم، وتذكر المهلة كم أُسقط.
 - [[ui:exp.listenNow]] يستمع بهذه الخطوة وحدها، من الآن.
 
-المخارج: [[ui:exp.portMatched]] (مطلوب)، [[ui:exp.portTimeout]] (اختياري). الإعدادات: إعادة المحاولة.
+المخارج: [[ui:exp.portMatched]] (مطلوب)، [[ui:exp.portTimeout]] (اختياري). الإعدادات: إعادة المحاولة — إلا في الكناري.
 
 ### مطابقة الحمولة {#payload-matching}
 
@@ -426,9 +428,31 @@ description: كل أنواع عقد التجربة — ما تفعله وحقو�
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]` على `header` أو معامل `query` أو `body` أو مسار `json`؛ ويجب أن يتحقق كل منها | لا شيء؛ 16 على الأكثر | نعم، الأسماء والقيم |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5 000 (2 000 إن غاب)؛ من 1 إلى 120 000 | لا |
 | [[ui:exp.replyVariable]] | `variable` | | `request` (وكذلك إن غاب) | لا |
+| [[ui:exp.expect]] | `expect` | `request`: [[ui:exp.expect.request]]؛ `none`: [[ui:exp.expect.none]] | `request` (وكذلك إن غاب) | لا |
 
 للطلب المخزن `method` و`path` و`query` و`headers` و`body` و`json` و`params` و`from` و`ms`:
 `{{request.json.event}}` و`{{request.headers.x-key}}`.
+
+#### كناري {#canary}
+
+حين يكون [[ui:exp.expect]] على [[ui:exp.expect.none]] ينعكس الانتظار: ينجح إذا لم يصل شيء مطابق قبل انتهاء
+مهلته، ويفشل عند أول طلب يصل. وجّه النظام قيد الاختبار إلى عنوان لا يستطيع أن يعرفه غيره — عنوان URL داخل
+متن طلب، أو استدعاء راجع في إعدادات webhook — فيثبت الكناري أنه لم يجلبه قط. هكذا يُكشف تزوير الطلبات من
+جهة الخادم أو الاستدعاء المُحقَن: انظر [فحوص أمان API](security.md#canary).
+
+- يستمع منذ بدء التشغيل ويعدّ من آخر إجراء على فرعه، كسائر عقد الانتظار: فيُلتقط الطلب الذي سببه الإجراء
+  السابق له.
+- الطلب الذي يلتقطه يُفشل الخطوة بـ `wait.unexpected`، مع ذكر الطريقة والمسار ومن أرسله ومتى؛ وتحمل الخطوة
+  إطار الفاحص للطلب حين يكون الالتقاط مفعّلًا.
+- له مخرج واحد، [[ui:exp.outputPort]]، ولا يكتب متغيرًا، ولا يمكن أن يعيد المحاولة (`node.retry_canary`):
+  فالمحاولة الثانية كانت ستنجح بالطلب نفسه الذي التقطته الأولى.
+- تبديل [[ui:exp.expect]] في المحرر ينقل الأسلاك: يصير [[ui:exp.portMatched]] المخرج الوحيد، ويزول سلك
+  [[ui:exp.portTimeout]].
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -600,7 +624,7 @@ JSON التي وُجدت. المخارج: [[ui:exp.outputPort]]. لا إعداد
 
 ## الفحوص {#checks}
 
-الفحص ينجح، أو يُفشل التشغيل. وفحوص الاستجابة الأربعة تقرأ آخر استجابة HTTP على مسارها، فلا بد أن يسبقها
+الفحص ينجح، أو يُفشل التشغيل. وفحوص الاستجابة الستة تقرأ آخر استجابة HTTP على مسارها، فلا بد أن يسبقها
 طلب HTTP — لا طلب تحت الحمل — على كل مسار.
 
 ### حالة HTTP {#node-assert_status}
@@ -660,6 +684,66 @@ JSON التي وُجدت. المخارج: [[ui:exp.outputPort]]. لا إعداد
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### مخطط JSON {#node-assert_schema}
+
+تفحص متن آخر استجابة وفق JSON Schema، وتنجح حين يطابقه. وكل موضع لا يطابق حكم قائم بذاته، مع مؤشر JSON
+للقيمة. ومع `"additionalProperties": false` يسمّي المخطط كل حقل لا ينبغي أن تحمله الاستجابة — تجزئة كلمة
+مرور، أو علمًا داخليًا، أو حقلًا أرسله العميل فقبله الخادم وردّه.
+
+| الحقل | في الملف | ما هو | الافتراضي والحدود | القوالب |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | JSON Schema مكتوب بصيغة JSON: كائن، أو `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`؛ مطلوب | لا |
+
+- يُقرأ المخطط بإصدار draft 2020-12 ما لم يسمّ `$schema` إصدارًا آخر (4 أو 6 أو 7 أو 2019-09). ويُفحص
+  `format`: `email` و`uuid` و`date-time` و`ipv4` وغيرها.
+- يصل `$ref` إلى داخل المخطط فقط (`#/$defs/…`). والإشارة إلى مستند آخر تُرفض قبل التشغيل
+  (`schema.ref_unresolved`): فلا يُجلب شيء.
+- المخطط الذي ليس مخططًا يُرفض عند فحص التجربة (`schema.invalid`)، على هذا الحقل. وفي لوحة الخصائص يُعلَّم
+  النص الذي ليس JSON وتحتفظ العقدة بآخر مخطط صالح لها.
+- يجب أن يكون المتن JSON (`extract.not_json`) وكاملًا: فالمتن الأطول من 256 KiB المحفوظة يفشل
+  (`check.body_truncated`).
+- يذكر الفشل كم موضعًا خالف المخطط وأولها (`check.schema_failed`). وتحتفظ الخطوة بأول 50 حكمًا؛ وبعد
+  التشغيل تسردها خصائص العقدة تحت [[ui:exp.verdicts]].
+
+المخارج: [[ui:exp.outputPort]]. لا إعدادات.
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### ترويسات الأمان {#node-assert_security}
+
+تحكم على ترويسات الأمان في آخر استجابة، قاعدةً قاعدة. وكل قاعدة مختارة تعطي حكمًا: نجحت أو فشلت أو لا
+تنطبق — فالقاعدة التي لا تنطبق على هذه الاستجابة لا تُفشلها. وتفشل الخطوة إذا فشلت أي قاعدة
+(`check.security_failed`، مع تسميتها).
+
+| الحقل | في الملف | ما هو | الافتراضي والحدود | القوالب |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | أي من `hsts` و`nosniff` و`csp` و`cors` و`cookies` | الخمس كلها (وكذلك إن غاب)؛ واحدة على الأقل | لا |
+
+| القاعدة | تنجح حين | لا تنطبق حين |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]] (`hsts`) | تحمل `Strict-Transport-Security` القيمة `max-age` لا تقل عن 15 768 000 s (ستة أشهر) | لم تأتِ الاستجابة عبر https، بعد إعادات التوجيه |
+| [[ui:exp.rule.nosniff]] (`nosniff`) | قيمة `X-Content-Type-Options` هي `nosniff` | — |
+| [[ui:exp.rule.csp]] (`csp`) | توجد ترويسة `Content-Security-Policy`؛ و`Content-Security-Policy-Report-Only` وحدها تفشل | — |
+| [[ui:exp.rule.cors]] (`cors`) | لا تمنح الاستجابة `Origin` الطلب وصولًا ببيانات الاعتماد: فـ `Access-Control-Allow-Origin` المساوية لذلك المصدر، أو `null`، مع `Access-Control-Allow-Credentials: true` تفشل | لم يرسل الطلب `Origin` |
+| [[ui:exp.rule.cookies]] (`cookies`) | يحمل كل `Set-Cookie` السمات `Secure` و`HttpOnly` و`SameSite` — حكم لكل ملف ارتباط، يسمّي ما ينقصه؛ ولا تُقرأ القيم أبدًا | لا تعيّن الاستجابة أي ملف ارتباط |
+
+**يُجرَّب CORS بالطلب الذي قبله.** لا يرسل الفحص شيئًا من عنده: إنه يقرأ الترويسة `Origin` التي أرسلها طلب
+[[ui:exp.node.http]] السابق. ضع مصدرًا غريبًا على ذلك الطلب — `Origin: https://attacker.example` — فيعرف
+الفحص هل تمنح الـ API ذلك المصدر بيانات اعتماد المستخدم. أما الطلب الخاص به فكان سيعيد إرسال الطلب السابق —
+POST مرتين — ويضع في التشغيل حركة لا يعرضها الرسم.
+
+وبعد التشغيل تسرد خصائص العقدة كل حكم تحت [[ui:exp.verdicts]].
+
+المخارج: [[ui:exp.outputPort]]. لا إعدادات.
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### فحص قيمة {#node-assert_value}

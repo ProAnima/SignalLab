@@ -740,10 +740,15 @@ sont ceux de l'application :
 | `fault-phases` | [[ui:exp.templateFaults]] | |
 | `dependency-outage` | [[ui:exp.templateOutage]] | `api` = `http://127.0.0.1:18090` |
 | `websocket-echo` | [[ui:exp.templateWsEcho]] | `service` = `ws://127.0.0.1:9001/echo` |
+| `ssrf-canary` | [[ui:exp.templateSsrf]] | `api` = `http://127.0.0.1:8080`, `canary` = `http://127.0.0.1:18199` |
+| `access-matrix` | [[ui:exp.templateAccess]] | `api` = `http://127.0.0.1:8080`, `path` = `/users/1/orders`, `admin` = `200`, `user` = `200`, `guest` = `401` ; secrets `ADMIN_TOKEN`, `USER_TOKEN` |
+| `rate-limit` | [[ui:exp.templateRateLimit]] | `api` = `http://127.0.0.1:18120` |
 
-Chaque modèle pointe vers la boucle locale. `flaky-api`, `fault-phases` et
-`dependency-outage` apportent leurs propres émulateurs, donc ils s'exécutent sans
-rien d'autre à l'écoute — un moyen rapide de voir `signallab` travailler.
+Chaque modèle pointe vers la boucle locale. `flaky-api`, `fault-phases`,
+`dependency-outage` et `rate-limit` apportent leurs propres émulateurs, donc ils
+s'exécutent sans rien d'autre à l'écoute — un moyen rapide de voir `signallab`
+travailler. `ssrf-canary` et `access-matrix` ont besoin de l'API qu'ils vérifient
+([Vérifications de sécurité des API](../experiments/security.md)).
 
 ## `nodes` {#cli-nodes}
 

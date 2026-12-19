@@ -611,7 +611,7 @@ async fn a_secret_echoed_back_in_any_form_stays_masked() {
     };
     let echo = "{{request.headers.x-token}}|{{request.query.q}}|{{request.body}}|{{request.headers.authorization}}|{{request.path}}|{{request.headers}}|{{request.query}}";
     let document: signal_lab_engine::experiment::Experiment = serde_json::from_value(json!({
-        "version": 9, "name": "Leak", "params": [], "profiles": [], "profile": null, "seed": 3,
+        "version": 10, "name": "Leak", "params": [], "profiles": [], "profile": null, "seed": 3,
         "nodes": [
             node("start", json!({ "type": "start" })),
             node("echo", json!({ "type": "emulator", "emulator": { "name": "Echo", "bind": bind, "protocol": "http",

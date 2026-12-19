@@ -222,8 +222,8 @@ invoke job_stop '{"id":3}'
 
 ### experiment_parse {#experiment_parse}
 
-JSON 텍스트에서 실험을 읽습니다. [[ui:exp.importJson]]이 하는 것과 같습니다. 버전 1~8은 현재
-버전인 9로 마이그레이션되며, 버전 8 이전의 파일은 `cookies`가 꺼진 채 열려 예전처럼
+JSON 텍스트에서 실험을 읽습니다. [[ui:exp.importJson]]이 하는 것과 같습니다. 버전 1~9는 현재
+버전인 10으로 마이그레이션되며, 버전 8 이전의 파일은 `cookies`가 꺼진 채 열려 예전처럼
 실행됩니다. 바이트 순서 표시는 건너뜁니다.
 
 | 인수 | 형식 | 필수 | 의미 |

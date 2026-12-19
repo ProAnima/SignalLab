@@ -338,12 +338,14 @@ description: 实验节点的每一种类型——它做什么、它的字段及�
   等待节点的变量中，流程跟随 [[ui:exp.portMatched]]。时间耗尽时，如果该输出
   有连线，则跟随 [[ui:exp.portTimeout]]；否则步骤失败，并说明有多少其他消息
   到达。
+- **或者什么都不来。** [[ui:exp.node.wait_http]] 可以期望根本没有请求：这时它
+  就是一个[金丝雀](#canary)，沉默时通过，遇到第一个匹配的请求就失败。
 - 每个套接字保留最新的 1,024 条消息（以及 64 MiB）；更早的会被丢弃，
   超时会说明丢弃了多少条。
 - [[ui:exp.listenNow]] 只用那一个步骤监听，从现在开始。
 
 输出：[[ui:exp.portMatched]]（必需）、[[ui:exp.portTimeout]]（可选）。
-设置：重试。
+设置：重试——金丝雀除外。
 
 ### 载荷匹配 {#payload-matching}
 
@@ -445,9 +447,32 @@ description: 实验节点的每一种类型——它做什么、它的字段及�
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]`，作用于 `header`、`query` 参数、`body` 或 `json` 路径；每一项都必须成立 | 无；最多 16 个 | 是，名称和值 |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5,000（缺省时为 2,000）；1–120,000 | 否 |
 | [[ui:exp.replyVariable]] | `variable` | | `request`（缺省时也如此） | 否 |
+| [[ui:exp.expect]] | `expect` | `request`：[[ui:exp.expect.request]]；`none`：[[ui:exp.expect.none]] | `request`（缺省时也如此） | 否 |
 
 存储的请求包含 `method`、`path`、`query`、`headers`、`body`、`json`、
 `params`、`from` 和 `ms`：`{{request.json.event}}`、`{{request.headers.x-key}}`。
+
+#### 金丝雀 {#canary}
+
+把 [[ui:exp.expect]] 设为 [[ui:exp.expect.none]]，等待就反过来了：在超时之前
+没有匹配的请求到达时通过，遇到第一个匹配的请求就失败。把被测系统指向一个只有
+它才可能得知的地址——请求正文里的一个 URL、webhook 设置里的一个回调——金丝雀
+就能证明它从未去获取过。服务端请求伪造（SSRF）或被注入的回调就是这样被发现的：
+参见 [API 安全检查](security.md#canary)。
+
+- 它从运行开始就监听，并像每个等待节点一样，从自己分支上的最新动作开始计数：
+  在它之前的那个动作所引起的请求会被捕获。
+- 它捕获到请求时，步骤以 `wait.unexpected` 失败，并说明方法、路径、发送者和
+  时间；启用捕获时，步骤会带上该请求的 Inspector 帧。
+- 它只有一个输出 [[ui:exp.outputPort]]，不写入变量，也不能重试
+  （`node.retry_canary`）：第二次尝试会因它刚刚捕获的那个请求而通过。
+- 在编辑器中切换 [[ui:exp.expect]] 时，连线会随之调整：[[ui:exp.portMatched]]
+  成为唯一的输出，来自 [[ui:exp.portTimeout]] 的连线会被移除。
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -628,7 +653,7 @@ OSC 和 UDP 设备不作任何应答。再次恢复后，模拟器会遵循它�
 
 ## 检查 {#checks}
 
-检查要么通过，要么使运行失败。四项响应检查读取其路径上最新的 HTTP 响应，
+检查要么通过，要么使运行失败。六项响应检查读取其路径上最新的 HTTP 响应，
 因此在每条路径上，都必须有一个 HTTP 请求——不是处于负载下的请求——位于它们
 之前。
 
@@ -689,6 +714,68 @@ OSC 和 UDP 设备不作任何应答。再次恢复后，模拟器会遵循它�
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### JSON Schema {#node-assert_schema}
+
+按 JSON Schema 检查最新响应的正文，匹配时通过。每一处不匹配都是一条独立的
+判定，带有该值的 JSON 指针。写上 `"additionalProperties": false`，模式就列出
+了响应不该携带的每个字段——密码哈希、内部标志，或客户端发送、服务器接收后又
+原样回显的字段。
+
+| 字段 | 在文件中 | 内容 | 默认值和限制 | 模板 |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | 一个以 JSON 书写的 JSON Schema：一个对象，或 `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`；必需 | 否 |
+
+- 模式按 draft 2020-12 读取，除非其 `$schema` 指明了另一个草案（4、6、7 或
+  2019-09）。`format` 会被检查：`email`、`uuid`、`date-time`、`ipv4` 等。
+- `$ref` 只能指向模式内部（`#/$defs/…`）。指向另一份文档的引用会在运行之前被
+  拒绝（`schema.ref_unresolved`）：不会获取任何内容。
+- 不是模式的内容会在检查实验时被拒绝（`schema.invalid`），指向这个字段。在
+  属性窗格中，不是 JSON 的文本会被标出，节点保留它上一个有效的模式。
+- 正文必须是 JSON（`extract.not_json`），并且是完整的：超过所保留的 256 KiB
+  的正文会失败（`check.body_truncated`）。
+- 失败时会说明有多少处违反了模式，以及第一处（`check.schema_failed`）。步骤
+  保留前 50 条判定；运行之后，节点的属性会在 [[ui:exp.verdicts]] 下列出它们。
+
+输出：[[ui:exp.outputPort]]。无设置。
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### 安全标头 {#node-assert_security}
+
+逐条规则地评判最新响应的安全标头。每条选中的规则给出一条判定：通过、失败，
+或不适用——不适用于该响应的规则不会使它失败。只要有一条规则失败，步骤就失败
+（`check.security_failed`，并指出是哪些）。
+
+| 字段 | 在文件中 | 内容 | 默认值和限制 | 模板 |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | `hsts`、`nosniff`、`csp`、`cors`、`cookies` 中的任意几项 | 全部五项（缺省时也如此）；至少一项 | 否 |
+
+| 规则 | 通过的条件 | 不适用的情形 |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]]（`hsts`） | `Strict-Transport-Security` 的 `max-age` 至少为 15 768 000 s（六个月） | 响应在重定向之后不是通过 https 到达的 |
+| [[ui:exp.rule.nosniff]]（`nosniff`） | `X-Content-Type-Options` 为 `nosniff` | — |
+| [[ui:exp.rule.csp]]（`csp`） | 存在 `Content-Security-Policy` 标头；只有 `Content-Security-Policy-Report-Only` 则失败 | — |
+| [[ui:exp.rule.cors]]（`cors`） | 响应没有把带凭据的访问权交给请求的 `Origin`：`Access-Control-Allow-Origin` 等于该来源或为 `null`，同时带有 `Access-Control-Allow-Credentials: true`，则失败 | 请求没有发送 `Origin` |
+| [[ui:exp.rule.cookies]]（`cookies`） | 每个 `Set-Cookie` 都有 `Secure`、`HttpOnly` 和 `SameSite`——每个 cookie 一条判定，指出它缺少什么；从不读取其值 | 响应没有设置 cookie |
+
+**CORS 由它前面的请求来试探。** 该检查自己什么也不发送：它读取它前面的
+[[ui:exp.node.http]] 请求所发送的 `Origin` 标头。在那个请求上放一个外来来源——
+`Origin: https://attacker.example`——检查就能查出 API 是否把用户的凭据交给了
+该来源。如果它自己发一个请求，就会把上一个请求再发一遍——一个 POST 发两次——
+并在运行中加入图中看不到的流量。
+
+运行之后，节点的属性会在 [[ui:exp.verdicts]] 下列出每条判定。
+
+输出：[[ui:exp.outputPort]]。无设置。
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### 检查值 {#node-assert_value}

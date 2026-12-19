@@ -23,6 +23,10 @@ sha2 = "0.10"
 rand = "0.9"
 # Extract by pattern and the "matches" comparison in experiments.
 regex = "1"
+# *Check JSON schema* in experiments: draft 2020-12 (or the draft a schema's
+# $schema names). Default features off: no HTTP or file retrieval, so a schema
+# never makes the engine fetch a remote $ref, and no second TLS stack.
+jsonschema = { version = "0.61", default-features = false }
 # Socket options tokio doesn't expose before bind — SO_REUSEADDR, so the
 # discovery listener can share a port with the real service.
 socket2 = "0.6"

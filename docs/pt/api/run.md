@@ -54,6 +54,9 @@ Os modelos embutidos — os experimentos que o editor oferece em [[ui:exp.templa
 | `fault-phases` | Um dispositivo UDP atrás de um retransmissor de degradação, com envios por 8 s enquanto o retransmissor passa a limpo, com perdas, desligado e limpo de novo |
 | `dependency-outage` | Uma API emulada (parâmetro `api`) derrubada por 2 s enquanto um [[ui:exp.node.loop]] a consulta até ela responder 200 de novo |
 | `websocket-echo` | Uma conexão ao parâmetro `service` (`ws://127.0.0.1:9001/echo`), uma mensagem, uma espera pelo eco dela, uma verificação, um fechamento |
+| `ssrf-canary` | Um POST pedindo ao parâmetro `api` (`http://127.0.0.1:8080`) que busque uma URL de um serviço interno emulado, e depois um [[ui:exp.node.wait_http]] que não deve ouvir nada |
+| `access-matrix` | O mesmo GET de `api` e `path` como administrador, usuário e convidado (segredos `ADMIN_TOKEN`, `USER_TOKEN`), cada status comparado com os parâmetros `admin`, `user`, `guest` |
+| `rate-limit` | Uma carga contra uma API emulada (parâmetro `api`) que aceita cinco requisições, e depois uma verificação de 429 e `Retry-After` |
 
 Abra um em [[ui:exp.templates]] para ver os nós e parâmetros dele; veja
 [experimentos](../experiments/index.md).

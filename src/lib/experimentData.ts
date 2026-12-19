@@ -25,8 +25,9 @@ export const isIdent = (name: string) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &
 
 export const hasTemplate = (text: string) => /(^|[^\\])\{\{/.test(text);
 
-/** The variable a node writes and the output it is set on: a wait has no reply on Timeout. */
+/** The variable a node writes and the output it is set on: a wait has no reply on Timeout, a canary none at all. */
 export function writtenVariable(node: ExperimentNode): { name: string; port: string } | null {
+  if (node.type === "wait_http" && node.expect === "none") return null;
   if (node.type === "extract") return node.variable ? { name: node.variable, port: "next" } : null;
   if (node.type === "wait_osc" || node.type === "wait_udp" || node.type === "wait_mqtt" || node.type === "wait_http" || node.type === "wait_ws") return node.variable ? { name: node.variable, port: "matched" } : null;
   // A send that waits for its reply passes only with one, so the reply exists on Next.
@@ -104,8 +105,12 @@ export function canLoad(node: ExperimentNode): boolean {
   return node.type === "http";
 }
 
-/** Sends or listens, so a second attempt may succeed (the engine's `NodeKind::retries`). */
+/**
+ * Sends or listens, so a second attempt may succeed (the engine's `NodeKind::retries`).
+ * Not a canary: a second attempt would pass on the very request it caught.
+ */
 export function canRetry(node: ExperimentNode): boolean {
+  if (node.type === "wait_http" && node.expect === "none") return false;
   return ["http", "tcp", "mqtt", "osc", "udp", "ws_connect", "ws_send", "wait_osc", "wait_udp", "wait_mqtt", "wait_http", "wait_ws"].includes(node.type);
 }
 

@@ -101,6 +101,7 @@ websocat -H "Authorization: Bearer $TOKEN" ws://127.0.0.1:1430/api/events
 | `error` | `EngineError` | 실패한 이유, 또는 시도가 실패한 이유(`retry`). 아니면 빠짐 |
 | `frame` | number | 캡처가 켜져 있었을 때 대기(또는 전송의 예상 회신)가 일치시킨 메시지의 인스펙터 프레임. 아니면 빠짐 |
 | `load` | object | 부하가 측정한 것과 읽은 임계값 — 부하 단계의 마지막 이벤트에, 통과 또는 실패와 함께. 아니면 빠짐. [부하](../experiments/load.md) 참고 |
+| `verdicts` | object[] | [[ui:exp.node.assert_schema]]나 [[ui:exp.node.assert_security]] 단계가 판정한 것, 통과 또는 실패와 함께: 위반이나 규칙마다 하나이며, 각각 `rule`(`schema`, `hsts`, `nosniff`, `csp`, `cors`, `cookies`), `state`(`passed`, `failed`, `skipped`), `reason`(인터페이스의 `exp.verdict.<rule>.<reason>`), 읽은 값인 `params`를 가짐. 최대 50개. 아니면 빠짐. [API 보안 검사](../experiments/security.md#results) 참고 |
 | `omitted` | number | 이 단계 바로 앞에서 생략된 단계의 수. 없으면 빠짐. 실행은 처음 5 000개 단계를 하나씩 보고하고, 그 뒤로는 초당 하나(와 모든 실패)를, 끝날 때는 마지막 500개를 보고합니다 — 그래서 천 번 도는 Loop도 읽을 만하게 유지됩니다 |
 
 실행의 [[ui:exp.node.end]] 노드는 첫 분기가 도달하면 `running`을, 모든 분기가 실패 없이

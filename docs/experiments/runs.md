@@ -127,7 +127,7 @@ another. If it cannot be written, the editor says why.
 | --- | --- |
 | `version` | the report's format, now 6 |
 | `experiment` | the experiment's name |
-| `document_version` | the experiment's version, now 9 |
+| `document_version` | the experiment's version, now 10 |
 | `seed` | the seed the run used |
 | `profile` | the profile it ran with, or `null` for the defaults |
 | `overrides` | the values typed in [[ui:exp.runWith]] |
@@ -253,7 +253,8 @@ The ☰ button in the toolbar opens [[ui:exp.documents]]:
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]],
   [[ui:exp.templatePingReply]], [[ui:exp.templatePoll]],
   [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. Their targets are on
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]. Their targets are on
   `127.0.0.1`.
 - [[ui:exp.importJson]] reads a file of up to 4 MiB — of this version of the
   experiment format or an older one, which is brought up to date as it opens —
@@ -272,13 +273,13 @@ The ☰ button in the toolbar opens [[ui:exp.documents]]:
 The command line and the API take the same files, and the templates by name:
 `empty`, `http-check`, `status-branch`, `parallel-flows`, `osc-ping-reply`,
 `poll-until-ready`, `flaky-api`, `fault-phases`, `dependency-outage`,
-`websocket-echo`.
+`websocket-echo`, `ssrf-canary`, `access-matrix`, `rate-limit`.
 
 ### Document versions {#versions}
 
-An experiment file has a `version`; this Signal Lab writes version 9 and opens
+An experiment file has a `version`; this Signal Lab writes version 10 and opens
 every earlier one, filling in what the older file could not hold. A file of a
-version newer than 9 is refused (`doc.version_unsupported`) rather than opened
+version newer than 10 is refused (`doc.version_unsupported`) rather than opened
 without what it holds.
 
 | Version | Added |
@@ -291,10 +292,11 @@ without what it holds.
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] and [[ui:exp.node.emulator_state]] |
 | 8 | the WebSocket nodes, HTTP authentication and the cookie jar |
 | 9 | load on an HTTP request, and impairment over TCP |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]], and a [[ui:exp.node.wait_http]] that expects no request |
 
 A file from before version 8 opens with [[ui:exp.cookies]] off, so it runs as it
 did; a newer file keeps its own setting. Saved again, any file becomes version
-9.
+10.
 
 ## From the command line or a server {#automation}
 

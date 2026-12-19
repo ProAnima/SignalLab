@@ -1,3 +1,4 @@
+import type { SecurityRule } from "./api";
 import type { NodeType } from "./experimentGraph";
 import type { TKey } from "./i18n";
 
@@ -28,6 +29,8 @@ export const NODE_CATALOG = {
   assert_body: { title: "exp.node.assert_body", description: "exp.description.assert_body", group: "check" },
   assert_header: { title: "exp.node.assert_header", description: "exp.description.assert_header", group: "check" },
   assert_latency: { title: "exp.node.assert_latency", description: "exp.description.assert_latency", group: "check" },
+  assert_schema: { title: "exp.node.assert_schema", description: "exp.description.assert_schema", group: "check" },
+  assert_security: { title: "exp.node.assert_security", description: "exp.description.assert_security", group: "check" },
   delay: { title: "exp.node.delay", description: "exp.description.delay", group: "flow" },
   branch_status: { title: "exp.node.branch_status", description: "exp.description.branch_status", group: "flow" },
   extract: { title: "exp.node.extract", description: "exp.description.extract", group: "data" },
@@ -35,6 +38,9 @@ export const NODE_CATALOG = {
   branch_value: { title: "exp.node.branch_value", description: "exp.description.branch_value", group: "flow" },
   loop: { title: "exp.node.loop", description: "exp.description.loop", group: "flow" },
 } satisfies Record<NodeType, { title: TKey; description: TKey; group: NodeGroup }>;
+
+/** The rules a Security headers node judges, in the order the engine judges them. */
+export const SECURITY_RULES: readonly SecurityRule[] = ["hsts", "nosniff", "csp", "cors", "cookies"];
 
 export type NodeGroup = "action" | "observe" | "emulate" | "fault" | "data" | "check" | "flow";
 /** Order of the add menu: send, then wait for the answer, play the other side, break things on cue, then work with it. */

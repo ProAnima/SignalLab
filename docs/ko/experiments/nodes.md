@@ -353,11 +353,14 @@ close 핸드셰이크로 연결을 닫습니다. 타임라인은 누가 닫았�
   변수에 저장되고 흐름은 [[ui:exp.portMatched]]를 따릅니다. 시간이 다 되면, 그
   출력에 와이어가 있으면 [[ui:exp.portTimeout]]을 따르고, 없으면 단계가 실패하면서
   다른 메시지가 몇 개 도착했는지 알려 줍니다.
+- **또는 아무것도 오지 않는 것.** [[ui:exp.node.wait_http]]는 요청이 전혀 오지 않기를
+  기대할 수 있습니다. 그러면 [카나리](#canary)가 되어, 침묵하면 통과하고 일치하는 첫
+  요청에서 실패합니다.
 - 각 소켓은 최신 메시지 1 024개(그리고 64 MiB)를 보관하며, 더 오래된 것은 버려지고,
   시간 초과 시 몇 개였는지 알려 줍니다.
 - [[ui:exp.listenNow]]는 그 한 단계만 지금부터 수신합니다.
 
-출력: [[ui:exp.portMatched]] (필수), [[ui:exp.portTimeout]] (선택). 설정: 재시도.
+출력: [[ui:exp.portMatched]] (필수), [[ui:exp.portTimeout]] (선택). 설정: 재시도 — 카나리는 제외.
 
 ### 페이로드 일치 {#payload-matching}
 
@@ -459,9 +462,34 @@ HTTP 에뮬레이터가 없으면 모든 요청에 204로 답하는 실행 자�
 | [[ui:emu.conditions]] | `when` | `header`, `query` 매개변수, `body` 또는 `json` 경로에 대한 `[{ "on", "name", "op", "value" }, …]`; 모두 성립해야 함 | 없음; 최대 16개 | 예, 이름과 값 |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5 000 (없으면 2 000); 1–120 000 | 아니요 |
 | [[ui:exp.replyVariable]] | `variable` | | `request` (없으면 이것) | 아니요 |
+| [[ui:exp.expect]] | `expect` | `request`: [[ui:exp.expect.request]]; `none`: [[ui:exp.expect.none]] | `request` (없으면 이것) | 아니요 |
 
 저장된 요청에는 `method`, `path`, `query`, `headers`, `body`, `json`, `params`,
 `from`, `ms`가 있습니다: `{{request.json.event}}`, `{{request.headers.x-key}}`.
+
+#### 카나리 {#canary}
+
+[[ui:exp.expect]]를 [[ui:exp.expect.none]]으로 설정하면 대기가 거꾸로 동작합니다.
+제한 시간 안에 일치하는 것이 오지 않으면 통과하고, 일치하는 첫 요청이 오면 실패합니다.
+테스트 대상 시스템에게 그 시스템만 알 수 있었을 주소 — 요청 본문 안의 URL, 웹훅
+설정의 콜백 — 를 알려 주면, 카나리가 그 주소를 가져간 적이 없음을 증명합니다. 서버 측
+요청 위조나 주입된 콜백은 이렇게 잡습니다: [API 보안 검사](security.md#canary)를
+참고하십시오.
+
+- 모든 대기처럼 실행 시작부터 수신하고, 분기의 최신 동작부터 셉니다. 그 앞의 동작이
+  일으킨 요청도 잡힙니다.
+- 요청을 잡으면 단계가 `wait.unexpected`로 실패하며, 메서드, 경로, 보낸 쪽과 시각을
+  알려 줍니다. 캡처가 켜져 있으면 단계에 그 요청의 인스펙터 프레임이 붙습니다.
+- 출력은 [[ui:exp.outputPort]] 하나뿐이고, 변수를 쓰지 않으며, 재시도할 수 없습니다
+  (`node.retry_canary`): 두 번째 시도는 방금 잡은 바로 그 요청에 통과해 버립니다.
+- 편집기에서 [[ui:exp.expect]]를 바꾸면 와이어가 따라갑니다. [[ui:exp.portMatched]]가
+  유일한 출력이 되고, [[ui:exp.portTimeout]]에서 나온 와이어는 사라집니다.
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
+
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -647,7 +675,7 @@ JSON 메시지는 필드별로 읽을 수 있습니다: `{{reply.json.type}}`. �
 
 ## 검사 {#checks}
 
-검사는 통과하거나 실행을 실패시킵니다. 네 가지 응답 검사는 그 경로의 최신 HTTP
+검사는 통과하거나 실행을 실패시킵니다. 여섯 가지 응답 검사는 그 경로의 최신 HTTP
 응답을 읽으므로, 모든 경로에서 부하가 아닌 HTTP 요청이 그보다 앞서야 합니다.
 
 ### HTTP status {#node-assert_status}
@@ -709,6 +737,71 @@ JSON 메시지는 필드별로 읽을 수 있습니다: `{{reply.json.type}}`. �
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### JSON schema {#node-assert_schema}
+
+최신 응답의 본문을 JSON Schema와 대조하여, 맞으면 통과합니다. 맞지 않는 곳은 각각
+그 값의 JSON 포인터가 붙은 독립된 판정이 됩니다. `"additionalProperties": false`를
+쓰면 스키마가 응답에 있어서는 안 되는 모든 필드를 지목합니다 — 비밀번호 해시, 내부
+플래그, 클라이언트가 보냈는데 서버가 받아서 그대로 돌려준 필드 등입니다.
+
+| 필드 | 파일에서 | 내용 | 기본값과 한도 | 템플릿 |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | JSON으로 쓴 JSON Schema: 객체, 또는 `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`; 필수 | 아니요 |
+
+- 스키마는 `$schema`가 다른 드래프트(4, 6, 7 또는 2019-09)를 지정하지 않는 한 draft
+  2020-12로 읽습니다. `format`도 검사합니다: `email`, `uuid`, `date-time`, `ipv4` 등.
+- `$ref`는 스키마 안(`#/$defs/…`)만 가리킬 수 있습니다. 다른 문서에 대한 참조는 실행
+  전에 거부되며(`schema.ref_unresolved`), 아무것도 가져오지 않습니다.
+- 스키마가 아닌 것은 실험을 검사할 때 이 필드에서 거부됩니다(`schema.invalid`). 속성
+  창에서는 JSON이 아닌 텍스트에 표시가 붙고, 노드는 마지막으로 유효했던 스키마를
+  유지합니다.
+- 본문은 JSON이어야 하고(`extract.not_json`) 완전해야 합니다. 보관하는 256 KiB보다 긴
+  본문은 실패합니다(`check.body_truncated`).
+- 실패하면 스키마를 어긴 곳이 몇 군데인지와 첫 번째 위치를 알려 줍니다
+  (`check.schema_failed`). 단계는 처음 50개의 판정을 보관하며, 실행 뒤에 노드의 속성
+  창이 [[ui:exp.verdicts]] 아래에 이를 나열합니다.
+
+출력: [[ui:exp.outputPort]]. 설정 없음.
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### 보안 헤더 {#node-assert_security}
+
+최신 응답의 보안 헤더를 규칙별로 판정합니다. 고른 규칙마다 판정이 하나씩 나옵니다:
+통과, 실패, 또는 해당 없음 — 이 응답에 적용되지 않는 규칙은 응답을 실패시키지
+않습니다. 실패한 규칙이 하나라도 있으면 단계가 실패합니다(`check.security_failed`,
+규칙 이름과 함께).
+
+| 필드 | 파일에서 | 내용 | 기본값과 한도 | 템플릿 |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | `hsts`, `nosniff`, `csp`, `cors`, `cookies` 중 아무거나 | 다섯 개 모두(없으면 이것); 최소 하나 | 아니요 |
+
+| 규칙 | 통과 조건 | 해당 없음 |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]] (`hsts`) | `Strict-Transport-Security`에 최소 15 768 000초(여섯 달)의 `max-age`가 있음 | 리디렉션 뒤에도 응답이 https로 오지 않았음 |
+| [[ui:exp.rule.nosniff]] (`nosniff`) | `X-Content-Type-Options`가 `nosniff`임 | — |
+| [[ui:exp.rule.csp]] (`csp`) | `Content-Security-Policy` 헤더가 있음. `Content-Security-Policy-Report-Only`만 있으면 실패 | — |
+| [[ui:exp.rule.cors]] (`cors`) | 응답이 요청의 `Origin`에 자격 증명이 있는 접근을 주지 않음: `Access-Control-Allow-Origin`이 그 오리진과 같거나 `null`이면서 `Access-Control-Allow-Credentials: true`가 함께 있으면 실패 | 요청이 `Origin`을 보내지 않았음 |
+| [[ui:exp.rule.cookies]] (`cookies`) | 모든 `Set-Cookie`에 `Secure`, `HttpOnly`, `SameSite`가 있음 — 쿠키마다 판정이 하나이며 빠진 것을 알려 줌. 값은 절대 읽지 않음 | 응답이 쿠키를 설정하지 않음 |
+
+**CORS는 앞의 요청이 시험합니다.** 이 검사는 스스로 아무것도 보내지 않습니다. 앞의
+[[ui:exp.node.http]] 요청이 보낸 `Origin` 헤더를 읽을 뿐입니다. 그 요청에 외부
+오리진 — `Origin: https://attacker.example` — 을 넣으면, 검사가 API가 그 오리진에게
+사용자의 자격 증명을 주는지 알아냅니다. 검사가 자기 요청을 보낸다면 앞의 요청을
+다시 보내게 되고 — POST라면 두 번 — 그래프에 보이지 않는 트래픽이 실행에 생깁니다.
+
+실행 뒤에 노드의 속성 창이 각 판정을 [[ui:exp.verdicts]] 아래에 나열합니다.
+
+출력: [[ui:exp.outputPort]]. 설정 없음.
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### 값 검사 {#node-assert_value}

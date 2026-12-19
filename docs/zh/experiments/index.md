@@ -261,6 +261,9 @@ description: 在节点画布上构建、编辑并运行实验——添加与连�
 | [[ui:exp.templateFaults]] | 经过损伤中继向模拟设备发送数据报，同时一个并行分支把网络依次切换为干净、丢包、离线、再干净 |
 | [[ui:exp.templateOutage]] | 一个被并行分支停机两秒的模拟 API，以及一个不断询问直到它再次应答的客户端 |
 | [[ui:exp.templateWsEcho]] | 连接到 `ws://127.0.0.1:9001/echo` 的回显服务，发送一个 JSON ping，期望原样返回，然后关闭 |
+| [[ui:exp.templateSsrf]] | 请求 `http://127.0.0.1:8080` 上的一个 API 去获取一个模拟内部服务的 URL，如果该 API 真的访问了它就失败（[API 安全检查](security.md#canary)） |
+| [[ui:exp.templateAccess]] | 以管理员、用户和访客身份发出同一个请求，令牌来自机密，把每个状态与该角色应得的状态比较（[API 安全检查](security.md#access)） |
+| [[ui:exp.templateRateLimit]] | 对一个只允许五个请求的模拟 API 发起一次突发，然后再发一个必须得到 429 和 `Retry-After` 的请求（[API 安全检查](security.md#rate-limit)） |
 
 同样的文件无需编辑器即可运行：`signallab run experiment.json`——见[命令行](../automation/cli.md)。
 

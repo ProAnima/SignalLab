@@ -1,5 +1,5 @@
 import { useMemo, type RefObject } from "react";
-import type { Experiment, ExperimentNode, LoadMetrics } from "../lib/api";
+import type { Experiment, ExperimentNode, ExperimentStep, LoadMetrics } from "../lib/api";
 import { NODE_CATALOG } from "../lib/experimentCatalog";
 import { canLoad, canRepeat, canRetry, GENERATORS, replyFields, secretNames, variablesBefore } from "../lib/experimentData";
 import { disconnect, portOf, routeThroughImpairment } from "../lib/experimentGraph";
@@ -11,6 +11,7 @@ import { editable } from "../lib/useExperimentShortcuts";
 import { useT } from "../lib/i18n";
 import { ErrorMessage } from "./ErrorMessage";
 import { LoadFields, LoadResult } from "./ExperimentLoad";
+import { VerdictResult } from "./ExperimentVerdicts";
 import { ExperimentNodeFields } from "./ExperimentNodeFields";
 import { RepeatFields, RetryFields } from "./ExperimentNodeOptions";
 import { ExperimentNodePreview, ExperimentNodeTest } from "./ExperimentNodeTest";
@@ -22,7 +23,7 @@ import { Icon } from "./Icon";
  * its wires and actions — or, with several selected, what can be done to them
  * together — or the selected wire.
  */
-export function ExperimentProperties({ panelRef, doc, node, count, wire, busy, problemNodeId, validationError, storedSecrets, preview, test, sending, measured,
+export function ExperimentProperties({ panelRef, doc, node, count, wire, busy, problemNodeId, validationError, storedSecrets, preview, test, sending, measured, judged,
   onSend, onExtract, onShowEmulator, onPatch, onEdit, onAddNext, onCopy, onDuplicate, onDelete, onRemoveWire, onLeave }: {
   /** The pane, where a new node's first field is found and focused. */
   panelRef: RefObject<HTMLElement | null>;
@@ -43,6 +44,8 @@ export function ExperimentProperties({ panelRef, doc, node, count, wire, busy, p
   sending: string | null;
   /** What the last run's load on this node measured. */
   measured: LoadMetrics | undefined;
+  /** The last run's step on this node that carried a check's verdicts. */
+  judged: ExperimentStep | undefined;
   onSend: (node: ExperimentNode) => void;
   onExtract: (node: ExperimentNode, path: (string | number)[], value: unknown) => void;
   /** Opens an emulator a Send now response was mocked into. */
@@ -102,6 +105,7 @@ export function ExperimentProperties({ panelRef, doc, node, count, wire, busy, p
         {canRetry(node) && !node.load && <RetryFields retry={node.retry} patch={(change) => onPatch(node.id, change)} />}
       </TemplateSuggestions.Provider>
       {measured && <LoadResult metrics={measured} />}
+      {judged && <VerdictResult step={judged} />}
       {preview?.nodeId === node.id && <ExperimentNodePreview node={node} preview={preview} />}
       {canSendNow(node) && <ExperimentNodeTest node={node} test={test} sending={sending} onSend={onSend} onExtract={onExtract} onShowEmulator={onShowEmulator} />}
       {doc.edges.filter((edge) => edge.from === node.id).map((edge) => <div className="experiment-connection" key={`${portOf(edge)}-${edge.to}`}><span>{portLabel(portOf(edge), t)} → {label(doc.nodes.find((item) => item.id === edge.to)?.type ?? "end")}</span><button className="ghost sm" data-tip={t("exp.disconnect")} aria-label={t("exp.disconnect")} onClick={() => onEdit((current) => disconnect(current, edge.from, portOf(edge), edge.to))}><Icon name="x" /></button></div>)}

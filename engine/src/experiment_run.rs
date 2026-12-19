@@ -56,6 +56,10 @@ pub struct RunEvent {
     /// What a load measured, its thresholds read: on the step's last event, passed or failed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub load: Option<Box<crate::load::LoadMetrics>>,
+    /// What a check judged, rule by rule — a schema's violations, each
+    /// security header rule — on the step's event, passed or failed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verdicts: Option<Vec<crate::response_checks::Verdict>>,
     /// Steps just before this one that were left out: past the first
     /// `STEPS_KEPT`, a run reports a step a second and its last `STEPS_TAIL`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -456,6 +460,7 @@ pub async fn send_node(
         has_limit: false,
         inputs: 1,
         run_started: started,
+        verdicts: Mutex::new(None),
     };
     let mut context = BranchContext { vars: vars.clone(), ..Default::default() };
     let outcome = steps::execute(&env, &kind, &mut context).await.map_err(failed)?;

@@ -113,7 +113,7 @@ Loop는 10만 개가 넘게 만듭니다 — 초당 한 단계와 모든 실패�
 | --- | --- |
 | `version` | 보고서의 형식, 현재 6 |
 | `experiment` | 실험의 이름 |
-| `document_version` | 실험의 버전, 현재 9 |
+| `document_version` | 실험의 버전, 현재 10 |
 | `seed` | 실행이 사용한 시드 |
 | `profile` | 실행에 쓴 프로필, 기본값이면 `null` |
 | `overrides` | [[ui:exp.runWith]]에 입력한 값 |
@@ -225,7 +225,8 @@ Loop는 10만 개가 넘게 만듭니다 — 초당 한 단계와 모든 실패�
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]],
   [[ui:exp.templatePingReply]], [[ui:exp.templatePoll]],
   [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]. 그 대상은 `127.0.0.1`에 있습니다.
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]. 그 대상은 `127.0.0.1`에 있습니다.
 - [[ui:exp.importJson]]은 최대 4 MiB의 파일 — 이 버전의 실험 형식이거나, 열 때 최신으로 맞추는
   예전 버전 — 을 읽고, 이름과 노드·연결 수를 보여 주기 전에 검사합니다. 파일은 편집기가
   들여쓰기해 쓰는 형태로도 4 MiB 안에 들어야 하므로, 한도에 가까운 압축 파일은 거부될 수
@@ -239,12 +240,13 @@ Loop는 10만 개가 넘게 만듭니다 — 초당 한 단계와 모든 실패�
 
 명령줄과 API는 같은 파일을 받고, 템플릿은 이름으로 받습니다: `empty`, `http-check`,
 `status-branch`, `parallel-flows`, `osc-ping-reply`, `poll-until-ready`, `flaky-api`,
-`fault-phases`, `dependency-outage`, `websocket-echo`.
+`fault-phases`, `dependency-outage`, `websocket-echo`, `ssrf-canary`, `access-matrix`,
+`rate-limit`.
 
 ### 문서 버전 {#versions}
 
-실험 파일에는 `version`이 있습니다. 이 Signal Lab은 버전 9를 쓰고 모든 이전 버전을 열며, 예전
-파일이 담지 못한 것을 채웁니다. 버전 9보다 새로운 파일은 담긴 것을 빼고 여는 대신
+실험 파일에는 `version`이 있습니다. 이 Signal Lab은 버전 10을 쓰고 모든 이전 버전을 열며, 예전
+파일이 담지 못한 것을 채웁니다. 버전 10보다 새로운 파일은 담긴 것을 빼고 여는 대신
 거부됩니다(`doc.version_unsupported`).
 
 | 버전 | 추가된 것 |
@@ -257,9 +259,10 @@ Loop는 10만 개가 넘게 만듭니다 — 초당 한 단계와 모든 실패�
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]], [[ui:exp.node.emulator_state]] |
 | 8 | WebSocket 노드, HTTP 인증, 쿠키 저장소 |
 | 9 | HTTP 요청의 부하, 그리고 TCP를 통한 장애 |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]], 그리고 요청이 오지 않기를 기대하는 [[ui:exp.node.wait_http]] |
 
 버전 8 이전의 파일은 [[ui:exp.cookies]]가 꺼진 채로 열려 예전처럼 실행됩니다. 더 새로운 파일은
-자기 설정을 유지합니다. 다시 저장하면 어떤 파일이든 버전 9가 됩니다.
+자기 설정을 유지합니다. 다시 저장하면 어떤 파일이든 버전 10이 됩니다.
 
 ## 명령줄이나 서버에서 {#automation}
 

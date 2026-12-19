@@ -235,7 +235,7 @@ Em um servidor, este é o documento em que o editor de todo navegador trabalha.
 ### experiment_parse {#experiment_parse}
 
 Lê um experimento de um texto JSON, como [[ui:exp.importJson]] faz. As versões 1
-a 8 são migradas para a versão 9, a atual; um arquivo anterior à versão 8
+a 9 são migradas para a versão 10, a atual; um arquivo anterior à versão 8
 abre com `cookies` desligado, de modo que executa como executava. Uma marca de ordem de bytes é ignorada.
 
 | Argumento | Tipo | Obrigatório | Significado |

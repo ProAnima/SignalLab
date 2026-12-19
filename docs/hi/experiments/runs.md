@@ -124,7 +124,7 @@ JSON रिपोर्ट लिखता है: डेस्कटॉप प�
 | --- | --- |
 | `version` | रिपोर्ट का प्रारूप, अब 6 |
 | `experiment` | प्रयोग का नाम |
-| `document_version` | प्रयोग का संस्करण, अब 9 |
+| `document_version` | प्रयोग का संस्करण, अब 10 |
 | `seed` | रन ने जो सीड इस्तेमाल किया |
 | `profile` | जिस प्रोफ़ाइल के साथ वह चला, या डिफ़ॉल्ट के लिए `null` |
 | `overrides` | [[ui:exp.runWith]] में टाइप किए गए मान |
@@ -243,7 +243,8 @@ JSON रिपोर्ट लिखता है: डेस्कटॉप प�
 - [[ui:exp.templates]]: [[ui:exp.templateEmpty]], [[ui:exp.templateHttp]],
   [[ui:exp.templateBranch]], [[ui:exp.templateParallel]], [[ui:exp.templatePingReply]],
   [[ui:exp.templatePoll]], [[ui:exp.templateFlaky]], [[ui:exp.templateFaults]],
-  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]]। उनके लक्ष्य `127.0.0.1` पर हैं।
+  [[ui:exp.templateOutage]], [[ui:exp.templateWsEcho]], [[ui:exp.templateSsrf]],
+  [[ui:exp.templateAccess]], [[ui:exp.templateRateLimit]]। उनके लक्ष्य `127.0.0.1` पर हैं।
 - [[ui:exp.importJson]] अधिकतम 4 MiB की फ़ाइल पढ़ता है — प्रयोग प्रारूप के इस संस्करण या
   किसी पुराने की, जिसे खुलते ही अद्यतन कर दिया जाता है — और उसका नाम तथा उसमें कितने नोड
   और कनेक्शन हैं दिखाने से पहले उसे जाँचता है। फ़ाइल को एडिटर के लिखे रूप में, इंडेंट किए
@@ -258,12 +259,13 @@ JSON रिपोर्ट लिखता है: डेस्कटॉप प�
 
 कमांड लाइन और API वही फ़ाइलें लेते हैं, और टेम्पलेट नाम से: `empty`, `http-check`,
 `status-branch`, `parallel-flows`, `osc-ping-reply`, `poll-until-ready`, `flaky-api`,
-`fault-phases`, `dependency-outage`, `websocket-echo`।
+`fault-phases`, `dependency-outage`, `websocket-echo`, `ssrf-canary`, `access-matrix`,
+`rate-limit`।
 
 ### दस्तावेज़ संस्करण {#versions}
 
-प्रयोग फ़ाइल का एक `version` होता है; यह Signal Lab संस्करण 9 लिखता है और हर पुराना खोलता
-है, जो पुरानी फ़ाइल में नहीं हो सकता था उसे भरते हुए। 9 से नए संस्करण की फ़ाइल
+प्रयोग फ़ाइल का एक `version` होता है; यह Signal Lab संस्करण 10 लिखता है और हर पुराना खोलता
+है, जो पुरानी फ़ाइल में नहीं हो सकता था उसे भरते हुए। 10 से नए संस्करण की फ़ाइल
 `doc.version_unsupported` के साथ अस्वीकार की जाती है, बजाय इसके कि उसमें जो है उसके बिना
 खोली जाए।
 
@@ -277,10 +279,11 @@ JSON रिपोर्ट लिखता है: डेस्कटॉप प�
 | 7 | [[ui:exp.node.impairment]], [[ui:exp.node.impairment_change]] और [[ui:exp.node.emulator_state]] |
 | 8 | WebSocket नोड, HTTP प्रमाणीकरण और कुकी जार |
 | 9 | किसी HTTP रिक्वेस्ट पर लोड, और TCP पर बाधा |
+| 10 | [[ui:exp.node.assert_schema]], [[ui:exp.node.assert_security]], और एक [[ui:exp.node.wait_http]] जो कोई रिक्वेस्ट नहीं चाहती |
 
 संस्करण 8 से पहले की फ़ाइल [[ui:exp.cookies]] बंद के साथ खुलती है, इसलिए वह वैसे चलती है
 जैसे पहले चलती थी; नई फ़ाइल अपनी सेटिंग रखती है। फिर से सहेजी जाने पर कोई भी फ़ाइल
-संस्करण 9 बन जाती है।
+संस्करण 10 बन जाती है।
 
 ## कमांड लाइन या सर्वर से {#automation}
 

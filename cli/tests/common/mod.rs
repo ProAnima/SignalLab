@@ -169,7 +169,7 @@ pub async fn gear() -> Gear {
                 counter.http.fetch_add(1, Ordering::SeqCst);
                 let body = r#"{"state":"ready","items":[{"id":7}]}"#;
                 let answer = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nX-Lab: ready-1\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nX-Lab: ready-1\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
                     body.len()
                 );
                 let _ = stream.write_all(answer.as_bytes()).await;

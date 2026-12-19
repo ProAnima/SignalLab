@@ -53,6 +53,9 @@ Las plantillas incluidas — los experimentos que el editor ofrece en [[ui:exp.t
 | `fault-phases` | Un dispositivo UDP tras un relé de degradación, al que se envía durante 8 s mientras el relé pasa por limpio, con pérdidas, offline y limpio otra vez |
 | `dependency-outage` | Una API emulada (parámetro `api`) dejada caída 2 s mientras un [[ui:exp.node.loop]] le pregunta hasta que responde 200 otra vez |
 | `websocket-echo` | Una conexión al parámetro `service` (`ws://127.0.0.1:9001/echo`), un mensaje, una espera de su eco, una comprobación, un cierre |
+| `ssrf-canary` | Un POST que pide al parámetro `api` (`http://127.0.0.1:8080`) que descargue una URL de un servicio interno emulado, y luego un [[ui:exp.node.wait_http]] que no debe oír nada |
+| `access-matrix` | El mismo GET de `api` y `path` como administrador, usuario e invitado (secretos `ADMIN_TOKEN`, `USER_TOKEN`), con cada estado comparado con los parámetros `admin`, `user`, `guest` |
+| `rate-limit` | Una carga contra una API emulada (parámetro `api`) que admite cinco solicitudes, y luego una comprobación de 429 y `Retry-After` |
 
 Abre una en [[ui:exp.templates]] para ver sus nodos y parámetros; consulta
 [experimentos](../experiments/index.md).

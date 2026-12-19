@@ -64,6 +64,10 @@ pub struct HttpResponse {
     /// load counts it as a failure.
     #[serde(skip)]
     pub refused: Option<EngineError>,
+    /// The URL that answered, after redirects: whether it came over https
+    /// (*Check security headers* judges HSTS on it).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -134,6 +138,7 @@ fn refused_response(refusal: EngineError, latency_ms: f64, digest: Option<Digest
         error: Some(Refused(refusal.clone()).to_string()),
         cause: Some(Cause::Denied),
         digest,
+        url: None,
         refused: Some(refusal),
     }
 }
@@ -211,6 +216,7 @@ async fn exchange(client: &reqwest::Client, out: &Outgoing<'_>, authorization: O
     match builder(client, out, authorization).send().await {
         Ok(resp) => {
             let status = resp.status();
+            let url = resp.url().to_string();
             // A value that is not ASCII (a filename in UTF-8, Latin-1) is shown as near as it reads.
             let headers: Vec<(String, String)> = resp
                 .headers()
@@ -232,6 +238,7 @@ async fn exchange(client: &reqwest::Client, out: &Outgoing<'_>, authorization: O
                 error: failed.as_ref().map(|e| transport::chain(e)),
                 cause: failed.as_ref().map(transport::of_reqwest),
                 digest: None,
+                url: Some(url),
                 refused: None,
             }
         }
@@ -249,6 +256,7 @@ async fn exchange(client: &reqwest::Client, out: &Outgoing<'_>, authorization: O
                 error: Some(transport::chain(&e)),
                 cause: Some(transport::of_reqwest(&e)),
                 digest: None,
+                url: None,
                 refused: None,
             },
         },
@@ -408,6 +416,7 @@ async fn digest(client: &reqwest::Client, req: &HttpRequest, username: &str, pas
         error: Some(format!("error following redirect for url ({url}): too many redirects")),
         cause: Some(Cause::Failed),
         digest: outcome,
+        url: None,
         refused: None,
     }
 }
@@ -869,6 +878,7 @@ mod tests {
             error: cause.map(|_| "x".into()),
             cause,
             digest: None,
+            url: None,
             refused: None,
         };
         let stats = BurstStats::default();

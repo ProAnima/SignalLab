@@ -135,6 +135,9 @@ mod tests {
             include_str!("../../experiments/templates/fault-phases.json"),
             include_str!("../../experiments/templates/dependency-outage.json"),
             include_str!("../../experiments/templates/websocket-echo.json"),
+            include_str!("../../experiments/templates/ssrf-canary.json"),
+            include_str!("../../experiments/templates/access-matrix.json"),
+            include_str!("../../experiments/templates/rate-limit.json"),
         ] {
             let document = parse(text).unwrap();
             validate(&document).unwrap();

@@ -49,11 +49,11 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 
 ### experiment.json {#experiment-json}
 
-实验文档，版本 9——与 [[ui:exp.exportJson]] 写出和 [[ui:exp.importJson]] 读取的 JSON 相同：
+实验文档，版本 10——与 [[ui:exp.exportJson]] 写出和 [[ui:exp.importJson]] 读取的 JSON 相同：
 
 ```json
 {
-  "version": 9,
+  "version": 10,
   "name": "HTTP check",
   "params": [],
   "profiles": [],
@@ -66,7 +66,7 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 ```
 
 - 最多 4 MiB，以及 1 到 64 个节点（`doc.node_count`）。
-- 版本 1 到 8 在打开时迁移。版本 8 之前的文件打开时 `cookies` 为关闭，因此会按原来的方式运行；每个版本新增的其他设置（版本 2 的参数、版本 3 的配置、版本 4 的重试、版本 5 的重复和循环、版本 6 的模拟器、版本 7 的损伤、版本 8 的 WebSocket 和 HTTP 认证、版本 9 的负载）都从空开始。
+- 版本 1 到 9 在打开时迁移。版本 8 之前的文件打开时 `cookies` 为关闭，因此会按原来的方式运行；每个版本新增的其他设置（版本 2 的参数、版本 3 的配置、版本 4 的重试、版本 5 的重复和循环、版本 6 的模拟器、版本 7 的损伤、版本 8 的 WebSocket 和 HTTP 认证、版本 9 的负载、版本 10 的金丝雀以及模式和安全检查）都从空开始。
 - 比这个 Signal Lab 所知道的更新的版本会被拒绝（`doc.version_unsupported`），而不是在缺少它无法读取的内容时打开。
 - 无法解析的文件会连同其路径、行和列一起报告，绝不会被替换。
 - 它会写入一个临时文件然后重命名，因此写入失败会保留上一个文件。
@@ -115,11 +115,11 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 
 ### 运行报告 {#run-reports}
 
-`runs/run-<started ms>-<job>.json`，报告版本 6：每个通过或失败的运行一个文件，绝不覆盖（同名第二次运行会加 `-2`、`-3`……）。被停止的运行不会保存报告。
+`runs/run-<started ms>-<job>.json`，报告版本 7：每个通过或失败的运行一个文件，绝不覆盖（同名第二次运行会加 `-2`、`-3`……）。被停止的运行不会保存报告。
 
 | 字段 | 它是什么 |
 | --- | --- |
-| `version` | 6 |
+| `version` | 7 |
 | `experiment` | 实验的名称 |
 | `document_version` | 所运行文档的版本 |
 | `seed`、`profile` | 运行所用的值 |
@@ -132,7 +132,7 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 | `emulators` | 每个 [[ui:exp.node.emulator]] 节点收到和应答的内容（自版本 3 起）；没有时省略 |
 | `impairments` | 每个 [[ui:exp.node.impairment]] 节点的中继逐阶段做了什么（自版本 4 起）；没有时省略 |
 
-负载步骤的测量结果在其最后一个步骤上（自版本 5 起）。时间线的运行历史和 [[ui:exp.compare]] 会读取这些文件；无法读取的报告会从列表中排除。参见[运行与报告](../experiments/runs.md)。
+负载步骤的测量结果在其最后一个步骤上（自版本 5 起），模式或安全检查的判定在其步骤上（`verdicts`，自版本 7 起）。时间线的运行历史和 [[ui:exp.compare]] 会读取这些文件；无法读取的报告会从列表中排除。参见[运行与报告](../experiments/runs.md)。
 
 ### 导出 {#exports}
 

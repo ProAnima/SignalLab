@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 
 use crate::fail::Exit;
 use crate::i18n::Texts;
-use crate::run::{node_label, step_text, verdict_lines, Ended, NotStarted, Record, Step};
+use crate::run::{node_label, step_lines, step_text, Ended, NotStarted, Record, Step};
 
 /// Text for an XML attribute or element: escaped, and without the control
 /// characters XML 1.0 cannot carry at all.
@@ -156,7 +156,7 @@ pub fn write(texts: &Texts, records: &[Record], not_started: &[NotStarted], remo
                             let said = step_text(texts, step);
                             let state = texts.plain(&format!("exp.{}", step.state));
                             let _ = writeln!(text, "{state}{}", if said.is_empty() { String::new() } else { format!(" · {said}") });
-                            for verdict in step.load.as_ref().map(|load| verdict_lines(texts, load)).unwrap_or_default() {
+                            for verdict in step_lines(texts, step) {
                                 let _ = writeln!(text, "  {verdict}");
                             }
                         }
@@ -168,7 +168,7 @@ pub fn write(texts: &Texts, records: &[Record], not_started: &[NotStarted], remo
                         let lines: Vec<String> = case
                             .steps
                             .iter()
-                            .flat_map(|step| std::iter::once(step_text(texts, step)).chain(step.load.as_ref().map(|load| verdict_lines(texts, load)).unwrap_or_default().into_iter().map(|verdict| format!("  {verdict}"))))
+                            .flat_map(|step| std::iter::once(step_text(texts, step)).chain(step_lines(texts, step).into_iter().map(|verdict| format!("  {verdict}"))))
                             .filter(|text| !text.is_empty())
                             .collect();
                         if lines.is_empty() {
@@ -264,7 +264,7 @@ mod tests {
     use signal_lab_engine::experiment_files;
 
     fn step(ts: u64, node: &str, state: &str, error: Option<EngineError>) -> Step {
-        Step { ts, node_id: node.into(), state: state.into(), detail: String::new(), message_key: None, message_params: serde_json::Value::Null, error, load: None }
+        Step { ts, node_id: node.into(), state: state.into(), detail: String::new(), message_key: None, message_params: serde_json::Value::Null, error, load: None, verdicts: None }
     }
 
     fn document() -> signal_lab_engine::experiment::Experiment {

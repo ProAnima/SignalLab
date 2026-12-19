@@ -282,10 +282,11 @@ WebSocket を、実行の残りの間、または [[[ui:exp.node.ws_close]]](#no
 - **ブランチ上の直近のアクションから数えます。** ブランチの最後のリクエストより前に届いたメッセージは、そのリクエストへの応答ではありません。アクションの前では、実行の開始以降のすべてが対象です。
 - **最初に一致したメッセージが採用されます。** ある待機ノードが採用したメッセージは、ほかの待機ノードには見えません。
 - **[[ui:exp.portMatched]] または [[ui:exp.portTimeout]]。** 一致した場合、メッセージは待機ノードの変数に保存され、フローは [[ui:exp.portMatched]] に従って進みます。時間切れになった場合、[[ui:exp.portTimeout]] 出力に接続線があればそちらに従い、なければステップが失敗して、ほかに何件のメッセージが届いたかが表示されます。
+- **何も届かないことを待つ。** [[ui:exp.node.wait_http]] は、リクエストがまったく来ないことを期待できます。その場合は[カナリア](#canary)になり、静かなら成功し、一致する最初のリクエストで失敗します。
 - 各ソケットは、直近の 1,024 件のメッセージ（と 64 MiB）を保持します。それより古いものは破棄され、タイムアウトの際にその件数が表示されます。
 - [[ui:exp.listenNow]] は、そのステップ単独で、今から待ち受けます。
 
-出力: [[ui:exp.portMatched]]（必須）、[[ui:exp.portTimeout]]（任意）。設定: 再試行。
+出力: [[ui:exp.portMatched]]（必須）、[[ui:exp.portTimeout]]（任意）。設定: 再試行（カナリアを除く）。
 
 ### ペイロードの照合 {#payload-matching}
 
@@ -377,8 +378,23 @@ HTTP リクエスト（Webhook やコールバック）を待ちます。宛先�
 | [[ui:emu.conditions]] | `when` | `[{ "on", "name", "op", "value" }, …]`。`header`、`query` パラメーター、`body`、`json` パスに対する条件で、すべて成り立つ必要があります | なし。最大 16 | はい（名前と値） |
 | [[ui:exp.waitTimeout]] | `timeout_ms` | | 5,000（if absent は 2,000）。1〜120,000 | いいえ |
 | [[ui:exp.replyVariable]] | `variable` | | `request`（if absent も同じ） | いいえ |
+| [[ui:exp.expect]] | `expect` | `request`: [[ui:exp.expect.request]]。`none`: [[ui:exp.expect.none]] | `request`（if absent も同じ） | いいえ |
 
 保存されるリクエストには、`method`、`path`、`query`、`headers`、`body`、`json`、`params`、`from`、`ms` があります。たとえば `{{request.json.event}}`、`{{request.headers.x-key}}` のように読みます。
+
+#### カナリア {#canary}
+
+[[ui:exp.expect]] を [[ui:exp.expect.none]] にすると、待機が逆になります。タイムアウトまでに一致するものが届かなければ成功し、一致する最初のリクエストで失敗します。テスト対象のシステムに、そのシステムだけが知り得るアドレス（リクエストボディの中の URL や、Webhook の設定にあるコールバック）を教えておけば、カナリアはそれが一度も取得されなかったことを証明します。サーバーサイドリクエストフォージェリや、注入されたコールバックは、こうして見つかります。[API セキュリティチェック](security.md#canary)を参照してください。
+
+- 実行の最初から待ち受け、ほかの待機と同じように、ブランチ上の直近のアクションから数えます。その直前のアクションが引き起こしたリクエストは捕まえられます。
+- リクエストを捕まえると、ステップは `wait.unexpected` で失敗し、メソッド、パス、送信元、時刻が示されます。キャプチャが有効なときは、そのリクエストの Inspector のフレームがステップに付きます。
+- 出力は [[ui:exp.outputPort]] の 1 つだけで、変数は書かず、再試行もできません（`node.retry_canary`）。2 回目の試行は、捕まえたまさにそのリクエストで成功してしまうからです。
+- エディターで [[ui:exp.expect]] を切り替えると、接続線も引き継がれます。[[ui:exp.portMatched]] が唯一の出力になり、[[ui:exp.portTimeout]] からの接続線は外れます。
+
+```json
+{ "id": "quiet", "type": "wait_http", "x": 730, "y": 80, "bind": "127.0.0.1:18199", "method": "ANY",
+  "path": "/*", "when": [], "timeout_ms": 2000, "variable": "request", "expect": "none" }
+```
 
 ```json
 { "id": "hook", "type": "wait_http", "x": 500, "y": 80, "bind": "127.0.0.1:18081", "method": "POST",
@@ -529,7 +545,7 @@ JSON メッセージは、`{{reply.json.type}}` のようにフィールドご�
 
 ## チェック {#checks}
 
-チェックは、成功するか、実行を失敗させます。4 つのレスポンスチェックは、その経路上の直近の HTTP レスポンスを読むので、どの経路でも、その前に HTTP リクエスト（負荷をかけたものではないもの）がなければなりません。
+チェックは、成功するか、実行を失敗させます。6 つのレスポンスチェックは、その経路上の直近の HTTP レスポンスを読むので、どの経路でも、その前に HTTP リクエスト（負荷をかけたものではないもの）がなければなりません。
 
 ### HTTP ステータス {#node-assert_status}
 
@@ -586,6 +602,54 @@ JSON メッセージは、`{{reply.json.type}}` のようにフィールドご�
 
 ```json
 { "id": "fast", "type": "assert_latency", "x": 500, "y": 80, "max_ms": 250 }
+```
+
+### JSON Schema {#node-assert_schema}
+
+直近のレスポンスのボディを JSON Schema に照らして調べ、一致すれば成功します。一致しない箇所はそれぞれ独立した判定になり、その値の JSON ポインターが付きます。`"additionalProperties": false` を付けると、スキーマが、レスポンスに含まれてはならないすべてのフィールドを指定することになります。たとえばパスワードのハッシュ、内部フラグ、クライアントが送ったものをサーバーが受け取ってそのまま返したフィールドです。
+
+| フィールド | ファイル内 | 内容 | 既定値と制限 | テンプレート |
+| --- | --- | --- | --- | --- |
+| [[ui:field.schema]] | `schema` | JSON で書かれた JSON Schema。オブジェクト、または `true` / `false` | `{"type": "object", "required": [], "properties": {}, "additionalProperties": true}`。必須 | いいえ |
+
+- スキーマは、`$schema` が別のドラフト（4、6、7、2019-09）を指していない限り、draft 2020-12 として読まれます。`format` も検査されます。`email`、`uuid`、`date-time`、`ipv4` などです。
+- `$ref` が指せるのはスキーマの内側だけです（`#/$defs/…`）。別のドキュメントへの参照は、実行の前に拒否されます（`schema.ref_unresolved`）。何も取得されません。
+- スキーマになっていないものは、実験を検査するときに、このフィールドについて拒否されます（`schema.invalid`）。プロパティペインでは、JSON でないテキストに印が付き、ノードは最後の有効なスキーマを保ちます。
+- ボディは JSON でなければならず（`extract.not_json`）、全体が揃っている必要があります。保持される 256 KiB を超えるボディは失敗します（`check.body_truncated`）。
+- 失敗すると、スキーマに反した箇所の数と最初の 1 件が示されます（`check.schema_failed`）。ステップは最初の 50 件の判定を保持し、実行後はノードのプロパティの [[ui:exp.verdicts]] に一覧されます。
+
+出力: [[ui:exp.outputPort]]。設定なし。
+
+```json
+{ "id": "shape", "type": "assert_schema", "x": 500, "y": 80, "schema": {
+  "type": "object", "required": ["id", "name"], "additionalProperties": false,
+  "properties": { "id": { "type": "integer" }, "name": { "type": "string" } } } }
+```
+
+### セキュリティヘッダー {#node-assert_security}
+
+直近のレスポンスのセキュリティヘッダーを、ルールごとに判定します。選んだルールはそれぞれ、成功、失敗、または該当なしの判定になります。このレスポンスに当てはまらないルールは、失敗にはなりません。ルールが 1 つでも失敗すると、ステップは失敗します（`check.security_failed`、失敗したルールの名前付き）。
+
+| フィールド | ファイル内 | 内容 | 既定値と制限 | テンプレート |
+| --- | --- | --- | --- | --- |
+| [[ui:field.rules]] | `rules` | `hsts`、`nosniff`、`csp`、`cors`、`cookies` のいくつか | 5 つすべて（if absent も同じ）。1 つ以上 | いいえ |
+
+| ルール | 成功する条件 | 該当なしになる場合 |
+| --- | --- | --- |
+| [[ui:exp.rule.hsts]]（`hsts`） | `Strict-Transport-Security` の `max-age` が 15 768 000 s（6 か月）以上 | リダイレクトのあと、レスポンスが https で届いていない |
+| [[ui:exp.rule.nosniff]]（`nosniff`） | `X-Content-Type-Options` が `nosniff` | — |
+| [[ui:exp.rule.csp]]（`csp`） | `Content-Security-Policy` ヘッダーがある。`Content-Security-Policy-Report-Only` だけでは失敗 | — |
+| [[ui:exp.rule.cors]]（`cors`） | レスポンスが、リクエストの `Origin` に認証情報付きのアクセスを与えていない。`Access-Control-Allow-Origin` がそのオリジンまたは `null` に等しく、かつ `Access-Control-Allow-Credentials: true` があると失敗 | リクエストが `Origin` を送っていない |
+| [[ui:exp.rule.cookies]]（`cookies`） | すべての `Set-Cookie` に `Secure`、`HttpOnly`、`SameSite` がある。Cookie ごとに判定が付き、足りないものが示されます。値は読まれません | レスポンスが Cookie を設定していない |
+
+**CORS は、その前のリクエストが試します。** このチェックは自分では何も送りません。前にある [[ui:exp.node.http]] リクエストが送った `Origin` ヘッダーを読みます。そのリクエストに外部のオリジン（`Origin: https://attacker.example`）を付ければ、API がそのオリジンにユーザーの認証情報を与えるかどうかが分かります。チェックが自分でリクエストを送ると、直前のリクエストをもう一度送ることになり（POST なら 2 回）、グラフに現れないトラフィックが実行に入り込みます。
+
+実行後、ノードのプロパティの [[ui:exp.verdicts]] に、各判定が一覧されます。
+
+出力: [[ui:exp.outputPort]]。設定なし。
+
+```json
+{ "id": "headers", "type": "assert_security", "x": 500, "y": 80, "rules": ["hsts", "nosniff", "csp", "cors", "cookies"] }
 ```
 
 ### 値のチェック {#node-assert_value}
