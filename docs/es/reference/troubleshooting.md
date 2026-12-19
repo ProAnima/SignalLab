@@ -276,4 +276,6 @@ la línea de comandos (`signallab run --timeout`).
   predeterminado) o `debug`; `--log-format json` (o `SIGNALLAB_LOG_FORMAT`)
   escribe un objeto JSON por línea.
 - **Línea de comandos**: `signallab` escribe sus mensajes en su salida de error;
-  consulta [la línea de comandos](../automation/cli.md).
+  consulta [la línea de comandos](../automation/cli.md). `signallab mcp` también
+  guarda una línea por cada llamada de un asistente en `logs/mcp-<date>.jsonl`, en
+  la carpeta de datos ([el registro](../automation/mcp.md#log)).

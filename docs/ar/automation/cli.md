@@ -664,7 +664,8 @@ signallab nodes
 signallab mcp [OPTIONS]
 ```
 
-يخدم Signal Lab مساعد ذكاء اصطناعي عبر Model Context Protocol، على stdin وstdout. وكل شيء عنه — إعداده في
+يخدم Signal Lab مساعد ذكاء اصطناعي عبر Model Context Protocol، على stdin وstdout. وافتراضيًا لا يفعل
+المساعد إلا القراءة؛ ويتيح له `--tools all` التشغيل والإرسال والاستماع والمحاكاة. وكل شيء عنه — إعداده في
 Claude Code وClaude Desktop وCursor وVS Code، وخياراته وأدواته — في [المساعدات (MCP)](mcp.md).
 
 ## `doctor` {#cli-doctor}

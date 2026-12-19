@@ -239,4 +239,5 @@ Signal Lab은 평문 TCP로 MQTT 3.1.1을 사용합니다. 성공을 보고하�
   설정합니다: `error`, `warn`, `info`(기본값), `debug`; `--log-format json`(또는
   `SIGNALLAB_LOG_FORMAT`)은 한 줄에 JSON 객체 하나를 씁니다.
 - **명령줄**: `signallab`은 메시지를 오류 출력에 씁니다. [명령줄](../automation/cli.md)을
-  참고하십시오.
+  참고하십시오. `signallab mcp`는 어시스턴트의 호출마다 한 줄을 데이터 폴더의
+  `logs/mcp-<date>.jsonl`에도 남깁니다([로그](../automation/mcp.md#log)).

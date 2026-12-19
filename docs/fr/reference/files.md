@@ -45,12 +45,14 @@ de bureau.
 | `runs/run-<ms>-<job>.json` | Un rapport par exécution qui s’est terminée d’elle-même | Quand l’exécution se termine |
 | `exports/experiment-<ms>-<16 hex digits>.json` | Un instantané de l’expérience | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | Les trames de l’Inspecteur | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | Ce qu’un assistant a fait via [`signallab mcp`](../automation/mcp.md#log) : une ligne JSON par appel | À la fin de chaque appel ; supprimé après 30 jours |
 | `token` | Le jeton d’accès d’un serveur, lisible par son seul utilisateur | `--generate-token`, au premier démarrage |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | Une sauvegarde en cours | Un instant, puis renommée |
 
 `<ms>` est un temps en millisecondes depuis 1970 ; `<job>` est le numéro de tâche
-de l’exécution. Sur un serveur, chaque navigateur travaille sur le même
-`experiment.json`, les mêmes bibliothèques et les mêmes rapports.
+de l’exécution ; `<date>` est le jour en UTC, `YYYY-MM-DD`. Sur un serveur,
+chaque navigateur travaille sur le même `experiment.json`, les mêmes bibliothèques
+et les mêmes rapports.
 
 ## Formats {#formats}
 
@@ -224,7 +226,8 @@ dans le stockage propre à l’application sur le bureau, dans le stockage de si
 navigateur pour la page d’un serveur (par navigateur). Les identifiants de l’écran
 [[ui:nav.http]] n’y sont pas conservés.
 
-Signal Lab n’écrit aucun fichier journal ; voir [dépannage](troubleshooting.md#logs).
+Signal Lab n’écrit aucun fichier journal, sauf le relevé des appels d’un assistant que
+`signallab mcp` tient dans `logs/` ; voir [dépannage](troubleshooting.md#logs).
 
 ## Sauvegarder, modifier, déplacer {#backup}
 
@@ -241,7 +244,7 @@ Signal Lab n’écrit aucun fichier journal ; voir [dépannage](troubleshooting
   ligne et la colonne à la prochaine lecture du fichier, jamais remplacée en silence —
   pour `signals.json` et `emulators.json`, aussi lorsque l’application y sauvegarde :
   cette sauvegarde est refusée et le fichier reste tel que vous l’avez laissé.
-- **Supprimer** les fichiers `runs/`, `exports/` et `capture-*` à tout moment.
+- **Supprimer** les fichiers `runs/`, `exports/`, `logs/` et `capture-*` à tout moment.
   Supprimer `signals.json` ou `emulators.json` ramène le jeu de départ ; supprimer
   `experiment.json` ramène l’expérience de départ.
 - **Déplacer** le dossier en le copiant et en indiquant le nouvel emplacement à

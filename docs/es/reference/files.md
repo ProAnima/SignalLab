@@ -47,12 +47,14 @@ escritorio.
 | `runs/run-<ms>-<job>.json` | Un informe por cada ejecución que terminó por su cuenta | Cuando termina la ejecución |
 | `exports/experiment-<ms>-<16 hex digits>.json` | Una instantánea del experimento | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | Las tramas del Inspector | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | Lo que hizo un asistente mediante [`signallab mcp`](../automation/mcp.md#log): una línea JSON por llamada | Al terminar cada llamada; se elimina pasados 30 días |
 | `token` | El token de acceso de un servidor, legible solo por su usuario | `--generate-token`, en el primer inicio |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | Un guardado en camino | Por un momento, y luego se renombra |
 
 `<ms>` es una hora en milisegundos desde 1970; `<job>` es el número de tarea de
-la ejecución. En un servidor, cada navegador trabaja con el mismo
-`experiment.json`, las mismas bibliotecas y los mismos informes.
+la ejecución; `<date>` es el día en UTC, `YYYY-MM-DD`. En un servidor, cada
+navegador trabaja con el mismo `experiment.json`, las mismas bibliotecas y los
+mismos informes.
 
 ## Formatos {#formats}
 
@@ -226,7 +228,8 @@ carpeta de datos: en el almacenamiento propio de la aplicación en el escritorio
 en el almacenamiento del sitio del navegador para una página de servidor (por
 navegador). Las credenciales de la pantalla [[ui:nav.http]] no se guardan ahí.
 
-Signal Lab no escribe archivos de registro; consulta
+Signal Lab no escribe archivos de registro, salvo el de las llamadas de un
+asistente que `signallab mcp` guarda en `logs/`; consulta
 [resolución de problemas](troubleshooting.md#logs).
 
 ## Respaldar, editar, mover {#backup}
@@ -243,7 +246,7 @@ Signal Lab no escribe archivos de registro; consulta
   columna la próxima vez que se lee el archivo, nunca se reemplaza en silencio — para
   `signals.json` y `emulators.json`, también cuando la aplicación guarda en él: ese guardado se
   rechaza y el archivo se queda como lo dejaste.
-- **Borra** los archivos `runs/`, `exports/` y `capture-*` en cualquier momento.
+- **Borra** los archivos `runs/`, `exports/`, `logs/` y `capture-*` en cualquier momento.
   Borrar `signals.json` o `emulators.json` recupera el conjunto inicial; borrar
   `experiment.json` recupera el experimento inicial.
 - **Mueve** la carpeta copiándola y apuntando Signal Lab al nuevo sitio:

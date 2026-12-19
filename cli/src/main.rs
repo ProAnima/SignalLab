@@ -17,6 +17,8 @@ mod junit;
 mod matrix;
 mod mcp;
 mod mcp_library;
+mod mcp_log;
+mod mcp_schema;
 mod mcp_send;
 mod mcp_tools;
 mod remote;
@@ -317,6 +319,19 @@ pub struct McpArgs {
     /// The emulator library for list_emulators and start_emulator [default: the app's emulators.json]
     #[arg(long, value_name = "PATH")]
     emulators: Option<PathBuf>,
+
+    /// The tools offered: read (those that only read), all, or tool names, comma-separated.
+    /// Sending, running, listening and emulators need all or their names.
+    #[arg(long, value_name = "LIST", value_delimiter = ',', default_value = "read")]
+    tools: Vec<String>,
+
+    /// A folder whose files a call may name (file, library); repeat for more. The data folder always is one.
+    #[arg(long = "files", value_name = "DIR")]
+    files: Vec<PathBuf>,
+
+    /// Keep no log file of the calls (logs/mcp-<date>.jsonl in the data folder); stderr still has them.
+    #[arg(long)]
+    no_log: bool,
 
     /// Print what a client needs to start this server, and exit.
     #[arg(long, value_name = "CLIENT", value_parser = ["claude-code", "claude-desktop", "cursor", "vscode"])]

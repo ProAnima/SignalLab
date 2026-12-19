@@ -692,8 +692,9 @@ signallab mcp [OPTIONS]
 ```
 
 Model Context Protocol을 통해 stdin과 stdout으로 Signal Lab을 AI 어시스턴트에게 제공합니다.
-Claude Code, Claude Desktop, Cursor 또는 VS Code에서 설정하는 것, 그 옵션과 도구는 모두
-[어시스턴트(MCP)](mcp.md)에 있습니다.
+기본 상태에서 어시스턴트는 읽기만 합니다. `--tools all`을 지정하면 실행, 전송, 수신, 에뮬레이션도
+할 수 있습니다. Claude Code, Claude Desktop, Cursor 또는 VS Code에서 설정하는 것, 그 옵션과 도구는
+모두 [어시스턴트(MCP)](mcp.md)에 있습니다.
 
 ## `doctor` {#cli-doctor}
 

@@ -37,10 +37,11 @@ Windows では、ドキュメントを別の場所 (OneDrive) に置いている
 | `runs/run-<ms>-<job>.json` | 自然に終了した実行ごとのレポート | 実行の終了時 |
 | `exports/experiment-<ms>-<16 hex digits>.json` | 実験のスナップショット | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`、`capture-<ms>.txt` | インスペクターのフレーム | [[ui:ins.exportJsonl]]、[[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | アシスタントが [`signallab mcp`](../automation/mcp.md#log) を通じて行ったこと。呼び出しごとに 1 行の JSON | 各呼び出しが終わるたび。30 日後に削除されます |
 | `token` | サーバーのアクセストークン。そのユーザーだけが読めます | 最初の起動時の `--generate-token` |
 | `.experiment-<hex>.tmp`、`.signals-<hex>.tmp`、`.emulators-<hex>.tmp` | 保存の途中のもの | 一瞬だけ存在し、その後名前が変わります |
 
-`<ms>` は 1970 年からのミリ秒で表した時刻、`<job>` は実行のジョブ番号です。サーバーでは、どのブラウザーも、同じ `experiment.json`、同じライブラリ、同じレポートを使って作業します。
+`<ms>` は 1970 年からのミリ秒で表した時刻、`<job>` は実行のジョブ番号、`<date>` は UTC の日付 (`YYYY-MM-DD`) です。サーバーでは、どのブラウザーも、同じ `experiment.json`、同じライブラリ、同じレポートを使って作業します。
 
 ## 形式 {#formats}
 
@@ -160,12 +161,12 @@ Windows では、ドキュメントを別の場所 (OneDrive) に置いている
 
 インターフェイスが記憶するもの、つまり言語、各画面で最後に入力した値、開いているペインとそのサイズ、[[ui:http.keepCookies]]、アップデートを最後に確認した時刻、アップデート用のインストール固有の乱数は、データフォルダーではなく、インターフェイス自身が保持します。デスクトップではアプリ自身のストレージ、サーバーのページではブラウザーのサイトストレージ (ブラウザーごと) です。[[ui:nav.http]] 画面の認証情報は、そこには保持されません。
 
-Signal Lab はログファイルを書き込みません。[トラブルシューティング](troubleshooting.md#logs)を参照してください。
+Signal Lab はログファイルを書き込みません。例外は、`signallab mcp` が `logs/` に残す、アシスタントの呼び出しの記録だけです。[トラブルシューティング](troubleshooting.md#logs)を参照してください。
 
 ## バックアップ、編集、移動 {#backup}
 
 - **バックアップ**は、フォルダー全体をコピーして行います。中身はすべて、それだけで完結する JSON です。シークレットの値は含まれないので、新しいマシンでは設定し直してください。
 - `signals.json`、`emulators.json`、`experiment.json` を**手で編集**するのは、Signal Lab を閉じている間 (サーバーでは、どのページも開いていない間) にしてください。アプリは、自分が保持している内容からファイル全体を書き込みます。`signals.json` と `emulators.json` では、アプリが読み込んだあとに変更されたファイルへの保存は拒否され (`file.changed`)、あなたの変更は保たれます。再読み込みを押して読み込んでください。`experiment.json` は、エディターの次の保存で上書きされます。間違いは、次にファイルが読み込まれるときに、行と列とともに報告され、黙って置き換えられることはありません。`signals.json` と `emulators.json` については、アプリがそこに保存するときも同様です。その保存は拒否され、ファイルは編集したままの状態で残ります。
-- `runs/`、`exports/`、`capture-*` ファイルは、いつでも**削除**できます。`signals.json` や `emulators.json` を削除すると初期セットが戻り、`experiment.json` を削除すると初期の実験が戻ります。
+- `runs/`、`exports/`、`logs/`、`capture-*` ファイルは、いつでも**削除**できます。`signals.json` や `emulators.json` を削除すると初期セットが戻り、`experiment.json` を削除すると初期の実験が戻ります。
 - フォルダーの**移動**は、コピーして、Signal Lab に新しい場所を指定します。サーバーでは `--data-dir`、デスクトップアプリでは `SIGNALLAB_DATA_DIR` です。
 - 実験の**共有**は、エクスポートするか、テスト対象のプロジェクトと並べて JSON をコミットして行います。[`signallab run`](../automation/cli.md#cli-run) はそこから実行できます。

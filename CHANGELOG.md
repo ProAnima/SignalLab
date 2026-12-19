@@ -16,6 +16,12 @@ release notes — so what is written here is what users read. See
   system's in the Windows setup's language window, Signal Lab starts in it the first
   time; afterwards the language changes only in Settings, and a reset never brings the
   setup's choice back (ProAnima Brand 2.13.21).
+- **An assistant only reads until you say otherwise.** `signallab mcp` now offers just
+  the tools that read: learning, writing and checking experiments, your libraries,
+  earlier runs and what is running. Runs, sends, listening and emulators are turned on
+  with `--tools all`, or by name; a tool that is off is not offered, and the assistant
+  is told how to ask for it. The files a call names (`file`, `library`) must be in the
+  data folder or in a folder given with `--files`.
 
 ### Fixed
 
@@ -32,6 +38,16 @@ release notes — so what is written here is what users read. See
   which fixes the published advisories against rustls, rustls-webpki,
   webpki-root-certs, serde_json, url, cookie and zip (the updater's unpacking) and
   against Vite; every check and a daily job now fail on any known vulnerability.
+- **What devices say reaches an assistant as data.** `signallab mcp` puts HTTP
+  responses, WebSocket messages, datagrams, what emulators received, a run's steps and
+  your libraries' text in blocks with a random tag that the text inside cannot close,
+  names them as `untrusted` in the structured data, and tells the model to follow no
+  instructions found there. Arguments are checked against each tool's schema before
+  anything happens, at most 8 calls run at once, answers have limits, and the tools
+  that send or stop work are marked destructive, so a client asks first.
+- **Every call of an assistant is logged.** When, which client, which tool, what it
+  reached and how it ended — in `logs/mcp-<date>.jsonl` in the data folder, kept 30
+  days (`--no-log` keeps none), and on stderr; never bodies, headers or credentials.
 
 ## [1.3.0] - 2026-12-14
 

@@ -261,6 +261,10 @@ has every rule with its reasons.
 - **Every kind of node is in two lists**: `cli/src/catalog.rs` and
   `cli/tests/nodes.rs`; both fail on a kind they lack.
 - **`signallab mcp` owns stdout**: one JSON-RPC message per line, nothing else.
+- **`signallab mcp` treats a model as untrusted.** Only the tools that read are
+  on unless `--tools` says so; arguments are checked against the schema first;
+  text from outside is fenced as data; files stay in allowed folders; every call
+  is logged without secrets.
 - **Screens stay mounted.** A view must not assume it is visible and must not
   grab global keys.
 - **The interface is accessible and translatable.** Every clickable thing is a

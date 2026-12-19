@@ -248,4 +248,6 @@ levar. Um limite menor pode ser dado a uma execução pela API (`timeout` de
   `SIGNALLAB_LOG`) define o nível: `error`, `warn`, `info` (o padrão) ou `debug`;
   `--log-format json` (ou `SIGNALLAB_LOG_FORMAT`) grava um objeto JSON por linha.
 - **Linha de comando**: o `signallab` grava as suas mensagens na saída de erro; veja
-  [a linha de comando](../automation/cli.md).
+  [a linha de comando](../automation/cli.md). O `signallab mcp` também guarda uma linha por
+  chamada de um assistente em `logs/mcp-<date>.jsonl` na pasta de dados
+  ([o registro](../automation/mcp.md#log)).

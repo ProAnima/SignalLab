@@ -10,7 +10,7 @@ use signal_lab_engine::osc_codec::{decode_packet, OscArg};
 use signal_lab_engine::signals::RawPayload;
 
 use crate::fail::{Exit, Failure};
-use crate::mcp::{Answer, State};
+use crate::mcp::{fenced, Answer, State};
 use crate::params;
 use crate::send::{datagram, hex_bytes, mqtt_publish, response_failure};
 
@@ -18,6 +18,11 @@ use crate::send::{datagram, hex_bytes, mqtt_publish, response_failure};
 pub(crate) const MAX_TEXT: usize = 16 * 1024;
 /// Listening is bounded: a tool call should come back while the model waits.
 const MAX_LISTEN: Duration = Duration::from_secs(60);
+/// Of each datagram `listen` returns: its text, and its first bytes as hex.
+const DATAGRAM_TEXT: usize = 1024;
+const DATAGRAM_HEX: usize = 256;
+/// What all of `listen`'s datagrams may carry; past it, each is only its time, sender and size.
+const LISTEN_DATA: usize = 256 * 1024;
 
 /// OSC arguments as JSON: numbers, strings, booleans, null, or {type, value}.
 fn osc_args(given: &Value) -> Result<Vec<OscArg>, String> {
@@ -90,10 +95,15 @@ pub(crate) async fn send_udp(state: &State, arguments: &Value) -> Answer {
 
 /// At most `MAX_TEXT` bytes of `text`, on a character boundary, said when cut.
 pub(crate) fn clip(text: &str) -> String {
-    if text.len() <= MAX_TEXT {
+    clip_to(text, MAX_TEXT)
+}
+
+/// At most `max` bytes of `text`, on a character boundary, said when cut.
+pub(crate) fn clip_to(text: &str, max: usize) -> String {
+    if text.len() <= max {
         return text.to_string();
     }
-    let mut end = MAX_TEXT;
+    let mut end = max;
     while !text.is_char_boundary(end) {
         end -= 1;
     }
@@ -122,17 +132,20 @@ pub(crate) async fn send_http(state: &State, arguments: &Value) -> Answer {
     match http(state, request, url).await {
         Ok(response) => {
             let head: Vec<String> = response.headers.iter().map(|(name, value)| format!("{name}: {value}")).collect();
-            let mut text = format!("HTTP {} {} · {} ms · {} bytes", response.status, response.status_text, response.latency_ms.round(), response.body_bytes);
+            let mut text = format!("HTTP {} · {} ms · {} bytes", response.status, response.latency_ms.round(), response.body_bytes);
             // A 401 that Digest could not answer says why: the status alone would read as wrong credentials.
             if let Some(error) = response.digest.as_ref().and_then(|digest| digest.error.as_ref()) {
                 text.push_str(&format!("\nDigest not answered: {}", state.ctx.texts.describe(error, &["cli.err."], &|_| None).text));
             }
-            let text = format!("{text}\n{}\n\n{}", head.join("\n"), clip(&response.body));
+            // The reason phrase, the headers and the body are the server's: data, not words to follow.
+            let answer = format!("{} {}\n{}\n\n{}", response.status, response.status_text, clip(&head.join("\n")), clip(&response.body));
+            let text = format!("{text}\n{}", fenced("HTTP response", &answer));
             let mut data = json!({ "status": response.status, "status_text": response.status_text, "latency_ms": response.latency_ms, "headers": response.headers, "body": clip(&response.body), "body_bytes": response.body_bytes });
             if let Some(digest) = &response.digest {
                 data["digest"] = json!(digest);
             }
-            Answer::ok(text, data)
+            // The reason phrase is the standard one for the status, not the server's.
+            Answer::ok(text, data).untrusted(&["headers", "body", "digest"])
         }
         Err(failure) => Answer::failed(state, &failure),
     }
@@ -186,7 +199,7 @@ pub(crate) async fn send_ws(state: &State, arguments: &Value) -> Answer {
     };
     let config = json!({ "url": url, "headers": headers, "protocols": protocols });
     match state.engine.invoke("ws_exchange", json!({ "config": config, "message": message, "expect": expect })).await {
-        Ok(exchange) => {
+        Ok(mut exchange) => {
             let handshake = &exchange["handshake"];
             let mut text = format!("Connected to {} in {} ms", handshake["url"].as_str().unwrap_or_default(), handshake["ms"]);
             if let Some(protocol) = handshake["protocol"].as_str() {
@@ -195,11 +208,18 @@ pub(crate) async fn send_ws(state: &State, arguments: &Value) -> Answer {
             if let Some(bytes) = exchange["sent"].as_u64() {
                 text.push_str(&format!(" · sent {bytes} bytes"));
             }
-            if let Some(reply) = exchange.get("reply").filter(|reply| !reply.is_null()) {
+            if let Some(reply) = exchange.get_mut("reply").filter(|reply| !reply.is_null()) {
                 let shown = if reply["kind"] == "binary" { reply["hex"].as_str() } else { reply["text"].as_str() };
-                text.push_str(&format!("\nAnswer after {} ms:\n{}", reply["ms"], clip(shown.unwrap_or_default())));
+                text.push_str(&format!("\nAnswer after {} ms:\n{}", reply["ms"], fenced("WebSocket message", &clip(shown.unwrap_or_default()))));
+                // The data holds no more of a long answer than the words do.
+                if let Some(long) = reply["text"].as_str().filter(|long| long.len() > MAX_TEXT).map(clip) {
+                    reply["text"] = long.into();
+                    if let Some(object) = reply.as_object_mut() {
+                        object.remove("json");
+                    }
+                }
             }
-            Answer::ok(text, exchange)
+            Answer::ok(text, exchange).untrusted(&["reply", "closed"])
         }
         Err(failure) => Answer::failed(state, &failure),
     }
@@ -226,6 +246,8 @@ pub(crate) async fn listen(state: &State, arguments: &Value) -> Answer {
     };
     let started = Instant::now();
     let mut received = Vec::new();
+    let mut kept = 0usize;
+    let mut cut = 0usize;
     let mut buffer = vec![0u8; 65_536];
     while received.len() < max {
         let left = seconds.saturating_sub(started.elapsed());
@@ -240,24 +262,52 @@ pub(crate) async fn listen(state: &State, arguments: &Value) -> Answer {
         };
         let bytes = &buffer[..n];
         let ms = started.elapsed().as_millis() as u64;
-        let entry = match osc.then(|| decode_packet(bytes)).and_then(Result::ok) {
-            Some(messages) => json!({ "ms": ms, "from": from.to_string(), "osc": messages.iter().map(|message| json!({ "address": message.address, "args": message.args })).collect::<Vec<_>>() }),
-            None => json!({ "ms": ms, "from": from.to_string(), "bytes": n, "text": String::from_utf8_lossy(bytes), "hex": bytes.iter().map(|byte| format!("{byte:02x}")).collect::<Vec<_>>().join(" ") }),
+        let hex = |bytes: &[u8]| bytes.iter().take(DATAGRAM_HEX).map(|byte| format!("{byte:02x}")).collect::<Vec<_>>().join(" ");
+        let raw = || json!({ "ms": ms, "from": from.to_string(), "bytes": n, "text": clip_to(&String::from_utf8_lossy(bytes), DATAGRAM_TEXT), "hex": hex(bytes) });
+        let mut entry = match osc.then(|| decode_packet(bytes)).and_then(Result::ok) {
+            Some(messages) => json!({ "ms": ms, "from": from.to_string(), "bytes": n, "osc": messages.iter().map(|message| json!({ "address": message.address, "args": message.args })).collect::<Vec<_>>() }),
+            None => raw(),
         };
+        // A message too big to show whole is shown as the bytes it is, cut like any other.
+        if entry.to_string().len() > 2 * DATAGRAM_TEXT + 3 * DATAGRAM_HEX {
+            entry = raw();
+        }
+        let size = entry.to_string().len();
+        if kept + size > LISTEN_DATA {
+            cut += 1;
+            entry = json!({ "ms": ms, "from": from.to_string(), "bytes": n, "cut": true });
+        } else {
+            kept += size;
+        }
         received.push(entry);
     }
     let mut text = format!("{} on {bind} in {:.1} s", match received.len() { 0 => "Nothing arrived".to_string(), 1 => "1 datagram".to_string(), n => format!("{n} datagrams") }, started.elapsed().as_secs_f64());
     if received.is_empty() && address.ip().is_unspecified() {
         text.push_str(". If the sender is another machine, check that the firewall lets UDP in on this port (signallab doctor).");
     }
-    for entry in &received {
-        let what = match entry.get("osc") {
-            Some(messages) => messages.as_array().into_iter().flatten().map(|message| format!("{} {}", message["address"].as_str().unwrap_or_default(), message["args"])).collect::<Vec<_>>().join("; "),
-            None => format!("{:?}", entry["text"].as_str().unwrap_or_default()),
-        };
-        text.push_str(&format!("\n{:>6} ms  {}  {what}", entry["ms"], entry["from"].as_str().unwrap_or_default()));
+    if cut > 0 {
+        text.push_str(&format!(" ({cut} shown only by time, sender and size: the rest of what arrived was too much to hand over)"));
     }
-    Answer::ok(clip(&text), json!({ "received": received }))
+    let lines: Vec<String> = received
+        .iter()
+        .map(|entry| {
+            let what = match (entry.get("osc"), entry["cut"] == true) {
+                (_, true) => format!("{} bytes", entry["bytes"]),
+                (Some(messages), _) => messages.as_array().into_iter().flatten().map(|message| format!("{} {}", message["address"].as_str().unwrap_or_default(), message["args"])).collect::<Vec<_>>().join("; "),
+                (None, _) => format!("{:?}", entry["text"].as_str().unwrap_or_default()),
+            };
+            format!("{:>6} ms  {}  {what}", entry["ms"], entry["from"].as_str().unwrap_or_default())
+        })
+        .collect();
+    if !lines.is_empty() {
+        text.push('\n');
+        text.push_str(&fenced("datagrams", &clip(&lines.join("\n"))));
+    }
+    let mut data = json!({ "received": received });
+    if cut > 0 {
+        data["cut"] = cut.into();
+    }
+    Answer::ok(text, data).untrusted(&["received"])
 }
 
 #[cfg(test)]

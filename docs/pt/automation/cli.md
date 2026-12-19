@@ -739,8 +739,10 @@ signallab mcp [OPTIONS]
 ```
 
 Serve o Signal Lab a um assistente de IA pelo Model Context Protocol, em stdin
-e stdout. Tudo isso — configurá-lo no Claude Code, no Claude Desktop, no Cursor ou
-no VS Code, as opções e as ferramentas dele — está em [Assistentes (MCP)](mcp.md).
+e stdout. Por padrão, o assistente só lê; `--tools all` permite que ele também
+execute, envie, escute e emule. Tudo isso — configurá-lo no Claude Code, no Claude
+Desktop, no Cursor ou no VS Code, as opções e as ferramentas dele — está em
+[Assistentes (MCP)](mcp.md).
 
 ## `doctor` {#cli-doctor}
 

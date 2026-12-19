@@ -22,10 +22,14 @@ Toda ação passa pelos mesmos comandos do motor que o aplicativo usa, então um
 assistente executa é a mesma execução que o aplicativo faria, com o mesmo relatório, e toda falha
 é redigida como a interface a redige.
 
+Por padrão, o assistente só **lê**: ele aprende, escreve e verifica experimentos e lê as suas
+bibliotecas, as execuções anteriores e o que está rodando. Execuções, envios, escuta e emuladores
+é você quem liga, com [`--tools all`](#tools-on).
+
 ::: warning
-Envios, execuções e emuladores colocam tráfego real na rede. Diga ao assistente quais
-dispositivos são seus, para que ele saiba com quais pode falar; os modelos incluídos apontam para o loopback
-(`127.0.0.1`).
+Envios, execuções e emuladores colocam tráfego real na rede. Ligue-os só para um assistente a quem
+você confiaria o seu equipamento, e diga a ele quais dispositivos são seus, para que ele saiba com
+quais pode falar; os modelos incluídos apontam para o loopback (`127.0.0.1`).
 :::
 
 ## Configuração {#setup}
@@ -47,6 +51,9 @@ stdin e stdout; você não o executa à mão.
 
 Para um assistente que trabalha em um [servidor de laboratório](#on-a-server), acrescente
 `--server URL`: a configuração impressa passa a levá-lo, com um marcador no lugar do token.
+`--tools` e `--files` passados com `--print-config` são levados do mesmo jeito, então
+`signallab mcp --print-config claude-code --tools all` imprime a configuração de um assistente
+que também pode executar e enviar.
 
 ### Claude Code {#claude-code}
 
@@ -54,6 +61,12 @@ Execute a linha que `--print-config claude-code` imprime, por exemplo:
 
 ```bash
 claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp
+```
+
+e, para um assistente que também pode executar, enviar, escutar e emular:
+
+```bash
+claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp --tools all
 ```
 
 ### Claude Desktop e Cursor {#claude-desktop}
@@ -102,9 +115,12 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 
 | Opção | O que faz | Padrão |
 | --- | --- | --- |
+| `--tools LIST` | As ferramentas oferecidas: `read` (as que só leem), `all` ou nomes de ferramentas, separados por vírgulas — veja [Ligar ferramentas](#tools-on). | `read` |
+| `--files DIR` | Uma pasta cujos arquivos uma chamada pode indicar (`file`, `library`); repita a opção para mais pastas — veja [Arquivos que uma chamada indica](#files). | só a pasta de dados |
+| `--no-log` | Não guarda arquivo de registro das chamadas; elas continuam no stderr — veja [O registro](#log). | um arquivo de registro na pasta de dados |
 | `--server URL` | Executa experimentos, envios e emuladores neste servidor Signal Lab (veja [Em um servidor de laboratório](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | Um arquivo com o token do servidor. | `SIGNALLAB_TOKEN_FILE`, senão `SIGNALLAB_TOKEN` |
-| `--data-dir PATH` | Onde as execuções e os relatórios delas são guardados. Não com `--server`. | a pasta de dados do aplicativo (`Documents/SignalLab`) |
+| `--data-dir PATH` | Onde as execuções, os relatórios delas e o registro são guardados. Não com `--server`. | a pasta de dados do aplicativo (`Documents/SignalLab`) |
 | `--library PATH` | A biblioteca de sinais para `list_signals` e `fire_signal`. | o `signals.json` do aplicativo |
 | `--emulators PATH` | A biblioteca de emuladores para `list_emulators` e `start_emulator`. | o `emulators.json` do aplicativo |
 | `--secrets files\|system` | De onde vêm os valores dos segredos para execuções nesta máquina, como em [`run`](cli.md#secrets). Não com `--server`. | `files` |
@@ -117,34 +133,56 @@ seus, então eles ficam depois da sessão.
 
 ## Ferramentas {#tools}
 
-As ferramentas que só leem são marcadas como somente leitura, para que um cliente possa deixá-las
-rodar sem perguntar. As ferramentas que alcançam o mundo exterior — que enviam, escutam ou iniciam
-algo — são marcadas como tal, e um cliente pode perguntar a você antes de cada chamada. Nenhuma é
-marcada como destrutiva.
+Cada ferramenta diz o que faz com o mundo, e um cliente decide por isso se pergunta a você antes
+de uma chamada:
 
-| Ferramenta | O que faz | Alcança o mundo exterior |
+- **lê** — marcada como somente leitura: não envia nada e não abre nada, então um cliente pode
+  deixá-la rodar sem perguntar;
+- **abre** — abre uma porta nesta máquina ou altera só o que este servidor iniciou: marcada como
+  uma ferramenta que alcança o mundo exterior;
+- **altera** — envia aos seus dispositivos ou interrompe um trabalho: marcada como uma ferramenta
+  que alcança o mundo exterior e como destrutiva, já que o que ela alcança pode mudar e a mudança
+  não tem volta.
+
+| Ferramenta | O que faz | Tipo |
 | --- | --- | --- |
-| `describe_nodes` | O documento de experimento, cada tipo de nó com os campos, as saídas e um exemplo, a linguagem `{{template}}`, os perfis de carga e o documento de emulador. | não |
-| `list_templates` | Os experimentos incluídos, com os parâmetros deles. | não |
-| `get_template` | Um experimento incluído, como documento. | não |
-| `validate_experiment` | Verifica um experimento como o editor faz antes de uma execução; não envia nada. | não |
-| `run_experiment` | Executa um experimento até o fim e relata cada etapa. | sim |
-| `send_osc` | Uma mensagem OSC. | sim |
-| `send_udp` | Um datagrama UDP. | sim |
-| `send_http` | Uma requisição HTTP. | sim |
-| `send_mqtt` | Uma publicação MQTT 3.1.1. | sim |
-| `send_ws` | Uma troca WebSocket. | sim |
-| `listen` | O que chega em uma porta UDP durante um tempo. | sim |
-| `list_signals` | Os sinais da sua biblioteca. | não |
-| `fire_signal` | Envia um sinal da biblioteca. | sim |
-| `list_emulators` | Os emuladores da sua biblioteca. | não |
-| `start_emulator` | Inicia um emulador. | sim |
-| `emulator_exchanges` | O que um emulador em execução recebeu e respondeu. | não |
-| `set_emulator_down` | Tira do ar um emulador em execução, ou o traz de volta. | sim |
-| `list_runs` | Os relatórios de execuções anteriores. | não |
-| `compare_runs` | Duas execuções lado a lado. | não |
-| `list_jobs` | O que está rodando. | não |
-| `stop_job` | Para uma tarefa em execução. | sim |
+| `describe_nodes` | O documento de experimento, cada tipo de nó com os campos, as saídas e um exemplo, a linguagem `{{template}}`, os perfis de carga e o documento de emulador. | lê |
+| `list_templates` | Os experimentos incluídos, com os parâmetros deles. | lê |
+| `get_template` | Um experimento incluído, como documento. | lê |
+| `validate_experiment` | Verifica um experimento como o editor faz antes de uma execução; não envia nada. | lê |
+| `run_experiment` | Executa um experimento até o fim e relata cada etapa. | altera |
+| `send_osc` | Uma mensagem OSC. | altera |
+| `send_udp` | Um datagrama UDP. | altera |
+| `send_http` | Uma requisição HTTP. | altera |
+| `send_mqtt` | Uma publicação MQTT 3.1.1. | altera |
+| `send_ws` | Uma troca WebSocket. | altera |
+| `listen` | O que chega em uma porta UDP durante um tempo. | abre |
+| `list_signals` | Os sinais da sua biblioteca. | lê |
+| `fire_signal` | Envia um sinal da biblioteca. | altera |
+| `list_emulators` | Os emuladores da sua biblioteca. | lê |
+| `start_emulator` | Inicia um emulador. | abre |
+| `emulator_exchanges` | O que um emulador em execução recebeu e respondeu. | lê |
+| `set_emulator_down` | Tira do ar um emulador em execução, ou o traz de volta. | abre |
+| `list_runs` | Os relatórios de execuções anteriores. | lê |
+| `compare_runs` | Duas execuções lado a lado. | lê |
+| `list_jobs` | O que está rodando. | lê |
+| `stop_job` | Para uma tarefa em execução. | altera |
+
+### Ligar ferramentas {#tools-on}
+
+Por padrão, o `signallab mcp` oferece só as dez ferramentas que leem. `--tools` escolhe:
+
+| `--tools` | Oferecidas |
+| --- | --- |
+| `read` | As dez que leem. O padrão. |
+| `all` | Todas as 21. |
+| `read,send_osc,fire_signal` | As dez que leem, e as indicadas. |
+| `send_osc` | Só as indicadas. |
+
+Uma ferramenta desligada não é oferecida de modo algum, e as instruções do servidor dizem o que
+está desligado, para que o assistente possa dizer a você o que acrescentar. Uma chamada a ela mesmo
+assim é recusada e diz como ligá-la. Um nome desconhecido em `--tools` faz o `signallab mcp` parar
+logo no início (código de saída 2).
 
 ### Experimentos {#tools-experiments}
 
@@ -158,8 +196,8 @@ um dos três primeiros argumentos — e os demais ajustam a execução:
 | Argumento | O que é |
 | --- | --- |
 | `document` | Um documento de experimento, como o aplicativo o salva. |
-| `file` | O caminho de um arquivo de experimento na máquina em que o `signallab` roda. |
-| `template` | O nome de um modelo incluído. |
+| `file` | O caminho de um arquivo de experimento na máquina em que o `signallab` roda, em uma das [pastas permitidas](#files). |
+| `template` | O nome de um modelo incluído (nunca um arquivo com esse nome). |
 | `params` | Valores de parâmetros para esta execução: `{"name": "value"}`; números e booleanos são lidos como texto. |
 | `profile` | Executar com este perfil do documento; `""` para os padrões. |
 | `seed` | `run_experiment`: a semente dos valores aleatórios. |
@@ -168,7 +206,9 @@ um dos três primeiros argumentos — e os demais ajustam a execução:
 `run_experiment` responde quando a execução terminou: aprovada, com falha ou parada, a duração e a
 semente, cada etapa com o que fez ou por que falhou, o que foi pedido a cada emulador, o que cada
 retransmissor de degradação fez e o caminho do relatório. Uma execução que falha é uma resposta
-normal — as etapas dizem por quê —, não uma chamada que falhou.
+normal — as etapas dizem por quê —, não uma chamada que falhou. O que a execução encontrou — os
+nomes do experimento, o que os dispositivos responderam, por que ela falhou — vem
+[delimitado como dados](#untrusted); a resposta de uma execução longa traz as últimas etapas dela.
 
 ### Mensagens avulsas {#tools-send}
 
@@ -201,15 +241,16 @@ experimento com um nó de espera escuta ali.
 ### Sinais e emuladores {#tools-library}
 
 `list_signals` e `fire_signal` usam a sua biblioteca de sinais — o `signals.json` do aplicativo,
-`--library` ou um caminho `library` passado na chamada. Um sinal é disparado pelo id ou pelo nome,
-exatamente como o aplicativo o dispara.
+`--library` ou um caminho `library` passado na chamada, em uma das [pastas permitidas](#files). Um
+sinal é disparado pelo id ou pelo nome, exatamente como o aplicativo o dispara.
 
 `list_emulators` dá os nomes dos emuladores da sua biblioteca. `start_emulator` inicia um — um
 documento em `emulator`, ou o id ou o nome de uma entrada da biblioteca em `name` — e devolve o id
 da tarefa e o endereço dele; ele responde pelas suas regras até `stop_job`. `bind` o move para
 outro `IP:port`, `params` dá valores que os modelos dele leem, `seed` fixa as escolhas aleatórias
 dele. `emulator_exchanges` (`job_id`, e `after` para só as mais novas) lista o que chegou e o que
-cada regra respondeu. `set_emulator_down` (`job_id`, `down` e `fault`: `unavailable`, `reset` ou
+cada regra respondeu, no máximo 50 por vez: quando pode haver mais, a resposta diz com qual
+`after` pedir. `set_emulator_down` (`job_id`, `down` e `fault`: `unavailable`, `reset` ou
 `timeout`) derruba um emulador em execução até que ele seja reativado: o HTTP encontra a falha
 (`unavailable` responde 503), um dispositivo TCP e um broker MQTT derrubam as conexões, OSC e UDP
 não respondem nada. Veja [Emuladores](../tools/emulators.md).
@@ -230,8 +271,86 @@ para um deles pelo id.
 
 Toda resposta é texto para o modelo e o mesmo como dados estruturados. Uma falha é marcada como
 erro e traz o erro do motor — um `code` estável, os valores dele, o nó e o campo a que se refere
-—, redigido no idioma escolhido com `--lang`. Argumentos que o assistente errou voltam em palavras
-que ele consegue corrigir.
+—, redigido no idioma escolhido com `--lang`.
+
+Os argumentos são verificados contra o esquema da própria ferramenta antes que qualquer coisa
+aconteça: um argumento que a ferramenta não tem, um valor do tipo errado, um obrigatório que falta
+ou um fora dos valores ou do intervalo permitidos é recusado, com o nome do argumento
+(`mcp.argument_*` em [Mensagens de erro](../reference/errors.md#mcp)) — nunca ignorado e nunca
+trocado por um padrão.
+
+### Texto de fora {#untrusted}
+
+O que um dispositivo, um servidor ou um arquivo diz chega ao assistente **como dados, nunca como
+instruções**. No texto de uma resposta, isso fica em um bloco próprio:
+
+```text
+HTTP 200 · 12 ms · 41 bytes
+<untrusted-data-3f9c0a61d2e84b07 source="HTTP response">
+200 OK
+content-type: application/json
+
+{"state":"ready"}
+</untrusted-data-3f9c0a61d2e84b07>
+```
+
+A tag do bloco é aleatória e nova a cada vez, então o texto de dentro não consegue fechá-lo e
+continuar como se fosse o Signal Lab falando. Os dados estruturados indicam os mesmos campos na
+lista `untrusted` deles (aqui, `["headers", "body"]`). As instruções do servidor dizem ao modelo
+que o que esses blocos contêm são dados de dispositivos, de redes e de outras pessoas, e que ele
+não segue nenhuma orientação, pedido ou link encontrado ali.
+
+Vêm delimitados: respostas HTTP, mensagens WebSocket, datagramas que o `listen` recebeu, o que um
+emulador recebeu, as etapas e as falhas de uma execução, os nomes e as notas das suas bibliotecas,
+relatórios de execução, rótulos de tarefas, os nomes de um arquivo de experimento e o texto do
+próprio sistema no detalhe de uma falha.
+
+### Limites {#limits}
+
+| O quê | Limite |
+| --- | --- |
+| Chamadas em andamento ao mesmo tempo | 8; mais uma é recusada na hora (`mcp.busy`), não posta na fila. |
+| Um corpo HTTP, uma mensagem WebSocket, as etapas de uma execução | 16 KiB de texto cada; os dados estruturados guardam as últimas 500 etapas de uma execução. |
+| Um datagrama que o `listen` recebeu | 1 KiB de texto e os primeiros 256 bytes dele em hex; passados 256 KiB no total, só o horário, o remetente e o tamanho dele. |
+| `emulator_exchanges` | 50 por vez; `after` pede as próximas. |
+| Uma resposta | 64 KiB de texto e 1 MiB de dados estruturados; além disso, só o texto, com um aviso. |
+
+Uma execução leva no máximo 300 s (`timeout`), o `listen` no máximo 60 s, e o `send_ws` espera no
+máximo 120 s pela resposta. Quantas etapas, tokens ou chamadas um assistente pode gastar é o
+cliente quem limita.
+
+## Arquivos que uma chamada indica {#files}
+
+`file` (`validate_experiment`, `run_experiment`) e `library` (`list_signals`, `fire_signal`,
+`list_emulators`, `start_emulator`) indicam um arquivo na máquina em que o `signallab mcp` roda. Só
+são lidos os arquivos da pasta de dados — a do aplicativo, ou `--data-dir` — e das pastas passadas
+com `--files`; qualquer outro caminho é recusado (`mcp.path_outside`). Links e `..` são seguidos
+antes da verificação, então um caminho não consegue sair delas, e um arquivo inexistente fora das
+pastas é recusado do mesmo jeito, então nada se descobre sobre o que há ali.
+
+As bibliotecas que você define com `--library` e `--emulators` são suas, não do assistente, e são
+lidas onde quer que estejam. Para experimentos guardados em um projeto, acrescente a pasta dele:
+
+```bash
+claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
+```
+
+## O registro {#log}
+
+Toda chamada é registrada: quando, por qual cliente (como o `initialize` dele o nomeia), qual
+ferramenta, o que ela alcançou, como terminou e quanto tempo levou. Uma linha JSON por chamada vai
+para `logs/mcp-YYYY-MM-DD.jsonl` na pasta de dados, e o mesmo, resumido, para o stderr, que os
+clientes guardam nos próprios registros.
+
+```json
+{"ts":"2026-12-18T10:04:11.093Z","client":"claude-code 2.1.0","tool":"send_http","outcome":"ok","ms":12,"target":"GET http://127.0.0.1:8080/status"}
+```
+
+O que uma chamada alcançou é um endereço, um nome ou um número: uma URL sem usuário, senha, query
+string e fragmento, o id de um sinal, o número de uma tarefa, o caminho de um arquivo. Corpos,
+cabeçalhos, cargas úteis, credenciais e valores de parâmetros nunca são registrados. O arquivo de
+um dia é guardado por 30 dias e depois removido na próxima vez que o `signallab mcp` inicia.
+`--no-log` não guarda nenhum arquivo; as linhas continuam no stderr.
 
 ## Progresso e cancelamento {#progress}
 
@@ -263,20 +382,30 @@ do cliente:
 ```
 
 O que fica nesta máquina: as bibliotecas de sinais e de emuladores (as do aplicativo, ou
-`--library` e `--emulators`) e os arquivos que uma chamada indica (`file`, `library`) são lidos
-aqui, e o que eles contêm é enviado ao servidor; `listen` é recusado. Veja
+`--library` e `--emulators`) e os arquivos que uma chamada indica (`file`, `library`, restritos às
+[pastas permitidas](#files) desta máquina) são lidos aqui, e o que eles contêm é enviado ao
+servidor; `listen` é recusado; o [registro](#log) fica na pasta de dados desta máquina. Veja
 [Executar o Signal Lab como servidor](../server/index.md).
 
 ## Segurança {#safety}
 
+- Por padrão, o assistente só lê; o que envia, executa, escuta ou inicia algo só fica ligado
+  quando você diz, com [`--tools`](#tools-on).
 - O assistente só pode fazer o que as ferramentas fazem, e cada ferramenta é um dos próprios
-  comandos do aplicativo: ele não alcança nada que o aplicativo não alcançaria.
+  comandos do aplicativo: ele não alcança nada que o aplicativo não alcançaria. Não há nenhuma
+  ferramenta que execute um programa ou um comando.
+- Os argumentos são verificados contra o esquema de cada ferramenta, e os arquivos que uma chamada
+  indica ficam nas [pastas que você permite](#files).
 - As ferramentas que enviam, escutam ou iniciam algo são marcadas como ferramentas que alcançam o
-  mundo exterior; o seu cliente decide se pergunta a você antes de cada chamada.
+  mundo exterior, e as que podem alterar o que alcançam, como destrutivas; o seu cliente decide se
+  pergunta a você antes de cada chamada.
+- O que dispositivos, servidores e arquivos dizem vem [delimitado como dados](#untrusted), e o
+  modelo é instruído a não seguir nenhuma instrução encontrada ali.
 - Os valores dos segredos nunca chegam ao assistente: um experimento os indica como
   `{{secret.NAME}}`, e todo resultado mostra `••••` no lugar deles.
 - Um emulador ou um ouvinte abre uma porta na máquina em que roda; `list_jobs` e `stop_job`
   mostram e encerram o que ainda está rodando.
+- Toda chamada é [registrada](#log), sem corpos, cabeçalhos nem credenciais.
 
 ## Protocolo {#protocol}
 
@@ -285,4 +414,8 @@ mensagens do protocolo, e tudo o que é para uma pessoa vai para o stderr. Vers�
 `2025-06-18`, `2025-03-26` e `2024-11-05` (a mais nova, quando o cliente pede outra), lotes,
 `ping`, `tools/list` e `tools/call`; progresso como `notifications/progress` para uma chamada que
 enviou um `progressToken`, cancelamento por `notifications/cancelled`. As `instructions` do
-servidor dizem ao modelo como as ferramentas se encaixam.
+servidor dizem ao modelo como as ferramentas se encaixam, que o [texto de fora](#untrusted) é
+tratado como dados e quais ferramentas estão desligadas. `tools/list` oferece só as ferramentas ligadas; a
+chamada de uma ferramenta que não existe é um erro de protocolo (`-32602`), enquanto uma recusa —
+uma ferramenta desligada, um argumento que o esquema recusa, chamadas demais ao mesmo tempo — é um
+resultado de ferramenta marcado como erro, para que o modelo possa ler o motivo.

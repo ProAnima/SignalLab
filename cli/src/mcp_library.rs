@@ -10,16 +10,30 @@ use signal_lab_engine::error::EngineError;
 use signal_lab_engine::signals::{RawPayload, SignalBody};
 
 use crate::fail::Failure;
-use crate::mcp::{Answer, State};
+use crate::mcp::{confined, fenced, Answer, State};
 use crate::mcp_send::{clip, http, text_arg, udp_send};
 use crate::params;
 use crate::send::{find, library, mqtt_publish};
 
+/// The most exchanges one `emulator_exchanges` answer carries; `after` pages through the rest.
+const EXCHANGES_AT_ONCE: usize = 50;
+
+/// The library a call names — held to the folders this server may read — or the one set up.
+fn library_path(state: &State, arguments: &Value, set_up: Option<PathBuf>) -> Result<Option<PathBuf>, Answer> {
+    match arguments["library"].as_str() {
+        Some(given) => confined(state, given).map(Some).map_err(|failure| Answer::failed(state, &failure)),
+        None => Ok(set_up),
+    }
+}
+
 pub(crate) fn list_signals(state: &State, arguments: &Value) -> Answer {
-    let path = arguments["library"].as_str().map(PathBuf::from).or_else(|| state.library.clone());
+    let path = match library_path(state, arguments, state.library.clone()) {
+        Ok(path) => path,
+        Err(answer) => return answer,
+    };
     match library(path) {
         Ok((path, library)) => {
-            let mut lines = vec![format!("{} signals in {}", library.signals.len(), path.display())];
+            let mut lines = Vec::new();
             let mut list = Vec::new();
             for signal in &library.signals {
                 let (transport, what) = describe_body(&signal.body);
@@ -27,7 +41,13 @@ pub(crate) fn list_signals(state: &State, arguments: &Value) -> Answer {
                 lines.push(format!("{folder}{} [{}] — {transport} {what}", signal.name, signal.id));
                 list.push(json!({ "id": signal.id, "name": signal.name, "folder": signal.group, "note": signal.note, "transport": transport, "sends": what }));
             }
-            Answer::ok(lines.join("\n"), json!({ "path": path.display().to_string(), "signals": list }))
+            // Names, folders and notes are the person's (or whoever wrote the file): data.
+            let mut text = format!("{} signals in {}", library.signals.len(), path.display());
+            if !lines.is_empty() {
+                text.push('\n');
+                text.push_str(&fenced("signal library", &clip(&lines.join("\n"))));
+            }
+            Answer::ok(text, json!({ "path": path.display().to_string(), "signals": list })).untrusted(&["signals"])
         }
         Err(failure) => Answer::failed(state, &failure),
     }
@@ -50,7 +70,10 @@ pub(crate) async fn fire(state: &State, arguments: &Value) -> Answer {
         Ok(wanted) => wanted,
         Err(answer) => return answer,
     };
-    let path = arguments["library"].as_str().map(PathBuf::from).or_else(|| state.library.clone());
+    let path = match library_path(state, arguments, state.library.clone()) {
+        Ok(path) => path,
+        Err(answer) => return answer,
+    };
     let (path, library) = match library(path) {
         Ok(found) => found,
         Err(failure) => return Answer::failed(state, &failure),
@@ -77,28 +100,34 @@ pub(crate) async fn fire(state: &State, arguments: &Value) -> Answer {
         },
     };
     match fired {
-        Ok(line) => Answer::ok(line, json!({ "fired": signal.id })),
+        // The signal's name is the library's: the line that names it is data too.
+        Ok(line) => Answer::ok(format!("Fired signal {}.\n{}", signal.id, fenced("signal library", &line)), json!({ "fired": signal.id })),
         Err(failure) => Answer::failed(state, &failure),
     }
 }
 
 // ---- emulators --------------------------------------------------------------------
 
-fn emulator_library_path(state: &State, arguments: &Value) -> Option<PathBuf> {
-    arguments["library"].as_str().map(PathBuf::from).or_else(|| state.emulators.clone())
-}
-
 pub(crate) fn list_emulators(state: &State, arguments: &Value) -> Answer {
-    match crate::emulate::library(emulator_library_path(state, arguments).as_deref()) {
+    let path = match library_path(state, arguments, state.emulators.clone()) {
+        Ok(path) => path,
+        Err(answer) => return answer,
+    };
+    match crate::emulate::library(path.as_deref()) {
         Ok((path, library)) => {
-            let mut lines = vec![format!("{} emulators in {}", library.emulators.len(), path.display())];
+            let mut lines = Vec::new();
             let mut list = Vec::new();
             for stored in &library.emulators {
                 let emulator = &stored.emulator;
                 lines.push(format!("{} [{}] — {} on {}, {} rules{}", emulator.name, stored.id, emulator.kind.protocol(), emulator.bind, emulator.kind.rules(), if stored.note.is_empty() { String::new() } else { format!(" — {}", stored.note) }));
                 list.push(json!({ "id": stored.id, "note": stored.note, "emulator": emulator }));
             }
-            Answer::ok(lines.join("\n"), json!({ "path": path.display().to_string(), "emulators": list }))
+            let mut text = format!("{} emulators in {}", library.emulators.len(), path.display());
+            if !lines.is_empty() {
+                text.push('\n');
+                text.push_str(&fenced("emulator library", &clip(&lines.join("\n"))));
+            }
+            Answer::ok(text, json!({ "path": path.display().to_string(), "emulators": list })).untrusted(&["emulators"])
         }
         Err(failure) => Answer::failed(state, &failure),
     }
@@ -111,7 +140,11 @@ pub(crate) async fn start_emulator(state: &State, arguments: &Value) -> Answer {
             Err(error) => return Answer::wrong(format!("emulator is not an emulator document: {error} — describe_nodes shows the shape under \"emulators\"")),
         },
         (None, Some(name)) => {
-            let (path, library) = match crate::emulate::library(emulator_library_path(state, arguments).as_deref()) {
+            let path = match library_path(state, arguments, state.emulators.clone()) {
+                Ok(path) => path,
+                Err(answer) => return answer,
+            };
+            let (path, library) = match crate::emulate::library(path.as_deref()) {
                 Ok(found) => found,
                 Err(failure) => return Answer::failed(state, &failure),
             };
@@ -132,12 +165,18 @@ pub(crate) async fn start_emulator(state: &State, arguments: &Value) -> Answer {
             let (id, local) = (job["id"].as_u64().unwrap_or_default(), job["params"]["local"].as_str().unwrap_or_default().to_string());
             let protocol = emulator.kind.protocol();
             let url = (protocol == "http").then(|| format!("http://{local}"));
+            // A library's emulator is named by the library: that name is fenced as data.
+            let name = if source.is_some() { fenced("emulator library", &emulator.name) } else { emulator.name.clone() };
             let text = format!(
-                "{} ({protocol}) is answering on {local}{} — job #{id}. emulator_exchanges with job_id {id} says what arrives; stop_job ends it.",
-                emulator.name,
+                "Job #{id}: the {protocol} emulator is answering on {local}{}. emulator_exchanges with job_id {id} says what arrives; stop_job ends it.\nEmulator: {name}",
                 url.as_ref().map(|url| format!(" ({url})")).unwrap_or_default()
             );
-            Answer::ok(text, json!({ "job_id": id, "name": emulator.name, "protocol": protocol, "local": local, "url": url }))
+            let answer = Answer::ok(text, json!({ "job_id": id, "name": emulator.name, "protocol": protocol, "local": local, "url": url }));
+            if source.is_some() {
+                answer.untrusted(&["name"])
+            } else {
+                answer
+            }
         }
         Err(failure) => Answer::failed(state, &crate::emulate::starting(failure)),
     }
@@ -145,8 +184,9 @@ pub(crate) async fn start_emulator(state: &State, arguments: &Value) -> Answer {
 
 pub(crate) async fn emulator_exchanges(state: &State, arguments: &Value) -> Answer {
     let Some(id) = arguments["job_id"].as_u64() else { return Answer::wrong("job_id is the number start_emulator gave") };
-    match state.engine.invoke("emulator_exchanges", json!({ "jobId": id, "after": arguments["after"].as_u64() })).await {
+    match state.engine.invoke("emulator_exchanges", json!({ "jobId": id, "after": arguments["after"].as_u64(), "limit": EXCHANGES_AT_ONCE })).await {
         Ok(snapshot) => {
+            // What arrived is the system under test's, and the name may be a library's: all of it is data.
             let mut text = crate::emulate::counts_line(&state.ctx.texts, snapshot["name"].as_str().unwrap_or_default(), &snapshot["counts"]);
             for exchange in snapshot["exchanges"].as_array().into_iter().flatten() {
                 let rule = exchange["rule"].as_u64().map(|rule| format!("#{rule}")).unwrap_or_else(|| "no rule".into());
@@ -161,7 +201,13 @@ pub(crate) async fn emulator_exchanges(state: &State, arguments: &Value) -> Answ
                 };
                 text.push_str(&format!("\n[{}] {} {rule} → {answered} · {} ms ← {}", exchange["seq"], exchange["request"].as_str().unwrap_or_default(), exchange["ms"], exchange["from"].as_str().unwrap_or_default()));
             }
-            Answer::ok(clip(&text), snapshot)
+            let shown = snapshot["exchanges"].as_array().map(Vec::len).unwrap_or_default();
+            let mut head = format!("Emulator job #{id}: {shown} exchanges");
+            if shown == EXCHANGES_AT_ONCE {
+                let last = snapshot["exchanges"][shown - 1]["seq"].clone();
+                head.push_str(&format!(" (there may be more: call again with after {last})"));
+            }
+            Answer::ok(format!("{head}\n{}", fenced("emulator exchanges", &clip(&text))), snapshot).untrusted(&["name", "exchanges"])
         }
         Err(failure) => Answer::failed(state, &failure),
     }

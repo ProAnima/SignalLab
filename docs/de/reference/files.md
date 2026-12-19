@@ -45,12 +45,13 @@ lesen die Bibliotheken der App aus demselben Ordner wie die Desktop-App.
 | `runs/run-<ms>-<job>.json` | Ein Bericht pro Durchlauf, der von selbst endete | Wenn der Durchlauf endet |
 | `exports/experiment-<ms>-<16 hex digits>.json` | Ein Schnappschuss des Experiments | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | Die Frames des Inspektors | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | Was ein Assistent über [`signallab mcp`](../automation/mcp.md#log) getan hat: eine JSON-Zeile pro Aufruf | Wenn ein Aufruf endet; nach 30 Tagen entfernt |
 | `token` | Das Zugriffstoken eines Servers, nur für seinen Benutzer lesbar | `--generate-token`, beim ersten Start |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | Ein Speichern auf dem Weg | Einen Moment, dann umbenannt |
 
 `<ms>` ist eine Zeit in Millisekunden seit 1970; `<job>` ist die Job-Nummer des
-Durchlaufs. Auf einem Server arbeiten alle Browser am selben `experiment.json`,
-an denselben Bibliotheken und denselben Berichten.
+Durchlaufs; `<date>` ist der Tag in UTC, `YYYY-MM-DD`. Auf einem Server arbeiten alle
+Browser am selben `experiment.json`, an denselben Bibliotheken und denselben Berichten.
 
 ## Formate {#formats}
 
@@ -228,8 +229,8 @@ Desktop im eigenen Speicher der App, für die Seite eines Servers im Site-Speich
 des Browsers (pro Browser). Die Zugangsdaten der Ansicht [[ui:nav.http]] werden
 dort nicht aufbewahrt.
 
-Signal Lab schreibt keine Log-Dateien; siehe
-[Fehlerbehebung](troubleshooting.md#logs).
+Signal Lab schreibt keine Log-Dateien, außer dem Protokoll der Aufrufe eines Assistenten,
+das `signallab mcp` in `logs/` führt; siehe [Fehlerbehebung](troubleshooting.md#logs).
 
 ## Sichern, Bearbeiten, Verschieben {#backup}
 
@@ -246,7 +247,7 @@ Signal Lab schreibt keine Log-Dateien; siehe
   das nächste Mal gelesen wird, nie stillschweigend ersetzt — bei
   `signals.json` und `emulators.json` auch, wenn die App hineinspeichert: Dieses Speichern
   wird abgelehnt und die Datei bleibt, wie Sie sie hinterlassen haben.
-- **Löschen** Sie `runs/`, `exports/` und `capture-*`-Dateien jederzeit. Das
+- **Löschen** Sie `runs/`, `exports/`, `logs/` und `capture-*`-Dateien jederzeit. Das
   Löschen von `signals.json` oder `emulators.json` bringt den Startersatz zurück;
   das Löschen von `experiment.json` bringt das Starter-Experiment zurück.
 - **Verschieben** Sie den Ordner, indem Sie ihn kopieren und Signal Lab auf die

@@ -225,4 +225,5 @@ Windows، وشهادات CA في النظام على Linux وفي صورة ال�
   `warn` أو `info` (الافتراضي) أو `debug`؛ ويكتب `--log-format json` (أو
   `SIGNALLAB_LOG_FORMAT`) كائن JSON في كل سطر.
 - **سطر الأوامر**: يكتب `signallab` رسائله إلى خرج الأخطاء؛ انظر
-  [سطر الأوامر](../automation/cli.md).
+  [سطر الأوامر](../automation/cli.md). ويحتفظ `signallab mcp` أيضًا بسطر لكل استدعاء من المساعد في
+  `logs/mcp-<date>.jsonl` ضمن مجلد البيانات ([السجل](../automation/mcp.md#log)).

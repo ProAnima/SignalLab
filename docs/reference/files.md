@@ -44,10 +44,12 @@ read the app's libraries from the same folder as the desktop app.
 | `runs/run-<ms>-<job>.json` | One report per run that ended on its own | When the run ends |
 | `exports/experiment-<ms>-<16 hex digits>.json` | A snapshot of the experiment | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | The Inspector's frames | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | What an assistant did through [`signallab mcp`](../automation/mcp.md#log): one JSON line per call | As each call ends; removed after 30 days |
 | `token` | A server's access token, readable only by its user | `--generate-token`, on the first start |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | A save on its way | For a moment, then renamed |
 
-`<ms>` is a time in milliseconds since 1970; `<job>` is the run's job number.
+`<ms>` is a time in milliseconds since 1970; `<job>` is the run's job number;
+`<date>` is the day in UTC, `YYYY-MM-DD`.
 On a server every browser works on the same `experiment.json`, the same
 libraries and the same reports.
 
@@ -218,8 +220,8 @@ the interface itself, not in the data folder: in the app's own storage on the
 desktop, in the browser's site storage for a server's page (per browser). The
 [[ui:nav.http]] screen's credentials are not kept there.
 
-Signal Lab writes no log files; see
-[troubleshooting](troubleshooting.md#logs).
+Signal Lab writes no log files, except `signallab mcp`'s record of an
+assistant's calls in `logs/`; see [troubleshooting](troubleshooting.md#logs).
 
 ## Backing up, editing, moving {#backup}
 
@@ -234,9 +236,9 @@ Signal Lab writes no log files; see
   and column when the file is next read, never silently replaced — for
   `signals.json` and `emulators.json`, also when the app saves into it: that
   save is refused and the file stays as you left it.
-- **Delete** `runs/`, `exports/` and `capture-*` files at any time. Deleting
-  `signals.json` or `emulators.json` brings the starter set back; deleting
-  `experiment.json` brings the starter experiment back.
+- **Delete** `runs/`, `exports/`, `logs/` and `capture-*` files at any time.
+  Deleting `signals.json` or `emulators.json` brings the starter set back;
+  deleting `experiment.json` brings the starter experiment back.
 - **Move** the folder by copying it and pointing Signal Lab at the new place:
   `--data-dir` for a server, `SIGNALLAB_DATA_DIR` for the desktop app.
 - **Share** an experiment by exporting it, or by committing its JSON next to the

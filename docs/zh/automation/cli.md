@@ -587,7 +587,7 @@ signallab nodes
 signallab mcp [OPTIONS]
 ```
 
-通过 Model Context Protocol 在标准输入和标准输出上把 Signal Lab 提供给 AI 助手。全部内容——在 Claude Code、Claude Desktop、Cursor 或 VS Code 中进行设置、它的选项和工具——都在[助手（MCP）](mcp.md)上。
+通过 Model Context Protocol 在标准输入和标准输出上把 Signal Lab 提供给 AI 助手。默认情况下助手只能读取；`--tools all` 让它也能运行、发送、监听和扮演模拟器。全部内容——在 Claude Code、Claude Desktop、Cursor 或 VS Code 中进行设置、它的选项和工具——都在[助手（MCP）](mcp.md)上。
 
 ## `doctor` {#cli-doctor}
 

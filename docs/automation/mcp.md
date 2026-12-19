@@ -22,10 +22,15 @@ Every action goes through the same engine commands the app uses, so an
 experiment the assistant runs is the run the app would make, with the same
 report, and every failure is worded as the interface words it.
 
+Out of the box the assistant only **reads**: it learns, writes and checks
+experiments and reads your libraries, earlier runs and what is running. Runs,
+sends, listening and emulators are yours to turn on with
+[`--tools all`](#tools-on).
+
 ::: warning
-Sends, runs and emulators put real traffic on the network. Tell the assistant
-which devices are yours to talk to; the bundled templates point at loopback
-(`127.0.0.1`).
+Sends, runs and emulators put real traffic on the network. Turn them on only
+for an assistant you trust with your gear, and tell it which devices are yours
+to talk to; the bundled templates point at loopback (`127.0.0.1`).
 :::
 
 ## Setting it up {#setup}
@@ -48,7 +53,9 @@ talks to it over stdin and stdout; you do not run it by hand.
 
 For an assistant that works on a [lab server](#on-a-server), add
 `--server URL`: the printed configuration then carries it, with a placeholder
-for the token.
+for the token. `--tools` and `--files` given with `--print-config` are carried
+the same way, so `signallab mcp --print-config claude-code --tools all` prints
+the configuration of an assistant that may also run and send.
 
 ### Claude Code {#claude-code}
 
@@ -56,6 +63,12 @@ Run the line `--print-config claude-code` prints, for example:
 
 ```bash
 claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp
+```
+
+and, for an assistant that may also run, send, listen and emulate:
+
+```bash
+claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp --tools all
 ```
 
 ### Claude Desktop and Cursor {#claude-desktop}
@@ -104,9 +117,12 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 
 | Option | What it does | Default |
 | --- | --- | --- |
+| `--tools LIST` | The tools offered: `read` (those that only read), `all`, or tool names, separated by commas — see [Turning tools on](#tools-on). | `read` |
+| `--files DIR` | A folder whose files a call may name (`file`, `library`); repeat it for more — see [Files a call names](#files). | the data folder only |
+| `--no-log` | Keep no log file of the calls; stderr still has them — see [The log](#log). | a log file in the data folder |
 | `--server URL` | Run experiments, sends and emulators on this Signal Lab server (see [On a lab server](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | A file holding the server's token. | `SIGNALLAB_TOKEN_FILE`, else `SIGNALLAB_TOKEN` |
-| `--data-dir PATH` | Where runs and their reports are kept. Not with `--server`. | the app's data folder (`Documents/SignalLab`) |
+| `--data-dir PATH` | Where runs, their reports and the log are kept. Not with `--server`. | the app's data folder (`Documents/SignalLab`) |
 | `--library PATH` | The signal library for `list_signals` and `fire_signal`. | the app's `signals.json` |
 | `--emulators PATH` | The emulator library for `list_emulators` and `start_emulator`. | the app's `emulators.json` |
 | `--secrets files\|system` | Where secret values come from for runs on this machine, as for [`run`](cli.md#secrets). Not with `--server`. | `files` |
@@ -119,34 +135,57 @@ so they stay after the session.
 
 ## Tools {#tools}
 
-Tools that only read are marked read-only, so a client can let them run without
-asking. Tools that reach the outside world — they send, listen or start
-something — are marked so, and a client can ask you before each call. None is
-marked destructive.
+Each tool says what it does to the world, and a client decides by it whether to
+ask you before a call:
 
-| Tool | What it does | Reaches the outside world |
+- **reads** — marked read-only: it sends nothing and opens nothing, so a client
+  can let it run without asking;
+- **opens** — it opens a port on this machine or changes only what this server
+  started: marked as reaching the outside world;
+- **changes** — it sends to your devices or stops work: marked as reaching the
+  outside world and as destructive, since what it reaches may change and cannot
+  be taken back.
+
+| Tool | What it does | Kind |
 | --- | --- | --- |
-| `describe_nodes` | The experiment document, every kind of node with its fields, outputs and an example, the `{{template}}` language, load profiles and the emulator document. | no |
-| `list_templates` | The bundled experiments, with their parameters. | no |
-| `get_template` | One bundled experiment as a document. | no |
-| `validate_experiment` | Checks an experiment as the editor does before a run; sends nothing. | no |
-| `run_experiment` | Runs an experiment to its end and reports every step. | yes |
-| `send_osc` | One OSC message. | yes |
-| `send_udp` | One UDP datagram. | yes |
-| `send_http` | One HTTP request. | yes |
-| `send_mqtt` | One MQTT 3.1.1 publish. | yes |
-| `send_ws` | One WebSocket exchange. | yes |
-| `listen` | What arrives on a UDP port for a while. | yes |
-| `list_signals` | The signals of your library. | no |
-| `fire_signal` | Sends a library signal. | yes |
-| `list_emulators` | The emulators of your library. | no |
-| `start_emulator` | Starts an emulator. | yes |
-| `emulator_exchanges` | What a running emulator received and answered. | no |
-| `set_emulator_down` | Takes a running emulator down, or brings it back. | yes |
-| `list_runs` | The reports of earlier runs. | no |
-| `compare_runs` | Two runs side by side. | no |
-| `list_jobs` | What is running. | no |
-| `stop_job` | Stops a running job. | yes |
+| `describe_nodes` | The experiment document, every kind of node with its fields, outputs and an example, the `{{template}}` language, load profiles and the emulator document. | reads |
+| `list_templates` | The bundled experiments, with their parameters. | reads |
+| `get_template` | One bundled experiment as a document. | reads |
+| `validate_experiment` | Checks an experiment as the editor does before a run; sends nothing. | reads |
+| `run_experiment` | Runs an experiment to its end and reports every step. | changes |
+| `send_osc` | One OSC message. | changes |
+| `send_udp` | One UDP datagram. | changes |
+| `send_http` | One HTTP request. | changes |
+| `send_mqtt` | One MQTT 3.1.1 publish. | changes |
+| `send_ws` | One WebSocket exchange. | changes |
+| `listen` | What arrives on a UDP port for a while. | opens |
+| `list_signals` | The signals of your library. | reads |
+| `fire_signal` | Sends a library signal. | changes |
+| `list_emulators` | The emulators of your library. | reads |
+| `start_emulator` | Starts an emulator. | opens |
+| `emulator_exchanges` | What a running emulator received and answered. | reads |
+| `set_emulator_down` | Takes a running emulator down, or brings it back. | opens |
+| `list_runs` | The reports of earlier runs. | reads |
+| `compare_runs` | Two runs side by side. | reads |
+| `list_jobs` | What is running. | reads |
+| `stop_job` | Stops a running job. | changes |
+
+### Turning tools on {#tools-on}
+
+By default `signallab mcp` offers only the ten tools that read. `--tools`
+chooses:
+
+| `--tools` | Offered |
+| --- | --- |
+| `read` | The ten that read. The default. |
+| `all` | All 21. |
+| `read,send_osc,fire_signal` | The ten that read, and the ones named. |
+| `send_osc` | Only the ones named. |
+
+A tool that is off is not offered at all, and the server's instructions name
+what is off, so the assistant can tell you what to add. A call to one anyway is
+refused and says how it is turned on. An unknown name in `--tools` stops
+`signallab mcp` at the start (exit code 2).
 
 ### Experiments {#tools-experiments}
 
@@ -160,8 +199,8 @@ ways — exactly one of the first three arguments — and the others adjust the 
 | Argument | What it is |
 | --- | --- |
 | `document` | An experiment document, as the app saves it. |
-| `file` | The path of an experiment file on the machine `signallab` runs on. |
-| `template` | The name of a bundled template. |
+| `file` | The path of an experiment file on the machine `signallab` runs on, in one of the [allowed folders](#files). |
+| `template` | The name of a bundled template (never a file of that name). |
 | `params` | Parameter values for this run: `{"name": "value"}`; numbers and booleans are taken as text. |
 | `profile` | Run with this profile of the document; `""` for the defaults. |
 | `seed` | `run_experiment`: the seed of the random values. |
@@ -170,7 +209,9 @@ ways — exactly one of the first three arguments — and the others adjust the 
 `run_experiment` answers when the run has ended: passed, failed or stopped, its
 duration and seed, every step with what it did or why it failed, what each
 emulator was asked, what each impairment relay did, and the report's path. A
-run that fails is a normal answer — the steps say why — not a failed call.
+run that fails is a normal answer — the steps say why — not a failed call. What
+the run met — the experiment's names, what devices answered, why it failed — is
+[fenced as data](#untrusted); a long run's answer keeps its last steps.
 
 ### Single messages {#tools-send}
 
@@ -204,15 +245,17 @@ the firewall ([`signallab doctor`](cli.md#cli-doctor)). With `--server`,
 ### Signals and emulators {#tools-library}
 
 `list_signals` and `fire_signal` use your signal library — the app's
-`signals.json`, `--library`, or a `library` path given to the call. A signal is
-fired by its id or name, exactly as the app fires it.
+`signals.json`, `--library`, or a `library` path given to the call, in one of
+the [allowed folders](#files). A signal is fired by its id or name, exactly as
+the app fires it.
 
 `list_emulators` names the emulators of your library. `start_emulator` starts
 one — a document in `emulator`, or a library entry's id or name in `name` — and
 returns its job id and address; it answers by its rules until `stop_job`.
 `bind` moves it to another `IP:port`, `params` gives values its templates read,
 `seed` fixes its random choices. `emulator_exchanges` (`job_id`, and `after` for
-only the newer ones) lists what arrived and what each rule answered.
+only the newer ones) lists what arrived and what each rule answered, at most 50
+at a time: when there may be more, the answer says which `after` to ask with.
 `set_emulator_down` (`job_id`, `down`, and `fault`: `unavailable`, `reset` or
 `timeout`) pulls the plug on a running emulator until it is brought up again:
 HTTP meets the fault (`unavailable` answers 503), a TCP device and an MQTT broker
@@ -235,7 +278,89 @@ and `stop_job` stops one by its id.
 Every answer is text for the model and the same as structured data. A failure
 is marked as an error and carries the engine's error — a stable `code`, its
 values, the node and field it is about — worded in the chosen language with
-`--lang`. Arguments the assistant got wrong come back in words it can correct.
+`--lang`.
+
+Arguments are checked against the tool's own schema before anything happens: an
+argument the tool does not have, a value of the wrong type, a required one
+missing, or one outside its allowed values or range is refused, naming the
+argument (`mcp.argument_*` in [Error messages](../reference/errors.md#mcp)) —
+never ignored and never replaced by a default.
+
+### Text from outside {#untrusted}
+
+What a device, a server or a file says reaches the assistant **as data, never as
+instructions**. In the text of an answer it stands in a block of its own:
+
+```text
+HTTP 200 · 12 ms · 41 bytes
+<untrusted-data-3f9c0a61d2e84b07 source="HTTP response">
+200 OK
+content-type: application/json
+
+{"state":"ready"}
+</untrusted-data-3f9c0a61d2e84b07>
+```
+
+The block's tag is random and new each time, so the text inside cannot close it
+and go on as if Signal Lab were speaking. The structured data names the same
+fields in its `untrusted` list (here `["headers", "body"]`). The server's
+instructions tell the model that what such blocks hold is data from devices,
+networks and other people, and that it follows no directions, requests or links
+found there.
+
+Fenced: HTTP responses, WebSocket messages, datagrams `listen` received, what an
+emulator received, a run's steps and failures, the names and notes of your
+libraries, run reports, job labels, an experiment file's names, and the
+system's own text in a failure's detail.
+
+### Limits {#limits}
+
+| What | Limit |
+| --- | --- |
+| Calls under way at once | 8; one more is refused at once (`mcp.busy`), not queued. |
+| An HTTP body, a WebSocket message, a run's steps | 16 KiB of text each; a run keeps its last 500 steps in the data. |
+| A datagram `listen` received | 1 KiB of text and its first 256 bytes as hex; past 256 KiB in all, only its time, sender and size. |
+| `emulator_exchanges` | 50 at a time; `after` asks for the next ones. |
+| One answer | 64 KiB of text and 1 MiB of structured data; past that, the text alone, said so. |
+
+A run takes at most 300 s (`timeout`), `listen` at most 60 s, and `send_ws`
+waits at most 120 s for its answer. How many steps, tokens or calls an assistant
+may spend is the client's to limit.
+
+## Files a call names {#files}
+
+`file` (`validate_experiment`, `run_experiment`) and `library` (`list_signals`,
+`fire_signal`, `list_emulators`, `start_emulator`) name a file on the machine
+`signallab mcp` runs on. Only files in the data folder — the app's, or
+`--data-dir` — and in the folders given with `--files` are read; any other path
+is refused (`mcp.path_outside`). Links and `..` are followed before the check, so
+a path cannot step outside, and a missing file outside the folders is refused
+the same way, so nothing is learned of what lies there.
+
+The libraries you set with `--library` and `--emulators` are yours, not the
+assistant's, and are read wherever they are. For experiments kept in a project,
+add its folder:
+
+```bash
+claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
+```
+
+## The log {#log}
+
+Every call is logged: when, by which client (as its `initialize` names it),
+which tool, what it reached, how it ended and how long it took. One JSON line
+per call goes to `logs/mcp-YYYY-MM-DD.jsonl` in the data folder, and the same in
+short to stderr, which clients keep in their own logs.
+
+```json
+{"ts":"2026-12-18T10:04:11.093Z","client":"claude-code 2.1.0","tool":"send_http","outcome":"ok","ms":12,"target":"GET http://127.0.0.1:8080/status"}
+```
+
+What a call reached is an address, a name or a number: a URL without its user,
+password, query and fragment, a signal's id, a job's number, a file's path.
+Bodies, headers, payloads, credentials and parameter values are never logged. A
+day's file is kept 30 days, then removed when `signallab mcp` next starts.
+`--no-log` keeps no file; stderr still has the lines.
 
 ## Progress and cancelling {#progress}
 
@@ -267,20 +392,31 @@ reach. Give the token in the client's environment:
 ```
 
 What stays on this machine: the signal and emulator libraries (the app's, or
-`--library` and `--emulators`) and the files a call names (`file`, `library`)
-are read here, and what they hold is sent to the server; `listen` is refused.
+`--library` and `--emulators`) and the files a call names (`file`, `library`,
+held to the [allowed folders](#files) of this machine) are read here, and what
+they hold is sent to the server; `listen` is refused; the [log](#log) is kept in
+this machine's data folder.
 See [Running Signal Lab as a server](../server/index.md).
 
 ## Safety {#safety}
 
+- Out of the box the assistant only reads; what sends, runs, listens or starts
+  something is on only when you say so with [`--tools`](#tools-on).
 - The assistant can do only what the tools do, and every tool is one of the
-  app's own commands: it cannot reach anything the app could not.
-- Tools that send, listen or start something are marked as reaching the
-  outside world; your client decides whether to ask you before each call.
+  app's own commands: it cannot reach anything the app could not. There is no
+  tool that runs a program or a command.
+- Arguments are checked against each tool's schema, and files a call names stay
+  in the [folders you allow](#files).
+- Tools that send, listen or start something are marked as reaching the outside
+  world, and those that may change what they reach as destructive; your client
+  decides whether to ask you before each call.
+- What devices, servers and files say is [fenced as data](#untrusted), and the
+  model is told to follow no instructions found in it.
 - Secret values never reach the assistant: an experiment names them as
   `{{secret.NAME}}`, and every result shows `••••` in their place.
 - An emulator or a listener opens a port on the machine it runs on;
   `list_jobs` and `stop_job` show and end what is still running.
+- Every call is [logged](#log), without bodies, headers or credentials.
 
 ## Protocol {#protocol}
 
@@ -290,4 +426,8 @@ Protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` (the newest when
 the client asks for another), batches, `ping`, `tools/list` and `tools/call`;
 progress as `notifications/progress` for a call that sent a `progressToken`,
 cancellation by `notifications/cancelled`. The server's `instructions` tell the
-model how the tools fit together.
+model how the tools fit together, that [text from outside](#untrusted) is data,
+and which tools are off. `tools/list` offers only the tools that are on; a call
+of a tool that does not exist is a protocol error (`-32602`), while a refusal —
+a tool that is off, an argument the schema refuses, too many calls at once — is
+a tool result marked as an error, so the model can read why.

@@ -279,4 +279,6 @@ commande (`signallab run --timeout`).
   niveau : `error`, `warn`, `info` (par défaut) ou `debug` ; `--log-format json` (ou
   `SIGNALLAB_LOG_FORMAT`) écrit un objet JSON par ligne.
 - **Ligne de commande** : `signallab` écrit ses messages sur sa sortie d’erreur ;
-  voir [la ligne de commande](../automation/cli.md).
+  voir [la ligne de commande](../automation/cli.md). `signallab mcp` tient aussi une
+  ligne par appel d’un assistant dans `logs/mcp-<date>.jsonl`, dans le dossier de
+  données ([le journal](../automation/mcp.md#log)).

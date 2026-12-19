@@ -587,7 +587,7 @@ signallab nodes
 signallab mcp [OPTIONS]
 ```
 
-Model Context Protocol で、stdin と stdout を通して、Signal Lab を AI アシスタントに提供します。Claude Code、Claude Desktop、Cursor、VS Code での設定、オプション、ツールを含むすべてが、[アシスタント (MCP)](mcp.md) にあります。
+Model Context Protocol で、stdin と stdout を通して、Signal Lab を AI アシスタントに提供します。初期状態のアシスタントは読み取りしかできません。`--tools all` を指定すると、実行、送信、待ち受け、エミュレートもできるようになります。Claude Code、Claude Desktop、Cursor、VS Code での設定、オプション、ツールを含むすべてが、[アシスタント (MCP)](mcp.md) にあります。
 
 ## `doctor` {#cli-doctor}
 

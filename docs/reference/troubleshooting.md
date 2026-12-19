@@ -265,4 +265,6 @@ longest a run can take. A shorter limit can be given to a run through the API
   (the default) or `debug`; `--log-format json` (or `SIGNALLAB_LOG_FORMAT`)
   writes one JSON object per line.
 - **Command line**: `signallab` writes its messages to its error output; see
-  [the command line](../automation/cli.md).
+  [the command line](../automation/cli.md). `signallab mcp` also keeps a line
+  per call of an assistant in `logs/mcp-<date>.jsonl` in the data folder
+  ([the log](../automation/mcp.md#log)).

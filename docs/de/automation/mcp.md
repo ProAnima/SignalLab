@@ -22,10 +22,14 @@ Jede Aktion läuft über dieselben Engine-Befehle, die auch die App verwendet. E
 Experiment, das der Assistent ausführt, ist also derselbe Durchlauf, den die App machen würde, mit demselben
 Bericht, und jeder Fehler ist so formuliert, wie die Oberfläche ihn formuliert.
 
+Standardmäßig **liest** der Assistent nur: Er lernt Experimente kennen, schreibt und prüft
+sie und liest Ihre Bibliotheken, frühere Durchläufe und was gerade läuft. Durchläufe,
+Senden, Empfangen und Emulatoren schalten Sie selbst mit [`--tools all`](#tools-on) ein.
+
 ::: warning
-Senden, Durchläufe und Emulatoren bringen echten Verkehr ins Netzwerk. Sagen Sie dem Assistenten,
-mit welchen Geräten er sprechen darf; die mitgelieferten Vorlagen zeigen auf Loopback
-(`127.0.0.1`).
+Senden, Durchläufe und Emulatoren bringen echten Verkehr ins Netzwerk. Schalten Sie sie nur
+für einen Assistenten ein, dem Sie Ihre Technik anvertrauen, und sagen Sie ihm, mit welchen
+Geräten er sprechen darf; die mitgelieferten Vorlagen zeigen auf Loopback (`127.0.0.1`).
 :::
 
 ## Einrichten {#setup}
@@ -48,7 +52,9 @@ spricht mit ihm über stdin und stdout; Sie führen es nicht von Hand aus.
 
 Für einen Assistenten, der mit einem [Laborserver](#on-a-server) arbeitet, fügen Sie
 `--server URL` hinzu: Die ausgegebene Konfiguration enthält ihn dann, mit einem Platzhalter
-für das Token.
+für das Token. Ebenso werden `--tools` und `--files` übernommen, wenn Sie sie mit
+`--print-config` angeben, sodass `signallab mcp --print-config claude-code --tools all` die
+Konfiguration eines Assistenten ausgibt, der auch ausführen und senden darf.
 
 ### Claude Code {#claude-code}
 
@@ -56,6 +62,12 @@ Führen Sie die Zeile aus, die `--print-config claude-code` ausgibt, zum Beispie
 
 ```bash
 claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp
+```
+
+und für einen Assistenten, der auch ausführen, senden, empfangen und emulieren darf:
+
+```bash
+claude mcp add signallab -- "C:\Program Files\Signal Lab\signallab.exe" mcp --tools all
 ```
 
 ### Claude Desktop und Cursor {#claude-desktop}
@@ -104,9 +116,12 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 
 | Option | Was sie tut | Standard |
 | --- | --- | --- |
+| `--tools LIST` | Die angebotenen Werkzeuge: `read` (die, die nur lesen), `all` oder Werkzeugnamen, durch Kommas getrennt — siehe [Werkzeuge einschalten](#tools-on). | `read` |
+| `--files DIR` | Ein Ordner, dessen Dateien ein Aufruf nennen darf (`file`, `library`); für weitere wiederholen — siehe [Dateien, die ein Aufruf nennt](#files). | nur der Datenordner |
+| `--no-log` | Keine Log-Datei der Aufrufe führen; stderr enthält sie weiterhin — siehe [Das Log](#log). | eine Log-Datei im Datenordner |
 | `--server URL` | Experimente, Sendevorgänge und Emulatoren auf diesem Signal-Lab-Server ausführen (siehe [Auf einem Laborserver](#on-a-server)). | `SIGNALLAB_SERVER` |
 | `--token-file PATH` | Eine Datei mit dem Token des Servers. | `SIGNALLAB_TOKEN_FILE`, sonst `SIGNALLAB_TOKEN` |
-| `--data-dir PATH` | Wo Durchläufe und ihre Berichte aufbewahrt werden. Nicht zusammen mit `--server`. | der Datenordner der App (`Documents/SignalLab`) |
+| `--data-dir PATH` | Wo Durchläufe, ihre Berichte und das Log aufbewahrt werden. Nicht zusammen mit `--server`. | der Datenordner der App (`Documents/SignalLab`) |
 | `--library PATH` | Die Signalbibliothek für `list_signals` und `fire_signal`. | die `signals.json` der App |
 | `--emulators PATH` | Die Emulator-Bibliothek für `list_emulators` und `start_emulator`. | die `emulators.json` der App |
 | `--secrets files\|system` | Woher die Werte der Geheimnisse für Durchläufe auf diesem Rechner kommen, wie bei [`run`](cli.md#secrets). Nicht zusammen mit `--server`. | `files` |
@@ -119,34 +134,58 @@ sodass sie über die Sitzung hinaus erhalten bleiben.
 
 ## Werkzeuge {#tools}
 
-Werkzeuge, die nur lesen, sind als schreibgeschützt markiert, sodass ein Client sie ohne
-Rückfrage ausführen lassen kann. Werkzeuge, die die Außenwelt erreichen — sie senden, empfangen oder starten
-etwas —, sind entsprechend markiert, und ein Client kann Sie vor jedem Aufruf fragen. Keines ist als
-zerstörerisch markiert.
+Jedes Werkzeug gibt an, was es mit der Welt macht, und danach entscheidet ein Client, ob er
+Sie vor einem Aufruf fragt:
 
-| Werkzeug | Was es tut | Erreicht die Außenwelt |
+- **liest** — als schreibgeschützt markiert: Es sendet nichts und öffnet nichts, sodass ein
+  Client es ohne Rückfrage ausführen lassen kann;
+- **öffnet** — es öffnet einen Port auf diesem Rechner oder ändert nur, was dieser Server
+  gestartet hat: als die Außenwelt erreichend markiert;
+- **ändert** — es sendet an Ihre Geräte oder stoppt laufende Arbeit: als die Außenwelt
+  erreichend und als zerstörerisch markiert, da sich das, was es erreicht, ändern kann und
+  das nicht rückgängig zu machen ist.
+
+| Werkzeug | Was es tut | Art |
 | --- | --- | --- |
-| `describe_nodes` | Das Experimentdokument, jede Art von Knoten mit ihren Feldern, Ausgängen und einem Beispiel, die Sprache der `{{template}}`-Vorlagen, Lastprofile und das Emulator-Dokument. | nein |
-| `list_templates` | Die mitgelieferten Experimente, mit ihren Parametern. | nein |
-| `get_template` | Ein mitgeliefertes Experiment als Dokument. | nein |
-| `validate_experiment` | Prüft ein Experiment so, wie es der Editor vor einem Durchlauf tut; sendet nichts. | nein |
-| `run_experiment` | Führt ein Experiment bis zum Ende aus und meldet jeden Schritt. | ja |
-| `send_osc` | Eine OSC-Nachricht. | ja |
-| `send_udp` | Ein UDP-Datagramm. | ja |
-| `send_http` | Eine HTTP-Anfrage. | ja |
-| `send_mqtt` | Eine MQTT-3.1.1-Veröffentlichung. | ja |
-| `send_ws` | Ein WebSocket-Austausch. | ja |
-| `listen` | Was eine Weile auf einem UDP-Port eintrifft. | ja |
-| `list_signals` | Die Signale Ihrer Bibliothek. | nein |
-| `fire_signal` | Sendet ein Signal der Bibliothek. | ja |
-| `list_emulators` | Die Emulatoren Ihrer Bibliothek. | nein |
-| `start_emulator` | Startet einen Emulator. | ja |
-| `emulator_exchanges` | Was ein laufender Emulator empfangen und beantwortet hat. | nein |
-| `set_emulator_down` | Schaltet einen laufenden Emulator aus oder wieder ein. | ja |
-| `list_runs` | Die Berichte früherer Durchläufe. | nein |
-| `compare_runs` | Zwei Durchläufe nebeneinander. | nein |
-| `list_jobs` | Was gerade läuft. | nein |
-| `stop_job` | Stoppt einen laufenden Job. | ja |
+| `describe_nodes` | Das Experimentdokument, jede Art von Knoten mit ihren Feldern, Ausgängen und einem Beispiel, die Sprache der `{{template}}`-Vorlagen, Lastprofile und das Emulator-Dokument. | liest |
+| `list_templates` | Die mitgelieferten Experimente, mit ihren Parametern. | liest |
+| `get_template` | Ein mitgeliefertes Experiment als Dokument. | liest |
+| `validate_experiment` | Prüft ein Experiment so, wie es der Editor vor einem Durchlauf tut; sendet nichts. | liest |
+| `run_experiment` | Führt ein Experiment bis zum Ende aus und meldet jeden Schritt. | ändert |
+| `send_osc` | Eine OSC-Nachricht. | ändert |
+| `send_udp` | Ein UDP-Datagramm. | ändert |
+| `send_http` | Eine HTTP-Anfrage. | ändert |
+| `send_mqtt` | Eine MQTT-3.1.1-Veröffentlichung. | ändert |
+| `send_ws` | Ein WebSocket-Austausch. | ändert |
+| `listen` | Was eine Weile auf einem UDP-Port eintrifft. | öffnet |
+| `list_signals` | Die Signale Ihrer Bibliothek. | liest |
+| `fire_signal` | Sendet ein Signal der Bibliothek. | ändert |
+| `list_emulators` | Die Emulatoren Ihrer Bibliothek. | liest |
+| `start_emulator` | Startet einen Emulator. | öffnet |
+| `emulator_exchanges` | Was ein laufender Emulator empfangen und beantwortet hat. | liest |
+| `set_emulator_down` | Schaltet einen laufenden Emulator aus oder wieder ein. | öffnet |
+| `list_runs` | Die Berichte früherer Durchläufe. | liest |
+| `compare_runs` | Zwei Durchläufe nebeneinander. | liest |
+| `list_jobs` | Was gerade läuft. | liest |
+| `stop_job` | Stoppt einen laufenden Job. | ändert |
+
+### Werkzeuge einschalten {#tools-on}
+
+Standardmäßig bietet `signallab mcp` nur die zehn Werkzeuge an, die lesen. `--tools`
+wählt aus:
+
+| `--tools` | Angeboten |
+| --- | --- |
+| `read` | Die zehn, die lesen. Der Standard. |
+| `all` | Alle 21. |
+| `read,send_osc,fire_signal` | Die zehn, die lesen, und die genannten. |
+| `send_osc` | Nur die genannten. |
+
+Ein ausgeschaltetes Werkzeug wird gar nicht angeboten, und die Anweisungen des Servers
+nennen, was ausgeschaltet ist, damit der Assistent Ihnen sagen kann, was Sie hinzufügen
+sollten. Wird es dennoch aufgerufen, wird der Aufruf abgelehnt und sagt, wie das Werkzeug
+eingeschaltet wird. Ein unbekannter Name in `--tools` beendet `signallab mcp` schon beim
+Start (Exit-Code 2).
 
 ### Experimente {#tools-experiments}
 
@@ -160,8 +199,8 @@ Wegen entgegen — genau eines der ersten drei Argumente — und die übrigen pa
 | Argument | Was es ist |
 | --- | --- |
 | `document` | Ein Experimentdokument, wie die App es speichert. |
-| `file` | Der Pfad einer Experimentdatei auf dem Rechner, auf dem `signallab` läuft. |
-| `template` | Der Name einer mitgelieferten Vorlage. |
+| `file` | Der Pfad einer Experimentdatei auf dem Rechner, auf dem `signallab` läuft, in einem der [erlaubten Ordner](#files). |
+| `template` | Der Name einer mitgelieferten Vorlage (nie eine Datei dieses Namens). |
 | `params` | Parameterwerte für diesen Durchlauf: `{"name": "value"}`; Zahlen und Booleans werden als Text genommen. |
 | `profile` | Mit diesem Profil des Dokuments ausführen; `""` für die Standardwerte. |
 | `seed` | `run_experiment`: der Startwert der Zufallswerte. |
@@ -171,6 +210,9 @@ Wegen entgegen — genau eines der ersten drei Argumente — und die übrigen pa
 Dauer und sein Startwert, jeder Schritt mit dem, was er getan hat oder warum er fehlschlug, was jeder
 Emulator gefragt wurde, was jedes Störungs-Relais getan hat, und der Pfad des Berichts. Ein
 Durchlauf, der fehlschlägt, ist eine normale Antwort — die Schritte sagen, warum —, kein fehlgeschlagener Aufruf.
+Was der Durchlauf angetroffen hat — die Namen des Experiments, was Geräte geantwortet haben,
+warum er fehlschlug —, ist [als Daten abgegrenzt](#untrusted); die Antwort auf einen langen
+Durchlauf behält seine letzten Schritte.
 
 ### Einzelne Nachrichten {#tools-send}
 
@@ -204,16 +246,18 @@ Trifft auf `0.0.0.0` nichts ein, erinnert die Antwort den Assistenten daran, die
 ### Signale und Emulatoren {#tools-library}
 
 `list_signals` und `fire_signal` verwenden Ihre Signalbibliothek — die `signals.json` der App,
-`--library` oder einen dem Aufruf mitgegebenen Pfad `library`. Ein Signal wird über seine ID oder seinen Namen
-gesendet, genau so, wie die App es sendet.
+`--library` oder einen dem Aufruf mitgegebenen Pfad `library` in einem der
+[erlaubten Ordner](#files). Ein Signal wird über seine ID oder seinen Namen gesendet, genau
+so, wie die App es sendet.
 
 `list_emulators` nennt die Emulatoren Ihrer Bibliothek. `start_emulator` startet
 einen — ein Dokument in `emulator` oder die ID oder der Name eines Bibliothekseintrags in `name` — und
 gibt seine Job-ID und Adresse zurück; er antwortet nach seinen Regeln bis `stop_job`.
 `bind` verlegt ihn auf ein anderes `IP:port`, `params` gibt Werte an, die seine Vorlagen lesen,
 `seed` legt seine Zufallsentscheidungen fest. `emulator_exchanges` (`job_id`, und `after` für
-nur die neueren) listet auf, was eingetroffen ist und was jede Regel beantwortet hat.
-`set_emulator_down` (`job_id`, `down` und `fault`: `unavailable`, `reset` oder
+nur die neueren) listet auf, was eingetroffen ist und was jede Regel beantwortet hat,
+höchstens 50 auf einmal: Wenn es mehr geben kann, sagt die Antwort, mit welchem `after`
+weiter gefragt wird. `set_emulator_down` (`job_id`, `down` und `fault`: `unavailable`, `reset` oder
 `timeout`) zieht einem laufenden Emulator den Stecker, bis er wieder eingeschaltet wird:
 HTTP trifft auf das Fehlverhalten (`unavailable` antwortet 503), ein TCP-Gerät und ein MQTT-Broker
 trennen Verbindungen, OSC und UDP antworten nicht. Siehe [Emulatoren](../tools/emulators.md).
@@ -235,7 +279,90 @@ und `stop_job` stoppt einen anhand seiner ID.
 Jede Antwort ist Text für das Modell und zugleich dasselbe als strukturierte Daten. Ein Fehler
 ist als Fehler markiert und enthält den Fehler der Engine — einen stabilen `code`, seine
 Werte, den Knoten und das Feld, um die es geht —, formuliert in der mit `--lang` gewählten Sprache.
-Argumente, die der Assistent falsch angegeben hat, kommen in Worten zurück, mit denen er sie korrigieren kann.
+
+Argumente werden gegen das eigene Schema des Werkzeugs geprüft, bevor irgendetwas
+geschieht: Ein Argument, das das Werkzeug nicht hat, ein Wert vom falschen Typ, ein
+fehlendes Pflichtargument oder ein Wert außerhalb der erlaubten Werte oder des Bereichs
+wird abgelehnt, mit dem Namen des Arguments (`mcp.argument_*` in
+[Fehlermeldungen](../reference/errors.md#mcp)) — nie ignoriert und nie durch einen
+Standardwert ersetzt.
+
+### Text von außen {#untrusted}
+
+Was ein Gerät, ein Server oder eine Datei sagt, erreicht den Assistenten **als Daten, nie
+als Anweisungen**. Im Text einer Antwort steht es in einem eigenen Block:
+
+```text
+HTTP 200 · 12 ms · 41 bytes
+<untrusted-data-3f9c0a61d2e84b07 source="HTTP response">
+200 OK
+content-type: application/json
+
+{"state":"ready"}
+</untrusted-data-3f9c0a61d2e84b07>
+```
+
+Das Tag des Blocks ist zufällig und jedes Mal neu, sodass der Text darin den Block nicht
+schließen und weiterschreiben kann, als spräche Signal Lab. Die strukturierten Daten
+nennen dieselben Felder in ihrer Liste `untrusted` (hier `["headers", "body"]`). Die
+Anweisungen des Servers sagen dem Modell, dass solche Blöcke Daten von Geräten, Netzwerken
+und anderen Menschen enthalten und dass es keinen Anweisungen, Bitten oder Links folgt, die
+dort stehen.
+
+Abgegrenzt werden: HTTP-Antworten, WebSocket-Nachrichten, Datagramme, die `listen`
+empfangen hat, was ein Emulator empfangen hat, die Schritte und Fehler eines Durchlaufs, die
+Namen und Notizen Ihrer Bibliotheken, Berichte von Durchläufen, Job-Bezeichnungen, die Namen
+in einer Experimentdatei und der eigene Text des Systems im Detail eines Fehlers.
+
+### Grenzen {#limits}
+
+| Was | Grenze |
+| --- | --- |
+| Gleichzeitig laufende Aufrufe | 8; einer mehr wird sofort abgelehnt (`mcp.busy`), nicht eingereiht. |
+| Ein HTTP-Body, eine WebSocket-Nachricht, die Schritte eines Durchlaufs | Je 16 KiB Text; ein Durchlauf behält in den Daten seine letzten 500 Schritte. |
+| Ein Datagramm, das `listen` empfangen hat | 1 KiB Text und seine ersten 256 Bytes als Hex; über 256 KiB insgesamt hinaus nur Zeit, Absender und Größe. |
+| `emulator_exchanges` | 50 auf einmal; `after` fragt nach den nächsten. |
+| Eine Antwort | 64 KiB Text und 1 MiB strukturierte Daten; darüber hinaus nur der Text, mit einem Hinweis darauf. |
+
+Ein Durchlauf dauert höchstens 300 s (`timeout`), `listen` höchstens 60 s, und `send_ws`
+wartet höchstens 120 s auf seine Antwort. Wie viele Schritte, Tokens oder Aufrufe ein
+Assistent verbrauchen darf, begrenzt der Client.
+
+## Dateien, die ein Aufruf nennt {#files}
+
+`file` (`validate_experiment`, `run_experiment`) und `library` (`list_signals`,
+`fire_signal`, `list_emulators`, `start_emulator`) nennen eine Datei auf dem Rechner, auf
+dem `signallab mcp` läuft. Gelesen werden nur Dateien im Datenordner — dem der App oder
+`--data-dir` — und in den mit `--files` angegebenen Ordnern; jeder andere Pfad wird
+abgelehnt (`mcp.path_outside`). Symbolische Links und `..` werden vor der Prüfung
+aufgelöst, sodass ein Pfad nicht hinausgelangen kann, und eine fehlende Datei außerhalb der
+Ordner wird ebenso abgelehnt, sodass nichts darüber zu erfahren ist, was dort liegt.
+
+Die Bibliotheken, die Sie mit `--library` und `--emulators` festlegen, haben Sie gewählt,
+nicht der Assistent; sie werden gelesen, wo immer sie liegen. Für Experimente, die in einem
+Projekt liegen, fügen Sie dessen Ordner hinzu:
+
+```bash
+claude mcp add signallab -- signallab mcp --files "D:\Projects\stage-tests"
+```
+
+## Das Log {#log}
+
+Jeder Aufruf wird protokolliert: wann, von welchem Client (wie sein `initialize` ihn
+nennt), welches Werkzeug, was er erreicht hat, wie er endete und wie lange er dauerte. Eine
+JSON-Zeile pro Aufruf geht in `logs/mcp-YYYY-MM-DD.jsonl` im Datenordner, und dasselbe in
+Kurzform nach stderr, das Clients in ihren eigenen Logs aufbewahren.
+
+```json
+{"ts":"2026-12-18T10:04:11.093Z","client":"claude-code 2.1.0","tool":"send_http","outcome":"ok","ms":12,"target":"GET http://127.0.0.1:8080/status"}
+```
+
+Was ein Aufruf erreicht hat, ist eine Adresse, ein Name oder eine Nummer: eine URL ohne
+Benutzer, Passwort, Query und Fragment, die ID eines Signals, die Nummer eines Jobs, der
+Pfad einer Datei. Bodies, Header, Nutzdaten, Anmeldedaten und Parameterwerte werden nie
+protokolliert. Die Datei eines Tages wird 30 Tage aufbewahrt und dann beim nächsten Start
+von `signallab mcp` entfernt. Mit `--no-log` wird keine Datei geführt; stderr enthält die
+Zeilen weiterhin.
 
 ## Fortschritt und Abbrechen {#progress}
 
@@ -267,20 +394,31 @@ erreichen kann. Geben Sie das Token in der Umgebung des Clients an:
 ```
 
 Was auf diesem Rechner bleibt: Die Signal- und Emulator-Bibliotheken (die der App oder
-`--library` und `--emulators`) und die Dateien, die ein Aufruf nennt (`file`, `library`),
-werden hier gelesen, und ihr Inhalt wird an den Server gesendet; `listen` wird abgelehnt.
+`--library` und `--emulators`) und die Dateien, die ein Aufruf nennt (`file`, `library`,
+beschränkt auf die [erlaubten Ordner](#files) dieses Rechners), werden hier gelesen, und ihr
+Inhalt wird an den Server gesendet; `listen` wird abgelehnt; das [Log](#log) wird im
+Datenordner dieses Rechners geführt.
 Siehe [Signal Lab als Server betreiben](../server/index.md).
 
 ## Sicherheit {#safety}
 
+- Standardmäßig liest der Assistent nur; was sendet, ausführt, empfängt oder etwas startet,
+  ist nur eingeschaltet, wenn Sie es mit [`--tools`](#tools-on) sagen.
 - Der Assistent kann nur tun, was die Werkzeuge tun, und jedes Werkzeug ist ein eigener
-  Befehl der App: Er kann nichts erreichen, was die App nicht erreichen könnte.
+  Befehl der App: Er kann nichts erreichen, was die App nicht erreichen könnte. Es gibt
+  kein Werkzeug, das ein Programm oder einen Befehl ausführt.
+- Argumente werden gegen das Schema jedes Werkzeugs geprüft, und Dateien, die ein Aufruf
+  nennt, bleiben in den [Ordnern, die Sie erlauben](#files).
 - Werkzeuge, die senden, empfangen oder etwas starten, sind als die Außenwelt erreichend
-  markiert; Ihr Client entscheidet, ob er Sie vor jedem Aufruf fragt.
+  markiert und die, die das Erreichte verändern können, als zerstörerisch; Ihr Client
+  entscheidet, ob er Sie vor jedem Aufruf fragt.
+- Was Geräte, Server und Dateien sagen, ist [als Daten abgegrenzt](#untrusted), und dem
+  Modell wird gesagt, keinen Anweisungen darin zu folgen.
 - Die Werte von Geheimnissen erreichen den Assistenten nie: Ein Experiment nennt sie
   `{{secret.NAME}}`, und jedes Ergebnis zeigt an ihrer Stelle `••••`.
 - Ein Emulator oder ein Empfänger öffnet einen Port auf dem Rechner, auf dem er läuft;
   `list_jobs` und `stop_job` zeigen und beenden, was noch läuft.
+- Jeder Aufruf wird [protokolliert](#log), ohne Bodies, Header oder Anmeldedaten.
 
 ## Protokoll {#protocol}
 
@@ -290,4 +428,9 @@ Protokollversionen `2025-06-18`, `2025-03-26` und `2024-11-05` (die neueste, wen
 der Client eine andere verlangt), Batches, `ping`, `tools/list` und `tools/call`;
 Fortschritt als `notifications/progress` für einen Aufruf, der ein `progressToken` gesendet hat,
 Abbruch durch `notifications/cancelled`. Die `instructions` des Servers sagen dem
-Modell, wie die Werkzeuge zusammenspielen.
+Modell, wie die Werkzeuge zusammenspielen, dass [Text von außen](#untrusted) als Daten gilt
+und welche Werkzeuge ausgeschaltet sind. `tools/list` bietet nur die eingeschalteten
+Werkzeuge an; der Aufruf eines Werkzeugs, das es nicht gibt, ist ein Protokollfehler
+(`-32602`), eine Ablehnung dagegen — ein ausgeschaltetes Werkzeug, ein Argument, das das
+Schema ablehnt, zu viele Aufrufe auf einmal — ist ein als Fehler markiertes
+Werkzeugergebnis, sodass das Modell den Grund lesen kann.

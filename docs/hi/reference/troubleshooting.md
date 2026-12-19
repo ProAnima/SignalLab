@@ -243,4 +243,5 @@ Signal Lab सादे TCP पर MQTT 3.1.1 बोलता है। यह �
   `debug`; `--log-format json` (या `SIGNALLAB_LOG_FORMAT`) हर पंक्ति पर एक JSON ऑब्जेक्ट
   लिखता है।
 - **कमांड लाइन**: `signallab` अपने संदेश अपने error output पर लिखता है; देखें
-  [कमांड लाइन](../automation/cli.md)।
+  [कमांड लाइन](../automation/cli.md)। `signallab mcp` डेटा फ़ोल्डर में `logs/mcp-<date>.jsonl`
+  में असिस्टेंट की हर कॉल की एक पंक्ति भी रखता है ([लॉग](../automation/mcp.md#log))।

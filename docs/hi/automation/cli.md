@@ -714,7 +714,8 @@ signallab mcp [OPTIONS]
 ```
 
 stdin और stdout पर Model Context Protocol के ज़रिए Signal Lab को किसी AI असिस्टेंट तक पहुँचाता
-है। इसका सब कुछ — Claude Code, Claude Desktop, Cursor या VS Code में इसे सेट करना, इसके
+है। डिफ़ॉल्ट रूप से असिस्टेंट केवल पढ़ता है; `--tools all` उसे रन चलाने, भेजने, सुनने और एमुलेट
+करने देता है। इसका सब कुछ — Claude Code, Claude Desktop, Cursor या VS Code में इसे सेट करना, इसके
 विकल्प और इसके टूल — [असिस्टेंट (MCP)](mcp.md) पर है।
 
 ## `doctor` {#cli-doctor}

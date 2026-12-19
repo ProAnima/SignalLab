@@ -37,10 +37,11 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 | `runs/run-<ms>-<job>.json` | 每个自行结束的运行的报告 | 运行结束时 |
 | `exports/experiment-<ms>-<16 hex digits>.json` | 实验的快照 | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`、`capture-<ms>.txt` | 检查器的帧 | [[ui:ins.exportJsonl]]、[[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | 助手通过 [`signallab mcp`](../automation/mcp.md#log) 做了什么：每次调用一行 JSON | 每次调用结束时；30 天后删除 |
 | `token` | 服务器的访问令牌，仅其用户可读 | `--generate-token`，在首次启动时 |
 | `.experiment-<hex>.tmp`、`.signals-<hex>.tmp`、`.emulators-<hex>.tmp` | 正在进行的一次保存 | 短暂存在，然后重命名 |
 
-`<ms>` 是自 1970 年以来的毫秒时间；`<job>` 是运行的作业编号。在服务器上，每个浏览器都在同一个 `experiment.json`、同一批库和同一批报告上工作。
+`<ms>` 是自 1970 年以来的毫秒时间；`<job>` 是运行的作业编号；`<date>` 是 UTC 日期，格式为 `YYYY-MM-DD`。在服务器上，每个浏览器都在同一个 `experiment.json`、同一批库和同一批报告上工作。
 
 ## 格式 {#formats}
 
@@ -160,12 +161,12 @@ Signal Lab 保存的一切都是纯 JSON（或文本），放在一个文件夹�
 
 界面记住的内容——它的语言、每个界面上最后输入的值、哪个窗格打开以及多大、[[ui:http.keepCookies]]、上次查找更新的时间，以及该安装用于更新的随机数——由界面自己保存，而不是保存在数据文件夹中：桌面上保存在应用自己的存储中，服务器页面上则保存在浏览器的站点存储中（按浏览器）。[[ui:nav.http]] 界面的凭据不会保存在那里。
 
-Signal Lab 不写日志文件；参见[故障排除](troubleshooting.md#logs)。
+Signal Lab 不写日志文件，只有 `signallab mcp` 会在 `logs/` 中记录助手的调用；参见[故障排除](troubleshooting.md#logs)。
 
 ## 备份、编辑、移动 {#backup}
 
 - **备份**：复制整个文件夹。其中一切都是自包含的 JSON；机密值不在其中，因此在新机器上需要重新设置。
 - **编辑** `signals.json`、`emulators.json` 和 `experiment.json` 时，请在 Signal Lab 关闭时手工进行（在服务器上则是没有页面打开时）：应用会根据自己的内容写入整个文件。对于 `signals.json` 和 `emulators.json`，如果保存时文件自应用读取以来已发生变化，保存会被拒绝（`file.changed`），您的更改会保留——按“重新加载”即可读取它；`experiment.json` 则会被编辑器的下次保存覆盖。错误会在下次读取文件时连同行和列一起报告，绝不会被静默替换——对于 `signals.json` 和 `emulators.json`，应用向其保存时也是如此：该保存会被拒绝，文件保持您离开时的样子。
-- **删除** `runs/`、`exports/` 和 `capture-*` 文件随时都可以。删除 `signals.json` 或 `emulators.json` 会恢复起始集合；删除 `experiment.json` 会恢复起始实验。
+- **删除** `runs/`、`exports/`、`logs/` 和 `capture-*` 文件随时都可以。删除 `signals.json` 或 `emulators.json` 会恢复起始集合；删除 `experiment.json` 会恢复起始实验。
 - **移动**文件夹：复制它，并让 Signal Lab 指向新位置：服务器用 `--data-dir`，桌面应用用 `SIGNALLAB_DATA_DIR`。
 - **共享**实验：将其导出，或者把它针对的项目的 JSON 一并提交；[`signallab run`](../automation/cli.md#cli-run) 会从那里运行它。

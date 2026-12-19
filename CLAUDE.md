@@ -218,6 +218,8 @@ cli/                      `signallab`, the command line for scripts and CI (docs
   src/matrix.rs           --matrix / --matrix-file: combinations, each a run of its own (prepare in run.rs)
   src/mcp.rs              `signallab mcp`: the Model Context Protocol on stdio, for an LLM
   src/mcp_tools.rs        its tools' schemas and the experiment tools; mcp_send.rs, mcp_library.rs the rest
+  src/mcp_schema.rs       a call's arguments checked against its tool's schema, before anything runs
+  src/mcp_log.rs          the call log: logs/mcp-<date>.jsonl in the data folder and stderr, no secrets
   src/emulate.rs          `emulate` / `emulators`: emulators from files or the library, followed until Ctrl+C
   src/catalog.rs          every kind of node with fields, outputs, an example (describe_nodes, `nodes`)
   src/doctor.rs           `doctor` and `firewall allow`
@@ -281,8 +283,20 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   and `signallab nodes` read) and `cli/tests/nodes.rs` (one experiment with
   all of them, run here and on a server); both fail on a `NodeKind` they lack.
 - **`signallab mcp` owns stdout.** One JSON-RPC message per line and nothing
-  else; people's text goes to stderr. Tools only read or are marked as reaching
-  the outside world; every action is an engine command, as in the app.
+  else; people's text goes to stderr. Every action is an engine command, as in
+  the app.
+- **`signallab mcp` treats a model as untrusted (ProAnima Brand `sec-ai-*`).**
+  Each tool is `Reach::Reads`, `Opens` or `Changes` (`mcp_tools.rs`; its
+  annotations follow, a test pins all of them), and only the readers are on
+  unless `--tools` says so — a tool that is off is neither listed nor run, and
+  the instructions name it. Arguments pass `mcp_schema::check` first, so a schema
+  uses only the keywords it knows (a test). Text from outside — responses,
+  messages, datagrams, steps, library and report text, a failure's detail —
+  goes into an answer only through `mcp::fenced`, its field named in
+  `untrusted`. A file a call names goes through `mcp::confined` (the data folder,
+  `--files`). At most `MAX_CALLS` at once; answers and structured data are
+  bounded. Every call is logged (`mcp_log`), its target an address, a name or a
+  number — never a body, a header, a credential or a URL's query.
 - **The firewall changes only when a person says so.** The desktop app's notice
   and `signallab firewall allow` run the system's administrator prompt
   (`firewall::allow`); the setup *for everyone* adds one allow rule per program

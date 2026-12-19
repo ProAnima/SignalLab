@@ -282,4 +282,6 @@ die Kommandozeile (`signallab run --timeout`) gegeben werden.
   `--log-format json` (oder `SIGNALLAB_LOG_FORMAT`) schreibt ein JSON-Objekt pro
   Zeile.
 - **Kommandozeile**: `signallab` schreibt seine Meldungen auf seine
-  Fehlerausgabe; siehe [die Kommandozeile](../automation/cli.md).
+  Fehlerausgabe; siehe [die Kommandozeile](../automation/cli.md). `signallab mcp`
+  führt außerdem eine Zeile pro Aufruf eines Assistenten in `logs/mcp-<date>.jsonl` im
+  Datenordner ([das Log](../automation/mcp.md#log)).

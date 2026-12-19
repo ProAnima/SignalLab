@@ -43,11 +43,13 @@ Windows에서 앱은 Windows가 문서를 다른 곳(OneDrive)에 보관하더�
 | `runs/run-<ms>-<job>.json` | 스스로 끝난 실행마다 보고서 하나 | 실행이 끝날 때 |
 | `exports/experiment-<ms>-<16 hex digits>.json` | 실험의 스냅샷 | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | 인스펙터의 프레임 | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | 어시스턴트가 [`signallab mcp`](../automation/mcp.md#log)를 통해 한 일, 호출마다 JSON 한 줄 | 호출이 끝날 때마다, 30일 뒤 삭제됨 |
 | `token` | 서버의 액세스 토큰, 사용자만 읽을 수 있음 | `--generate-token`, 처음 시작할 때 |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | 저장 중인 파일 | 잠시 후 이름이 바뀜 |
 
-`<ms>`는 1970년 이후 밀리초 단위 시각이고, `<job>`은 실행의 작업 번호입니다. 서버에서는 모든
-브라우저가 같은 `experiment.json`, 같은 라이브러리, 같은 보고서를 다룹니다.
+`<ms>`는 1970년 이후 밀리초 단위 시각이고, `<job>`은 실행의 작업 번호이며, `<date>`는 UTC 기준
+날짜(`YYYY-MM-DD`)입니다. 서버에서는 모든 브라우저가 같은 `experiment.json`, 같은 라이브러리,
+같은 보고서를 다룹니다.
 
 ## 형식 {#formats}
 
@@ -203,7 +205,8 @@ MQTT 브로커 에뮬레이터의 비밀번호, 헤더에 붙여넣은 토큰 �
 서버의 페이지에서는 브라우저의 사이트 저장소에(브라우저별로). [[ui:nav.http]] 화면의 자격
 증명은 거기에 보관되지 않습니다.
 
-Signal Lab은 로그 파일을 쓰지 않습니다. [문제 해결](troubleshooting.md#logs)을 참고하십시오.
+Signal Lab은 로그 파일을 쓰지 않습니다. 예외는 `signallab mcp`가 `logs/`에 남기는 어시스턴트 호출
+기록뿐입니다. [문제 해결](troubleshooting.md#logs)을 참고하십시오.
 
 ## 백업, 편집, 이동 {#backup}
 
@@ -216,9 +219,9 @@ Signal Lab은 로그 파일을 쓰지 않습니다. [문제 해결](troubleshoot
   `experiment.json`은 편집기의 다음 저장에 덮어써집니다. 실수는 파일을 다음에 읽을 때 줄과 열과
   함께 보고되며, 조용히 교체되지 않습니다 — `signals.json`과 `emulators.json`은 앱이 거기에
   저장할 때도 마찬가지입니다. 그 저장은 거부되고 파일은 남겨 둔 그대로 남습니다.
-- **삭제**는 `runs/`, `exports/`, `capture-*` 파일을 언제든 하십시오. `signals.json`이나
-  `emulators.json`을 삭제하면 스타터 세트가, `experiment.json`을 삭제하면 스타터 실험이
-  돌아옵니다.
+- **삭제**는 `runs/`, `exports/`, `logs/`, `capture-*` 파일을 언제든 하십시오.
+  `signals.json`이나 `emulators.json`을 삭제하면 스타터 세트가, `experiment.json`을 삭제하면
+  스타터 실험이 돌아옵니다.
 - **이동**은 폴더를 복사하고 Signal Lab이 새 위치를 가리키게 하십시오. 서버는 `--data-dir`,
   데스크톱 앱은 `SIGNALLAB_DATA_DIR`.
 - **공유**는 실험을 내보내거나, 실험이 테스트하는 프로젝트 옆에 그 JSON을 커밋하여

@@ -44,10 +44,12 @@ bibliotecas do aplicativo da mesma pasta que o aplicativo de desktop.
 | `runs/run-<ms>-<job>.json` | Um relatório por execução que terminou por conta própria | Quando a execução termina |
 | `exports/experiment-<ms>-<16 hex digits>.json` | Um instantâneo do experimento | [[ui:exp.exportJson]] |
 | `capture-<ms>.jsonl`, `capture-<ms>.txt` | Os quadros do Inspetor | [[ui:ins.exportJsonl]], [[ui:ins.exportTxt]] |
+| `logs/mcp-<date>.jsonl` | O que um assistente fez pelo [`signallab mcp`](../automation/mcp.md#log): uma linha JSON por chamada | Ao fim de cada chamada; removido depois de 30 dias |
 | `token` | O token de acesso de um servidor, legível só pelo usuário dele | `--generate-token`, na primeira inicialização |
 | `.experiment-<hex>.tmp`, `.signals-<hex>.tmp`, `.emulators-<hex>.tmp` | Uma gravação a caminho | Por um instante, depois renomeado |
 
-`<ms>` é um instante em milissegundos desde 1970; `<job>` é o número da tarefa da execução.
+`<ms>` é um instante em milissegundos desde 1970; `<job>` é o número da tarefa da execução;
+`<date>` é o dia em UTC, `YYYY-MM-DD`.
 Em um servidor, todo navegador trabalha no mesmo `experiment.json`, nas mesmas bibliotecas e
 nos mesmos relatórios.
 
@@ -213,7 +215,8 @@ interface, não na pasta de dados: no armazenamento do próprio aplicativo no de
 armazenamento do site no navegador para a página de um servidor (por navegador). As
 credenciais da tela [[ui:nav.http]] não são guardadas ali.
 
-O Signal Lab não grava arquivos de registro; veja [solução de problemas](troubleshooting.md#logs).
+O Signal Lab não grava arquivos de registro, exceto o registro que o `signallab mcp` guarda das
+chamadas de um assistente em `logs/`; veja [solução de problemas](troubleshooting.md#logs).
 
 ## Copiar, editar, mover {#backup}
 
@@ -228,7 +231,7 @@ O Signal Lab não grava arquivos de registro; veja [solução de problemas](trou
   quando o arquivo é lido na vez seguinte, nunca substituído em silêncio — no caso de
   `signals.json` e `emulators.json`, também quando o aplicativo salva neles: esse salvamento é
   recusado e o arquivo fica como você o deixou.
-- **Exclua** `runs/`, `exports/` e os arquivos `capture-*` quando quiser. Excluir
+- **Exclua** `runs/`, `exports/`, `logs/` e os arquivos `capture-*` quando quiser. Excluir
   `signals.json` ou `emulators.json` traz de volta o conjunto inicial; excluir
   `experiment.json` traz de volta o experimento inicial.
 - **Mova** a pasta copiando-a e apontando o Signal Lab para o novo lugar: `--data-dir` para um
