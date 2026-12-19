@@ -145,5 +145,5 @@ Cada comprobación es un paso como cualquier otro: supera o hace fallar la ejecu
 línea de tiempo la muestra y el informe de la ejecución la conserva. Una comprobación
 de esquema o de seguridad conserva además sus veredictos — regla, estado, motivo y los
 valores que leyó — en su paso, en el informe y en el JSON de `signallab run --json`; la
-línea de comandos y el informe JUnit listan una línea por veredicto. Tras una
+línea de comandos y el informe JUnit listan una línea por veredicto, igual que la respuesta de [`run_experiment`](../automation/mcp.md#tools-experiments) a un asistente. Tras una
 ejecución, selecciona el nodo para verlos en [[ui:exp.verdicts]].

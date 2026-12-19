@@ -576,6 +576,53 @@ async fn with_server_the_runs_happen_on_the_lab_server() {
     running.stop().await;
 }
 
+/// A check's verdicts reach the model as `signallab run` prints them: a line a
+/// verdict under its step, inside the run's fenced block (a verdict can carry
+/// what the server sent), and each step's `verdicts` in the data.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_checks_verdicts_reach_the_model() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        use std::io::Read;
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut head = Vec::new();
+        let mut byte = [0u8; 1];
+        while !head.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+            head.push(byte[0]);
+        }
+        let body = r#"{"id":1,"name":"cue","password_hash":"x"}"#;
+        let reply = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+        let _ = stream.write_all(reply.as_bytes());
+    });
+    let document = json!({
+        "version": 10, "name": "Schema",
+        "nodes": [
+            { "id": "start", "type": "start", "x": 0, "y": 0 },
+            { "id": "get", "type": "http", "x": 200, "y": 0, "request": { "method": "GET", "url": format!("http://{address}/user") } },
+            { "id": "shape", "type": "assert_schema", "x": 400, "y": 0,
+              "schema": { "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }, "additionalProperties": false } },
+            { "id": "end", "type": "end", "x": 600, "y": 0 },
+        ],
+        "edges": [{ "from": "start", "to": "get", "port": "next" }, { "from": "get", "to": "shape", "port": "next" }, { "from": "shape", "to": "end", "port": "next" }],
+    });
+    tokio::task::spawn_blocking(move || {
+        let mut client = Client::start(&["--tools", "all"], &[]);
+        let (text, data, failed) = client.call("run_experiment", json!({ "document": document }));
+        assert!(!failed && data["outcome"] == "failed", "the check fails the run, the call itself succeeds: {text}");
+        let (source, inside) = fence(&text);
+        assert_eq!(source, "run");
+        assert!(inside.lines().any(|line| line.trim_start().starts_with('✕') && line.contains("/password_hash")), "the verdict, under its step: {text}");
+        let shape = data["steps"].as_array().unwrap().iter().rev().find(|step| step["node_id"] == "shape").unwrap();
+        let verdicts = shape["verdicts"].as_array().unwrap();
+        assert!(verdicts.iter().any(|verdict| verdict["state"] == "failed" && verdict.to_string().contains("/password_hash")), "{shape}");
+        assert!(data["untrusted"].as_array().unwrap().contains(&json!("steps")));
+        client.close();
+    })
+    .await
+    .unwrap();
+}
+
 /// A document that sends one datagram to `target`.
 fn sends_to(target: &str) -> Value {
     json!({

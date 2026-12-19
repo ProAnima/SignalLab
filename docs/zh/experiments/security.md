@@ -133,4 +133,4 @@ cookie——会被标为不适用，并不会使步骤失败。参见
 每项检查都是与其他步骤一样的步骤：它使运行通过或失败，时间线会显示它，运行报告会
 保留它。模式或安全检查还会在其步骤上保留它的判定——规则、状态、原因和它读取到
 的值——在报告中，也在 `signallab run --json` 的 JSON 中；命令行和 JUnit 报告每条
-判定列一行。运行之后，选中该节点，即可在 [[ui:exp.verdicts]] 下看到它们。
+判定列一行，[`run_experiment`](../automation/mcp.md#tools-experiments) 给助手的回答也是如此。运行之后，选中该节点，即可在 [[ui:exp.verdicts]] 下看到它们。

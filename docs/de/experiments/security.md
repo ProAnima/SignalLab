@@ -148,5 +148,5 @@ scheitern, die Zeitleiste zeigt sie, und der Bericht des Durchlaufs behält sie.
 Schema- oder Sicherheitsprüfung behält außerdem ihre Urteile — Regel, Zustand, Grund
 und die gelesenen Werte — auf ihrem Schritt, im Bericht und im JSON von
 `signallab run --json`; die Kommandozeile und der JUnit-Bericht listen eine Zeile pro
-Urteil. Wählen Sie nach einem Durchlauf den Knoten, um sie unter
+Urteil, ebenso die Antwort von [`run_experiment`](../automation/mcp.md#tools-experiments) an einen Assistenten. Wählen Sie nach einem Durchlauf den Knoten, um sie unter
 [[ui:exp.verdicts]] zu sehen.

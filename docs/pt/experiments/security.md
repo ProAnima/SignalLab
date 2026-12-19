@@ -138,4 +138,4 @@ Toda verificação é uma etapa como as outras: aprova ou reprova a execução, 
 mostra e o relatório da execução a guarda. Uma verificação de schema ou de segurança também guarda
 os seus vereditos — regra, estado, motivo e os valores que leu — na sua etapa, no relatório e no
 JSON de `signallab run --json`; a linha de comando e o relatório JUnit listam uma linha por
-veredito. Depois de uma execução, selecione o nó para vê-los em [[ui:exp.verdicts]].
+veredito, assim como a resposta de [`run_experiment`](../automation/mcp.md#tools-experiments) a um assistente. Depois de uma execução, selecione o nó para vê-los em [[ui:exp.verdicts]].

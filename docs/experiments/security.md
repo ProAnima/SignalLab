@@ -144,5 +144,5 @@ Every check is a step like any other: it passes or fails the run, the timeline
 shows it, and the run's report keeps it. A schema or security check also keeps
 its verdicts — rule, state, reason and the values it read — on its step, in the
 report and in the JSON of `signallab run --json`; the command line and the JUnit
-report list one line per verdict. After a run, select the node to see them under
+report list one line per verdict, and so does what [`run_experiment`](../automation/mcp.md#tools-experiments) answers an assistant. After a run, select the node to see them under
 [[ui:exp.verdicts]].

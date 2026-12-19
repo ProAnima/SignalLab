@@ -147,5 +147,5 @@ l'exécution, la chronologie la montre, et le rapport de l'exécution la conserv
 vérification de schéma ou de sécurité conserve aussi ses verdicts — règle, état,
 raison et valeurs lues — sur son étape, dans le rapport et dans le JSON de
 `signallab run --json` ; la ligne de commande et le rapport JUnit listent une ligne
-par verdict. Après une exécution, sélectionnez le nœud pour les voir sous
+par verdict, tout comme la réponse de [`run_experiment`](../automation/mcp.md#tools-experiments) à un assistant. Après une exécution, sélectionnez le nœud pour les voir sous
 [[ui:exp.verdicts]].

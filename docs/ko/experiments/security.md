@@ -138,5 +138,5 @@ SIGNALLAB_SECRET_ADMIN_TOKEN=… SIGNALLAB_SECRET_USER_TOKEN=… \
 모든 검사는 다른 것과 같은 단계입니다. 실행을 통과시키거나 실패시키고, 타임라인에
 표시되며, 실행 보고서가 보관합니다. 스키마나 보안 검사는 판정 — 규칙, 상태, 이유, 읽은
 값 — 도 그 단계에 보관하며, 보고서와 `signallab run --json`의 JSON에 들어 있습니다.
-명령줄과 JUnit 보고서는 판정마다 한 줄씩 나열합니다. 실행 뒤에 노드를 선택하면
+명령줄과 JUnit 보고서는 판정마다 한 줄씩 나열합니다. [`run_experiment`](../automation/mcp.md#tools-experiments)이 어시스턴트에게 주는 답도 마찬가지입니다. 실행 뒤에 노드를 선택하면
 [[ui:exp.verdicts]] 아래에서 볼 수 있습니다.

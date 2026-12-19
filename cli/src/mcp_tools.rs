@@ -16,7 +16,7 @@ use crate::i18n::TEMPLATES;
 use crate::mcp::{confined, fenced, Answer, State};
 use crate::mcp_library::{emulator_exchanges, fire, list_emulators, list_signals, set_emulator_down, start_emulator};
 use crate::mcp_send::{clip, listen, send_http, send_mqtt, send_osc, send_udp, send_ws, MAX_TEXT};
-use crate::run::{failure_text, node_label, step_text, verdict_lines, Ended, Input};
+use crate::run::{failure_text, node_label, step_lines, step_text, Ended, Input};
 
 /// Values a run's or an emulator's parameters take: text, or a number or boolean taken as text.
 fn param_values() -> Value {
@@ -353,13 +353,17 @@ async fn run(state: &State, arguments: &Value, request: &str, progress: Value) -
         if let Some(load) = &step.load {
             data["load"] = serde_json::to_value(load).unwrap_or_default();
         }
+        if let Some(verdicts) = &step.verdicts {
+            data["verdicts"] = serde_json::to_value(verdicts).unwrap_or_default();
+        }
         steps.push(data);
         // The words keep what each step came to; "running" is in the data.
         if step.state == "running" {
             continue;
         }
         lines.push(format!("{:>7.3}s  {label} ({})  {}{}", step.ts.saturating_sub(first) as f64 / 1000.0, step.node_id, step.state, if said.is_empty() { String::new() } else { format!(" · {said}") }));
-        for verdict in step.load.as_ref().map(|load| verdict_lines(texts, load)).unwrap_or_default() {
+        // A load's thresholds and a check's verdicts, as `signallab run` prints them.
+        for verdict in step_lines(texts, step) {
             lines.push(format!("           {verdict}"));
         }
     }

@@ -19,7 +19,7 @@ release notes — so what is written here is what users read. See
   names every field it should not carry by its JSON pointer. *Security headers*
   judges HSTS, nosniff, CSP, CORS that hands any origin credentials, and cookie flags,
   rule by rule. Each verdict is in the node's properties after a run, in the report,
-  on the command line and in the JUnit report.
+  on the command line, in the JUnit report and in what `signallab mcp` answers.
 - **Three starter experiments for API security:** *SSRF canary*, *Access by role*
   (the same request as administrator, user and guest, run with a matrix of paths) and
   *Rate limit under load* (429 with `Retry-After`). All on loopback; see *API security
