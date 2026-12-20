@@ -27,7 +27,7 @@ const DOCS: &str = "docs";
 
 /// What the setup leaves beside the program when the person picked another
 /// language in its window (ProAnima Brand `inst-handoff`, `standard.handoff`):
-/// Signal Lab's own setup writes it (installer/handoff.nsh), as ProAnima Setup would.
+/// ProAnima Setup, the Windows installer (installer/setup.toml), writes it into the install folder.
 const HANDOFF_FILE: &str = "setup-choice.json";
 
 /// The setup's choice in `dir`, as the script the interface's window runs before

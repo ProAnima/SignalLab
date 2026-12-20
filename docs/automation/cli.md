@@ -34,8 +34,7 @@ For pipelines, see [Signal Lab in CI](ci.md); for an AI assistant,
 
 | Where | How you get `signallab` |
 | --- | --- |
-| Windows, the setup (`.exe`) | Installed next to the app, and that folder is added to `PATH` — yours for an install "for me", the machine's for "for everyone". Open a new terminal after installing. The setup's `/NOPATH` switch leaves `PATH` alone. |
-| Windows, the `.msi` | Installed next to the app; the install folder is on the machine's `PATH` while the app is installed. |
+| Windows, the setup (`.exe`) | Installed next to the app, and that folder is added to your `PATH`. Open a new terminal after installing. |
 | Linux, `.deb` and `.rpm` | `/usr/bin/signallab`. |
 | Linux, AppImage | Not included: use the archive below. |
 | Any machine, without the app | Every release carries `signallab-<version>-windows-x64.zip` and `signallab-<version>-linux-x64.tar.gz`, each with the program and its license; `SHA256SUMS.txt` on the same page lists their checksums. |

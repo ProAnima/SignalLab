@@ -67,9 +67,10 @@ in all eleven languages, every page in each of them.
 
 ## Get it
 
-- **Windows** — `Signal.Lab_<version>_x64-setup.exe` (just for you, or for everyone) or the `.msi`
-  from the [latest release](https://github.com/ProAnima/SignalLab/releases/latest).
-  The installers are not code-signed yet, so SmartScreen may ask: *More info → Run anyway*.
+- **Windows** — `Signal-Lab-Setup-<version>.exe` from the
+  [latest release](https://github.com/ProAnima/SignalLab/releases/latest): ProAnima Setup, for
+  you alone, no administrator rights, in the app's eleven languages.
+  The setup is not code-signed yet, so SmartScreen may ask: *More info → Run anyway*.
 - **Linux** — `.deb`, `.rpm` or `.AppImage` from the same page.
 - **Server** — on a Linux host with Docker: in one command (it offers to install Docker
   if it is missing), or by hand:
@@ -85,7 +86,7 @@ in all eleven languages, every page in each of them.
   docker logs signallab    # the access token, on the first start
   ```
 
-- **Command line** — `signallab` comes with the Windows installers, the `.deb` and the `.rpm`
+- **Command line** — `signallab` comes with the Windows setup, the `.deb` and the `.rpm`
   (not the AppImage) and is in the server image; archives for CI are on the release page.
 
 The desktop app looks for signed releases once a day and installs one when you say so. Details:

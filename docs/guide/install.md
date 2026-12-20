@@ -16,8 +16,7 @@ the file for your system. `<version>` is the release's version, such as `[[versi
 
 | File | For |
 | --- | --- |
-| `Signal.Lab_<version>_x64-setup.exe` | Windows 10 and 11, x64 — the setup most people want |
-| `Signal.Lab_<version>_x64_en-US.msi` | Windows, deployment by IT (Intune, Group Policy): installs for every user |
+| `Signal-Lab-Setup-<version>.exe` | Windows 10 and 11, x64: the setup |
 | `Signal.Lab_<version>_amd64.deb` | Linux x86_64: Debian, Ubuntu and their relatives |
 | `Signal.Lab-<version>-1.x86_64.rpm` | Linux x86_64: Fedora, RHEL, openSUSE and their relatives |
 | `Signal.Lab_<version>_amd64.AppImage` | Linux x86_64, any distribution, without installing |
@@ -31,40 +30,39 @@ not need them.
 ## Windows {#windows}
 
 Signal Lab runs on Windows 10 and 11, x64. It uses the WebView2 runtime, which is part of
-both.
+both (an up-to-date Windows 10 has it; the setup does not install it).
 
 ### Installing with the setup {#windows-setup}
 
-1. Run `Signal.Lab_<version>_x64-setup.exe`.
+1. Run `Signal-Lab-Setup-<version>.exe`.
 2. If Windows SmartScreen says it protected your PC, choose **More info**, then
    **Run anyway** (see [SmartScreen](#smartscreen) below).
-3. Pick the setup's language. It offers the same 11 languages as the app.
-4. Choose who it is for:
-   - Just for you: it installs into `%LOCALAPPDATA%\Signal Lab` and needs no
-     administrator rights.
-   - For everyone using this computer: it installs into `C:\Program Files\Signal Lab`
-     and asks for administrator rights.
-5. Confirm the folder and install.
-6. The last page offers to start Signal Lab right away and to create a desktop shortcut.
+3. The setup opens in your Windows language when it is one of the app's 11, otherwise in
+   English; the language button in its title bar switches it. A language you pick there
+   becomes the app's language too, once: from then on it changes in the app's settings.
+4. Choose the folder, `%LOCALAPPDATA%\Programs\Signal Lab` unless you change it, and
+   whether you want a desktop shortcut, then **Install**. The setup installs Signal Lab
+   for you alone and asks for no administrator rights.
+5. When it is done, **Launch Signal Lab** (on unless you turn it off) starts it.
 
-Running the setup of a newer version over an installed one upgrades it in place.
+Running the setup of a newer version over an installed one updates it in place: the
+setup says **Update**, keeps the folder, the settings and your data, and closes a running
+Signal Lab first.
 
 ### What the setup adds {#windows-setup-adds}
 
-Besides the app, the setup puts two things in place, and the uninstaller removes both:
+Besides the app, the setup puts the **command line** in place: `signallab.exe` goes next
+to the app and its folder onto your `PATH`, so `signallab` works in every terminal you
+open afterwards. See [The command line](../automation/cli.md). The uninstaller takes it
+off `PATH` again.
 
-- **The command line.** `signallab.exe` goes next to the app and its folder onto `PATH` —
-  your own `PATH` for an install just for you, the computer's for an install for
-  everyone — so `signallab` works in every terminal you open afterwards. See
-  [The command line](../automation/cli.md).
-- **A firewall rule**, for an install for everyone only. Windows Defender Firewall lets
-  other machines reach a program only when a rule allows it, and asks the person at the
-  screen the first time the program listens; a *Cancel* there silently drops whatever
-  other machines send. An install for everyone, which has administrator rights, adds an
-  inbound allow rule for `signal-lab.exe` (the app) and one for `signallab.exe` (the
-  command line), on private and domain networks. An install just for you cannot change
-  the firewall: the app offers to, with Windows' own administrator prompt, the first
-  time something listens — see [the firewall notice](interface.md#firewall-notice).
+It adds **no firewall rule**: a setup without administrator rights cannot change the
+firewall. Windows Defender Firewall lets other machines reach a program only when a rule
+allows it, and asks the person at the screen the first time the program listens; a
+*Cancel* there silently drops whatever other machines send. The app offers to add the
+rules, with Windows' own administrator prompt, the first time something listens — see
+[the firewall notice](interface.md#firewall-notice) — and `signallab firewall allow`
+does the same from a terminal.
 
 Traffic on this computer itself (`127.0.0.1`) is never filtered, so everything you do on
 loopback works without any rule.
@@ -75,37 +73,37 @@ The setup takes these switches on its command line:
 
 | Switch | What it does |
 | --- | --- |
-| `/S` | Installs silently, asking nothing. |
-| `/P` | Installs with a progress bar and no questions. |
-| `/ALLUSERS` | Installs for everyone (needs an elevated prompt). |
-| `/CURRENTUSER` | Installs just for the current user. |
-| `/NS` | Creates no shortcuts. |
-| `/D=C:\Tools\Signal Lab` | Installs into this folder. It must come last and is not quoted. |
-| `/NOPATH` | Leaves `PATH` alone: `signallab` is installed but not on `PATH`. |
-| `/NOFIREWALL` | Adds no firewall rules. |
+| `/S` or `--silent` | Installs or updates without a window, asking nothing. It exits with `0` when it succeeded; a failure goes to the error output and to the log, `%TEMP%\signal-lab-setup.log`. |
+| `--dir "C:\Tools\Signal Lab"` | Installs into this folder (an update keeps the folder it found). `/D=C:\Tools\Signal Lab`, last and not quoted, works too. |
+| `--lang ru` | The setup's language, one of the app's language codes. |
 
-For example, a silent install for everyone without firewall rules, from an elevated
-prompt:
+For example, a silent install into another folder:
 
 ```powershell
-.\Signal.Lab_[[version]]_x64-setup.exe /S /ALLUSERS /NOFIREWALL
+.\Signal-Lab-Setup-[[version]].exe /S --dir "D:\Tools\Signal Lab"
 ```
 
-### The MSI {#windows-msi}
+There is no MSI and no install for every user of a computer: a deployment tool runs the
+setup with `/S` for each user, at sign-in for example. The setup installs no firewall
+rule either way; whoever deploys Signal Lab can add rules for `signal-lab.exe` and
+`signallab.exe` with Group Policy.
 
-`Signal.Lab_<version>_x64_en-US.msi` is for deployment by IT. It installs for every user
-and puts `signallab.exe` next to the app and that folder on the computer's `PATH`, but
-adds no firewall rule:
-that is left to whoever deploys it (Group Policy, for example). The app still offers the
-rule when it first listens. To install it silently:
+### Coming from Signal Lab 1.3 or earlier {#windows-older}
 
-```powershell
-msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
-```
+Signal Lab 1.3 and earlier had another setup, with a choice of who to install for, and an
+MSI. The app's update, or running the new setup, takes over what it finds:
+
+- **Installed just for you.** The copy is updated where it is,
+  `%LOCALAPPDATA%\Signal Lab`, with its shortcuts, its `PATH` entry and its firewall rules.
+- **Installed for everyone, or from the MSI.** A setup without administrator rights must
+  not change `C:\Program Files\Signal Lab`, so it installs a copy for you beside it and
+  the update starts that one. Remove the old copy under *Settings → Apps → Installed apps*
+  (it asks for administrator rights): until then its folder is on the computer's `PATH`,
+  which comes before yours, and `signallab` in a terminal is the old one.
 
 ### SmartScreen {#smartscreen}
 
-The installers are not code-signed yet, so Windows SmartScreen does not know their
+The setup is not code-signed yet, so Windows SmartScreen does not know their
 publisher and may stop the setup with a warning. Choose **More info**, check that the
 file is the one you downloaded from the releases page, then choose **Run anyway**. To be
 sure the file is unchanged, [check it against `SHA256SUMS.txt`](#checksums) first.
@@ -120,8 +118,8 @@ followed by the file's name. Download it next to the file and compare.
 On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash .\Signal.Lab_[[version]]_x64-setup.exe -Algorithm SHA256
-Select-String "Signal.Lab_[[version]]_x64-setup.exe" .\SHA256SUMS.txt
+Get-FileHash .\Signal-Lab-Setup-[[version]].exe -Algorithm SHA256
+Select-String "Signal-Lab-Setup-[[version]].exe" .\SHA256SUMS.txt
 ```
 
 The two hashes must be the same (`Get-FileHash` prints it in capitals; the case does not
@@ -230,8 +228,8 @@ The desktop app updates itself from published releases only, and only when you s
   against the key built into the app — an update that is not signed by the release
   process is refused — then installs it and starts again as the new version.
 
-On Windows the update runs the setup without questions and keeps your folder, `PATH`
-and firewall rules. On Linux it replaces the AppImage, or installs the new `.deb` or
+On Windows the update runs the setup without a window: it keeps your folder, settings,
+`PATH` and firewall rules, and starts the new version. On Linux it replaces the AppImage, or installs the new `.deb` or
 `.rpm` package — for a package, the system asks for your password first.
 
 Pre-releases and drafts are never offered. To keep every install of a machine from
@@ -255,13 +253,19 @@ its own: the settings say so under [[ui:settings.section.updates]]. How to updat
 ## Uninstalling {#uninstall}
 
 **Windows.** Open *Settings → Apps → Installed apps*, find Signal Lab and choose
-*Uninstall*. The setup's uninstaller takes `signallab.exe` off `PATH` and, when it runs
-with administrator rights (as an install for everyone does), removes every inbound
-firewall rule for the app and the command line, including any the Windows prompt made.
-It offers a box to delete the application data as well: that is the app's own settings
-— the language, pane sizes, the screen you were on, the values last typed into the
-screens — not your files. An MSI install is removed the same way; it takes its `PATH`
-entry with it and leaves the firewall to whoever deployed it.
+*Uninstall*. The setup's window opens: it takes `signallab.exe` off `PATH` and removes
+everything it installed. A box, off unless you tick it, removes the app's own settings as
+well — the language, pane sizes, the screen you were on, the values last typed into the
+screens — not your files. Firewall rules the app's notice added stay, because removing
+them needs administrator rights; they name a program that is gone, and *Windows
+Security → Firewall & network protection → Advanced settings → Inbound rules* removes
+them (*Signal Lab* and *Signal Lab (command line)*). Without a window:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Signal Lab\uninstall.exe" --uninstall /S
+```
+
+`--remove-data` removes the settings too.
 
 **Linux.** Remove the package with the package manager you installed it with, or delete
 the AppImage file.

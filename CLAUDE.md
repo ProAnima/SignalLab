@@ -18,7 +18,7 @@ npm run tauri dev          # native window + Vite HMR + Rust rebuilds  <- normal
 npm run check              # EVERYTHING CI checks — run before every push
 npm run check:linux        # the same on Linux, in Docker
 npm run build              # tsc (strict) + vite build  -> dist/
-npm run tauri build        # Windows installers -> target/release/bundle/
+npm run setup:windows      # the Windows installer (ProAnima Setup, needs ../proanima-brand) -> target/release/bundle/setup/
 npm run build:linux        # .deb/.rpm/.AppImage in Docker -> artifacts/linux/
 npm run check:image        # server image built + smoke-tested in Docker
 npm run check:webkit       # tooltips in WebKitGTK (the Linux webview), in Docker; CI runs it natively
@@ -31,7 +31,6 @@ cargo run -p signal-lab-cli -- run empty   # signallab, the command line (docs/a
 npm run docs:dev           # the documentation with live reload, http://localhost:5173/docs/
 npm run docs:build         # the documentation -> dist/docs (npm run build does it too)
 python scripts/brand-assets.py        # the brand's files: tokens, fonts, marks, app icon, the docs' tile and link card (from ../proanima-brand) -> src/brand, src-tauri/icons, docs/public
-python scripts/gen-installer-art.py   # installer sidebar/header/dialog/banner from the icon and the brand's colours
 node scripts/labels.mjs check         # .github/labels.json against the repository's labels (the Labels workflow syncs them)
 node scripts/install-test.mjs --image signallab:dev   # deploy/install.sh end to end on this Docker
 node scripts/audit.mjs                # known vulnerabilities: RustSec (cargo audit) + npm audit; a step of npm run check
@@ -232,10 +231,12 @@ cli/tests/emulate.rs      `signallab emulate` in the background, here and on a s
 action.yml                the GitHub Action: signallab from the image, a JUnit report
 Dockerfile, deploy/compose.yaml, scripts/image.mjs   the server image and its smoke test
 deploy/install.sh         the server on a Linux host in one command (Docker, host network, token)
-src-tauri/installer/      the installers' artwork (generated, committed; tests/installer.test.mjs),
-                          hooks.nsh + path.ps1 (setup: signallab.exe, PATH, firewall), cli.wxs (MSI),
-                          Hindi.nsh, Korean.nsh (setup messages Tauri or NSIS lack in them)
-scripts/cli-bundle.mjs    builds signallab for the installers (beforeBundleCommand)
+src-tauri/installer/      the Windows installer: setup.toml (ProAnima Setup's manifest), proanima-setup.json
+                          (the brand commit it is built from), path.ps1 (the user's PATH, installed beside the app)
+scripts/windows-setup.mjs builds it: the app, signallab, the brand's setup/ at the pin (git archive), packed
+                          -> target/release/bundle/setup/Signal-Lab-Setup-<version>.exe (tests/installer.test.mjs)
+.github/actions/proanima-setup  CI's checkout of proanima-brand/setup at the pin (PROANIMA_BRAND_TOKEN)
+scripts/cli-bundle.mjs    builds signallab for the installers (beforeBundleCommand, windows-setup.mjs)
 src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
 ```
 
@@ -315,8 +316,8 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `cli/tests/mcp.rs` and `server/tests/run.rs` pin it.
 - **The firewall changes only when a person says so.** The desktop app's notice
   and `signallab firewall allow` run the system's administrator prompt
-  (`firewall::allow`); the setup *for everyone* adds one allow rule per program
-  (private, domain; `/NOFIREWALL` skips it) and its uninstaller removes them;
+  (`firewall::allow`); the setup is per user and adds no rule (its uninstaller
+  tries to delete the two programs' rules, which only works elevated);
   a server never changes its host's firewall (`firewall.server`). Reading the
   rules goes through the firewall's COM interface, never netsh's localized text.
 - **An emulator is one document everywhere.** The Emulators screen, the
@@ -398,6 +399,21 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   the app's settings (`installId`), and the *Check once a day* tip says so.
   Installing is a person's click: `flushAll`, jobs stopped, then the installer.
   Debug builds and the tour (`SIGNALLAB_NO_UPDATE_CHECK`) never look on their own.
+- **The Windows installer is ProAnima Setup** (ProAnima Brand `inst-*`), never a
+  wizard of our own: `src-tauri/installer/setup.toml` is the product's manifest, and
+  `proanima-setup.json` the brand commit whose `setup/` builds it — `windows-setup.mjs`
+  takes that commit by `git archive`, CI checks it out with `PROANIMA_BRAND_TOKEN`. A
+  change to the installer itself goes into the brand first, then the pin moves to the
+  pushed commit. Per user, no administrator rights, one file: no MSI, no NSIS, no
+  install for everyone (`inst-scope`). Tauri's updater runs it as it would an NSIS
+  setup (`/P /UPDATE /R /ARGS`); Setup takes `/P` for `/S` and `/R` restarts the app,
+  so `latest.json`'s `windows-x86_64` is the setup (`github-release.mjs updater`,
+  signed by `tauri signer sign`). Its uninstall key is `SignalLab`, never 1.x's
+  `Signal Lab` (under HKLM that is a copy for everyone it must not take over); a 1.x
+  copy for this user is found by `HKCU\Software\ProAnimaStudio\Signal Lab` and
+  updated in place. `tests/installer.test.mjs` installs, updates a 1.x copy and
+  uninstalls in Setup's sandbox (`PROANIMA_SETUP_SANDBOX`); never click through the
+  real window to check it — `--shots` saves its pages.
 - **Usage statistics come only from the desktop app, and only with consent.**
   `engine/src/stats.rs` posts `launch` once, then `heartbeat` every 5 minutes, to
   `hub::endpoint("events")`: the update check's install id (`stats_configure` from
@@ -444,8 +460,8 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   and gets the number itself, not `fmtNum(n)`; numbers and sizes go through
   `fmtNum`/`fmtBytes`, which follow the language. A language is in these places
   besides its dictionary — `LOCALES`, `flags.ts`, the CLI's `Lang` (plural rules
-  and number style, tested against `Intl`), the server's `LoginText`, NSIS's
-  `languages`, and the documentation (`docs/<code>/`, its `TEXT` in
+  and number style, tested against `Intl`), the server's `LoginText`, the
+  installer's `languages` and texts (`src-tauri/installer/setup.toml`), and the documentation (`docs/<code>/`, its `TEXT` in
   `docs/.vitepress/i18n.ts`, `LANGUAGES` in `docs/.vitepress/theme/index.ts`) —
   and the tests fail on one that lacks it. Arabic reads right to
   left: write sides as inline-start/end (`margin-inline-start`, `text-align:

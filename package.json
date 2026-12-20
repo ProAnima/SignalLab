@@ -22,6 +22,7 @@
     "e2e:linux": "node scripts/e2e.mjs --linux",
     "release": "node scripts/release.mjs",
     "preview": "vite preview",
+    "setup:windows": "node scripts/windows-setup.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

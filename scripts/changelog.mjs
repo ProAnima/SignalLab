@@ -57,7 +57,7 @@ export function releaseNotes(version, text = read()) {
 
 ---
 
-**Downloads.** Windows: \`*-setup.exe\` (per-user or per-machine) or \`*.msi\`. Linux: \`.deb\`, \`.rpm\` or \`.AppImage\` (x64).
+**Downloads.** Windows: \`Signal-Lab-Setup-*.exe\` (for the current user, no administrator rights). Linux: \`.deb\`, \`.rpm\` or \`.AppImage\` (x64).
 Verify a download against \`SHA256SUMS.txt\`. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher.
 
 **Server image.** \`docker pull ghcr.io/proanima/signallab:${version}\` (x64 and arm64), published a few minutes after this release. On a Linux host run it with \`--network host\` so broadcast, multicast and discovery reach the network; see [running a server](https://proanima.github.io/SignalLab/server/).

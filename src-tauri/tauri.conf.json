@@ -50,7 +50,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": ["deb", "rpm", "appimage"],
     "publisher": "ProAnimaStudio",
     "homepage": "https://github.com/ProAnima/SignalLab",
     "copyright": "© 2026 ProAnima Studio",
@@ -66,25 +66,6 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "windows": {
-      "nsis": {
-        "installMode": "both",
-        "languages": ["English", "Russian", "Spanish", "French", "German", "PortugueseBR", "SimpChinese", "Japanese", "Korean", "Hindi", "Arabic"],
-        "displayLanguageSelector": true,
-        "installerIcon": "icons/icon.ico",
-        "sidebarImage": "installer/nsis-sidebar.bmp",
-        "headerImage": "installer/nsis-header.bmp",
-        "uninstallerHeaderImage": "installer/nsis-header.bmp",
-        "installerHooks": "installer/hooks.nsh",
-        "customLanguageFiles": { "Hindi": "installer/Hindi.nsh", "Korean": "installer/Korean.nsh" }
-      },
-      "wix": {
-        "bannerPath": "installer/wix-banner.bmp",
-        "dialogImagePath": "installer/wix-dialog.bmp",
-        "fragmentPaths": ["installer/cli.wxs"],
-        "componentRefs": ["SignalLabCommandLine"]
-      }
-    },
     "linux": {
       "deb": {
         "files": { "/usr/bin/signallab": "../target/release/signallab" }

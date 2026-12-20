@@ -25,7 +25,7 @@ Signal Lab 报告的每个失败都有一个代码；每个代码的消息见[�
 
 - 当监视器、发现监听器、中继、运行或模拟器开始监听时，桌面应用会查看一次防火墙。当防火墙构成阻碍时，它会用一条带 [[ui:fw.allow]] 的提示说明——在公用网络上则是 [[ui:fw.allowPublic]]。Windows 会请求管理员权限，然后该程序的入站规则（包括阻止规则）会被替换为一条允许规则。[[ui:action.not_now]] 会隐藏提示。
 - 从终端：`signallab doctor` 会显示有什么在阻碍，`signallab firewall allow` 会修复它（公用网络再加 `--public`），并出现同样的管理员提示。
-- *为所有人*安装的安装程序（`.exe`）会自行添加允许规则（专用网络和域网络），除非它以 `/NOFIREWALL` 运行。*为我*安装的安装程序则不能，而 `.msi` 把防火墙留给部署它的人。
+- 安装程序只为一个用户安装，不需要管理员权限，因此不添加防火墙规则：由提示或 `signallab firewall allow` 添加，只需一次。
 - 服务器从不更改其主机的防火墙：由它的管理员开放端口（安装脚本会提出用 ufw 或 firewalld 开放）。
 
 **Linux。** ufw 或 firewalld 之类的防火墙按端口而不是按程序工作。`signallab doctor` 会指出哪一个在运行，以及如何开放端口，例如 `sudo ufw allow 9000/udp`。
@@ -70,7 +70,7 @@ UDP 没有送达回执：发往无人监听的端口的数据报仍算作已发�
 
 ## SmartScreen 对安装程序发出警告 {#smartscreen}
 
-安装程序尚未签名，因此 Windows SmartScreen 会说它不认识发布者。选择*更多信息*，然后选择*仍要运行*。请只从该项目在 GitHub 上的发布版本下载安装程序。
+安装程序尚未进行代码签名，因此 Windows SmartScreen 会说它不认识发布者。选择*更多信息*，然后选择*仍要运行*。请只从该项目在 GitHub 上的发布版本下载安装程序。
 
 ## 服务器无法启动 {#server-start}
 

@@ -4,6 +4,9 @@
 # build anywhere.
 [workspace]
 members = ["engine", "server", "src-tauri", "cli"]
+# ProAnima Setup, the Windows installer, is the brand's crate with its own lock:
+# scripts/windows-setup.mjs extracts it under target/setup and builds it there.
+exclude = ["target", "proanima-brand"]
 resolver = "2"
 
 [workspace.package]

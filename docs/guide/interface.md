@@ -220,7 +220,7 @@ the header says so:
 
 Allowing replaces Signal Lab's inbound firewall rules with a single allow rule. Traffic
 on this computer itself (`127.0.0.1`) is never affected, so you can ignore the notice
-while you work on loopback. An install for everyone has the rule already; see
+while you work on loopback. The setup adds no rule of its own; see
 [What the setup adds](install.md#windows-setup-adds). `signallab doctor` reports the same
 from a terminal and `signallab firewall allow` fixes it there — see
 [The command line](../automation/cli.md). There is no notice on Linux or in a browser: a

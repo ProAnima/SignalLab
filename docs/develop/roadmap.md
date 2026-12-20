@@ -269,7 +269,7 @@ Added when a real experiment needs them, each on the same node/wait/template mod
 
 Detailed design: [delivery.md](./delivery.md).
 
-- **Delivered:** `npm run check` as the single definition of the checks, run by CI on Windows and Linux for every push and pull request; one version source; `CHANGELOG.md` as the release notes; `npm run release` cutting a tag from `main`; a release workflow that builds Windows (NSIS, MSI) and Linux (deb, rpm, AppImage) installers into a draft release with checksums for a person to publish; Linux checks and packages from a Windows machine through Docker.
+- **Delivered:** `npm run check` as the single definition of the checks, run by CI on Windows and Linux for every push and pull request; one version source; `CHANGELOG.md` as the release notes; `npm run release` cutting a tag from `main`; a release workflow that builds the Windows installer (ProAnima Setup, the studio's shared one, since 1.4; NSIS and MSI before) and Linux (deb, rpm, AppImage) installers into a draft release with checksums for a person to publish; Linux checks and packages from a Windows machine through Docker.
 - **Delivered — server mode (D1–D4):** the engine independent of Tauri (a Cargo workspace: `engine`, `server`, `src-tauri`), `signal-lab-server` with the same commands over HTTP and WebSocket, the interface in a browser, and the image `ghcr.io/proanima/signallab` (amd64 + arm64, smoke-tested in CI, published when a release is published, with SBOM and attested provenance). Loopback by default, a token for anything else; `--network host` on Linux for broadcast, multicast and discovery.
 - **Later:** code signing for Windows installers and signed checksums.
 

@@ -209,7 +209,7 @@ Windows Defender 방화벽은 프로그램별로 다른 컴퓨터의 접근을 �
 
 허용하면 Signal Lab의 인바운드 방화벽 규칙이 하나의 허용 규칙으로 바뀝니다. 이 컴퓨터 안의
 트래픽(`127.0.0.1`)은 영향을 받지 않으므로, 루프백에서 작업하는 동안에는 알림을 무시해도 됩니다.
-모든 사람용 설치에는 이미 규칙이 있습니다. [설치 프로그램이 추가하는 것](install.md#windows-setup-adds)을
+설치 프로그램은 자체 규칙을 추가하지 않습니다. [설치 프로그램이 추가하는 것](install.md#windows-setup-adds)을
 참고하십시오. 터미널에서는 `signallab doctor`가 같은 내용을 알려 주고 `signallab firewall allow`가
 문제를 해결합니다. [명령줄](../automation/cli.md)을 참고하십시오. Linux나 브라우저에서는 알림이
 없습니다. 서버의 방화벽은 그 관리자가 관리합니다.

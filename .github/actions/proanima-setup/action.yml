@@ -1,0 +1,48 @@
+# ProAnima Setup, the studio's shared Windows installer (proanima-brand/setup), checked out at the
+# commit src-tauri/installer/proanima-setup.json names, into ./proanima-brand, where
+# scripts/windows-setup.mjs and tests/installer.test.mjs find it. The brand repository is
+# private: PROANIMA_BRAND_TOKEN reads its contents and nothing else.
+name: ProAnima Setup
+description: Checks out proanima-brand/setup at the commit Signal Lab's installer is built from.
+inputs:
+  token:
+    description: A read-only token for ProAnima/proanima-brand (secret PROANIMA_BRAND_TOKEN).
+    required: true
+  required:
+    description: "true: no token is an error (a release). false: no token skips the checkout (CI on a fork), and the installer's sandbox test says why it did not run."
+    default: "true"
+outputs:
+  found:
+    description: "true when the brand was checked out."
+    value: ${{ steps.pin.outputs.found }}
+runs:
+  using: composite
+  steps:
+    - name: The pinned brand commit
+      id: pin
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+        REQUIRED: ${{ inputs.required }}
+      run: |
+        if [ -z "$TOKEN" ]; then
+          if [ "$REQUIRED" = "true" ]; then
+            echo "PROANIMA_BRAND_TOKEN is not set: the Windows installer needs proanima-brand/setup." >&2
+            exit 1
+          fi
+          echo "::notice::PROANIMA_BRAND_TOKEN is not set: the Windows installer is not built here."
+          echo "found=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        commit=$(node -p "require('./src-tauri/installer/proanima-setup.json').commit")
+        echo "commit=$commit" >> "$GITHUB_OUTPUT"
+        echo "found=true" >> "$GITHUB_OUTPUT"
+    - if: steps.pin.outputs.found == 'true'
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: ProAnima/proanima-brand
+        ref: ${{ steps.pin.outputs.commit }}
+        token: ${{ inputs.token }}
+        path: proanima-brand
+        persist-credentials: false
+        sparse-checkout: setup

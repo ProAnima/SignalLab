@@ -40,7 +40,7 @@ everyday commands: [Building and running](building.md).
 | `npm run tauri dev` | The app with hot reload — the normal development loop |
 | `npm run check` | Every check, in order, stopping at the first failure (see below) |
 | `npm run check:linux` | The same checks on Linux, in Docker (`docker/linux-builder`, Ubuntu 22.04 like CI) |
-| `npm run tauri build` | Windows installers (`.exe` NSIS, `.msi`) into `target/release/bundle/` |
+| `npm run setup:windows` | the Windows installer, ProAnima Setup, into `target/release/bundle/setup/` (needs the brand) |
 | `npm run build:linux` | Linux packages (`.deb`, `.rpm`, `.AppImage`) and their checksums into `artifacts/linux/`, in Docker |
 | `npm run check:image` | The server image (`Dockerfile`) built as `signallab:dev` and smoke-tested (§7) |
 | `npm run check:webkit` | Tooltips in WebKitGTK — the Linux desktop webview — driven with real pointer and key events, in Docker (`docker/webkit`, Ubuntu 22.04) |
@@ -133,14 +133,16 @@ The tag starts `.github/workflows/release.yml`:
    is created (or refreshed) with the notes from `CHANGELOG.md`. A version with a
    pre-release part (`0.4.0-rc.1`) is marked pre-release. A published release is never
    touched.
-3. **Build** — in parallel, Tauri builds and uploads to the draft:
-   - Windows x64: `*-setup.exe` (NSIS) and `*.msi` (WiX);
-   - Linux x64: `.deb`, `.rpm`, `.AppImage`.
-   - each with its updater signature (`.sig`), and `latest.json`, which the installed
-     apps read (§4, *Updates*);
+3. **Build** — in parallel, into the draft:
+   - Windows x64: `Signal-Lab-Setup-X.Y.Z.exe`, ProAnima Setup (`scripts/windows-setup.mjs`
+     with the brand at the pin), and its updater signature from `npx tauri signer sign`;
+   - Linux x64: `.deb`, `.rpm`, `.AppImage` from Tauri (tauri-action), each with its
+     updater signature (`.sig`), and `latest.json` with their entries;
    - next to them, the command line: `signallab-X.Y.Z-windows-x64.zip` and
      `signallab-X.Y.Z-linux-x64.tar.gz` (`node scripts/github-release.mjs upload`);
-4. **Checksums** — `SHA256SUMS.txt` over every asset, uploaded with them.
+4. **latest.json** — `node scripts/github-release.mjs updater` adds the setup as
+   `windows-x86_64` (§4, *Updates*);
+5. **Checksums** — `SHA256SUMS.txt` over every asset, uploaded with them.
 
 Then a person reviews the draft — notes, assets, sizes, a quick install — and publishes it.
 To rebuild the assets of an unpublished tag, run the workflow by hand with that tag.
@@ -151,57 +153,81 @@ the image of a published release, run that workflow by hand with its tag.
 
 ### Installers {#installers}
 
-The Windows setup (`*-setup.exe`) is the one people download: the language (any of the
-interface's, the system's chosen first, remembered for the next update), a welcome page,
-*for me* (no administrator rights, in `%LOCALAPPDATA%`) or *for everyone on this PC*,
-the folder, and a last page
-with *Run Signal Lab* and *Create a desktop shortcut*. An installed version is found and
-upgraded in place; the uninstaller is in *Apps & features*. There is no license page —
-MIT asks for no acceptance. The `.msi` is for IT deployment (Intune, Group Policy) and
-installs for every user. Both carry the brand: the sidebar and header of the setup and
-the dialog and banner of the MSI are drawn from the app icon by
-`python scripts/gen-installer-art.py` into `src-tauri/installer/` (committed;
-`tests/installer.test.mjs` checks they are there at the sizes the installers draw).
+**Windows: ProAnima Setup.** The Windows installer is the studio's shared one, ProAnima
+Setup from the brand's `setup/` (ProAnima Brand rules `inst-*`, `inst-source`: the
+product gives a manifest and its icon, never a wizard of its own). Signal Lab's manifest
+is `src-tauri/installer/setup.toml`; the brand commit it is built from is
+`src-tauri/installer/proanima-setup.json`, and `scripts/windows-setup.mjs` takes that
+commit's `setup/` with `git archive`, so a checkout on another commit builds the same
+installer. A change to the installer itself is made in the brand first, then the pin
+moves to the pushed commit. The brand repository is private: CI and the release check it
+out at the pin with the secret `PROANIMA_BRAND_TOKEN`, a read-only token
+(`.github/actions/proanima-setup`); without it a fork's CI skips the sandbox test, and a
+release fails.
+
+One file, `Signal-Lab-Setup-X.Y.Z.exe`: one window in the brand's look, in the app's
+eleven languages (Windows' own first, a switch in the title bar; Arabic right to left),
+the folder (`%LOCALAPPDATA%\Programs\Signal Lab`) and a desktop shortcut to choose,
+*Install*, the progress, and *Launch*. Per user, no administrator rights (`inst-scope`: no
+service, no driver), so no MSI and no install for everyone. An installed copy is found and
+updated in place (*Update*), a running app is closed first (its windows by title, then
+the process). There is no license page — MIT asks for no acceptance. The uninstaller is the
+same window, from *Installed apps*; settings go only when asked, `Documents/SignalLab`
+never. A language picked in the window reaches the app once: `setup-choice.json` in the
+install folder (`inst-handoff`, read by `src-tauri/src/lib.rs`, applied by
+`src/lib/language.ts`).
 
 | Unattended | Command |
 | --- | --- |
-| Silent, for the current user | `"Signal Lab_X.Y.Z_x64-setup.exe" /S` |
-| Silent, for every user (elevated) | `"Signal Lab_X.Y.Z_x64-setup.exe" /S /ALLUSERS` |
-| With a progress bar and no questions | `… /P` |
-| Without shortcuts / into a folder | `… /NS`, `… /D=C:\Tools\Signal Lab` (last) |
-| Without PATH / without firewall rules | `… /NOPATH`, `… /NOFIREWALL` |
-| MSI, silent | `msiexec /i "Signal Lab_X.Y.Z_x64_en-US.msi" /qn` |
+| Silent install or update | `Signal-Lab-Setup-X.Y.Z.exe /S` (or `--silent`); exit code 0, the log in `%TEMP%\signal-lab-setup.log` |
+| Into a folder | `… /S --dir "D:\Tools\Signal Lab"` (or `/D=…` last) |
+| What the updater runs | `… /P /UPDATE /R /ARGS …`: `/P` is `/S`, `/R` starts the app again, the rest is ignored |
+| Silent uninstall | `"%LOCALAPPDATA%\Programs\Signal Lab\uninstall.exe" --uninstall /S [--remove-data]` |
 
-**The command line comes with the app.** The setup and the MSI put `signallab.exe`
-next to the app and that folder on `PATH` — the user's for a setup *for me*, the
-machine's for *for everyone* and the MSI (Windows Installer's own `Environment`
-entry) — so `signallab` and `signallab mcp` work in any new terminal; the `.deb`
-and `.rpm` put it in `/usr/bin`. It is built by `scripts/cli-bundle.mjs`, the
-bundle's `beforeBundleCommand`; the setup's part is `src-tauri/installer/hooks.nsh`
-(PATH through `path.ps1`, which keeps `PATH`'s `%VARIABLES%` and type as they are)
-and the MSI's `cli.wxs`. Uninstalling takes it off `PATH` again.
+**From 1.x (Tauri's NSIS setup and MSI).** The manifest finds a copy installed *for me*
+by the folder 1.x remembered (`HKCU\Software\ProAnimaStudio\Signal Lab`), updates it
+there and removes 1.x's keys (`[cleanup]`). Its uninstall key is `SignalLab`, not 1.x's
+`Signal Lab`: that name under HKLM is a copy *for everyone*, which a setup without
+administrator rights must not take over — the new copy goes beside it, per user, and
+the guide tells people to remove the old one. Tauri's updater on a 1.x copy looks for
+`windows-x86_64-nsis` or `-msi` in `latest.json`, finds neither and takes
+`windows-x86_64`: the new setup.
+
+**The command line comes with the app.** The setup carries `signallab.exe` next to the
+app and runs `path.ps1` (installed beside them) to put that folder on the user's `PATH`,
+keeping `PATH`'s `%VARIABLES%` and type as they are — so `signallab` and `signallab mcp`
+work in any new terminal; the uninstaller runs it first to take the folder off again.
+The `.deb` and `.rpm` put it in `/usr/bin`; it is built by `scripts/cli-bundle.mjs`
+(the Linux bundle's `beforeBundleCommand`, and `windows-setup.mjs`).
+
+**Tests.** `tests/installer.test.mjs` holds the manifest to the interface (its languages
+in order, every text in each of them, the tagline equal to `about.tagline`, the windows'
+titles, the data folders) and, on Windows with the brand at hand, builds the real setup,
+packs stand-ins and runs it in ProAnima Setup's sandbox (`PROANIMA_SETUP_SANDBOX`:
+folders under one test folder, registry under `HKCU\Software\ProAnimaSetupTest`,
+commands written down): a silent install, an uninstall, and an update of a 1.x copy as
+the updater starts it, which keeps a copy for everyone untouched and starts the app again.
 
 **The firewall.** Windows Defender Firewall decides per program, and asks the person
 at the screen the first time a program listens — a *Cancel* there leaves a rule that
 silently drops what other machines send, and on a network Windows calls *public* (a
 venue's Wi-Fi, often) a rule for private networks does not apply. So:
 
-- The setup *for everyone* (it has administrator rights) adds an inbound allow rule
-  for `signal-lab.exe` and one for `signallab.exe`, on private and domain networks,
-  and the uninstaller removes every inbound rule of the two — the prompt's included.
-  `/NOFIREWALL` skips it; the MSI leaves the firewall to the IT that deploys it.
-- A setup *for me* cannot change the firewall. When something first listens (a
-  monitor, discovery, the relay, a run) the app looks at the rules once
+- The setup, per user, cannot change the firewall and adds no rule. When something
+  first listens (a monitor, discovery, the relay, a run) the app looks at the rules once
   (`firewall_status`) and, when they are in the way, says so in a notice with
   **Allow** — or **Allow, on public networks too** on a public network. That runs the
   system's own administrator prompt and replaces the program's inbound rules with one
   allow rule (`firewall_allow`, `engine/src/firewall.rs`). Never on a server.
 - `signallab doctor` shows the same for the command line and the app, and
   `signallab firewall allow [--public]` fixes it from a terminal.
+- The uninstaller tries to delete every inbound rule of the two programs; only an
+  uninstall with administrator rights may, otherwise the rules stay (they name a program
+  that is gone).
 
 Loopback (127.0.0.1) is never filtered, which is why everything works on one machine
 even with no rule at all.
-Until the installers are signed (§6) SmartScreen warns about an unknown publisher:
+Until the setup is signed (§6) SmartScreen warns about an unknown publisher:
 *More info → Run anyway*.
 
 **Versions.** Semantic versioning. Pre-releases (`-rc.N`) for builds handed out for
@@ -219,8 +245,10 @@ About, on by default) and when asked (*Check for updates*), says what is new (th
 person clicks *Install and restart*: every pending write is made (`src/lib/flush.ts`),
 running jobs are stopped, the download's signature is checked against the public key in
 `tauri.conf.json` (`plugins.updater.pubkey`), and the app starts again as the new
-version. Windows installs with the setup in its passive mode (`/UPDATE`: the old version
-is not uninstalled first, so PATH and firewall rules stay), Linux replaces the AppImage
+version. On Windows the plugin starts the downloaded setup as it would an NSIS one
+(`/P /UPDATE /R /ARGS`, `installMode: passive`) and the app exits; ProAnima Setup takes
+`/P` for `/S`, updates the copy in place (PATH and firewall rules stay) and, for `/R`,
+starts the app again as the person. Linux replaces the AppImage
 or runs `dpkg -i` / `rpm -U` for a `.deb` / `.rpm` install. Debug builds and the
 end-to-end tour (`SIGNALLAB_NO_UPDATE_CHECK`) never look on their own. A server updates
 with its image (`docker compose pull && docker compose up -d`).
@@ -228,8 +256,8 @@ with its image (`docker compose pull && docker compose up -d`).
 **The signing key.** Only the release workflow signs, with the secrets
 `TAURI_SIGNING_PRIVATE_KEY` (the private key file's content) and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; it merges `src-tauri/tauri.updater.conf.json`
-(`createUpdaterArtifacts`) into the build, so an everyday `npm run tauri build` needs no
-key. Without the secrets a release build fails rather than ship something the apps could
+(`createUpdaterArtifacts`) into the Linux build and signs the Windows setup with
+`npx tauri signer sign`, so an everyday build needs no key. Without the secrets a release build fails rather than ship something the apps could
 not verify. The private key never goes into the repository; losing it means the apps in
 the field cannot take another update (a new key needs a new install), so keep a copy
 somewhere safe. `npx tauri signer sign` with the key signs a file by hand.
@@ -245,7 +273,7 @@ somewhere safe. `npx tauri signer sign` with the key signs a file by hand.
 | `npm run release`, `npm run check:linux`, `npm run build:linux` | Done |
 | Server mode: engine without Tauri, `signal-lab-server`, the UI in a browser (§7) | Done — D1–D3 |
 | Server image on GHCR, smoke-tested in CI for x64 and arm64 (§7) | Done — D4; first image with the next release |
-| Branded installers, unattended switches (§4) | Done |
+| The Windows installer is ProAnima Setup (brand `inst-*`), unattended switches (§4) | Done — the release needs the secret `PROANIMA_BRAND_TOKEN` |
 | Server in one command: `deploy/install.sh`, a token made on first start (§7) | Done — tested by `scripts/install-test.mjs` |
 | Updates of the desktop app from published releases, signed (§4) | Done — needs the two signing secrets on GitHub |
 | Updates and feedback through the studio's hub ([hub.md](hub.md)) | Done — the hub (`ProAnima/pas-Hub`) is deployed on its VDS by hand |
@@ -254,9 +282,11 @@ somewhere safe. `npx tauri signer sign` with the key signs a file by hand.
 ## 6. Code signing (declared) {#code-signing}
 
 Unsigned installers make Windows SmartScreen warn about an unknown publisher. Plan:
-Azure Trusted Signing (or an OV certificate in a hardware-backed service), wired through
-Tauri's `bundle.windows.signCommand` in the release job, with the credentials as GitHub
-environment secrets available only to tag builds. Linux packages get a detached signature
+Azure Trusted Signing (or an OV certificate in a hardware-backed service) in the release
+job: `signtool` on `signal-lab.exe` and `signallab.exe` before `windows-setup.mjs --no-build`
+packs them, and on the packed setup after (ProAnima Setup finds its package in front of
+the signature, as VDS Guardian's release relies on), then the updater signature, with the
+credentials as GitHub environment secrets available only to tag builds. Linux packages get a detached signature
 of `SHA256SUMS.txt` (minisign or GPG) and the public key in the README. Until then every
 release page states the installers are unsigned.
 

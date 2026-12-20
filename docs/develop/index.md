@@ -219,13 +219,13 @@ build instead of leaving a page wrong. How to write them:
 | `src/styles/` | the stylesheet by area, `@import`ed in cascade order by `src/styles.css`; `rtl.css` for right to left |
 | `engine/src/` | the engine: `service.rs`, `host.rs`, `paths.rs`, `error.rs`, `jobs.rs`, `inspect.rs`; protocols (`osc*`, `mqtt*`, `http*`, `ws.rs`, `broadcast.rs`, `discovery.rs`, `storm.rs`, `scan.rs`); `experiment_*.rs`; `emulator_*.rs`; `netsim*.rs` |
 | `engine/tests/` | experiments run end to end over loopback, bursts, load, authentication, WebSocket, emulators, faults |
-| `src-tauri/` | the desktop shell (`src/lib.rs`), `tauri.conf.json`, the icons, `installer/` (artwork, NSIS hooks, the MSI fragment, installer languages) |
+| `src-tauri/` | the desktop shell (`src/lib.rs`), `tauri.conf.json`, the icons, `installer/` (the Windows installer: ProAnima Setup's manifest `setup.toml`, the brand commit `proanima-setup.json`, `path.ps1`) |
 | `server/src/`, `server/tests/` | `config.rs` (options, checked once), `auth.rs` (token, sessions, Host/Origin), `routes.rs`, `events.rs`, `run.rs` (`/api/run`); the server end to end |
 | `cli/src/`, `cli/tests/` | `run.rs` and `remote.rs`, `send.rs`, `emulate.rs`, `mcp*.rs`, `catalog.rs` (every kind of node), `i18n.rs`, `junit.rs`; the binary as a pipeline runs it |
 | `experiments/templates/` | the bundled experiments: the app's templates, also runnable by name (`signallab run empty`) |
 | `docs/` | the documentation; `docs/api/openapi.json` is the API's description, built into the server |
 | `tests/` | `*.test.mjs` (`npm test`), `e2e/` (the end-to-end tour), `webkit/` (the tooltip harness) |
-| `scripts/` | `check.mjs` (the one list of checks), `version.mjs`, `release.mjs`, `linux.mjs`, `image.mjs`, `e2e.mjs` and `e2e/fixtures.mjs`, `webkit.mjs`, `docs.mjs`, `cli-bundle.mjs`, the icon and installer-art scripts |
+| `scripts/` | `check.mjs` (the one list of checks), `version.mjs`, `release.mjs`, `linux.mjs`, `image.mjs`, `e2e.mjs` and `e2e/fixtures.mjs`, `webkit.mjs`, `docs.mjs`, `cli-bundle.mjs`, `windows-setup.mjs` (the Windows installer), the icon script |
 | `docker/` | `linux-builder` (Linux checks, packages and the tour from any machine), `webkit` (tooltips in WebKitGTK) |
 | `Dockerfile`, `deploy/` | the server image; `compose.yaml` and `install.sh` |
 | `action.yml` | the GitHub Action around `signallab` |

@@ -13,8 +13,7 @@ Signal Lab 在 GitHub 上发布：每个发布版本都包含 Windows 和 Linux 
 
 | 文件 | 适用于 |
 | --- | --- |
-| `Signal.Lab_<version>_x64-setup.exe` | Windows 10 和 11，x64——大多数人需要的安装程序 |
-| `Signal.Lab_<version>_x64_en-US.msi` | Windows，由 IT 部署（Intune、组策略）：为所有用户安装 |
+| `Signal-Lab-Setup-<version>.exe` | Windows 10 和 11，x64：安装程序 |
 | `Signal.Lab_<version>_amd64.deb` | Linux x86_64：Debian、Ubuntu 及其衍生发行版 |
 | `Signal.Lab-<version>-1.x86_64.rpm` | Linux x86_64：Fedora、RHEL、openSUSE 及其衍生发行版 |
 | `Signal.Lab_<version>_amd64.AppImage` | Linux x86_64，任何发行版，无需安装 |
@@ -26,27 +25,23 @@ Signal Lab 在 GitHub 上发布：每个发布版本都包含 Windows 和 Linux 
 
 ## Windows {#windows}
 
-Signal Lab 运行于 Windows 10 和 11（x64）。它使用 WebView2 运行时，这两个系统都已自带。
+Signal Lab 运行于 Windows 10 和 11（x64）。它使用 WebView2 运行时，这两个系统都已自带（保持更新的 Windows 10 已带有它；安装程序不会安装它）。
 
 ### 使用安装程序安装 {#windows-setup}
 
-1. 运行 `Signal.Lab_<version>_x64-setup.exe`。
+1. 运行 `Signal-Lab-Setup-<version>.exe`。
 2. 如果 Windows SmartScreen 提示已保护您的电脑，请选择**更多信息**，然后选择**仍要运行**（参见下文的 [SmartScreen](#smartscreen)）。
-3. 选择安装程序的语言。它提供与应用相同的 11 种语言。
-4. 选择为谁安装：
-   - 仅为自己：安装到 `%LOCALAPPDATA%\Signal Lab`，不需要管理员权限。
-   - 为使用这台电脑的所有人：安装到 `C:\Program Files\Signal Lab`，需要管理员权限。
-5. 确认文件夹并安装。
-6. 最后一页可以选择立即启动 Signal Lab，并创建桌面快捷方式。
+3. 如果您的 Windows 语言是应用的 11 种语言之一，安装程序就以该语言打开，否则以英语打开；其标题栏中的语言按钮可以切换语言。在那里选择的语言也会成为应用的语言，但仅此一次：此后要在应用的设置中更改。
+4. 选择文件夹（除非您更改，否则为 `%LOCALAPPDATA%\Programs\Signal Lab`），以及是否需要桌面快捷方式，然后选择**安装**。安装程序只为您一人安装 Signal Lab，不会要求管理员权限。
+5. 完成后，**启动 Signal Lab**（默认开启，除非您将其关闭）会启动应用。
 
-在已安装的版本上运行新版本的安装程序，会就地升级。
+在已安装的版本上运行新版本的安装程序，会就地更新：安装程序会显示**更新**，保留文件夹、设置和您的数据，并先关闭正在运行的 Signal Lab。
 
 ### 安装程序额外添加的内容 {#windows-setup-adds}
 
-除了应用本身，安装程序还会添加两样东西，卸载程序会将两者一并移除：
+除了应用本身，安装程序还会添加**命令行**：`signallab.exe` 放在应用旁边，其文件夹会加入您的 `PATH`，因此此后打开的每个终端中都能使用 `signallab`。参见[命令行](../automation/cli.md)。卸载程序会再把它从 `PATH` 中移除。
 
-- **命令行**。`signallab.exe` 放在应用旁边，其文件夹会加入 `PATH`——仅为自己安装时是您自己的 `PATH`，为所有人安装时则是整台计算机的——因此此后打开的每个终端中都能使用 `signallab`。参见[命令行](../automation/cli.md)。
-- **一条防火墙规则**，仅在为所有人安装时添加。Windows Defender 防火墙只有在有规则允许时，才让其他机器访问某个程序；程序第一次监听时，它会询问屏幕前的人，而在那里点击“取消”，其他机器发来的任何内容都会被悄无声息地丢弃。为所有人安装时具有管理员权限，会为 `signal-lab.exe`（应用）和 `signallab.exe`（命令行）各添加一条入站允许规则，适用于专用网络和域网络。仅为自己安装时无法更改防火墙：应用会在第一次有功能开始监听时，通过 Windows 自己的管理员提示提出添加——参见[防火墙提示](interface.md#firewall-notice)。
+它**不添加防火墙规则**：没有管理员权限的安装程序无法更改防火墙。Windows Defender 防火墙只有在有规则允许时，才让其他机器访问某个程序；程序第一次监听时，它会询问屏幕前的人，而在那里点击“取消”，其他机器发来的任何内容都会被悄无声息地丢弃。应用会在第一次有功能开始监听时，通过 Windows 自己的管理员提示提出添加这些规则——参见[防火墙提示](interface.md#firewall-notice)——`signallab firewall allow` 也可在终端中完成同样的操作。
 
 本机自身的流量（`127.0.0.1`）从不被过滤，因此在环回地址上进行的一切操作无需任何规则即可工作。
 
@@ -56,28 +51,24 @@ Signal Lab 运行于 Windows 10 和 11（x64）。它使用 WebView2 运行时�
 
 | 开关 | 作用 |
 | --- | --- |
-| `/S` | 静默安装，不询问任何问题。 |
-| `/P` | 显示进度条安装，不询问任何问题。 |
-| `/ALLUSERS` | 为所有人安装（需要以管理员身份运行的命令提示符）。 |
-| `/CURRENTUSER` | 仅为当前用户安装。 |
-| `/NS` | 不创建快捷方式。 |
-| `/D=C:\Tools\Signal Lab` | 安装到此文件夹。它必须放在最后，且不加引号。 |
-| `/NOPATH` | 不修改 `PATH`：会安装 `signallab`，但不加入 `PATH`。 |
-| `/NOFIREWALL` | 不添加防火墙规则。 |
+| `/S` 或 `--silent` | 不显示窗口地安装或更新，不询问任何问题。成功时以 `0` 退出；失败信息会写入错误输出和日志 `%TEMP%\signal-lab-setup.log`。 |
+| `--dir "C:\Tools\Signal Lab"` | 安装到此文件夹（更新时保留它找到的文件夹）。`/D=C:\Tools\Signal Lab`（放在最后，且不加引号）同样可用。 |
+| `--lang ru` | 安装程序的语言，取应用的语言代码之一。 |
 
-例如，在以管理员身份运行的命令提示符中，为所有人静默安装，且不添加防火墙规则：
+例如，静默安装到另一个文件夹：
 
 ```powershell
-.\Signal.Lab_[[version]]_x64-setup.exe /S /ALLUSERS /NOFIREWALL
+.\Signal-Lab-Setup-[[version]].exe /S --dir "D:\Tools\Signal Lab"
 ```
 
-### MSI {#windows-msi}
+没有 MSI，也没有为一台计算机的所有用户安装的方式：部署工具可为每个用户以 `/S` 运行安装程序，例如在登录时运行。无论哪种情况，安装程序都不会安装防火墙规则；部署 Signal Lab 的人可以通过组策略为 `signal-lab.exe` 和 `signallab.exe` 添加规则。
 
-`Signal.Lab_<version>_x64_en-US.msi` 用于由 IT 部署。它为所有用户安装，把 `signallab.exe` 放在应用旁边，并将该文件夹加入计算机的 `PATH`，但不添加防火墙规则：这交由部署者处理（例如通过组策略）。应用第一次监听时仍会提出添加规则。静默安装：
+### 从 Signal Lab 1.3 或更早版本升级 {#windows-older}
 
-```powershell
-msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
-```
+Signal Lab 1.3 及更早版本使用另一种安装程序，可以选择为谁安装，另外还有一个 MSI。应用的更新或运行新的安装程序时，会接管它找到的安装：
+
+- **仅为自己安装的。** 该副本就地更新，仍在 `%LOCALAPPDATA%\Signal Lab`，连同其快捷方式、`PATH` 条目和防火墙规则。
+- **为所有人安装的，或通过 MSI 安装的。** 没有管理员权限的安装程序不应更改 `C:\Program Files\Signal Lab`，因此它会在旁边为您另装一个副本，更新后启动的是这个副本。请在“设置 → 应用 → 已安装的应用”中卸载旧副本（需要管理员权限）：在此之前，它的文件夹仍在计算机的 `PATH` 中，而计算机的 `PATH` 排在您的之前，因此在终端中运行的 `signallab` 是旧的那个。
 
 ### SmartScreen {#smartscreen}
 
@@ -92,8 +83,8 @@ msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
 在 Windows 上，使用 PowerShell：
 
 ```powershell
-Get-FileHash .\Signal.Lab_[[version]]_x64-setup.exe -Algorithm SHA256
-Select-String "Signal.Lab_[[version]]_x64-setup.exe" .\SHA256SUMS.txt
+Get-FileHash .\Signal-Lab-Setup-[[version]].exe -Algorithm SHA256
+Select-String "Signal-Lab-Setup-[[version]].exe" .\SHA256SUMS.txt
 ```
 
 两个哈希值必须相同（`Get-FileHash` 以大写字母输出；大小写无关紧要）。
@@ -176,7 +167,7 @@ signallab version
 - **找到新版本时**，控制台会给出提示，顶栏会显示一个更新按钮，点击可打开设置中的 [[ui:settings.section.updates]]。在那里，[[ui:update.whats_new]] 显示发布说明。
 - **在您点击之前，不会安装任何内容**。按 [[ui:update.install]]（有任务正在运行时，按钮会注明将停止它们）。Signal Lab 会保存所有尚未保存的内容，停止每个正在运行的任务，下载更新，并用应用内置的密钥校验其签名——未经发布流程签名的更新会被拒绝——然后安装它，并以新版本重新启动。
 
-在 Windows 上，更新会以无提问的方式运行安装程序，并保留您的文件夹、`PATH` 和防火墙规则。在 Linux 上，它会替换 AppImage，或安装新的 `.deb` 或 `.rpm` 软件包；对于软件包，系统会先要求您输入密码。
+在 Windows 上，更新会以不显示窗口的方式运行安装程序：它保留您的文件夹、设置、`PATH` 和防火墙规则，并启动新版本。在 Linux 上，它会替换 AppImage，或安装新的 `.deb` 或 `.rpm` 软件包；对于软件包，系统会先要求您输入密码。
 
 预发布版本和草稿永远不会被推送。若要让一台机器上的每个安装都不自动检查——例如由 IT 自行部署更新时——请将环境变量 `SIGNALLAB_NO_UPDATE_CHECK` 设为任意值；按下 [[ui:settings.updates.check]] 时仍会检查。开发版本从不自动检查。
 
@@ -188,7 +179,13 @@ signallab version
 
 ## 卸载 {#uninstall}
 
-**Windows**。打开“设置 → 应用 → 已安装的应用”，找到 Signal Lab，然后选择“卸载”。安装程序的卸载程序会把 `signallab.exe` 从 `PATH` 中移除；当它以管理员权限运行时（为所有人安装时即如此），还会删除应用和命令行的所有入站防火墙规则，包括 Windows 提示所创建的规则。它还提供一个复选框，可同时删除应用程序数据：即应用自身的设置——语言、窗格大小、您所在的界面、最后在各界面中输入的值——而不是您的文件。MSI 安装以同样的方式卸载；它会一并移除其 `PATH` 条目，防火墙则留给部署者处理。
+**Windows**。打开“设置 → 应用 → 已安装的应用”，找到 Signal Lab，然后选择“卸载”。安装程序的窗口随即打开：它会把 `signallab.exe` 从 `PATH` 中移除，并删除它安装的所有内容。一个复选框（默认不勾选）勾选后可同时删除应用自身的设置——语言、窗格大小、您所在的界面、最后在各界面中输入的值——而不是您的文件。应用的提示所添加的防火墙规则会保留下来，因为删除它们需要管理员权限；它们指向一个已不存在的程序，可在“Windows 安全中心 → 防火墙和网络保护 → 高级设置 → 入站规则”中删除（*Signal Lab* 和 *Signal Lab (command line)*）。不显示窗口：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Signal Lab\uninstall.exe" --uninstall /S
+```
+
+`--remove-data` 会同时删除设置。
 
 **Linux**。用安装时所用的软件包管理器移除软件包，或删除 AppImage 文件。
 

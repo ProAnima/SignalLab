@@ -27,8 +27,18 @@ release notes — so what is written here is what users read. See
 
 ### Changed
 
+- **The Windows installer is ProAnima Setup**, the studio's shared installer: one file,
+  `Signal-Lab-Setup-<version>.exe`, one window in the app's eleven languages (Arabic right
+  to left), for you alone and without administrator rights, in
+  `%LOCALAPPDATA%\Programs\Signal Lab`. It still puts `signallab` on your `PATH`, hands the
+  language you pick to the app once, installs and uninstalls silently (`/S`, `--dir`,
+  `--uninstall`) and is what the app's signed updates run. There is no MSI and no install for
+  every user any more, so the setup adds no firewall rule: the app's notice or
+  `signallab firewall allow` does. A copy of 1.3 or earlier installed just for you is updated
+  where it is; one installed for everyone or from the MSI stays beside the new copy until
+  you remove it in *Installed apps*.
 - **The setup's language reaches the app.** When you pick another language than your
-  system's in the Windows setup's language window, Signal Lab starts in it the first
+  system's in the Windows setup's window, Signal Lab starts in it the first
   time; afterwards the language changes only in Settings, and a reset never brings the
   setup's choice back (ProAnima Brand 2.13.21).
 - **An assistant only reads until you say otherwise.** `signallab mcp` now offers just

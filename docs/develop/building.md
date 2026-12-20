@@ -24,7 +24,8 @@ npm run check        # every check CI runs — before every push
 | Linux: Tauri's libraries | WebKitGTK 4.1 and friends, see below | the desktop app on Linux |
 | Docker | Docker Desktop or Docker Engine | the Linux checks and packages, the server image, the WebKitGTK checks |
 | Microsoft Edge or Google Chrome | any current | `npm run e2e` drives the server's interface in one of them on Windows |
-| Python 3 with Pillow and numpy | — | only to redraw the icon and the installers' artwork |
+| Python 3 with Pillow and numpy | — | only to redraw the icon |
+| The brand: `../proanima-brand` | a checkout of ProAnima/proanima-brand (private) | the Windows installer, which is the brand's ProAnima Setup, and its sandbox test in `npm test` (skipped without it) |
 
 On Linux (Ubuntu 22.04, as CI and `docker/linux-builder` use), the desktop app
 needs:
@@ -97,23 +98,30 @@ Everything it does: [Command line](../automation/cli.md).
 **Windows**, on Windows:
 
 ```bash
-npm run tauri build
+npm run setup:windows      # node scripts/windows-setup.mjs [--brand <path>] [--no-build]
 ```
 
-Tauri runs `npm run build` first, then `scripts/cli-bundle.mjs` (a release build
-of `signallab`, which the installers carry), then bundles. Into
-`target/release/bundle/`:
-
-| File | What |
-| --- | --- |
-| `nsis/Signal Lab_<version>_x64-setup.exe` | the setup people download: for me or for everyone, in the system's language |
-| `msi/Signal Lab_<version>_x64_en-US.msi` | for IT deployment |
+The setup is ProAnima Setup, the studio's shared installer from the brand's `setup/`
+(rule `inst-source`), with Signal Lab's manifest `src-tauri/installer/setup.toml` built
+in. The script builds the app (`tauri build --no-bundle`) and `signallab`
+(`scripts/cli-bundle.mjs`), takes `setup/` of the brand commit named in
+`src-tauri/installer/proanima-setup.json` out of `../proanima-brand` with `git archive`
+(into `target/setup/`, whatever the checkout has checked out), builds it, and packs
+`signal-lab.exe`, `signallab.exe`, `path.ps1` and `LICENSE` into
+`target/release/bundle/setup/Signal-Lab-Setup-<version>.exe`: one file, per user, in
+the app's eleven languages. `--brand` names another checkout; `--no-build` packs what
+`target/release` already holds.
 
 `target/release/signal-lab.exe` is the bare app and needs no installation. The
 release profile is size-optimized (`opt-level = "s"`, LTO, one codegen unit,
-stripped). Tauri downloads NSIS and WiX itself the first time it bundles.
-`npm run tauri build -- --bundles nsis` builds only the setup. No signing key is
-needed: only the release workflow signs the updater's files.
+stripped). `npm run tauri build` on Windows builds the app and bundles nothing:
+Tauri's bundles are the Linux ones. No signing key is needed: only the release
+workflow signs the updater's files.
+
+To look at the setup's window without installing anything, save a picture of each
+page: `target\setup\build\release\proanima-setup.exe` is the bare program, so pack
+first or run the packed file with `--shots <folder> --lang ar`. Clicking through the
+real window installs for real.
 
 **Linux**, from any machine with Docker:
 
@@ -136,7 +144,7 @@ node scripts/image.mjs build [name]  # build only
 
 Installers and images that reach users are built only by GitHub Actions from a
 release tag, never by hand: [Checks, builds and releases](delivery.md#releases).
-The installers' switches and what they install:
+The setup's switches and what it installs:
 [delivery.md](delivery.md#installers).
 
 ## The documentation {#docs}
@@ -156,7 +164,7 @@ git. How pages are written: [Writing the documentation](writing-docs.md).
 
 | Command | What it covers |
 | --- | --- |
-| `npm test` | the interface's pure logic (placeholders and plurals, the library, graph edits, load profiles, emulators, impairments, …), every language complete, tooltips, the delivery rules (versions, workflows, the image), the installers' artwork and languages, and the documentation against the code (every language's pages and ids, every API command, event, kind of node, command of `signallab` and server option described) |
+| `npm test` | the interface's pure logic (placeholders and plurals, the library, graph edits, load profiles, emulators, impairments, …), every language complete, tooltips, the delivery rules (versions, workflows, the image), the Windows installer (its manifest against the interface, and an install, an update over 1.x and an uninstall in ProAnima Setup's sandbox), and the documentation against the code (every language's pages and ids, every API command, event, kind of node, command of `signallab` and server option described) |
 | `cargo test --workspace` | the engine — codecs, the capture ring, experiments run end to end over loopback, emulators, the relay, load, authentication, WebSocket —, the desktop shell, the server's security rules and `/api/run`, and the command line as a pipeline runs it, every kind of node and `signallab mcp` included |
 | `npm run check` | everything CI checks, in order, stopping at the first failure: the versions agree, `npm test`, `npm run build` (`tsc` in strict mode, Vite, the documentation), `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`. `node scripts/check.mjs --list` prints the steps |
 | `npm run check:linux` | the same on Linux, in Docker |
@@ -181,16 +189,13 @@ it, `check` compares every copy, and `set X.Y.Z` writes it everywhere
 `CHANGELOG.md` as it lands — that text becomes the release notes. Releases
 are cut with `npm run release` ([Releases](delivery.md#releases)).
 
-## The icon and the installers' artwork {#icons}
+## The icon {#icons}
 
 ```bash
 python scripts/gen-icon.py && npx tauri icon src-tauri/icons/icon-1024.png
-python scripts/gen-installer-art.py
 ```
 
 `gen-icon.py` redraws the brand mark of `src/components/Brand.tsx` at 1024 px into
 `src-tauri/icons/icon-1024.png` (keep the two in sync); `npx tauri icon` cuts the
-platform set from it. `gen-installer-art.py` draws the NSIS sidebar and header
-and the MSI's dialog and banner from that icon and the interface's colours into
-`src-tauri/installer/`. Both outputs are committed; `tests/installer.test.mjs`
-checks the artwork is there at the sizes the installers draw it.
+platform set from it. The setup's window draws itself from `icon.ico` and
+`icon.png` (`setup.toml`); there is no installer artwork to generate.

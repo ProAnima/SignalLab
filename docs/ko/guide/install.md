@@ -16,8 +16,7 @@ Signal Lab은 GitHub에서 릴리스됩니다. 모든 릴리스에는 Windows와
 
 | 파일 | 용도 |
 | --- | --- |
-| `Signal.Lab_<version>_x64-setup.exe` | Windows 10 및 11, x64 — 대부분의 사용자에게 맞는 설치 프로그램 |
-| `Signal.Lab_<version>_x64_en-US.msi` | Windows, IT 부서의 배포용(Intune, 그룹 정책): 모든 사용자용으로 설치 |
+| `Signal-Lab-Setup-<version>.exe` | Windows 10 및 11, x64: 설치 프로그램 |
 | `Signal.Lab_<version>_amd64.deb` | Linux x86_64: Debian, Ubuntu 및 그 계열 |
 | `Signal.Lab-<version>-1.x86_64.rpm` | Linux x86_64: Fedora, RHEL, openSUSE 및 그 계열 |
 | `Signal.Lab_<version>_amd64.AppImage` | Linux x86_64, 모든 배포판, 설치 없이 실행 |
@@ -31,40 +30,37 @@ Signal Lab은 GitHub에서 릴리스됩니다. 모든 릴리스에는 Windows와
 ## Windows {#windows}
 
 Signal Lab은 Windows 10 및 11(x64)에서 실행됩니다. 두 버전 모두에 포함된 WebView2 런타임을
-사용합니다.
+사용합니다(최신 상태의 Windows 10에는 들어 있으며, 설치 프로그램은 이를 설치하지 않습니다).
 
 ### 설치 프로그램으로 설치하기 {#windows-setup}
 
-1. `Signal.Lab_<version>_x64-setup.exe`를 실행합니다.
+1. `Signal-Lab-Setup-<version>.exe`를 실행합니다.
 2. Windows SmartScreen이 PC를 보호했다고 표시하면 **추가 정보**를 선택한 다음
    **실행**을 선택합니다(아래 [SmartScreen](#smartscreen) 참고).
-3. 설치 프로그램의 언어를 고릅니다. 앱과 같은 11개 언어를 제공합니다.
-4. 누구를 위해 설치할지 선택합니다.
-   - 나만 사용: `%LOCALAPPDATA%\Signal Lab`에 설치되며 관리자 권한이 필요하지
-     않습니다.
-   - 이 컴퓨터를 사용하는 모든 사람: `C:\Program Files\Signal Lab`에 설치되며
-     관리자 권한을 요청합니다.
-5. 폴더를 확인하고 설치합니다.
-6. 마지막 페이지에서 Signal Lab을 바로 시작하고 바탕 화면 바로 가기를 만들 수 있습니다.
+3. 설치 프로그램은 Windows 언어가 앱의 11개 언어 중 하나이면 그 언어로, 아니면 영어로
+   열립니다. 제목 표시줄의 언어 버튼으로 바꿀 수 있습니다. 거기서 고른 언어는 한 번 앱의
+   언어도 됩니다. 그 뒤로는 앱의 설정에서 바꿉니다.
+4. 폴더(바꾸지 않으면 `%LOCALAPPDATA%\Programs\Signal Lab`)와 바탕 화면 바로 가기를 만들지
+   여부를 고른 다음 **설치**를 누릅니다. 설치 프로그램은 Signal Lab을 사용자 한 사람만을
+   위해 설치하며 관리자 권한을 요청하지 않습니다.
+5. 설치가 끝나면 **Signal Lab 실행**(끄지 않으면 켜져 있음)이 Signal Lab을 시작합니다.
 
-이미 설치된 버전 위에 새 버전의 설치 프로그램을 실행하면 그 자리에서 업그레이드됩니다.
+이미 설치된 버전 위에 새 버전의 설치 프로그램을 실행하면 그 자리에서 업데이트됩니다.
+설치 프로그램에 **업데이트**가 표시되고, 폴더와 설정과 데이터를 그대로 유지하며, 실행 중인
+Signal Lab을 먼저 닫습니다.
 
 ### 설치 프로그램이 추가하는 것 {#windows-setup-adds}
 
-설치 프로그램은 앱 외에 두 가지를 설치하며, 제거 프로그램은 둘 다 제거합니다.
+설치 프로그램은 앱 외에 **명령줄**을 설치합니다. `signallab.exe`가 앱 옆에 설치되고 그 폴더가
+사용자의 `PATH`에 추가되므로, 이후에 여는 모든 터미널에서 `signallab`을 사용할 수 있습니다.
+[명령줄](../automation/cli.md)을 참고하십시오. 제거 프로그램은 이를 다시 `PATH`에서 뺍니다.
 
-- **명령줄.** `signallab.exe`가 앱 옆에 설치되고 그 폴더가 `PATH`에 추가됩니다.
-  나만 사용하는 설치는 사용자 본인의 `PATH`에, 모든 사람용 설치는 컴퓨터 전체 설정에
-  추가되므로, 이후에 여는 모든 터미널에서 `signallab`을 사용할 수 있습니다.
-  [명령줄](../automation/cli.md)을 참고하십시오.
-- **방화벽 규칙**(모든 사람용 설치에만 해당). Windows Defender 방화벽은 규칙이 허용할 때만
-  다른 컴퓨터가 프로그램에 접근하게 하며, 프로그램이 처음 수신을 시작할 때 화면 앞의 사용자에게
-  묻습니다. 여기서 *취소*를 누르면 다른 컴퓨터가 보내는 데이터가 아무 표시 없이 버려집니다.
-  관리자 권한이 있는 모든 사람용 설치는 개인 네트워크와 도메인 네트워크에서
-  `signal-lab.exe`(앱)와 `signallab.exe`(명령줄)에 대한 인바운드 허용 규칙을 하나씩 추가합니다.
-  나만 사용하는 설치는 방화벽을 변경할 수 없습니다. 대신 무언가가 처음 수신을 시작할 때 앱이
-  Windows 자체의 관리자 권한 요청 창으로 규칙 추가를 제안합니다.
-  [방화벽 알림](interface.md#firewall-notice)을 참고하십시오.
+**방화벽 규칙은 추가하지 않습니다.** 관리자 권한이 없는 설치 프로그램은 방화벽을 변경할 수
+없습니다. Windows Defender 방화벽은 규칙이 허용할 때만 다른 컴퓨터가 프로그램에 접근하게 하며,
+프로그램이 처음 수신을 시작할 때 화면 앞의 사용자에게 묻습니다. 여기서 *취소*를 누르면 다른
+컴퓨터가 보내는 데이터가 아무 표시 없이 버려집니다. 무언가가 처음 수신을 시작할 때 앱이
+Windows 자체의 관리자 권한 요청 창으로 규칙 추가를 제안하며([방화벽 알림](interface.md#firewall-notice)
+참고), `signallab firewall allow`는 터미널에서 같은 일을 합니다.
 
 이 컴퓨터 안의 트래픽(`127.0.0.1`)은 절대 필터링되지 않으므로, 루프백에서 하는 작업은
 규칙 없이도 모두 동작합니다.
@@ -75,33 +71,33 @@ Signal Lab은 Windows 10 및 11(x64)에서 실행됩니다. 두 버전 모두에
 
 | 스위치 | 동작 |
 | --- | --- |
-| `/S` | 아무것도 묻지 않고 자동으로 설치합니다. |
-| `/P` | 진행률 표시줄만 보여 주고 질문 없이 설치합니다. |
-| `/ALLUSERS` | 모든 사람용으로 설치합니다(관리자 권한 프롬프트 필요). |
-| `/CURRENTUSER` | 현재 사용자용으로만 설치합니다. |
-| `/NS` | 바로 가기를 만들지 않습니다. |
-| `/D=C:\Tools\Signal Lab` | 이 폴더에 설치합니다. 맨 마지막에 와야 하며 따옴표로 묶지 않습니다. |
-| `/NOPATH` | `PATH`를 건드리지 않습니다. `signallab`은 설치되지만 `PATH`에는 없습니다. |
-| `/NOFIREWALL` | 방화벽 규칙을 추가하지 않습니다. |
+| `/S` 또는 `--silent` | 창 없이, 아무것도 묻지 않고 설치하거나 업데이트합니다. 성공하면 `0`으로 종료하며, 실패하면 오류 출력과 로그 `%TEMP%\signal-lab-setup.log`에 기록합니다. |
+| `--dir "C:\Tools\Signal Lab"` | 이 폴더에 설치합니다(업데이트는 찾은 폴더를 그대로 유지합니다). 맨 마지막에 오고 따옴표로 묶지 않는 `/D=C:\Tools\Signal Lab`도 동작합니다. |
+| `--lang ru` | 설치 프로그램의 언어로, 앱의 언어 코드 중 하나입니다. |
 
-예를 들어, 관리자 권한 프롬프트에서 방화벽 규칙 없이 모든 사람용으로 자동 설치하려면 다음과
-같이 합니다.
+예를 들어, 다른 폴더에 자동으로 설치하려면 다음과 같이 합니다.
 
 ```powershell
-.\Signal.Lab_[[version]]_x64-setup.exe /S /ALLUSERS /NOFIREWALL
+.\Signal-Lab-Setup-[[version]].exe /S --dir "D:\Tools\Signal Lab"
 ```
 
-### MSI {#windows-msi}
+MSI는 없으며, 컴퓨터의 모든 사용자용 설치도 없습니다. 배포 도구는 예를 들어 로그인할 때 각
+사용자에 대해 설치 프로그램을 `/S`로 실행합니다. 어느 쪽이든 설치 프로그램은 방화벽 규칙을
+설치하지 않습니다. Signal Lab을 배포하는 사람은 그룹 정책으로 `signal-lab.exe`와
+`signallab.exe`에 대한 규칙을 추가할 수 있습니다.
 
-`Signal.Lab_<version>_x64_en-US.msi`는 IT 부서의 배포용입니다. 모든 사용자용으로 설치되고
-`signallab.exe`를 앱 옆에 두며 그 폴더를 컴퓨터의 `PATH`에 추가하지만, 방화벽 규칙은 추가하지
-않습니다.
-이는 배포하는 쪽(예: 그룹 정책)에 맡깁니다. 앱은 처음 수신을 시작할 때 여전히 규칙 추가를
-제안합니다. 자동으로 설치하려면 다음과 같이 합니다.
+### Signal Lab 1.3 이하에서 옮겨 오기 {#windows-older}
 
-```powershell
-msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
-```
+Signal Lab 1.3 이하에는 누구를 위해 설치할지 고르는 다른 설치 프로그램과 MSI가 있었습니다.
+앱의 업데이트나 새 설치 프로그램의 실행은 찾은 것을 이어받습니다.
+
+- **나만 사용하도록 설치한 경우.** 그 사본은 바로 가기, `PATH` 항목, 방화벽 규칙과 함께
+  그 자리(`%LOCALAPPDATA%\Signal Lab`)에서 업데이트됩니다.
+- **모든 사람용으로 설치했거나 MSI로 설치한 경우.** 관리자 권한이 없는 설치 프로그램은
+  `C:\Program Files\Signal Lab`을 변경하면 안 되므로, 그 옆에 사용자용 사본을 설치하고 업데이트는
+  그 사본을 시작합니다. 이전 사본은 *설정 → 앱 → 설치된 앱*에서 제거하십시오(관리자 권한을
+  요청합니다). 그때까지는 이전 사본의 폴더가 컴퓨터의 `PATH`에 있고, 이것이 사용자의 `PATH`보다
+  앞에 오므로 터미널의 `signallab`은 이전 것입니다.
 
 ### SmartScreen {#smartscreen}
 
@@ -120,8 +116,8 @@ msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
 Windows에서는 PowerShell에서 다음을 실행합니다.
 
 ```powershell
-Get-FileHash .\Signal.Lab_[[version]]_x64-setup.exe -Algorithm SHA256
-Select-String "Signal.Lab_[[version]]_x64-setup.exe" .\SHA256SUMS.txt
+Get-FileHash .\Signal-Lab-Setup-[[version]].exe -Algorithm SHA256
+Select-String "Signal-Lab-Setup-[[version]].exe" .\SHA256SUMS.txt
 ```
 
 두 해시가 같아야 합니다(`Get-FileHash`는 대문자로 출력하지만 대소문자는 상관없습니다).
@@ -227,8 +223,8 @@ signallab version
   서명을 검사한 뒤(릴리스 과정에서 서명되지 않은 업데이트는 거부됩니다) 설치하고 새 버전으로 다시
   시작합니다.
 
-Windows에서는 업데이트가 질문 없이 설치 프로그램을 실행하며, 설치 폴더, `PATH`, 방화벽 규칙을
-그대로 유지합니다. Linux에서는 AppImage를 교체하거나 새 `.deb` 또는 `.rpm` 패키지를 설치합니다.
+Windows에서는 업데이트가 창 없이 설치 프로그램을 실행합니다. 설치 폴더, 설정, `PATH`, 방화벽
+규칙을 그대로 유지하고 새 버전을 시작합니다. Linux에서는 AppImage를 교체하거나 새 `.deb` 또는 `.rpm` 패키지를 설치합니다.
 패키지의 경우 시스템이 먼저 암호를 묻습니다.
 
 시험판과 초안은 제공되지 않습니다. 예를 들어 IT 부서가 직접 업데이트를 배포하는 경우처럼
@@ -252,12 +248,19 @@ Windows에서는 업데이트가 질문 없이 설치 프로그램을 실행하�
 ## 제거하기 {#uninstall}
 
 **Windows.** *설정 → 앱 → 설치된 앱*을 열고 Signal Lab을 찾아 *제거*를 선택하십시오. 설치
-프로그램의 제거 프로그램은 `PATH`에서 `signallab.exe`를 빼고, 관리자 권한으로 실행되면(모든
-사람용 설치처럼) Windows 프롬프트가 만든 규칙을 포함해 앱과 명령줄에 대한 모든 인바운드 방화벽
-규칙을 제거합니다. 애플리케이션 데이터도 삭제할지 묻는 확인란이 있습니다. 이 데이터는 언어, 창
-영역 크기, 마지막으로 보던 화면, 화면에 마지막으로 입력한 값 같은 앱 자체의 설정이며, 사용자의
-파일이 아닙니다. MSI 설치도 같은 방법으로 제거합니다. MSI는 `PATH` 항목을 함께 제거하고
-방화벽은 배포한 쪽에 맡깁니다.
+프로그램의 창이 열리고, `PATH`에서 `signallab.exe`를 빼며 설치한 모든 것을 제거합니다. 확인란
+(선택하지 않으면 꺼져 있음)을 선택하면 언어, 창 영역 크기, 마지막으로 보던 화면, 화면에
+마지막으로 입력한 값 같은 앱 자체의 설정도 제거합니다. 사용자의 파일은 제거하지 않습니다. 앱의
+알림이 추가한 방화벽 규칙은 남습니다. 이를 제거하려면 관리자 권한이 필요하기 때문입니다. 이
+규칙들은 이제 없는 프로그램을 가리키며, *Windows 보안 → 방화벽 및 네트워크 보호 → 고급 설정 →
+인바운드 규칙*에서 제거할 수 있습니다(*Signal Lab* 및 *Signal Lab (command line)*). 창 없이
+하려면 다음과 같이 합니다.
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Signal Lab\uninstall.exe" --uninstall /S
+```
+
+`--remove-data`를 붙이면 설정도 제거합니다.
 
 **Linux.** 설치할 때 사용한 패키지 관리자로 패키지를 제거하거나 AppImage 파일을 삭제하십시오.
 

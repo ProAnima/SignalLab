@@ -219,7 +219,7 @@ aviso abaixo do cabeçalho diz isso:
 
 Permitir substitui as regras de entrada do firewall do Signal Lab por uma única regra que
 permite. O tráfego dentro deste computador (`127.0.0.1`) nunca é afetado, então você pode ignorar
-o aviso enquanto trabalha em loopback. Uma instalação para todos já tem a regra; veja
+o aviso enquanto trabalha em loopback. O instalador não acrescenta regra própria; veja
 [O que o instalador acrescenta](install.md#windows-setup-adds). `signallab doctor` informa o mesmo
 em um terminal, e `signallab firewall allow` resolve ali — veja
 [A linha de comando](../automation/cli.md). Não há aviso no Linux nem no navegador: o firewall de

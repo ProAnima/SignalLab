@@ -16,8 +16,7 @@ le fichier de votre système. `<version>` est le numéro de la version, par exem
 
 | Fichier | Pour |
 | --- | --- |
-| `Signal.Lab_<version>_x64-setup.exe` | Windows 10 et 11, x64 — le programme d’installation qu’il faut à la plupart des gens |
-| `Signal.Lab_<version>_x64_en-US.msi` | Windows, déploiement par le service informatique (Intune, stratégie de groupe) : installe pour tous les utilisateurs |
+| `Signal-Lab-Setup-<version>.exe` | Windows 10 et 11, x64 : le programme d’installation |
 | `Signal.Lab_<version>_amd64.deb` | Linux x86_64 : Debian, Ubuntu et leurs dérivées |
 | `Signal.Lab-<version>-1.x86_64.rpm` | Linux x86_64 : Fedora, RHEL, openSUSE et leurs dérivées |
 | `Signal.Lab_<version>_amd64.AppImage` | Linux x86_64, toute distribution, sans installation |
@@ -31,40 +30,39 @@ n’en avez pas besoin.
 ## Windows {#windows}
 
 Signal Lab fonctionne sous Windows 10 et 11, x64. Il utilise le runtime WebView2, inclus dans
-les deux.
+les deux (un Windows 10 à jour l’a ; le programme d’installation ne l’installe pas).
 
 ### Installer avec le programme d’installation {#windows-setup}
 
-1. Lancez `Signal.Lab_<version>_x64-setup.exe`.
+1. Lancez `Signal-Lab-Setup-<version>.exe`.
 2. Si Windows SmartScreen indique qu’il a protégé votre ordinateur, choisissez **Informations complémentaires**, puis
    **Exécuter quand même** (voir [SmartScreen](#smartscreen) plus bas).
-3. Choisissez la langue du programme d’installation. Il propose les mêmes 11 langues que l’application.
-4. Choisissez pour qui installer :
-   - Pour vous seul : l’installation va dans `%LOCALAPPDATA%\Signal Lab` et ne demande pas
-     de droits d’administrateur.
-   - Pour tous les utilisateurs de cet ordinateur : l’installation va dans `C:\Program Files\Signal Lab`
-     et demande des droits d’administrateur.
-5. Confirmez le dossier et installez.
-6. La dernière page propose de lancer Signal Lab tout de suite et de créer un raccourci sur le bureau.
+3. Le programme d’installation s’ouvre dans la langue de Windows quand c’est l’une des 11 langues de l’application,
+   sinon en anglais ; le bouton de langue de sa barre de titre en change. Une langue choisie là devient aussi
+   celle de l’application, une fois : ensuite, elle se change dans les paramètres de l’application.
+4. Choisissez le dossier, `%LOCALAPPDATA%\Programs\Signal Lab` sauf si vous le changez, et si vous voulez un
+   raccourci sur le bureau, puis **Installer**. Le programme d’installation installe Signal Lab pour vous seul
+   et ne demande aucun droit d’administrateur.
+5. Une fois terminé, **Lancer Signal Lab** (activé sauf si vous le désactivez) démarre Signal Lab.
 
-Lancer le programme d’installation d’une version plus récente par-dessus une version installée la met à niveau sur place.
+Lancer le programme d’installation d’une version plus récente par-dessus une version installée la met à jour sur
+place : le programme d’installation affiche **Mettre à jour**, conserve le dossier, les réglages et vos données, et
+ferme d’abord un Signal Lab en cours d’exécution.
 
 ### Ce que le programme d’installation ajoute {#windows-setup-adds}
 
-En plus de l’application, le programme d’installation met en place deux choses, et le programme de désinstallation retire les deux :
+En plus de l’application, le programme d’installation met en place la **ligne de commande** : `signallab.exe` est
+placé à côté de l’application et son dossier est ajouté à votre `PATH`, pour que `signallab` fonctionne dans chaque
+terminal que vous ouvrez ensuite. Voir [La ligne de commande](../automation/cli.md). Le programme de désinstallation
+la retire du `PATH`.
 
-- **La ligne de commande.** `signallab.exe` est placé à côté de l’application et son dossier est ajouté au `PATH` —
-  votre propre `PATH` pour une installation pour vous seul, celui de l’ordinateur pour une installation pour
-  tous — pour que `signallab` fonctionne dans chaque terminal que vous ouvrez ensuite. Voir
-  [La ligne de commande](../automation/cli.md).
-- **Une règle de pare-feu**, uniquement pour une installation pour tous. Le Pare-feu Windows Defender ne laisse
-  d’autres machines atteindre un programme que si une règle l’autorise, et interroge la personne devant
-  l’écran la première fois que le programme écoute ; un *Annuler* à ce moment-là rejette sans bruit tout ce que
-  les autres machines envoient. Une installation pour tous, qui dispose des droits d’administrateur, ajoute une
-  règle d’autorisation entrante pour `signal-lab.exe` (l’application) et une pour `signallab.exe` (la
-  ligne de commande), sur les réseaux privés et de domaine. Une installation pour vous seul ne peut pas modifier
-  le pare-feu : l’application propose de le faire, avec l’invite d’administrateur de Windows, la première
-  fois que quelque chose écoute — voir [l’avertissement du pare-feu](interface.md#firewall-notice).
+Il n’ajoute **aucune règle de pare-feu** : un programme d’installation sans droits d’administrateur ne peut pas
+modifier le pare-feu. Le Pare-feu Windows Defender ne laisse d’autres machines atteindre un programme que si une
+règle l’autorise, et interroge la personne devant l’écran la première fois que le programme écoute ; un *Annuler* à
+ce moment-là rejette sans bruit tout ce que les autres machines envoient. L’application propose d’ajouter les
+règles, avec l’invite d’administrateur de Windows, la première fois que quelque chose écoute — voir
+[l’avertissement du pare-feu](interface.md#firewall-notice) —, et `signallab firewall allow` fait de même depuis un
+terminal.
 
 Le trafic sur cet ordinateur lui-même (`127.0.0.1`) n’est jamais filtré : tout ce que vous faites en
 boucle locale fonctionne sans aucune règle.
@@ -75,37 +73,38 @@ Le programme d’installation accepte ces options sur sa ligne de commande :
 
 | Option | Effet |
 | --- | --- |
-| `/S` | Installe en silence, sans rien demander. |
-| `/P` | Installe avec une barre de progression et sans questions. |
-| `/ALLUSERS` | Installe pour tous les utilisateurs (demande une invite élevée). |
-| `/CURRENTUSER` | Installe pour l’utilisateur actuel seulement. |
-| `/NS` | Ne crée aucun raccourci. |
-| `/D=C:\Tools\Signal Lab` | Installe dans ce dossier. Doit venir en dernier et ne se met pas entre guillemets. |
-| `/NOPATH` | Ne touche pas au `PATH` : `signallab` est installé mais pas dans le `PATH`. |
-| `/NOFIREWALL` | N’ajoute aucune règle de pare-feu. |
+| `/S` ou `--silent` | Installe ou met à jour sans fenêtre, sans rien demander. Se termine avec `0` en cas de réussite ; un échec va sur la sortie d’erreur et dans le journal, `%TEMP%\signal-lab-setup.log`. |
+| `--dir "C:\Tools\Signal Lab"` | Installe dans ce dossier (une mise à jour conserve le dossier qu’elle trouve). `/D=C:\Tools\Signal Lab`, en dernier et sans guillemets, fonctionne aussi. |
+| `--lang ru` | La langue du programme d’installation, l’un des codes de langue de l’application. |
 
-Par exemple, une installation silencieuse pour tous sans règles de pare-feu, depuis une invite
-élevée :
+Par exemple, une installation silencieuse dans un autre dossier :
 
 ```powershell
-.\Signal.Lab_[[version]]_x64-setup.exe /S /ALLUSERS /NOFIREWALL
+.\Signal-Lab-Setup-[[version]].exe /S --dir "D:\Tools\Signal Lab"
 ```
 
-### Le MSI {#windows-msi}
+Il n’y a ni MSI ni installation pour tous les utilisateurs d’un ordinateur : un outil de déploiement lance le
+programme d’installation avec `/S` pour chaque utilisateur, à l’ouverture de session par exemple. Le programme
+d’installation n’ajoute de règle de pare-feu dans aucun cas ; qui déploie Signal Lab peut ajouter des règles pour
+`signal-lab.exe` et `signallab.exe` par stratégie de groupe.
 
-`Signal.Lab_<version>_x64_en-US.msi` sert au déploiement par le service informatique. Il installe pour tous les utilisateurs,
-place `signallab.exe` à côté de l’application et ajoute ce dossier au `PATH` de l’ordinateur, mais
-n’ajoute aucune règle de pare-feu :
-c’est à la charge de qui le déploie (par stratégie de groupe, par exemple). L’application propose quand même
-la règle la première fois qu’elle écoute. Pour l’installer en silence :
+### Venir de Signal Lab 1.3 ou antérieur {#windows-older}
 
-```powershell
-msiexec /i "Signal.Lab_[[version]]_x64_en-US.msi" /qn
-```
+Signal Lab 1.3 et les versions antérieures avaient un autre programme d’installation, avec le choix de pour qui
+installer, et un MSI. La mise à jour de l’application, ou le lancement du nouveau programme d’installation, reprend
+ce qu’il trouve :
+
+- **Installé pour vous seul.** La copie est mise à jour là où elle est, `%LOCALAPPDATA%\Signal Lab`, avec ses
+  raccourcis, son entrée du `PATH` et ses règles de pare-feu.
+- **Installé pour tous, ou depuis le MSI.** Un programme d’installation sans droits d’administrateur ne doit pas
+  modifier `C:\Program Files\Signal Lab` : il installe donc une copie pour vous à côté, et la mise à jour démarre
+  celle-ci. Supprimez l’ancienne copie dans *Paramètres → Applications → Applications installées* (elle demande
+  des droits d’administrateur) : jusque-là, son dossier est dans le `PATH` de l’ordinateur, qui passe avant le
+  vôtre, et `signallab` dans un terminal est l’ancien.
 
 ### SmartScreen {#smartscreen}
 
-Les programmes d’installation ne sont pas encore signés numériquement : Windows SmartScreen ne connaît donc pas leur
+Le programme d’installation n’est pas encore signé numériquement : Windows SmartScreen ne connaît donc pas son
 éditeur et peut arrêter l’installation avec un avertissement. Choisissez **Informations complémentaires**, vérifiez que le
 fichier est bien celui que vous avez téléchargé depuis la page des versions publiées, puis choisissez **Exécuter quand même**. Pour être
 sûr que le fichier n’a pas été modifié, [comparez-le d’abord à `SHA256SUMS.txt`](#checksums).
@@ -120,8 +119,8 @@ suivie du nom du fichier. Téléchargez-le à côté du fichier et comparez.
 Sous Windows, dans PowerShell :
 
 ```powershell
-Get-FileHash .\Signal.Lab_[[version]]_x64-setup.exe -Algorithm SHA256
-Select-String "Signal.Lab_[[version]]_x64-setup.exe" .\SHA256SUMS.txt
+Get-FileHash .\Signal-Lab-Setup-[[version]].exe -Algorithm SHA256
+Select-String "Signal-Lab-Setup-[[version]].exe" .\SHA256SUMS.txt
 ```
 
 Les deux empreintes doivent être identiques (`Get-FileHash` l’affiche en majuscules ; la casse n’a pas
@@ -230,8 +229,8 @@ L’application de bureau se met à jour à partir des versions publiées unique
   avec la clé intégrée à l’application — une mise à jour qui n’est pas signée par le processus de publication
   est refusée —, puis l’installe et redémarre dans la nouvelle version.
 
-Sous Windows, la mise à jour lance le programme d’installation sans poser de questions et conserve votre dossier, votre `PATH`
-et vos règles de pare-feu. Sous Linux, elle remplace l’AppImage, ou installe le nouveau paquet `.deb` ou
+Sous Windows, la mise à jour lance le programme d’installation sans fenêtre : il conserve votre dossier, vos réglages,
+votre `PATH` et vos règles de pare-feu, et démarre la nouvelle version. Sous Linux, elle remplace l’AppImage, ou installe le nouveau paquet `.deb` ou
 `.rpm` — pour un paquet, le système vous demande d’abord votre mot de passe.
 
 Les préversions et les brouillons ne sont jamais proposés. Pour qu’aucune installation d’une machine ne
@@ -256,13 +255,19 @@ un à jour : [Le serveur](../server/index.md).
 ## Désinstallation {#uninstall}
 
 **Windows.** Ouvrez *Paramètres → Applications → Applications installées*, trouvez Signal Lab et choisissez
-*Désinstaller*. Le programme de désinstallation retire `signallab.exe` du `PATH` et, lorsqu’il s’exécute
-avec les droits d’administrateur (comme le fait une installation pour tous), supprime toutes les règles de pare-feu
-entrantes de l’application et de la ligne de commande, y compris celles créées par l’invite de Windows.
-Il propose une case pour supprimer aussi les données de l’application : ce sont les réglages propres à l’application
-— la langue, la taille des volets, l’écran où vous étiez, les dernières valeurs saisies dans les
-écrans —, pas vos fichiers. Une installation MSI se désinstalle de la même façon ; elle emporte son entrée du `PATH`
-et laisse le pare-feu à qui l’a déployée.
+*Désinstaller*. La fenêtre du programme d’installation s’ouvre : elle retire `signallab.exe` du `PATH` et supprime
+tout ce qu’il a installé. Une case, décochée sauf si vous la cochez, supprime aussi les réglages propres à
+l’application — la langue, la taille des volets, l’écran où vous étiez, les dernières valeurs saisies dans les
+écrans —, pas vos fichiers. Les règles de pare-feu ajoutées par l’avertissement de l’application restent, car les
+supprimer demande des droits d’administrateur ; elles désignent un programme qui n’existe plus, et *Sécurité
+Windows → Pare-feu et protection du réseau → Paramètres avancés → Règles de trafic entrant* les supprime
+(*Signal Lab* et *Signal Lab (command line)*). Sans fenêtre :
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Signal Lab\uninstall.exe" --uninstall /S
+```
+
+`--remove-data` supprime aussi les réglages.
 
 **Linux.** Supprimez le paquet avec le gestionnaire de paquets qui l’a installé, ou supprimez
 le fichier AppImage.

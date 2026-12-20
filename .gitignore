@@ -40,3 +40,6 @@ docs/*/reference/errors.md
 
 # Python bytecode from the scripts
 __pycache__/
+
+# ProAnima Setup checked out by CI (.github/actions/proanima-setup)
+/proanima-brand/

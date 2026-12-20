@@ -48,10 +48,9 @@ d’une salle), il peut ne pas demander du tout.
 - Depuis un terminal : `signallab doctor` montre ce qui fait obstacle, et
   `signallab firewall allow` le règle (`--public` aussi pour les réseaux publics),
   avec la même invite d’administrateur.
-- Une installation (`.exe`) faite *pour tout le monde* ajoute elle-même les règles
-  d’autorisation (réseaux privés et de domaine), sauf si elle a été lancée avec
-  `/NOFIREWALL`. Une installation *pour moi* ne le peut pas, et le `.msi` laisse le
-  pare-feu à qui le déploie.
+- L’installateur installe pour un seul utilisateur, sans droits d’administrateur,
+  il n’ajoute donc aucune règle de pare-feu : l’avertissement ou
+  `signallab firewall allow` le fait, une fois.
 - Un serveur ne modifie jamais le pare-feu de son hôte : son administrateur ouvre
   les ports (le script d’installation propose de le faire, avec ufw ou firewalld).
 
@@ -134,7 +133,7 @@ serveur sur un hôte Linux.
 
 ## SmartScreen avertit à propos de l’installateur {#smartscreen}
 
-Les installateurs ne sont pas encore signés, donc Windows SmartScreen dit qu’il ne
+L’installateur n’est pas encore signé numériquement, donc Windows SmartScreen dit qu’il ne
 connaît pas l’éditeur. Choisissez *Plus d’informations*, puis *Exécuter quand même*.
 Ne téléchargez les installateurs que depuis les versions du projet sur GitHub.
 

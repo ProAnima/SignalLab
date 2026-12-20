@@ -6,6 +6,7 @@ import { COPIES, MEMBERS, SEMVER, currentVersion, versionProblems } from "../scr
 import { promoted, releaseNotes, section } from "../scripts/changelog.mjs";
 import { STEPS } from "../scripts/check.mjs";
 import { REPOSITORY, imageTags } from "../scripts/image.mjs";
+import { withWindows } from "../scripts/github-release.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const copy = (path) => COPIES.find((item) => item.path === path);
@@ -97,11 +98,17 @@ test("CI runs the one list of checks, and a release runs CI first", () => {
   assert.match(release, /uses: \.\/\.github\/workflows\/ci\.yml/);
   assert.match(release, /needs: checks/);
   assert.match(release, /scripts\/version\.mjs check --tag/);
-  assert.match(release, /bundles: nsis,msi/);
-  assert.match(release, /bundles: deb,rpm,appimage/);
+  // Linux: Tauri's bundles. Windows: ProAnima Setup from the pinned brand commit, signed for the updater.
+  assert.match(release, /--bundles deb,rpm,appimage --config src-tauri\/tauri\.updater\.conf\.json/);
+  assert.doesNotMatch(release, /nsis|msi/i, "no NSIS or MSI any more");
+  assert.match(release, /uses: \.\/\.github\/actions\/proanima-setup\n\s+with:\n\s+token: \$\{\{ secrets\.PROANIMA_BRAND_TOKEN \}\}\n/);
+  assert.match(release, /node scripts\/windows-setup\.mjs --brand proanima-brand[^]*npx tauri signer sign[^]*github-release\.mjs upload \$env:TAG \$setup\[0\]\.FullName "\$\(\$setup\[0\]\.FullName\)\.sig"/);
+  assert.match(release, /run: node scripts\/github-release\.mjs updater "\$TAG"/);
+  assert.match(release, /checksums:\n\s+name: Checksums\n\s+needs: updater/, "the sums include the final latest.json");
+  assert.match(release, /secrets:\n\s+PROANIMA_BRAND_TOKEN: \$\{\{ secrets\.PROANIMA_BRAND_TOKEN \}\}/, "CI's sandbox test of the installer runs in a release too");
+  assert.match(ci, /uses: \.\/\.github\/actions\/proanima-setup[^]*required: "false"[^]*run: node scripts\/check\.mjs/);
   // Updates: signed in the release only (local builds need no key), announced by latest.json.
-  assert.match(release, /--config src-tauri\/tauri\.updater\.conf\.json/);
-  assert.match(release, /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/);
+  assert.equal((release.match(/TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/g) ?? []).length, 2, "the Linux bundles and the Windows installer");
   assert.match(release, /includeUpdaterJson: true/);
   assert.equal(JSON.parse(read("src-tauri/tauri.updater.conf.json")).bundle.createUpdaterArtifacts, true);
   const tauri = JSON.parse(read("src-tauri/tauri.conf.json"));
@@ -132,6 +139,18 @@ test("CI runs the one list of checks, and a release runs CI first", () => {
       assert.doesNotMatch(read(`${front}/${file}`), /stats::run|stats::endpoint/, `${front}/${file} sends no statistics`);
     }
   }
+});
+
+test("latest.json names the Windows installer once, beside tauri-action's Linux entries", () => {
+  const base = "https://github.com/ProAnima/SignalLab/releases/latest/download/";
+  const linux = { "linux-x86_64": { signature: "c2ln", url: `${base}Signal.Lab_1.4.0_amd64.AppImage` }, "linux-x86_64-deb": { signature: "ZGVi", url: `${base}Signal.Lab_1.4.0_amd64.deb` } };
+  const latest = { version: "1.4.0", notes: "Notes", pub_date: "2026-12-20T00:00:00Z", platforms: { ...linux, "windows-x86_64-msi": { signature: "old", url: `${base}x.msi` } } };
+  const next = withWindows(latest, { name: "Signal-Lab-Setup-1.4.0.exe", signature: "d2luZG93cw==\n" });
+  assert.deepEqual(next.platforms, { ...linux, "windows-x86_64": { signature: "d2luZG93cw==", url: `${base}Signal-Lab-Setup-1.4.0.exe` } });
+  assert.equal(next.version, "1.4.0");
+  assert.equal(next.notes, "Notes");
+  assert.throws(() => withWindows(latest, { name: "Signal-Lab-Setup-1.4.0.exe", signature: " " }), /empty/);
+  assert.throws(() => withWindows({ version: "1.4.0" }, { name: "x.exe", signature: "s" }), /no platforms/);
 });
 
 test("a release's image tags never move backwards", () => {
@@ -181,6 +200,16 @@ test("every workspace member is known to the image build and to the version scri
 });
 
 test("every action is pinned to a commit, every workflow states its permissions, and the audit runs daily (sec-dep-actions, sec-dep-audit)", () => {
+  // The repository's own actions pin what they use too.
+  for (const name of readdirSync(new URL("../.github/actions/", import.meta.url))) {
+    const text = read(`.github/actions/${name}/action.yml`).replace(/\r\n/g, "\n");
+    const uses = [...text.matchAll(/^\s*(?:- )?uses: ([^@\s]+)@?(\S*)(.*)$/gm)];
+    assert.ok(uses.length, `${name} uses an action`);
+    for (const [, action, ref, comment] of uses) {
+      assert.match(ref, /^[0-9a-f]{40}$/, `${name}: ${action} is pinned to a commit, not a tag`);
+      assert.match(comment, /^ # (action-)?v\d+\.\d+(\.\d+)?$/, `${name}: ${action} says which version that commit is`);
+    }
+  }
   const dir = new URL("../.github/workflows/", import.meta.url);
   const files = readdirSync(dir).filter((name) => name.endsWith(".yml"));
   assert.ok(files.includes("audit.yml"));

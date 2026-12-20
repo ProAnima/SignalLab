@@ -42,9 +42,8 @@ de um local de evento, muitas vezes), ele pode nem perguntar.
   [[ui:action.not_now]] oculta o aviso.
 - Em um terminal: `signallab doctor` mostra o que atrapalha, e `signallab firewall allow` o
   corrige (`--public` também para redes públicas), com o mesmo pedido de administrador.
-- Um instalador (`.exe`) instalado *para todos* acrescenta ele mesmo as regras de permissão
-  (redes privadas e de domínio), a menos que tenha sido executado com `/NOFIREWALL`. Um
-  instalador *só para mim* não pode, e o `.msi` deixa o firewall a cargo de quem o implanta.
+- O instalador instala para um só usuário, sem direitos de administrador, então não
+  acrescenta regra de firewall: o aviso ou `signallab firewall allow` faz isso, uma vez.
 - Um servidor nunca altera o firewall do seu host: o administrador dele abre as portas (o
   script de instalação se oferece para isso, com ufw ou firewalld).
 
@@ -116,7 +115,7 @@ desktop no Windows, ou rode o servidor em um host Linux.
 
 ## O SmartScreen avisa sobre o instalador {#smartscreen}
 
-Os instaladores ainda não são assinados, então o Windows SmartScreen diz que não conhece o
+O instalador ainda não tem assinatura de código, então o Windows SmartScreen diz que não conhece o
 editor. Escolha *Mais informações* e depois *Executar assim mesmo*. Baixe instaladores só das
 versões do projeto no GitHub.
 

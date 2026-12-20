@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// The command line `signallab`, built for the desktop installers before Tauri
-// bundles them (tauri.conf.json → build.beforeBundleCommand). The Windows
-// setup and the MSI take target/release/signallab.exe
-// (src-tauri/installer/hooks.nsh, cli.wxs); the .deb and .rpm take
-// target/release/signallab into /usr/bin (bundle.linux.*.files).
+// The command line `signallab`, built for the desktop installers: before Tauri
+// bundles the Linux packages (tauri.conf.json → build.beforeBundleCommand), which
+// take target/release/signallab into /usr/bin (bundle.linux.*.files), and by
+// scripts/windows-setup.mjs, whose installer carries target/release/signallab.exe.
 //
 // Always a release build, whatever the app's profile: it is what people run.
 

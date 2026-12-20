@@ -1,15 +1,15 @@
 <#
-  Adds Signal Lab's folder to PATH, or takes it off again — for the setup
-  (src-tauri/installer/hooks.nsh), so `signallab` works in every new terminal.
+  Puts Signal Lab's folder on the user's PATH, or takes it off again, so
+  `signallab` works in every new terminal. The setup (setup.toml) installs this
+  file beside the programs and runs it after an install and before an uninstall.
 
-    path.ps1 -Add    "C:\Program Files\Signal Lab"
-    path.ps1 -Remove "C:\Program Files\Signal Lab"
+    path.ps1 -Add    "C:\Users\me\AppData\Local\Programs\Signal Lab"
+    path.ps1 -Remove "C:\Users\me\AppData\Local\Programs\Signal Lab"
 
-  The scope follows the folder: one under %LOCALAPPDATA% (a setup for one user)
-  goes on that user's PATH, any other on the machine's (needs administrator
-  rights, which that setup has). PATH is read and written as it is stored —
-  REG_EXPAND_SZ, %VARIABLES% unexpanded — so nothing else on it changes, and
-  every program is told that the environment changed.
+  The setup is per user, so it is always the user's PATH (HKCU\Environment).
+  PATH is read and written as it is stored — REG_EXPAND_SZ, %VARIABLES%
+  unexpanded — so nothing else on it changes, and every program is told that
+  the environment changed.
   -Key names another key under HKEY_CURRENT_USER to work on, for tests.
 #>
 param(
@@ -19,13 +19,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-function Open-Environment([string]$folder) {
-  if ($Key) { return [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Key) }
-  $user = $folder.StartsWith($env:LOCALAPPDATA, [StringComparison]::OrdinalIgnoreCase)
-  if ($user) { return [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true) }
-  return [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Session Manager\Environment', $true)
-}
-
 function Same([string]$a, [string]$b) {
   return [Environment]::ExpandEnvironmentVariables($a).TrimEnd('\') -ieq [Environment]::ExpandEnvironmentVariables($b).TrimEnd('\')
 }
@@ -33,7 +26,7 @@ function Same([string]$a, [string]$b) {
 $folder = if ($Add) { $Add } else { $Remove }
 if (-not $folder) { throw 'give -Add or -Remove with a folder' }
 $folder = $folder.TrimEnd('\')
-$environment = Open-Environment $folder
+$environment = if ($Key) { [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Key) } else { [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment') }
 $path = [string]$environment.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
 $parts = @($path -split ';' | Where-Object { $_ -ne '' })
 

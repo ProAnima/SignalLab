@@ -1,0 +1,223 @@
+# Signal Lab for Windows: the product manifest of ProAnima Setup, the studio's shared installer
+# (proanima-brand/setup at the commit in proanima-setup.json; its README describes every field).
+# scripts/windows-setup.mjs bakes this file into the installer and packs signal-lab.exe,
+# signallab.exe (the command line) and path.ps1 into it. tests/installer.test.mjs holds it to
+# the interface (languages, taglines, the window's title) and installs it in Setup's sandbox.
+
+schema = 1
+id = "signal-lab"
+name = "Signal Lab"
+# No service and no driver: per user, no administrator rights (inst-scope).
+scope = "user"
+main_exe = "signal-lab.exe"
+choose_dir = true
+# The interface's languages, in its order (src/lib/locales/index.ts).
+languages = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
+icon = "../icons/icon.ico"
+tile = "../icons/icon.png"
+
+[theme]
+palette = "proanima"
+mode = "dark"
+
+# The interface's about.tagline, word for word.
+[tagline]
+ru = "Симулятор OSC и сетевых протоколов"
+en = "OSC & network protocol simulator"
+de = "Simulator für OSC und Netzwerkprotokolle"
+fr = "Simulateur OSC et de protocoles réseau"
+es = "Simulador de OSC y protocolos de red"
+pt-BR = "Simulador de OSC e protocolos de rede"
+zh-Hans = "OSC 与网络协议模拟器"
+ja = "OSC とネットワークプロトコルのシミュレーター"
+ko = "OSC 및 네트워크 프로토콜 시뮬레이터"
+hi = "OSC और नेटवर्क प्रोटोकॉल सिम्युलेटर"
+ar = "محاكي OSC وبروتوكولات الشبكة"
+
+[[point]]
+icon = "radio-tower"
+[point.text]
+ru = "OSC, UDP, HTTP, MQTT и WebSocket: отправка и захват"
+en = "OSC, UDP, HTTP, MQTT and WebSocket: send and capture"
+de = "OSC, UDP, HTTP, MQTT und WebSocket: senden und mitschneiden"
+fr = "OSC, UDP, HTTP, MQTT et WebSocket : envoi et capture"
+es = "OSC, UDP, HTTP, MQTT y WebSocket: enviar y capturar"
+pt-BR = "OSC, UDP, HTTP, MQTT e WebSocket: enviar e capturar"
+zh-Hans = "OSC、UDP、HTTP、MQTT 和 WebSocket：发送与捕获"
+ja = "OSC・UDP・HTTP・MQTT・WebSocket の送信とキャプチャ"
+ko = "OSC, UDP, HTTP, MQTT, WebSocket 전송과 캡처"
+hi = "OSC, UDP, HTTP, MQTT और WebSocket: भेजना और कैप्चर करना"
+ar = "OSC وUDP وHTTP وMQTT وWebSocket: إرسال والتقاط"
+
+[[point]]
+icon = "workflow"
+[point.text]
+ru = "Эксперименты: отправить, дождаться, проверить, повторить"
+en = "Experiments that send, wait, check and repeat"
+de = "Experimente, die senden, warten, prüfen und wiederholen"
+fr = "Des expériences qui envoient, attendent, vérifient et répètent"
+es = "Experimentos que envían, esperan, comprueban y repiten"
+pt-BR = "Experimentos que enviam, aguardam, verificam e repetem"
+zh-Hans = "实验：发送、等待、检查、重复"
+ja = "送信・待機・確認・繰り返しを行う実験"
+ko = "보내고, 기다리고, 확인하고, 반복하는 실험"
+hi = "प्रयोग जो भेजते, प्रतीक्षा करते, जाँचते और दोहराते हैं"
+ar = "تجارب ترسل وتنتظر وتتحقق وتكرر"
+
+[[point]]
+icon = "server-cog"
+[point.text]
+ru = "Эмуляторы вместо устройств и API"
+en = "Emulators that stand in for devices and APIs"
+de = "Emulatoren, die Geräte und APIs vertreten"
+fr = "Des émulateurs à la place des appareils et des API"
+es = "Emuladores que sustituyen a dispositivos y API"
+pt-BR = "Emuladores no lugar de dispositivos e APIs"
+zh-Hans = "用模拟器代替设备和 API"
+ja = "機器や API の代わりになるエミュレーター"
+ko = "장비와 API를 대신하는 에뮬레이터"
+hi = "डिवाइस और API की जगह एमुलेटर"
+ar = "محاكيات تحل محل الأجهزة وواجهات API"
+
+[[point]]
+icon = "network"
+[point.text]
+ru = "Потери, задержки и обрывы — по заказу"
+en = "Loss, delay and outages, on purpose"
+de = "Verluste, Verzögerung und Ausfälle, gezielt"
+fr = "Pertes, latence et coupures, à volonté"
+es = "Pérdidas, retardos y cortes, a propósito"
+pt-BR = "Perdas, atrasos e quedas, de propósito"
+zh-Hans = "按需制造丢包、延迟和中断"
+ja = "パケット損失・遅延・切断を意図的に再現"
+ko = "손실, 지연, 끊김을 원하는 대로"
+hi = "पैकेट हानि, देरी और रुकावटें, जान-बूझकर"
+ar = "فقدان وتأخير وانقطاعات عند الطلب"
+
+[finish]
+ru = "Откройте Signal Lab или наберите signallab в новом терминале."
+en = "Open Signal Lab, or type signallab in a new terminal."
+de = "Öffnen Sie Signal Lab oder geben Sie signallab in einem neuen Terminal ein."
+fr = "Ouvrez Signal Lab, ou tapez signallab dans un nouveau terminal."
+es = "Abre Signal Lab o escribe signallab en una terminal nueva."
+pt-BR = "Abra o Signal Lab ou digite signallab em um novo terminal."
+zh-Hans = "打开 Signal Lab，或在新的终端中输入 signallab。"
+ja = "Signal Lab を開くか、新しいターミナルで signallab と入力してください。"
+ko = "Signal Lab을 열거나 새 터미널에서 signallab을 입력하세요."
+hi = "Signal Lab खोलें, या नए टर्मिनल में signallab लिखें।"
+ar = "افتح Signal Lab، أو اكتب signallab في طرفية جديدة."
+
+# A silent update (the app's updater) must not bring back a shortcut the person removed.
+[[toggle]]
+id = "desktop"
+default = true
+silent = "keep"
+
+# Signal Lab 1.x was Tauri's NSIS setup. One installed for the current user is found by the
+# folder it remembered and updated in place; its keys go (cleanup below). One installed for
+# everyone, or the MSI, lives under HKLM, which a setup without administrator rights must not
+# take over: the new copy goes beside it, per user (docs/guide/install.md says how to remove it).
+[[detect.values]]
+root = "HKCU"
+key = 'Software\ProAnimaStudio\Signal Lab'
+name = ""
+
+# The main window closes as its close button closes it; what is left (the documentation's
+# window) is ended. signallab.exe may be running for a script or an AI assistant: a file in use
+# is renamed, and the next start takes the new one.
+[[stop]]
+type = "close_window"
+class = "Tauri Window"
+titles = ["Signal Lab — ProAnima Studio", "Signal Lab"]
+timeout_ms = 10000
+
+[[stop]]
+type = "end_processes"
+names = ["signal-lab.exe"]
+grace_ms = 3000
+timeout_ms = 15000
+
+# `signallab` in every new terminal: the folder on the user's PATH, once.
+[[step]]
+run = ['{sys}\WindowsPowerShell\v1.0\powershell.exe', "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", '{dir}\path.ps1', "-Add", "{dir}"]
+optional = true
+timeout_seconds = 60
+[step.label]
+ru = "Добавляем signallab в PATH…"
+en = "Adding signallab to PATH…"
+de = "signallab wird zu PATH hinzugefügt…"
+fr = "Ajout de signallab au PATH…"
+es = "Añadiendo signallab al PATH…"
+pt-BR = "Adicionando signallab ao PATH…"
+zh-Hans = "正在将 signallab 添加到 PATH…"
+ja = "signallab を PATH に追加しています…"
+ko = "signallab을 PATH에 추가하는 중…"
+hi = "signallab को PATH में जोड़ा जा रहा है…"
+ar = "جارٍ إضافة signallab إلى PATH…"
+
+[[shortcut]]
+where = "startmenu"
+name = "Signal Lab"
+target = '{dir}\signal-lab.exe'
+
+[[shortcut]]
+where = "desktop"
+name = "Signal Lab"
+target = '{dir}\signal-lab.exe'
+toggle = "desktop"
+
+# What Signal Lab 1.x's setup left: its uninstall entry and the key that remembered the folder
+# and the setup's language (the parent goes only when nothing else is in it).
+[[cleanup.registry]]
+root = "HKCU"
+key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Signal Lab'
+tree = true
+
+[[cleanup.registry]]
+root = "HKCU"
+key = 'Software\ProAnimaStudio\Signal Lab'
+tree = true
+
+[[cleanup.registry]]
+root = "HKCU"
+key = 'Software\ProAnimaStudio'
+
+[uninstall]
+# Not "Signal Lab": that name under HKLM is a 1.x setup for everyone, which this one must not
+# take for its own copy.
+key = "SignalLab"
+exe = "uninstall.exe"
+whole_dir = true
+
+[[uninstall.before]]
+run = ['{sys}\WindowsPowerShell\v1.0\powershell.exe', "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", '{dir}\path.ps1', "-Remove", "{dir}"]
+optional = true
+timeout_seconds = 60
+
+# The rules the app's firewall notice made for the two programs (with the administrator's
+# prompt). Only an uninstall with administrator rights may delete them; otherwise this is logged
+# and the rules, which name programs that are gone, stay until removed in Windows Security.
+[[uninstall.before]]
+run = ['{sys}\netsh.exe', "advfirewall", "firewall", "delete", "rule", "name=all", 'program={dir}\signal-lab.exe']
+optional = true
+
+[[uninstall.before]]
+run = ['{sys}\netsh.exe', "advfirewall", "firewall", "delete", "rule", "name=all", 'program={dir}\signallab.exe']
+optional = true
+
+# Settings and the window's data. The data folder in Documents is the person's.
+[uninstall.data]
+dirs = ['{appdata}\studio.proanima.signallab', '{localappdata}\studio.proanima.signallab']
+
+[uninstall.data.hint]
+ru = "Папка SignalLab в «Документах» с библиотекой, экспериментами и отчётами останется в любом случае."
+en = "The SignalLab folder in Documents, with your library, experiments and reports, stays either way."
+de = "Der Ordner SignalLab unter Dokumente mit Bibliothek, Experimenten und Berichten bleibt in jedem Fall erhalten."
+fr = "Le dossier SignalLab dans Documents, avec la bibliothèque, les expériences et les rapports, reste en place dans tous les cas."
+es = "La carpeta SignalLab en Documentos, con la biblioteca, los experimentos y los informes, se queda en cualquier caso."
+pt-BR = "A pasta SignalLab em Documentos, com a biblioteca, os experimentos e os relatórios, fica de qualquer forma."
+zh-Hans = "“文档”中的 SignalLab 文件夹（库、实验和报告）无论如何都会保留。"
+ja = "「ドキュメント」の SignalLab フォルダー（ライブラリ・実験・レポート）はどちらの場合も残ります。"
+ko = "문서 폴더의 SignalLab(라이브러리, 실험, 보고서)은 어느 쪽이든 그대로 남습니다."
+hi = "Documents में SignalLab फ़ोल्डर, आपकी लाइब्रेरी, प्रयोगों और रिपोर्टों के साथ, हर हाल में रहेगा।"
+ar = "يبقى مجلد SignalLab في المستندات، بمكتبتك وتجاربك وتقاريرك، في كل الأحوال."

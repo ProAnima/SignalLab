@@ -17,6 +17,10 @@ on:
         description: Commit, branch or tag to check
         type: string
         required: false
+    secrets:
+      PROANIMA_BRAND_TOKEN:
+        description: Reads ProAnima/proanima-brand, for the Windows installer's sandbox test.
+        required: false
 
 permissions:
   contents: read
@@ -68,6 +72,16 @@ jobs:
         run: cargo install cargo-audit --locked --version 0.23.0
 
       - run: npm ci --no-audit --no-fund
+
+      # ProAnima Setup (proanima-brand/setup, private) at the pinned commit, for the installer's
+      # sandbox test in npm run check (tests/installer.test.mjs). Without the token (a fork's pull
+      # request) the test is skipped and says why; a release requires it.
+      - name: ProAnima Setup
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/proanima-setup
+        with:
+          token: ${{ secrets.PROANIMA_BRAND_TOKEN }}
+          required: "false"
 
       - name: npm run check
         run: node scripts/check.mjs

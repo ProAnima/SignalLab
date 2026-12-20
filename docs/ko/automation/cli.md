@@ -32,8 +32,7 @@ signallab doctor                                       # firewall, network, data
 
 | 위치 | `signallab`을 얻는 방법 |
 | --- | --- |
-| Windows, 설치 프로그램(`.exe`) | 앱 옆에 설치되며, 그 폴더가 `PATH`에 추가됩니다 — "나에게만" 설치하면 사용자 PATH, "모든 사용자" 설치하면 컴퓨터 PATH입니다. 설치 후 새 터미널을 여십시오. 설치 프로그램의 `/NOPATH` 스위치는 `PATH`를 그대로 둡니다. |
-| Windows, `.msi` | 앱 옆에 설치됩니다. 앱이 설치되어 있는 동안 설치 폴더가 컴퓨터 `PATH`에 있습니다. |
+| Windows, 설치 프로그램(`.exe`) | 앱 옆에 설치되며, 그 폴더가 사용자의 `PATH`에 추가됩니다. 설치 후 새 터미널을 여십시오. |
 | Linux, `.deb` 및 `.rpm` | `/usr/bin/signallab`. |
 | Linux, AppImage | 포함되지 않습니다. 아래의 아카이브를 사용하십시오. |
 | 앱 없이, 아무 컴퓨터에서나 | 모든 릴리스에는 `signallab-<version>-windows-x64.zip`과 `signallab-<version>-linux-x64.tar.gz`가 있으며, 각각 프로그램과 라이선스가 들어 있습니다. 같은 페이지의 `SHA256SUMS.txt`에 그 체크섬이 나열됩니다. |

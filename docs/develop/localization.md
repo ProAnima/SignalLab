@@ -31,7 +31,7 @@ to add a language, and how the documentation follows the interface.
 | Starter signals | the engine writes them on first run; the interface renames them by id (`seed.<id>.name`, `.note`) |
 | The server's sign-in page | `server/src/routes.rs` (`LoginText`), chosen by `Accept-Language` |
 | The command line | `cli/build.rs` embeds every dictionary; `cli/src/i18n.rs` has each language's plural rules and number style (`Lang`) |
-| The installer | `src-tauri/tauri.conf.json`, `nsis.languages`: NSIS's and Tauri's translations, picked from the system or the selector; ours where they lack one (`customLanguageFiles`): Tauri's messages in Hindi (`installer/Hindi.nsh`), and in Korean the page that asks who to install for, which NSIS has only in English (`installer/Korean.nsh`, Tauri's Korean and those five) |
+| The installer | ProAnima Setup: its own texts in every language of the brand's set come from the brand (`setup/lang/`); ours are in `src-tauri/installer/setup.toml` — `languages` (the interface's codes, in order), the tagline (`about.tagline`), the points, the finish line, the PATH step and the data hint, each in every language. Windows' language first, a switch in its title bar, Arabic right to left |
 | The documentation | `docs/<code>/` — every page in that language (§5); what the site itself says in `docs/.vitepress/i18n.ts` |
 
 The language is the setting `language` (the studio's shared key; `system`, the
@@ -116,7 +116,7 @@ and Linux.
 | Every tooltip is in each language (its script, for one that has its own) | `tests/tooltip.test.mjs` |
 | The command line's plural rules and numbers equal `Intl`'s, and it has every language of `LOCALES` | `cli/src/i18n.rs` (tests) |
 | Every language has a sign-in page; Arabic's is right to left | `server/tests/server.rs` |
-| The installer has every language | `tests/installer.test.mjs` |
+| The installer has every language, every text of the manifest in each, the tagline the interface's | `tests/installer.test.mjs` |
 | Every icon button has a tooltip and every field a name | the e2e tour, per screen |
 | Every language has every page of the documentation, with the same heading ids, and every text of the site | `tests/docs.test.mjs` |
 | Every `[[ui:key]]` in a page is a label of the dictionary | the documentation's build (and `node scripts/docs.mjs lint`) |
@@ -143,12 +143,10 @@ and Linux.
    there compares them with `Intl`'s; generate the expected values with Node.
 5. A `LoginText` for the server's sign-in page in `server/src/routes.rs`, listed
    in `LOGIN_TEXTS`.
-6. NSIS's name for it in `nsis.languages` (`src-tauri/tauri.conf.json`) and in
-   `tests/installer.test.mjs`. Then `npm run tauri build -- --bundles nsis`: if
-   Tauri has no messages in that language, write them as `Hindi.nsh` does; if
-   NSIS warns that a `LangString` *is missing* for it, add those after Tauri's,
-   as `Korean.nsh` does. Name the file in `customLanguageFiles`, plain UTF-8 —
-   Tauri adds the BOM.
+6. The installer: the code in `languages` of `src-tauri/installer/setup.toml` and a
+   line for it in every text table there (`tests/installer.test.mjs` says which). ProAnima
+   Setup must speak it: a language the brand's `setup/lang/` lacks is added in the brand
+   first, then `proanima-setup.json` moves to that commit.
 7. The documentation (§5): a folder `docs/<code>/` with every page — its
    `index.md` (the start page, `layout: home`) and every page of
    `docs/.vitepress/structure.ts`, translated from English with the same heading

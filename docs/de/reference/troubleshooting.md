@@ -49,10 +49,9 @@ WLAN eines Veranstaltungsorts oft), fragt es womöglich gar nicht.
 - Aus einem Terminal: `signallab doctor` zeigt, was im Weg steht, und
   `signallab firewall allow` behebt es (`--public` auch für öffentliche
   Netzwerke), mit derselben Administratorabfrage.
-- Ein Setup (`.exe`), das *für alle* installiert wurde, legt die
-  Zulassungsregeln selbst an (private Netzwerke und Domänennetzwerke), sofern es
-  nicht mit `/NOFIREWALL` ausgeführt wurde. Ein Setup *für mich* kann das nicht,
-  und das `.msi` überlässt die Firewall dem, der es verteilt.
+- Das Setup installiert für einen Benutzer, ohne Administratorrechte, daher legt
+  es keine Firewall-Regel an: Das tut einmalig der Hinweis oder
+  `signallab firewall allow`.
 - Ein Server ändert nie die Firewall seines Hosts: Sein Administrator öffnet die
   Ports (das Installationsskript bietet es an, mit ufw oder firewalld).
 
@@ -134,7 +133,7 @@ den Server auf einem Linux-Host.
 
 ## SmartScreen warnt vor dem Installer {#smartscreen}
 
-Die Installer sind noch nicht signiert, daher sagt Windows SmartScreen, dass es
+Das Setup ist noch nicht codesigniert, daher sagt Windows SmartScreen, dass es
 den Herausgeber nicht kennt. Wählen Sie *Weitere Informationen*, dann *Trotzdem
 ausführen*. Laden Sie Installer nur aus den Releases des Projekts auf GitHub
 herunter.

@@ -34,8 +34,7 @@ Para pipelines, consulta [Signal Lab en CI](ci.md); para un asistente de IA,
 
 | Dónde | Cómo obtienes `signallab` |
 | --- | --- |
-| Windows, el instalador (`.exe`) | Se instala junto a la aplicación, y esa carpeta se añade al `PATH`: el tuyo para una instalación «para mí», el del equipo para «para todos». Abre un terminal nuevo después de instalar. El modificador `/NOPATH` del instalador deja el `PATH` intacto. |
-| Windows, el `.msi` | Se instala junto a la aplicación; la carpeta de instalación está en el `PATH` del equipo mientras la aplicación está instalada. |
+| Windows, el instalador (`.exe`) | Se instala junto a la aplicación, y esa carpeta se añade a tu `PATH`. Abre un terminal nuevo después de instalar. |
 | Linux, `.deb` y `.rpm` | `/usr/bin/signallab`. |
 | Linux, AppImage | No se incluye: usa el archivo comprimido de abajo. |
 | Cualquier equipo, sin la aplicación | Cada versión incluye `signallab-<version>-windows-x64.zip` y `signallab-<version>-linux-x64.tar.gz`, cada uno con el programa y su licencia; `SHA256SUMS.txt` en la misma página lista sus sumas de comprobación. |

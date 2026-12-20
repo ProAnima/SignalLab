@@ -46,9 +46,8 @@ blocks it, which wins over any allow rule. On a network Windows calls public
 - From a terminal: `signallab doctor` shows what stands in the way, and
   `signallab firewall allow` fixes it (`--public` for public networks too),
   with the same administrator prompt.
-- A setup (`.exe`) installed *for everyone* adds the allow rules itself
-  (private and domain networks), unless it was run with `/NOFIREWALL`. A setup
-  *for me* cannot, and the `.msi` leaves the firewall to whoever deploys it.
+- The setup installs for one user, without administrator rights, so it adds no
+  firewall rule: the notice or `signallab firewall allow` does, once.
 - A server never changes its host's firewall: its administrator opens the
   ports (the install script offers to, with ufw or firewalld).
 
@@ -126,7 +125,7 @@ network: use the desktop app on Windows, or run the server on a Linux host.
 
 ## SmartScreen warns about the installer {#smartscreen}
 
-The installers are not signed yet, so Windows SmartScreen says it does not know
+The setup is not code-signed yet, so Windows SmartScreen says it does not know
 the publisher. Choose *More info*, then *Run anyway*. Download installers only
 from the project's releases on GitHub.
 
