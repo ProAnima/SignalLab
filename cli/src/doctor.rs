@@ -22,7 +22,8 @@ pub fn programs() -> Vec<(String, PathBuf)> {
     let app = if cfg!(windows) { "signal-lab.exe" } else { "signal-lab" };
     let mut places = vec![this.with_file_name(app)];
     if cfg!(windows) {
-        // The setup's folder (ProAnima Setup, per user), then where 1.x's setups put it.
+        // Just for the person: ProAnima Setup's folder, then 1.x's. For everyone: Program
+        // Files, the same for both.
         let folders = [("LOCALAPPDATA", r"Programs\Signal Lab"), ("LOCALAPPDATA", "Signal Lab"), ("ProgramFiles", "Signal Lab")];
         for (base, folder) in folders {
             if let Ok(dir) = std::env::var(base) {

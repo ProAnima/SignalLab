@@ -30,7 +30,8 @@ você não precisa deles.
 ## Windows {#windows}
 
 O Signal Lab roda no Windows 10 e 11, x64. Ele usa o runtime WebView2, que faz parte de ambos
-(um Windows 10 atualizado o tem; o instalador não o instala).
+(um Windows 10 atualizado o tem). Quando ele falta, o instalador avisa e se oferece para
+instalá-lo a partir da Microsoft, depois de verificar a assinatura dele.
 
 ### Instalação com o instalador {#windows-setup}
 
@@ -41,30 +42,41 @@ O Signal Lab roda no Windows 10 e 11, x64. Ele usa o runtime WebView2, que faz p
    contrário, em inglês. O botão de idioma na barra de título dele troca o idioma. Um idioma
    escolhido ali passa a ser também o idioma do aplicativo, uma vez: daí em diante, ele muda nas
    configurações do aplicativo.
-4. Escolha a pasta, `%LOCALAPPDATA%\Programs\Signal Lab` a menos que você a mude, e se quer um
-   atalho na área de trabalho, e depois **Instalar**. O instalador instala o Signal Lab só para
-   você e não pede direitos de administrador.
-5. Quando ele termina, **Abrir Signal Lab** (ligado, a menos que você o desligue) inicia o
+4. Escolha para quem é. **Só para mim**, o padrão, instala em
+   `%LOCALAPPDATA%\Programs\Signal Lab` e não pede direitos de administrador. **Para todos neste
+   computador** instala em `C:\Program Files\Signal Lab`; o Windows pede direitos de
+   administrador uma vez, quando você clica em **Instalar**.
+5. Mude a pasta se quiser outra, escolha as opções — um atalho na área de trabalho,
+   **Adicionar ao PATH** e, para todos, as regras de firewall — e depois **Instalar**.
+6. Quando ele termina, **Abrir Signal Lab** (ligado, a menos que você o desligue) inicia o
    aplicativo.
 
 Executar o instalador de uma versão mais nova sobre uma já instalada atualiza a instalação no
-lugar: o instalador diz **Atualizar**, mantém a pasta, as configurações e os seus dados, e antes
-fecha o Signal Lab se ele estiver em execução.
+lugar: o instalador diz **Atualizar**, mantém a pasta, para quem ela está instalada, as
+configurações e os seus dados, e antes fecha o Signal Lab se ele estiver em execução.
 
 ### O que o instalador acrescenta {#windows-setup-adds}
 
 Além do aplicativo, o instalador coloca no lugar a **linha de comando**: o `signallab.exe` vai
-para junto do aplicativo, e a pasta dele, para o seu `PATH`, de modo que `signallab` funciona em
-todo terminal que você abrir depois. Veja [A linha de comando](../automation/cli.md). O
-desinstalador a tira do `PATH` de novo.
+para junto do aplicativo e, com **Adicionar ao PATH** (ligado, a menos que você o desligue), a
+pasta dele vai para o `PATH` — o seu quando é só para você, o do computador quando é para
+todos —, de modo que `signallab` funciona em todo terminal que você abrir depois. Veja
+[A linha de comando](../automation/cli.md). O desinstalador tira exatamente essa pasta do `PATH`
+de novo.
 
-Ele **não acrescenta regra de firewall**: um instalador sem direitos de administrador não pode
-alterar o firewall. O Firewall do Windows Defender só deixa outras máquinas alcançarem um programa
-quando uma regra permite, e pergunta a quem está diante da tela na primeira vez que o programa
-escuta; um *Cancelar* ali descarta em silêncio tudo o que outras máquinas enviarem. O aplicativo
-se oferece para acrescentar as regras, com o próprio aviso de administrador do Windows, na
-primeira vez que algo escuta — veja [o aviso do firewall](interface.md#firewall-notice) —, e
-`signallab firewall allow` faz o mesmo em um terminal.
+O Firewall do Windows Defender só deixa outras máquinas alcançarem um programa quando uma regra
+permite, e pergunta a quem está diante da tela na primeira vez que o programa escuta; um
+*Cancelar* ali descarta em silêncio tudo o que outras máquinas enviarem.
+
+- **Para todos neste computador**, o instalador acrescenta uma regra de entrada para o
+  `signal-lab.exe` e outra para o `signallab.exe`, *Signal Lab* e *Signal Lab (command line)*, em
+  redes privadas e de domínio — as redes públicas continuam fechadas. É uma opção, ligada a menos
+  que você a desligue; o desinstalador remove as regras.
+- **Só para mim**, ele não acrescenta regra nenhuma: um instalador sem direitos de administrador
+  não pode alterar o firewall. O aplicativo se oferece para acrescentar as regras, com o próprio
+  aviso de administrador do Windows, na primeira vez que algo escuta — veja
+  [o aviso do firewall](interface.md#firewall-notice) —, e `signallab firewall allow` faz o mesmo
+  em um terminal.
 
 O tráfego dentro deste computador (`127.0.0.1`) nunca é filtrado, então tudo o que você faz em
 loopback funciona sem regra nenhuma.
@@ -75,33 +87,48 @@ O instalador aceita estas opções na linha de comando:
 
 | Opção | O que faz |
 | --- | --- |
-| `/S` ou `--silent` | Instala ou atualiza sem janela, sem perguntar nada. Sai com `0` quando dá certo; uma falha vai para a saída de erros e para o log, `%TEMP%\signal-lab-setup.log`. |
+| `/S` ou `--silent` | Instala ou atualiza sem janela, sem perguntar nada. Uma falha vai para a saída de erros e para o log, `%TEMP%\signal-lab-setup.log`. |
+| `--scope user` ou `--scope machine` | Só para quem o executa (o padrão), ou para todos neste computador, o que exige direitos de administrador. Uma atualização fica onde está a cópia que encontra. |
 | `--dir "C:\Tools\Signal Lab"` | Instala nesta pasta (uma atualização mantém a pasta que encontrou). `/D=C:\Tools\Signal Lab`, por último e sem aspas, também funciona. |
+| `--set desktop=off` | Liga ou desliga uma opção: `desktop` (o atalho), `path` (`signallab` no `PATH`), `firewall` (as regras, para todos). Repita-a para várias. |
+| `--no-firewall` ou `/NOFIREWALL` | Nenhuma regra de firewall, o mesmo que `--set firewall=off`. |
 | `--lang ru` | O idioma do instalador, um dos códigos de idioma do aplicativo. |
 
-Por exemplo, uma instalação silenciosa em outra pasta:
+Ele sai com um destes códigos:
+
+| Código | Significado |
+| --- | --- |
+| `0` | Instalado, atualizado ou removido. |
+| `1` | Algo falhou; o log diz o quê. |
+| `2` | A linha de comando está errada: uma opção ou um valor desconhecido, ou um escopo que o instalador não oferece. |
+| `4` | Falta o runtime WebView2. Um instalador silencioso nunca baixa nada: instale o runtime antes. |
+| `5` | Direitos de administrador eram necessários e foram recusados. |
+
+Por exemplo, uma instalação silenciosa em outra pasta, só para você:
 
 ```powershell
 .\Signal-Lab-Setup-[[version]].exe /S --dir "D:\Tools\Signal Lab"
 ```
 
-Não há MSI nem instalação para todos os usuários de um computador: uma ferramenta de implantação
-executa o instalador com `/S` para cada usuário, no login, por exemplo. O instalador não instala
-regra de firewall em nenhum caso; quem implanta o Signal Lab pode acrescentar regras para o
-`signal-lab.exe` e o `signallab.exe` pela Política de Grupo.
+Para implantar o Signal Lab em muitos computadores, execute o mesmo arquivo para todos em cada
+computador, como administrador ou por uma ferramenta de implantação. Não há MSI:
+
+```powershell
+.\Signal-Lab-Setup-[[version]].exe --silent --scope machine --dir "C:\Program Files\Signal Lab"
+```
 
 ### Vindo do Signal Lab 1.3 ou anterior {#windows-older}
 
-O Signal Lab 1.3 e anteriores tinham outro instalador, com a escolha de para quem instalar, e um
-MSI. A atualização do aplicativo, ou a execução do novo instalador, assume o que encontrar:
+O Signal Lab 1.3 e anteriores tinham outro instalador e um MSI. A atualização do aplicativo, ou a
+execução do novo instalador, assume o que encontrar: remove a cópia antiga em silêncio com o
+próprio desinstalador dela, mantendo as suas configurações e os seus dados, e instala a nova
+versão na mesma pasta para as mesmas pessoas:
 
 - **Instalado só para você.** A cópia é atualizada onde está, `%LOCALAPPDATA%\Signal Lab`, com
-  os seus atalhos, a sua entrada no `PATH` e as suas regras de firewall.
-- **Instalado para todos, ou pelo MSI.** Um instalador sem direitos de administrador não deve
-  alterar `C:\Program Files\Signal Lab`, então instala uma cópia para você ao lado dela, e a
-  atualização inicia essa. Remova a cópia antiga em *Configurações → Aplicativos → Aplicativos
-  instalados* (ela pede direitos de administrador): até lá, a pasta dela está no `PATH` do
-  computador, que vem antes do seu, e `signallab` em um terminal é o antigo.
+  os seus atalhos e a sua entrada no `PATH`.
+- **Instalado para todos, ou pelo MSI.** A cópia é atualizada em `C:\Program Files\Signal Lab`,
+  ainda para todos: o Windows pede direitos de administrador uma vez, e as regras de firewall são
+  acrescentadas de novo.
 
 ### SmartScreen {#smartscreen}
 
@@ -263,17 +290,21 @@ Docker, nunca por conta própria: as configurações informam isso em
 
 **Windows.** Abra *Configurações → Aplicativos → Aplicativos instalados*, encontre o Signal Lab e
 escolha *Desinstalar*. A janela do instalador se abre: ela tira o `signallab.exe` do `PATH` e
-remove tudo o que instalou. Uma caixa, desmarcada a menos que você a marque, remove também as
-configurações do próprio aplicativo — o idioma, os tamanhos dos painéis, a tela em que você
-estava, os últimos valores digitados nas telas —, não os seus arquivos. As regras de firewall que
-o aviso do aplicativo acrescentou ficam, porque removê-las exige direitos de administrador; elas
-apontam para um programa que não existe mais, e *Segurança do Windows → Firewall e proteção de
-rede → Configurações avançadas → Regras de Entrada* as remove (*Signal Lab* e
+remove tudo o que instalou, inclusive as regras de firewall de uma cópia para todos. Uma caixa,
+desmarcada a menos que você a marque, remove também as configurações do próprio aplicativo — o
+idioma, os tamanhos dos painéis, a tela em que você estava, os últimos valores digitados nas
+telas —, não os seus arquivos. Numa cópia só para você, as regras de firewall que o aviso do
+aplicativo acrescentou ficam, porque removê-las exige direitos de administrador; elas apontam
+para um programa que não existe mais, e *Segurança do Windows → Firewall e proteção de rede →
+Configurações avançadas → Regras de Entrada* as remove (*Signal Lab* e
 *Signal Lab (command line)*). Sem janela:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Signal Lab\uninstall.exe" --uninstall /S
 ```
+
+Para todos, o desinstalador é `C:\Program Files\Signal Lab\uninstall.exe`, executado como
+administrador.
 
 `--remove-data` remove também as configurações.
 

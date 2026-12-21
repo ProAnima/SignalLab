@@ -49,9 +49,9 @@ WLAN eines Veranstaltungsorts oft), fragt es womöglich gar nicht.
 - Aus einem Terminal: `signallab doctor` zeigt, was im Weg steht, und
   `signallab firewall allow` behebt es (`--public` auch für öffentliche
   Netzwerke), mit derselben Administratorabfrage.
-- Das Setup installiert für einen Benutzer, ohne Administratorrechte, daher legt
-  es keine Firewall-Regel an: Das tut einmalig der Hinweis oder
-  `signallab firewall allow`.
+- Für alle installiert, legt das Setup die Regeln für private und Domänennetzwerke
+  an. Nur für Sie installiert, hat es keine Administratorrechte und legt keine an:
+  Das tut einmalig der Hinweis oder `signallab firewall allow`.
 - Ein Server ändert nie die Firewall seines Hosts: Sein Administrator öffnet die
   Ports (das Installationsskript bietet es an, mit ufw oder firewalld).
 

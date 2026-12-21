@@ -147,7 +147,7 @@ Windows Defender 防火墙逐个程序决定其他机器能否访问它。程序
 - 在 Windows 视为公用的网络上（通常是场馆的 Wi-Fi），按钮会变成 [[ui:fw.allowPublic]]。
 - [[ui:action.not_now]] 会在本次会话中隐藏该提示。
 
-允许后，Signal Lab 的入站防火墙规则会被替换为一条允许规则。本机自身的流量（`127.0.0.1`）从不受影响，因此在环回地址上工作时可以忽略该提示。安装程序本身不添加规则；参见[安装程序额外添加的内容](install.md#windows-setup-adds)。`signallab doctor` 可在终端中报告同样的情况，`signallab firewall allow` 可在终端中修复它——参见[命令行](../automation/cli.md)。在 Linux 或浏览器中没有这一提示：服务器的防火墙归其管理员管理。
+允许后，Signal Lab 的入站防火墙规则会被替换为一条允许规则。本机自身的流量（`127.0.0.1`）从不受影响，因此在环回地址上工作时可以忽略该提示。为所有人安装时，安装程序会自行添加这些规则；仅为您安装时它无法添加——参见[安装程序额外添加的内容](install.md#windows-setup-adds)。`signallab doctor` 可在终端中报告同样的情况，`signallab firewall allow` 可在终端中修复它——参见[命令行](../automation/cli.md)。在 Linux 或浏览器中没有这一提示：服务器的防火墙归其管理员管理。
 
 ## 在浏览器中 {#browser}
 

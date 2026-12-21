@@ -219,7 +219,7 @@ build instead of leaving a page wrong. How to write them:
 | `src/styles/` | the stylesheet by area, `@import`ed in cascade order by `src/styles.css`; `rtl.css` for right to left |
 | `engine/src/` | the engine: `service.rs`, `host.rs`, `paths.rs`, `error.rs`, `jobs.rs`, `inspect.rs`; protocols (`osc*`, `mqtt*`, `http*`, `ws.rs`, `broadcast.rs`, `discovery.rs`, `storm.rs`, `scan.rs`); `experiment_*.rs`; `emulator_*.rs`; `netsim*.rs` |
 | `engine/tests/` | experiments run end to end over loopback, bursts, load, authentication, WebSocket, emulators, faults |
-| `src-tauri/` | the desktop shell (`src/lib.rs`), `tauri.conf.json`, the icons, `installer/` (the Windows installer: ProAnima Setup's manifest `setup.toml`, the brand commit `proanima-setup.json`, `path.ps1`) |
+| `src-tauri/` | the desktop shell (`src/lib.rs`), `tauri.conf.json`, the icons, `installer/` (the Windows installer: ProAnima Setup's manifest `setup.toml`, the brand commit `proanima-setup.json`) |
 | `server/src/`, `server/tests/` | `config.rs` (options, checked once), `auth.rs` (token, sessions, Host/Origin), `routes.rs`, `events.rs`, `run.rs` (`/api/run`); the server end to end |
 | `cli/src/`, `cli/tests/` | `run.rs` and `remote.rs`, `send.rs`, `emulate.rs`, `mcp*.rs`, `catalog.rs` (every kind of node), `i18n.rs`, `junit.rs`; the binary as a pipeline runs it |
 | `experiments/templates/` | the bundled experiments: the app's templates, also runnable by name (`signallab run empty`) |

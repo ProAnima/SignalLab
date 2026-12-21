@@ -231,8 +231,8 @@ cli/tests/emulate.rs      `signallab emulate` in the background, here and on a s
 action.yml                the GitHub Action: signallab from the image, a JUnit report
 Dockerfile, deploy/compose.yaml, scripts/image.mjs   the server image and its smoke test
 deploy/install.sh         the server on a Linux host in one command (Docker, host network, token)
-src-tauri/installer/      the Windows installer: setup.toml (ProAnima Setup's manifest), proanima-setup.json
-                          (the brand commit it is built from), path.ps1 (the user's PATH, installed beside the app)
+src-tauri/installer/      the Windows installer: setup.toml (ProAnima Setup's manifest, schema 2: both scopes,
+                          PATH, firewall, WebView2, 1.x's NSIS/MSI taken over), proanima-setup.json (the brand commit)
 scripts/windows-setup.mjs builds it: the app, signallab, the brand's setup/ at the pin (git archive), packed
                           -> target/release/bundle/setup/Signal-Lab-Setup-<version>.exe (tests/installer.test.mjs)
 .github/actions/proanima-setup  CI's checkout of proanima-brand/setup at the pin (PROANIMA_BRAND_TOKEN)
@@ -316,8 +316,9 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `cli/tests/mcp.rs` and `server/tests/run.rs` pin it.
 - **The firewall changes only when a person says so.** The desktop app's notice
   and `signallab firewall allow` run the system's administrator prompt
-  (`firewall::allow`); the setup is per user and adds no rule (its uninstaller
-  tries to delete the two programs' rules, which only works elevated);
+  (`firewall::allow`); the setup adds one rule per program only when installed
+  for everyone (`[[firewall]]` in `setup.toml`, the notice's names; `--no-firewall`
+  skips it) and its uninstaller removes them;
   a server never changes its host's firewall (`firewall.server`). Reading the
   rules goes through the firewall's COM interface, never netsh's localized text.
 - **An emulator is one document everywhere.** The Emulators screen, the
@@ -404,16 +405,20 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   `proanima-setup.json` the brand commit whose `setup/` builds it — `windows-setup.mjs`
   takes that commit by `git archive`, CI checks it out with `PROANIMA_BRAND_TOKEN`. A
   change to the installer itself goes into the brand first, then the pin moves to the
-  pushed commit. Per user, no administrator rights, one file: no MSI, no NSIS, no
-  install for everyone (`inst-scope`). Tauri's updater runs it as it would an NSIS
+  pushed commit. Schema 2: the brand gives the name and palette (`inst-brand`); the
+  rest are capabilities (`inst-caps`). One file, no MSI, no NSIS: *Just for me* by
+  default, *For everyone* asking for administrator rights once (`inst-scope`;
+  `--silent --scope machine` for a fleet); `[path]` puts the install folder on PATH,
+  `[[firewall]]` adds the notice's two rules for everyone only, `[[prereq]] webview2`
+  checks the runtime (a silent run exits 4). Tauri's updater runs it as it would an NSIS
   setup (`/P /UPDATE /R /ARGS`); Setup takes `/P` for `/S` and `/R` restarts the app,
   so `latest.json`'s `windows-x86_64` is the setup (`github-release.mjs updater`,
   signed by `tauri signer sign`). Its uninstall key is `SignalLab`, never 1.x's
-  `Signal Lab` (under HKLM that is a copy for everyone it must not take over); a 1.x
-  copy for this user is found by `HKCU\Software\ProAnimaStudio\Signal Lab` and
-  updated in place. `tests/installer.test.mjs` installs, updates a 1.x copy and
-  uninstalls in Setup's sandbox (`PROANIMA_SETUP_SANDBOX`); never click through the
-  real window to check it — `--shots` saves its pages.
+  `Signal Lab`: `[migrate]` finds 1.x's NSIS copy by that name (HKCU or HKLM) and its
+  MSI by Tauri's upgrade code, removes it by its own means and installs in the same
+  scope and folder. `tests/installer.test.mjs` runs all of that in Setup's sandbox
+  (`PROANIMA_SETUP_SANDBOX`); never click through the real window to check it —
+  `--shots` saves its pages.
 - **Usage statistics come only from the desktop app, and only with consent.**
   `engine/src/stats.rs` posts `launch` once, then `heartbeat` every 5 minutes, to
   `hub::endpoint("events")`: the update check's install id (`stats_configure` from

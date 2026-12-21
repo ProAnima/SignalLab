@@ -107,9 +107,9 @@ in. The script builds the app (`tauri build --no-bundle`) and `signallab`
 (`scripts/cli-bundle.mjs`), takes `setup/` of the brand commit named in
 `src-tauri/installer/proanima-setup.json` out of `../proanima-brand` with `git archive`
 (into `target/setup/`, whatever the checkout has checked out), builds it, and packs
-`signal-lab.exe`, `signallab.exe`, `path.ps1` and `LICENSE` into
-`target/release/bundle/setup/Signal-Lab-Setup-<version>.exe`: one file, per user, in
-the app's eleven languages. `--brand` names another checkout; `--no-build` packs what
+`signal-lab.exe`, `signallab.exe` and `LICENSE` into
+`target/release/bundle/setup/Signal-Lab-Setup-<version>.exe`: one file, just for the
+person or for everyone on the computer, in the app's eleven languages. `--brand` names another checkout; `--no-build` packs what
 `target/release` already holds.
 
 `target/release/signal-lab.exe` is the bare app and needs no installation. The

@@ -68,8 +68,8 @@ in all eleven languages, every page in each of them.
 ## Get it
 
 - **Windows** — `Signal-Lab-Setup-<version>.exe` from the
-  [latest release](https://github.com/ProAnima/SignalLab/releases/latest): ProAnima Setup, for
-  you alone, no administrator rights, in the app's eleven languages.
+  [latest release](https://github.com/ProAnima/SignalLab/releases/latest): ProAnima Setup, just
+  for you or for everyone on the computer, in the app's eleven languages.
   The setup is not code-signed yet, so SmartScreen may ask: *More info → Run anyway*.
 - **Linux** — `.deb`, `.rpm` or `.AppImage` from the same page.
 - **Server** — on a Linux host with Docker: in one command (it offers to install Docker

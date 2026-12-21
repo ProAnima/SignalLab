@@ -1,14 +1,18 @@
 # Signal Lab for Windows: the product manifest of ProAnima Setup, the studio's shared installer
 # (proanima-brand/setup at the commit in proanima-setup.json; its README describes every field).
-# scripts/windows-setup.mjs bakes this file into the installer and packs signal-lab.exe,
-# signallab.exe (the command line) and path.ps1 into it. tests/installer.test.mjs holds it to
-# the interface (languages, taglines, the window's title) and installs it in Setup's sandbox.
+# scripts/windows-setup.mjs bakes this file into the installer and packs signal-lab.exe and
+# signallab.exe (the command line) into it. tests/installer.test.mjs holds it to the interface
+# (languages, taglines, the window's title) and installs it in Setup's sandbox.
+#
+# Schema 2: the id is all the brand needs. The name, the palette, the publisher and the
+# copyright come from it (inst-brand); what Signal Lab does besides copying files is declared
+# below as capabilities (inst-caps): PATH, the firewall, the WebView2 runtime, Signal Lab 1.x.
 
-schema = 1
+schema = 2
 id = "signal-lab"
-name = "Signal Lab"
-# No service and no driver: per user, no administrator rights (inst-scope).
-scope = "user"
+# "Just for me" by default: no administrator rights. "For everyone on this computer" asks for
+# them once, and only then does the setup add the firewall rules (inst-scope, inst-firewall).
+scope = ["user", "machine"]
 main_exe = "signal-lab.exe"
 choose_dir = true
 # The interface's languages, in its order (src/lib/locales/index.ts).
@@ -17,7 +21,6 @@ icon = "../icons/icon.ico"
 tile = "../icons/icon.png"
 
 [theme]
-palette = "proanima"
 mode = "dark"
 
 # The interface's about.tagline, word for word.
@@ -113,14 +116,25 @@ id = "desktop"
 default = true
 silent = "keep"
 
-# Signal Lab 1.x was Tauri's NSIS setup. One installed for the current user is found by the
-# folder it remembered and updated in place; its keys go (cleanup below). One installed for
-# everyone, or the MSI, lives under HKLM, which a setup without administrator rights must not
-# take over: the new copy goes beside it, per user (docs/guide/install.md says how to remove it).
+# Signal Lab 1.x was Tauri's NSIS setup (for the user, under HKCU, or for everyone, under HKLM)
+# or its MSI (for everyone). Either is found, removed quietly by its own uninstaller with the
+# settings and data kept, and replaced in the same scope and folder (inst-migrate). The MSI's
+# upgrade code is the one Tauri derived from the product name ("Signal Lab.exe.app.x64").
+[migrate]
+nsis = ["Signal Lab"]
+msi = ["{67882EAF-6AA0-5B89-8FEB-4CD96CA9FB95}"]
+
+# A 1.x copy for the user whose uninstall entry is gone is still found by the folder it
+# remembered.
 [[detect.values]]
 root = "HKCU"
 key = 'Software\ProAnimaStudio\Signal Lab'
 name = ""
+
+# The app's window is WebView2: on Windows 10 without it the setup says so and installs it from
+# Microsoft, its signature checked (inst-prereq). A silent run never downloads: exit code 4.
+[[prereq]]
+id = "webview2"
 
 # The main window closes as its close button closes it; what is left (the documentation's
 # window) is ended. signallab.exe may be running for a script or an AI assistant: a file in use
@@ -137,23 +151,32 @@ names = ["signal-lab.exe"]
 grace_ms = 3000
 timeout_ms = 15000
 
-# `signallab` in every new terminal: the folder on the user's PATH, once.
-[[step]]
-run = ['{sys}\WindowsPowerShell\v1.0\powershell.exe', "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", '{dir}\path.ps1', "-Add", "{dir}"]
-optional = true
-timeout_seconds = 60
-[step.label]
-ru = "Добавляем signallab в PATH…"
-en = "Adding signallab to PATH…"
-de = "signallab wird zu PATH hinzugefügt…"
-fr = "Ajout de signallab au PATH…"
-es = "Añadiendo signallab al PATH…"
-pt-BR = "Adicionando signallab ao PATH…"
-zh-Hans = "正在将 signallab 添加到 PATH…"
-ja = "signallab を PATH に追加しています…"
-ko = "signallab을 PATH에 추가하는 중…"
-hi = "signallab को PATH में जोड़ा जा रहा है…"
-ar = "جارٍ إضافة signallab إلى PATH…"
+# `signallab` in every new terminal: the install folder on the user's PATH, or on the system's
+# for everyone; a switch, on by default and in a silent run (inst-path).
+[path]
+[path.hint]
+ru = "signallab в любом терминале"
+en = "signallab in any terminal"
+de = "signallab in jedem Terminal"
+fr = "signallab dans n'importe quel terminal"
+es = "signallab en cualquier terminal"
+pt-BR = "signallab em qualquer terminal"
+zh-Hans = "在任意终端中使用 signallab"
+ja = "どのターミナルでも signallab"
+ko = "어느 터미널에서나 signallab"
+hi = "किसी भी टर्मिनल में signallab"
+ar = "signallab في أي طرفية"
+
+# For everyone only: inbound rules for both programs, private and domain networks, under the
+# names the app's firewall notice gives them (engine/src/firewall.rs). --no-firewall or
+# /NOFIREWALL leaves them out; the uninstall removes them (inst-firewall).
+[[firewall]]
+program = "signal-lab.exe"
+name = "Signal Lab"
+
+[[firewall]]
+program = "signallab.exe"
+name = "Signal Lab (command line)"
 
 [[shortcut]]
 where = "startmenu"
@@ -183,20 +206,15 @@ root = "HKCU"
 key = 'Software\ProAnimaStudio'
 
 [uninstall]
-# Not "Signal Lab": that name under HKLM is a 1.x setup for everyone, which this one must not
-# take for its own copy.
+# Not "Signal Lab": that name is 1.x's NSIS setup, which [migrate] removes.
 key = "SignalLab"
 exe = "uninstall.exe"
 whole_dir = true
 
-[[uninstall.before]]
-run = ['{sys}\WindowsPowerShell\v1.0\powershell.exe', "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", '{dir}\path.ps1', "-Remove", "{dir}"]
-optional = true
-timeout_seconds = 60
-
-# The rules the app's firewall notice made for the two programs (with the administrator's
-# prompt). Only an uninstall with administrator rights may delete them; otherwise this is logged
-# and the rules, which name programs that are gone, stay until removed in Windows Security.
+# The rules the app's firewall notice made in a copy for the user (with the administrator's
+# prompt), under other names or profiles than the setup's. Only an uninstall with administrator
+# rights may delete them; otherwise this is logged and the rules, which name programs that are
+# gone, stay until removed in Windows Security.
 [[uninstall.before]]
 run = ['{sys}\netsh.exe', "advfirewall", "firewall", "delete", "rule", "name=all", 'program={dir}\signal-lab.exe']
 optional = true

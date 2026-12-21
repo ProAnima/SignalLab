@@ -42,8 +42,9 @@ de um local de evento, muitas vezes), ele pode nem perguntar.
   [[ui:action.not_now]] oculta o aviso.
 - Em um terminal: `signallab doctor` mostra o que atrapalha, e `signallab firewall allow` o
   corrige (`--public` também para redes públicas), com o mesmo pedido de administrador.
-- O instalador instala para um só usuário, sem direitos de administrador, então não
-  acrescenta regra de firewall: o aviso ou `signallab firewall allow` faz isso, uma vez.
+- Instalado para todos, o instalador acrescenta as regras para redes privadas e de
+  domínio. Instalado só para você, ele não tem direitos de administrador e não acrescenta
+  nenhuma: o aviso ou `signallab firewall allow` faz isso, uma vez.
 - Um servidor nunca altera o firewall do seu host: o administrador dele abre as portas (o
   script de instalação se oferece para isso, com ufw ou firewalld).
 

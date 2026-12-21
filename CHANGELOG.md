@@ -29,14 +29,17 @@ release notes — so what is written here is what users read. See
 
 - **The Windows installer is ProAnima Setup**, the studio's shared installer: one file,
   `Signal-Lab-Setup-<version>.exe`, one window in the app's eleven languages (Arabic right
-  to left), for you alone and without administrator rights, in
-  `%LOCALAPPDATA%\Programs\Signal Lab`. It still puts `signallab` on your `PATH`, hands the
-  language you pick to the app once, installs and uninstalls silently (`/S`, `--dir`,
-  `--uninstall`) and is what the app's signed updates run. There is no MSI and no install for
-  every user any more, so the setup adds no firewall rule: the app's notice or
-  `signallab firewall allow` does. A copy of 1.3 or earlier installed just for you is updated
-  where it is; one installed for everyone or from the MSI stays beside the new copy until
-  you remove it in *Installed apps*.
+  to left). *Just for me* installs without administrator rights in
+  `%LOCALAPPDATA%\Programs\Signal Lab`; *For everyone on this computer* installs in
+  `C:\Program Files\Signal Lab`, asking for the rights once, and adds the firewall rules
+  for private and domain networks. It puts `signallab` on `PATH` (an option, on unless you
+  turn it off), checks for WebView2 and offers to install it, hands the language you pick to
+  the app once, installs and uninstalls silently (`/S`, `--scope user|machine`, `--dir`,
+  `--set`, `--no-firewall`, `--uninstall`, with documented exit codes) and is what the
+  app's signed updates run. There is no MSI any more: a fleet gets the same file with
+  `--silent --scope machine`. A copy of 1.3 or earlier, from its setup or its MSI, is
+  removed quietly by its own uninstaller and replaced in the same folder, for the same
+  people, with your settings and data kept.
 - **The setup's language reaches the app.** When you pick another language than your
   system's in the Windows setup's window, Signal Lab starts in it the first
   time; afterwards the language changes only in Settings, and a reset never brings the

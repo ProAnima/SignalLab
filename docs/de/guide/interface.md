@@ -220,8 +220,8 @@ der Kopfzeile:
 
 Das Zulassen ersetzt die eingehenden Firewall-Regeln von Signal Lab durch eine einzige Zulassungsregel. Verkehr
 auf diesem Computer selbst (`127.0.0.1`) ist nie betroffen, daher können Sie den Hinweis ignorieren,
-solange Sie über Loopback arbeiten. Das Setup legt keine eigene Regel an; siehe
-[Was das Setup hinzufügt](install.md#windows-setup-adds). `signallab doctor` meldet dasselbe
+solange Sie über Loopback arbeiten. Für alle installiert, legt das Setup die Regeln selbst an;
+nur für Sie kann es das nicht — siehe [Was das Setup hinzufügt](install.md#windows-setup-adds). `signallab doctor` meldet dasselbe
 im Terminal, und `signallab firewall allow` behebt es dort — siehe
 [Die Kommandozeile](../automation/cli.md). Unter Linux und im Browser gibt es keinen Hinweis: Die
 Firewall eines Servers ist Sache seines Administrators.

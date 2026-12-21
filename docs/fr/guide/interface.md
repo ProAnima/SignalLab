@@ -221,7 +221,8 @@ l’en-tête le signale :
 
 Autoriser remplace les règles de pare-feu entrantes de Signal Lab par une seule règle d’autorisation. Le trafic
 sur cet ordinateur lui-même (`127.0.0.1`) n’est jamais concerné : vous pouvez ignorer l’avertissement
-tant que vous travaillez en boucle locale. Le programme d’installation n’ajoute aucune règle de lui-même ; voir
+tant que vous travaillez en boucle locale. Installé pour tous, le programme d’installation ajoute
+lui-même les règles ; pour vous seul, il ne le peut pas — voir
 [Ce que le programme d’installation ajoute](install.md#windows-setup-adds). `signallab doctor` indique la même chose
 depuis un terminal et `signallab firewall allow` y règle le problème — voir
 [La ligne de commande](../automation/cli.md). Il n’y a pas d’avertissement sous Linux ni dans un navigateur : le

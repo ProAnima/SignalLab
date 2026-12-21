@@ -48,9 +48,9 @@ d’une salle), il peut ne pas demander du tout.
 - Depuis un terminal : `signallab doctor` montre ce qui fait obstacle, et
   `signallab firewall allow` le règle (`--public` aussi pour les réseaux publics),
   avec la même invite d’administrateur.
-- L’installateur installe pour un seul utilisateur, sans droits d’administrateur,
-  il n’ajoute donc aucune règle de pare-feu : l’avertissement ou
-  `signallab firewall allow` le fait, une fois.
+- Installé pour tous, l’installateur ajoute les règles pour les réseaux privés et
+  de domaine. Installé pour vous seul, il n’a pas de droits d’administrateur et
+  n’en ajoute aucune : l’avertissement ou `signallab firewall allow` le fait, une fois.
 - Un serveur ne modifie jamais le pare-feu de son hôte : son administrateur ouvre
   les ports (le script d’installation propose de le faire, avec ufw ou firewalld).
 

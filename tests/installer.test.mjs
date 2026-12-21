@@ -6,6 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -32,7 +33,7 @@ const value = (lines, key) => {
   const found = lines.find((line) => line.startsWith(`${key} = `));
   return found ? JSON.parse(found.slice(key.length + 3).replace(/^'(.*)'$/, (_, raw) => JSON.stringify(raw))) : undefined;
 };
-const TEXTS = new Set(["tagline", "point.text", "finish", "finish_update", "stopping", "step.label", "step.error", "toggle.label", "toggle.hint", "shortcut.description", "uninstall.data.label", "uninstall.data.hint"]);
+const TEXTS = new Set(["tagline", "point.text", "finish", "finish_update", "stopping", "step.label", "step.error", "toggle.label", "toggle.hint", "shortcut.description", "path.hint", "uninstall.data.label", "uninstall.data.hint"]);
 
 test("the Windows installer is ProAnima Setup from a pinned brand commit; NSIS and the MSI are gone", () => {
   assert.match(PIN.commit, /^[0-9a-f]{40}$/, "a whole commit, never a branch");
@@ -53,12 +54,16 @@ test("the Windows installer is ProAnima Setup from a pinned brand commit; NSIS a
   assert.equal(conf.plugins.updater.windows.installMode, "passive");
 });
 
-test("the manifest: per user, the interface's languages and texts, the app's own names", () => {
+test("the manifest: both scopes, the interface's languages and texts, the app's own names", () => {
   const all = sections(manifest);
   const head = all[0][1];
+  assert.equal(value(head, "schema"), 2, "schema 2: the brand gives the name and the palette (inst-brand)");
   assert.equal(value(head, "id"), "signal-lab", "the product id in the brand");
-  assert.equal(value(head, "name"), conf.productName);
-  assert.equal(value(head, "scope"), "user", "no service, no driver: no administrator rights (inst-scope)");
+  assert.equal(value(head, "name"), undefined, "the name is the brand's");
+  const standard = JSON.parse(readFileSync("src/brand/standard.json", "utf8"));
+  assert.equal(standard.products["signal-lab"].name, conf.productName, "and the brand's name is the app's");
+  assert.doesNotMatch(manifest, /^palette = /m, "so is the palette");
+  assert.deepEqual(JSON.parse(/^scope = (\[.*\])$/m.exec(manifest)[1]), ["user", "machine"], "just for me first, for everyone on request (inst-scope)");
   assert.equal(value(head, "main_exe"), `${/^name = "([^"]+)"/m.exec(readFileSync("src-tauri/Cargo.toml", "utf8"))[1]}.exe`);
   assert.deepEqual(JSON.parse(/^languages = (\[.*\])$/m.exec(manifest)[1]), CODES, "the interface's languages, in its order");
   for (const [name, lines] of all.filter(([name]) => TEXTS.has(name))) {
@@ -88,37 +93,47 @@ test("the manifest: per user, the interface's languages and texts, the app's own
 test("the command line comes with the app: in the Windows setup, on PATH, and in the Linux packages", () => {
   assert.equal(conf.build.beforeBundleCommand, "node scripts/cli-bundle.mjs", "signallab is built before Tauri bundles");
   for (const format of ["deb", "rpm"]) assert.equal(conf.bundle.linux[format].files["/usr/bin/signallab"], "../target/release/signallab", format);
-  assert.deepEqual(payload().map(([, name]) => name), ["signal-lab.exe", "signallab.exe", "path.ps1", "LICENSE.txt"]);
-  assert.match(manifest, /-File", '\{dir\}\\path\.ps1', "-Add", "\{dir\}"\]/, "PATH after the install");
-  assert.match(manifest, /\[\[uninstall\.before\]\]\nrun = \[[^\n]*'\{dir\}\\path\.ps1', "-Remove", "\{dir\}"\]/, "and off again first thing on uninstall");
+  assert.deepEqual(payload().map(([, name]) => name), ["signal-lab.exe", "signallab.exe", "LICENSE.txt"]);
+  // PATH is the setup's capability (inst-path): the install folder, where signallab.exe is.
+  const path = sections(manifest).find(([name]) => name === "path");
+  assert.ok(path, "[path]");
+  assert.equal(value(path[1], "dir"), undefined, "the install folder itself");
+  assert.ok(!existsSync("src-tauri/installer/path.ps1"), "no script of our own for it");
   for (const program of ["signal-lab.exe", "signallab.exe"]) {
-    assert.ok(manifest.includes(`"delete", "rule", "name=all", 'program={dir}\\${program}']`), `the firewall rules for ${program} go with it`);
+    assert.ok(manifest.includes(`"delete", "rule", "name=all", 'program={dir}\\${program}']`), `the notice's firewall rules for ${program} go with it`);
   }
 });
 
+test("the setup's firewall rules are the ones the app's notice makes (inst-firewall)", () => {
+  const firewall = readFileSync("engine/src/firewall.rs", "utf8");
+  const rules = sections(manifest).filter(([name]) => name === "firewall").map(([, lines]) => [value(lines, "program"), value(lines, "name")]);
+  assert.deepEqual(rules, [["signal-lab.exe", "Signal Lab"], ["signallab.exe", "Signal Lab (command line)"]]);
+  assert.match(firewall, /Some\("signallab"\) => "Signal Lab \(command line\)"/, "the command line's name, as the notice gives it");
+  assert.match(firewall, /_ => "Signal Lab",/, "the app's");
+});
+
+test("1.x's setups are taken over and WebView2 is checked (inst-migrate, inst-prereq)", () => {
+  const migrate = sections(manifest).find(([name]) => name === "migrate")[1];
+  assert.deepEqual(value(migrate, "nsis"), [conf.productName], "Tauri's NSIS entry is the product name, under HKCU or HKLM");
+  // Tauri derived the MSI's upgrade code from the product name: UUID v5 (DNS) of "<name>.exe.app.x64".
+  assert.deepEqual(value(migrate, "msi"), [`{${uuid5(`${conf.productName}.exe.app.x64`).toUpperCase()}}`]);
+  assert.equal(value(sections(manifest).find(([name]) => name === "prereq")[1], "id"), "webview2");
+});
+
+/** UUID version 5 in the DNS namespace (RFC 9562), as Tauri's bundler made the MSI's upgrade code. */
+function uuid5(name) {
+  const namespace = Buffer.from("6ba7b8109dad11d180b400c04fd430c8", "hex");
+  const hash = createHash("sha1").update(Buffer.concat([namespace, Buffer.from(name, "utf8")])).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x50;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const hex = hash.subarray(0, 16).toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 test("the language picked in the setup's window reaches the app once: setup-choice.json (inst-handoff)", () => {
   const standard = JSON.parse(readFileSync("src/brand/standard.json", "utf8"));
   // ProAnima Setup writes it into the install folder; the app reads it beside the program.
   assert.match(readFileSync("src-tauri/src/lib.rs", "utf8"), new RegExp(`const HANDOFF_FILE: &str = "${standard.handoff.file}";`));
   assert.equal(standard.handoff.file, "setup-choice.json");
-});
-
-test("PATH: the folder goes on once, comes off cleanly, and nothing else on it changes", { skip: process.platform !== "win32" && "Windows only" }, () => {
-  const key = `Software\\SignalLabPathTest-${process.pid}`;
-  const ps = (script) => spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], { encoding: "utf8" });
-  const read = () => ps(`$k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('${key}'); $k.GetValue('Path', '', 'DoNotExpandEnvironmentNames') + '|' + $k.GetValueKind('Path')`).stdout.trim();
-  const path = (flag, folder) => ps(`& 'src-tauri\\installer\\path.ps1' ${flag} '${folder}' -Key '${key}'`);
-  const folder = "C:\\Users\\me\\AppData\\Local\\Programs\\Signal Lab";
-  try {
-    ps(`[Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('${key}').SetValue('Path', '%USERPROFILE%\\bin;C:\\Tools', 'ExpandString')`);
-    assert.equal(path("-Add", folder).status, 0);
-    assert.equal(path("-Add", `${folder}\\`).status, 0);
-    assert.equal(read(), `%USERPROFILE%\\bin;C:\\Tools;${folder}|ExpandString`, "once, with %USERPROFILE% kept as it was");
-    assert.equal(path("-Remove", folder.toLowerCase()).status, 0);
-    assert.equal(read(), "%USERPROFILE%\\bin;C:\\Tools|ExpandString");
-  } finally {
-    ps(`[Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree('${key}', $false)`);
-  }
 });
 
 // ---------------------------------------------------------------------------------------------------
@@ -156,8 +171,11 @@ function registry(sandbox) {
 }
 
 const UNINSTALL = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
+const SYSTEM_ENV = "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment";
+const WEBVIEW2 = "SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+const UPGRADE = "{67882EAF-6AA0-5B89-8FEB-4CD96CA9FB95}";
 
-test("ProAnima Setup installs, updates a 1.x copy as the updater starts it, and uninstalls (sandbox)", { skip, timeout: 900_000 }, (t) => {
+test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both scopes (sandbox)", { skip, timeout: 900_000 }, (t) => {
   const program = buildSetup(setupSource(brand));
   const work = mkdtempSync(join(tmpdir(), "signal-lab-setup-"));
   const sandboxes = [];
@@ -171,66 +189,126 @@ test("ProAnima Setup installs, updates a 1.x copy as the updater starts it, and 
   mkdirSync(stage);
   for (const [from, name] of payload()) writeFileSync(join(stage, name), name.endsWith(".exe") ? `new ${name}` : readFileSync(from));
   const setup = pack(program, stage, join(work, setupName(version())));
-  const start = (exe, sandbox, args) => {
+  const start = (exe, sandbox, args, status = 0) => {
     const result = spawnSync(exe, args, { encoding: "utf8", env: { ...process.env, PROANIMA_SETUP_SANDBOX: sandbox }, timeout: 120_000 });
-    assert.equal(result.status, 0, `${basename(exe)} ${args.join(" ")}: ${result.stderr}${result.stdout}`);
+    assert.equal(result.status, status, `${basename(exe)} ${args.join(" ")}: ${result.stderr}${result.stdout}`);
     const log = join(sandbox, "commands.log");
-    return existsSync(log) ? readFileSync(log, "utf8") : "";
+    const text = existsSync(log) ? readFileSync(log, "utf8") : "";
+    rmSync(log, { force: true });
+    return text;
   };
+  /** A computer of its own: a sandbox, with WebView2 there unless asked. */
+  const computer = (name, { webview = true } = {}) => {
+    const sandbox = join(work, name);
+    sandboxes.push(sandbox);
+    const reg = registry(sandbox);
+    if (webview) reg.write("HKLM", WEBVIEW2, "pv", "131.0.2903.70");
+    return [sandbox, reg];
+  };
+  /** An argument as the sandbox writes it down: in quotes when it has a space. */
+  const q = (arg) => (arg.includes(" ") ? `"${arg}"` : arg);
+  const userPath = (reg) => reg.read("HKCU", "Environment", "Path");
 
-  // A first install, silent: the files, the shortcuts, the entry in Installed apps, PATH.
-  const fresh = join(work, "fresh");
-  sandboxes.push(fresh);
-  const reg = registry(fresh);
-  let log = start(setup, fresh, ["/S"]);
+  // Without WebView2 a silent run installs nothing and says so with its own code (inst-prereq).
+  const [bare, regBare] = computer("bare", { webview: false });
+  let log = start(setup, bare, ["/S"], 4);
+  assert.ok(!existsSync(join(bare, "LocalAppData", "Programs", "Signal Lab")), "nothing installed");
+  assert.doesNotMatch(log, /^component /m, "and nothing downloaded");
+  assert.ok(!regBare.has("HKCU", `${UNINSTALL}\\SignalLab`));
+
+  // ---- just for me, silent: the files, the shortcuts, Installed apps, the user's PATH, no firewall
+  const [fresh, reg] = computer("fresh");
+  reg.write("HKCU", "Environment", "Path", "C:\\Tools");
+  log = start(setup, fresh, ["/S"]);
   const dir = join(fresh, "LocalAppData", "Programs", "Signal Lab");
-  assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.txt", "path.ps1", "signal-lab.exe", "signallab.exe", "uninstall.exe"]);
+  assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.txt", "signal-lab.exe", "signallab.exe", "uninstall.exe"]);
   assert.equal(readFileSync(join(dir, "signallab.exe"), "utf8"), "new signallab.exe");
   for (const place of ["StartMenu", "Desktop"]) assert.ok(existsSync(join(fresh, place, "Signal Lab.lnk")), `${place} shortcut`);
   assert.equal(reg.read("HKCU", `${UNINSTALL}\\SignalLab`, "DisplayName"), "Signal Lab");
   assert.equal(reg.read("HKCU", `${UNINSTALL}\\SignalLab`, "DisplayVersion"), version());
+  assert.equal(reg.read("HKCU", `${UNINSTALL}\\SignalLab`, "Publisher"), "ProAnima Studio");
   assert.equal(reg.read("HKCU", `${UNINSTALL}\\SignalLab`, "InstallLocation"), dir);
-  assert.ok(log.includes(`path.ps1" -Add "${dir}"`), log);
+  assert.equal(userPath(reg), `C:\\Tools;${dir}`, "signallab in every new terminal");
+  assert.match(log, /^notify environment$/m, "and Windows is told");
+  assert.doesNotMatch(log, /^firewall /m, "no firewall rule just for me");
   assert.doesNotMatch(log, /^launch /m, "a silent install without /R starts nothing");
 
-  // Uninstall, silent: PATH and the firewall rules first, then everything of its own.
   log = start(join(dir, "uninstall.exe"), fresh, ["--uninstall", "/S"]);
-  assert.ok(log.includes(`path.ps1" -Remove "${dir}"`), log);
+  assert.equal(userPath(reg), "C:\\Tools", "PATH as it was");
   for (const exe of ["signal-lab.exe", "signallab.exe"]) assert.ok(log.includes(`netsh.exe advfirewall firewall delete rule name=all "program=${dir}\\${exe}"`), log);
   assert.ok(!reg.has("HKCU", `${UNINSTALL}\\SignalLab`), "the entry is gone");
   for (const place of ["StartMenu", "Desktop"]) assert.ok(!existsSync(join(fresh, place, "Signal Lab.lnk")), `${place} shortcut gone`);
   assert.match(log, /^remove-after-exit .*uninstall\.exe .*Signal Lab whole$/m, "the folder goes once the uninstaller has quit");
 
-  // Signal Lab 1.x, Tauri's NSIS setup: one for this user (found by the folder it remembered) and
-  // one for everyone (HKLM), which must stay as it is.
-  const old = join(work, "old");
-  sandboxes.push(old);
-  const reg1 = registry(old);
+  // ---- for everyone, as an organisation deploys it: Program Files, HKLM, the system's PATH, the firewall
+  const [shared, regShared] = computer("shared");
+  log = start(setup, shared, ["--silent", "--scope", "machine", "--set", "desktop=off"]);
+  const all = join(shared, "ProgramFiles", "Signal Lab");
+  assert.ok(existsSync(join(all, "signal-lab.exe")));
+  assert.equal(regShared.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), all);
+  assert.ok(!regShared.has("HKCU", `${UNINSTALL}\\SignalLab`));
+  assert.ok(existsSync(join(shared, "CommonStartMenu", "Signal Lab.lnk")) && !existsSync(join(shared, "CommonDesktop", "Signal Lab.lnk")));
+  assert.equal(regShared.read("HKLM", SYSTEM_ENV, "Path"), all);
+  assert.ok(log.includes(`firewall add "Signal Lab" ${join(all, "signal-lab.exe")}`), log);
+  assert.ok(log.includes(`firewall add "Signal Lab (command line)" ${join(all, "signallab.exe")}`), log);
+  // An update keeps the scope; --no-firewall takes the rules away.
+  log = start(setup, shared, ["/S", "--no-firewall"]);
+  assert.ok(!existsSync(join(shared, "LocalAppData", "Programs", "Signal Lab")), "no second copy just for me");
+  assert.ok(log.includes(`firewall remove "Signal Lab" ${join(all, "signal-lab.exe")}`), log);
+  log = start(join(all, "uninstall.exe"), shared, ["--uninstall", "/S"]);
+  assert.equal(regShared.read("HKLM", SYSTEM_ENV, "Path"), "", "the system's PATH as it was");
+  assert.ok(!regShared.has("HKLM", `${UNINSTALL}\\SignalLab`));
+
+  // ---- Signal Lab 1.x for this user, Tauri's NSIS setup, updated as its updater starts the new one
+  const [old, reg1] = computer("old");
   const mine = join(old, "LocalAppData", "Signal Lab");
-  const everyone = join(old, "ProgramFiles", "Signal Lab");
-  for (const folder of [mine, everyone]) {
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(join(folder, "signal-lab.exe"), "1.3.0");
-    writeFileSync(join(folder, "uninstall.exe"), "nsis");
-  }
+  mkdirSync(mine, { recursive: true });
+  writeFileSync(join(mine, "signal-lab.exe"), "1.3.0");
+  writeFileSync(join(mine, "uninstall.exe"), "nsis");
   reg1.write("HKCU", "Software\\ProAnimaStudio\\Signal Lab", "", mine);
   reg1.write("HKCU", "Software\\ProAnimaStudio\\Signal Lab", "Installer Language", "1049");
+  reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "UninstallString", `"${join(mine, "uninstall.exe")}"`);
   reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "InstallLocation", `"${mine}"`);
-  reg1.write("HKLM", `${UNINSTALL}\\Signal Lab`, "InstallLocation", `"${everyone}"`);
-  reg1.write("HKLM", `${UNINSTALL}\\Signal Lab`, "DisplayVersion", "1.3.0");
-  assert.equal(reg1.read("HKCU", "Software\\ProAnimaStudio\\Signal Lab", ""), mine, "the folder is the key's default value, as NSIS wrote it");
-
+  reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "DisplayVersion", "1.3.0");
   // What tauri-plugin-updater starts (installMode passive): /P /UPDATE /R /ARGS.
   log = start(setup, old, ["/P", "/UPDATE", "/R", "/ARGS"]);
+  assert.ok(log.includes(`run ${q(join(mine, "uninstall.exe"))} /S ${q(`_?=${mine}`)}`), `1.x's own uninstaller, in place: ${log}`);
   assert.equal(readFileSync(join(mine, "signal-lab.exe"), "utf8"), "new signal-lab.exe", "updated in its folder");
   assert.ok(existsSync(join(mine, "signallab.exe")));
   assert.ok(!existsSync(join(old, "LocalAppData", "Programs", "Signal Lab")), "not a second copy");
   assert.equal(reg1.read("HKCU", `${UNINSTALL}\\SignalLab`, "InstallLocation"), mine);
   assert.ok(!reg1.has("HKCU", `${UNINSTALL}\\Signal Lab`), "1.x's entry for this user is gone");
   assert.ok(!reg1.has("HKCU", "Software\\ProAnimaStudio"), "and the key that remembered its folder");
-  assert.equal(readFileSync(join(everyone, "signal-lab.exe"), "utf8"), "1.3.0", "the copy for everyone is not touched");
-  assert.ok(reg1.has("HKLM", `${UNINSTALL}\\Signal Lab`));
+  assert.equal(userPath(reg1), mine);
   assert.match(log, /^close-window Tauri Window \[Signal Lab — ProAnima Studio\|Signal Lab\]$/m, "the running app was asked to close");
-  assert.ok(log.includes(`path.ps1" -Add "${mine}"`), log);
   assert.ok(log.trimEnd().endsWith(`launch ${join(mine, "signal-lab.exe")}`), `and started again (/R): ${log}`);
+
+  // ---- 1.x for everyone (NSIS under HKLM): taken over in Program Files, for everyone
+  const [nsis, regN] = computer("nsis-everyone");
+  const everyone = join(nsis, "ProgramFiles", "Signal Lab");
+  mkdirSync(everyone, { recursive: true });
+  writeFileSync(join(everyone, "signal-lab.exe"), "1.3.0");
+  writeFileSync(join(everyone, "uninstall.exe"), "nsis");
+  regN.write("HKLM", `${UNINSTALL}\\Signal Lab`, "UninstallString", `"${join(everyone, "uninstall.exe")}"`);
+  regN.write("HKLM", `${UNINSTALL}\\Signal Lab`, "DisplayVersion", "1.3.0");
+  log = start(setup, nsis, ["/S"]);
+  assert.ok(log.includes(`run ${q(join(everyone, "uninstall.exe"))} /S ${q(`_?=${everyone}`)}`), log);
+  assert.equal(readFileSync(join(everyone, "signal-lab.exe"), "utf8"), "new signal-lab.exe");
+  assert.equal(regN.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), everyone, "for everyone still");
+  assert.ok(!regN.has("HKLM", `${UNINSTALL}\\Signal Lab`));
+  assert.ok(log.includes(`firewall add "Signal Lab" ${join(everyone, "signal-lab.exe")}`), log);
+
+  // ---- 1.x's MSI (for everyone): msiexec removes it by its product code, found by the upgrade code
+  const [msi, regM] = computer("msi");
+  const product = "{1038495D-FA1B-4CAD-BD19-95BF94E3E9B0}";
+  const msiDir = join(msi, "ProgramFiles", "Signal Lab");
+  mkdirSync(msiDir, { recursive: true });
+  writeFileSync(join(msiDir, "signal-lab.exe"), "1.3.0");
+  regM.write("HKLM", `Sandbox\\Msi\\${UPGRADE}`, "ProductCode", product);
+  regM.write("HKLM", `${UNINSTALL}\\${product}`, "InstallLocation", `${msiDir}\\`);
+  regM.write("HKLM", `${UNINSTALL}\\${product}`, "DisplayVersion", "1.3.0");
+  log = start(setup, msi, ["/S"]);
+  assert.match(log, new RegExp(`msiexec\\.exe"? /x \\${product.slice(0, -1)}\\} /qn /norestart$`, "m"), log);
+  assert.equal(readFileSync(join(msiDir, "signal-lab.exe"), "utf8"), "new signal-lab.exe");
+  assert.equal(regM.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), msiDir);
 });

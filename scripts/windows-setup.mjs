@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The Windows installer: ProAnima Setup, the studio's shared installer (ProAnima Brand rule
 // `inst-source`, proanima-brand/setup), with Signal Lab built in. One file,
-// target/release/bundle/setup/Signal-Lab-Setup-<version>.exe, per user, no administrator rights.
+// target/release/bundle/setup/Signal-Lab-Setup-<version>.exe, just for the person by default or for
+// everyone on the computer.
 // What it does for Signal Lab is src-tauri/installer/setup.toml.
 //
 //   node scripts/windows-setup.mjs [--brand <proanima-brand checkout>] [--no-build]
@@ -10,7 +11,7 @@
 //    --no-build, when target/release already holds both (the release workflow builds first);
 // 2. ProAnima Setup from the brand at the commit in src-tauri/installer/proanima-setup.json,
 //    whatever the checkout has: `git archive` of that commit's setup/ into target/setup;
-// 3. signal-lab.exe, signallab.exe, path.ps1 and LICENSE packed into it.
+// 3. signal-lab.exe, signallab.exe and LICENSE packed into it.
 //
 // The brand checkout is --brand, else PROANIMA_BRAND, else ./proanima-brand (where CI checks
 // it out: .github/actions/proanima-setup), else ../proanima-brand. It is a private repository.
@@ -97,7 +98,6 @@ export function payload(release = join(root, "target", "release")) {
   return [
     [join(release, "signal-lab.exe"), "signal-lab.exe"],
     [join(release, "signallab.exe"), "signallab.exe"],
-    [join(root, "src-tauri", "installer", "path.ps1"), "path.ps1"],
     [join(root, "LICENSE"), "LICENSE.txt"],
   ];
 }

@@ -26,7 +26,7 @@ signallab doctor                                       # firewall, network, data
 
 | 位置 | 如何获得 `signallab` |
 | --- | --- |
-| Windows，安装程序（`.exe`） | 安装在应用旁边，且该文件夹会加入您的 `PATH`。安装后请打开新终端。 |
+| Windows，安装程序（`.exe`） | 安装在应用旁边，且该文件夹会加入 `PATH`——您的 `PATH`，或为所有人安装时计算机的 `PATH`。安装后请打开新终端。 |
 | Linux，`.deb` 和 `.rpm` | `/usr/bin/signallab`。 |
 | Linux，AppImage | 未包含：请使用下面的压缩包。 |
 | 任何机器，未安装应用 | 每个发布版本都提供 `signallab-<version>-windows-x64.zip` 和 `signallab-<version>-linux-x64.tar.gz`，各自包含程序及其许可证；同一页面上的 `SHA256SUMS.txt` 列出它们的校验和。 |

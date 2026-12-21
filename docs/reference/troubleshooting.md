@@ -46,8 +46,9 @@ blocks it, which wins over any allow rule. On a network Windows calls public
 - From a terminal: `signallab doctor` shows what stands in the way, and
   `signallab firewall allow` fixes it (`--public` for public networks too),
   with the same administrator prompt.
-- The setup installs for one user, without administrator rights, so it adds no
-  firewall rule: the notice or `signallab firewall allow` does, once.
+- Installed for everyone, the setup adds the rules for private and domain
+  networks. Installed just for you, it has no administrator rights and adds none:
+  the notice or `signallab firewall allow` does, once.
 - A server never changes its host's firewall: its administrator opens the
   ports (the install script offers to, with ufw or firewalld).
 

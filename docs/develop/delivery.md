@@ -167,11 +167,16 @@ release fails.
 
 One file, `Signal-Lab-Setup-X.Y.Z.exe`: one window in the brand's look, in the app's
 eleven languages (Windows' own first, a switch in the title bar; Arabic right to left),
-the folder (`%LOCALAPPDATA%\Programs\Signal Lab`) and a desktop shortcut to choose,
-*Install*, the progress, and *Launch*. Per user, no administrator rights (`inst-scope`: no
-service, no driver), so no MSI and no install for everyone. An installed copy is found and
-updated in place (*Update*), a running app is closed first (its windows by title, then
-the process). There is no license page — MIT asks for no acceptance. The uninstaller is the
+*Just for me* (the default: `%LOCALAPPDATA%\Programs\Signal Lab`, no administrator rights)
+or *For everyone on this computer* (`C:\Program Files\Signal Lab`: the same program asks
+for the rights once and goes on elevated, `inst-scope`), the folder and the options to
+choose, *Install*, the progress, and *Launch*. The manifest is schema 2: its `id` gives the
+name, the palette, the publisher and the copyright from the brand (`inst-brand`); the rest
+are capabilities, each a switch on the first page (`inst-caps`). No MSI (`inst-file`). An
+installed copy is found and updated in place and in its scope (*Update*), a running app is
+closed first (its windows by title, then the process). There is no license line — MIT asks
+for no acceptance. WebView2 is checked first: the window offers to install it from
+Microsoft, signature checked; a silent run exits with 4 (`inst-prereq`). The uninstaller is the
 same window, from *Installed apps*; settings go only when asked, `Documents/SignalLab`
 never. A language picked in the window reaches the app once: `setup-choice.json` in the
 install folder (`inst-handoff`, read by `src-tauri/src/lib.rs`, applied by
@@ -179,24 +184,33 @@ install folder (`inst-handoff`, read by `src-tauri/src/lib.rs`, applied by
 
 | Unattended | Command |
 | --- | --- |
-| Silent install or update | `Signal-Lab-Setup-X.Y.Z.exe /S` (or `--silent`); exit code 0, the log in `%TEMP%\signal-lab-setup.log` |
+| Silent install or update | `Signal-Lab-Setup-X.Y.Z.exe /S` (or `--silent`); the log in `%TEMP%\signal-lab-setup.log` |
+| For everyone (a fleet) | `… --silent --scope machine [--dir …]` |
 | Into a folder | `… /S --dir "D:\Tools\Signal Lab"` (or `/D=…` last) |
+| Options | `… /S --set desktop=off --set path=off`; `--no-firewall` or `/NOFIREWALL` |
+| Exit codes | 0 done, 1 failed, 2 wrong command line, 4 WebView2 missing, 5 rights refused |
 | What the updater runs | `… /P /UPDATE /R /ARGS …`: `/P` is `/S`, `/R` starts the app again, the rest is ignored |
 | Silent uninstall | `"%LOCALAPPDATA%\Programs\Signal Lab\uninstall.exe" --uninstall /S [--remove-data]` |
 
-**From 1.x (Tauri's NSIS setup and MSI).** The manifest finds a copy installed *for me*
-by the folder 1.x remembered (`HKCU\Software\ProAnimaStudio\Signal Lab`), updates it
-there and removes 1.x's keys (`[cleanup]`). Its uninstall key is `SignalLab`, not 1.x's
-`Signal Lab`: that name under HKLM is a copy *for everyone*, which a setup without
-administrator rights must not take over — the new copy goes beside it, per user, and
-the guide tells people to remove the old one. Tauri's updater on a 1.x copy looks for
+**From 1.x (Tauri's NSIS setup and MSI)** (`inst-migrate`). `[migrate]` names 1.x's NSIS
+uninstall key, `Signal Lab` (under HKCU for *me*, HKLM for *everyone*), and its MSI's
+upgrade code, `{67882EAF-6AA0-5B89-8FEB-4CD96CA9FB95}` — the one Tauri derived from the
+product name (UUID v5 of `Signal Lab.exe.app.x64`; a 0.3.1 MSI confirms it, and a test
+derives it again). The copy found is removed quietly by its own means (`uninstall.exe /S
+_?=<dir>`, `msiexec /x <product> /qn`), settings and data kept, and the new version goes
+into the same scope and folder; a removal that fails is a warning, not a failed install. A
+copy whose entry is gone is still found by the folder 1.x remembered
+(`HKCU\Software\ProAnimaStudio\Signal Lab`), whose keys go (`[cleanup]`). Our own
+uninstall key is `SignalLab`, never 1.x's name. Tauri's updater on a 1.x copy looks for
 `windows-x86_64-nsis` or `-msi` in `latest.json`, finds neither and takes
 `windows-x86_64`: the new setup.
 
 **The command line comes with the app.** The setup carries `signallab.exe` next to the
-app and runs `path.ps1` (installed beside them) to put that folder on the user's `PATH`,
-keeping `PATH`'s `%VARIABLES%` and type as they are — so `signallab` and `signallab mcp`
-work in any new terminal; the uninstaller runs it first to take the folder off again.
+app and, with the *Add to PATH* switch (on by default and in a silent run), puts that
+folder on the user's `PATH`, or the system's for everyone (`[path]`, `inst-path`),
+keeping `PATH`'s `%VARIABLES%` and type as they are and telling Windows — so `signallab`
+and `signallab mcp` work in any new terminal; the uninstaller takes exactly that folder
+off again.
 The `.deb` and `.rpm` put it in `/usr/bin`; it is built by `scripts/cli-bundle.mjs`
 (the Linux bundle's `beforeBundleCommand`, and `windows-setup.mjs`).
 
@@ -205,25 +219,33 @@ in order, every text in each of them, the tagline equal to `about.tagline`, the 
 titles, the data folders) and, on Windows with the brand at hand, builds the real setup,
 packs stand-ins and runs it in ProAnima Setup's sandbox (`PROANIMA_SETUP_SANDBOX`:
 folders under one test folder, registry under `HKCU\Software\ProAnimaSetupTest`,
-commands written down): a silent install, an uninstall, and an update of a 1.x copy as
-the updater starts it, which keeps a copy for everyone untouched and starts the app again.
+commands written down): no WebView2 (exit 4, nothing installed); a silent install just for
+me (PATH, no firewall rule) and its uninstall; one for everyone (Program Files, HKLM, the
+system's PATH, both firewall rules), an update that keeps that scope and `--no-firewall`;
+a 1.x NSIS copy for me updated as the updater starts it (its own uninstaller, the same
+folder, the app started again); a 1.x NSIS copy for everyone; and 1.x's MSI, removed by
+`msiexec` through its upgrade code. It also checks that the setup's firewall rules carry
+the names the app's notice gives them and that the MSI's upgrade code is Tauri's.
 
 **The firewall.** Windows Defender Firewall decides per program, and asks the person
 at the screen the first time a program listens — a *Cancel* there leaves a rule that
 silently drops what other machines send, and on a network Windows calls *public* (a
 venue's Wi-Fi, often) a rule for private networks does not apply. So:
 
-- The setup, per user, cannot change the firewall and adds no rule. When something
-  first listens (a monitor, discovery, the relay, a run) the app looks at the rules once
+- Installed *for everyone*, the setup adds one inbound rule per program, *Signal Lab*
+  and *Signal Lab (command line)*, private and domain networks, through the firewall's
+  COM interface (`[[firewall]]`, `inst-firewall`; `--no-firewall`/`/NOFIREWALL` skip
+  them), and its uninstaller removes them. *Just for me* it cannot change the firewall and
+  adds none. When something first listens (a monitor, discovery, the relay, a run) the app looks at the rules once
   (`firewall_status`) and, when they are in the way, says so in a notice with
   **Allow** — or **Allow, on public networks too** on a public network. That runs the
   system's own administrator prompt and replaces the program's inbound rules with one
   allow rule (`firewall_allow`, `engine/src/firewall.rs`). Never on a server.
 - `signallab doctor` shows the same for the command line and the app, and
   `signallab firewall allow [--public]` fixes it from a terminal.
-- The uninstaller tries to delete every inbound rule of the two programs; only an
-  uninstall with administrator rights may, otherwise the rules stay (they name a program
-  that is gone).
+- The uninstaller also tries to delete every other inbound rule of the two programs (the
+  notice's, in a copy just for me); only an uninstall with administrator rights may,
+  otherwise the rules stay (they name a program that is gone).
 
 Loopback (127.0.0.1) is never filtered, which is why everything works on one machine
 even with no rule at all.

@@ -48,9 +48,9 @@ en absoluto.
 - Desde un terminal: `signallab doctor` muestra qué se interpone, y
   `signallab firewall allow` lo arregla (`--public` también para redes públicas),
   con el mismo aviso de administrador.
-- El instalador instala para un solo usuario, sin derechos de administrador, así
-  que no añade ninguna regla de firewall: lo hace el aviso o
-  `signallab firewall allow`, una vez.
+- Instalado para todos, el instalador añade las reglas para redes privadas y de
+  dominio. Instalado solo para ti, no tiene derechos de administrador y no añade
+  ninguna: lo hace el aviso o `signallab firewall allow`, una vez.
 - Un servidor nunca cambia el firewall de su host: su administrador abre los
   puertos (el script de instalación ofrece hacerlo, con ufw o firewalld).
 
