@@ -219,7 +219,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args`: संख्याएँ (पूर्णांक → int32, या उसकी सीमा से बाहर int64; वरना float32), स्ट्रिंग, बूलियन, `null`, या `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`। |
 | `send_udp` | `target`, और `text` या `hex` (`"de ad be ef"`)। |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (डिफ़ॉल्ट 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` या `{"scheme": "bearer", "token"}`। स्टेटस, समय, हेडर और बॉडी — उसके पहले 16 KiB — लौटाता है। |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (डिफ़ॉल्ट 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` या `{"scheme": "bearer", "token"}`। स्टेटस, समय, हेडर और बॉडी — उसके पहले 16 KiB — लौटाता है। सहेजा गया क्रेडेंशियल `auth` या किसी हेडर में `{{secret.NAME}}` लिखा जाता है: मान सीक्रेट स्टोर से आता है और जवाब में `••••` दिखता है, इसलिए असिस्टेंट उसे कभी नहीं देखता; ऐसा होने पर हर फ़ील्ड एक टेम्पलेट है, जैसे प्रयोग में। |
 | `send_mqtt` | `broker` (`host:port`, पोर्ट न हो तो 1883), `topic`, `payload`, `qos` (0, 1 या 2), `retain`। `retain` के साथ ख़ाली पेलोड retained मान साफ़ करता है। |
 | `send_ws` | `url` (`ws://` या `wss://`), `text` या `hex`, `headers`, `protocols`, और जवाब की प्रतीक्षा के लिए `expect` (शामिल है), `expect_regex` या `wait` (कोई भी संदेश); `timeout_ms` 1 से 120000 (डिफ़ॉल्ट 2000)। हैंडशेक, जो भेजा गया और जवाब लौटाता है, JSON होने पर उसे पार्स करके। |
 

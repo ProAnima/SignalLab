@@ -226,7 +226,7 @@ Durchlauf behält seine letzten Schritte.
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args`: Zahlen (ganze → int32, oder int64 jenseits seines Bereichs; sonst float32), Strings, Booleans, `null` oder `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target` und `text` oder `hex` (`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (Standard 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` oder `{"scheme": "bearer", "token"}`. Gibt den Status, die Zeit, die Header und den Body zurück — dessen ersten 16 KiB. |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (Standard 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` oder `{"scheme": "bearer", "token"}`. Gibt den Status, die Zeit, die Header und den Body zurück — dessen ersten 16 KiB. Gespeicherte Zugangsdaten schreibt man `{{secret.NAME}}` in `auth` oder einen Header: Der Wert kommt aus dem Geheimnisspeicher und steht in der Antwort als `••••`, der Assistent sieht ihn nie; mit einem solchen Verweis ist jedes Feld eine Vorlage, wie in einem Experiment. |
 | `send_mqtt` | `broker` (`host:port`, Port 1883, wenn keiner angegeben ist), `topic`, `payload`, `qos` (0, 1 oder 2), `retain`. Leere Nutzdaten mit `retain` löschen einen Retained-Wert. |
 | `send_ws` | `url` (`ws://` oder `wss://`), `text` oder `hex`, `headers`, `protocols`, und um auf die Antwort zu warten `expect` (enthält), `expect_regex` oder `wait` (irgendeine Nachricht); `timeout_ms` 1 bis 120000 (Standard 2000). Gibt den Handshake zurück, was gesendet wurde und die Antwort, deren JSON geparst ist, wenn sie JSON ist. |
 

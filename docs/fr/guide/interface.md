@@ -89,7 +89,7 @@ enregistrer.
 « by ProAnima », la version et le build dont elle est issue, et le copyright. Ses liens
 ouvrent [[ui:about.site]] (la page du produit sur le site du studio), [[ui:update.whats_new]]
 (les notes de cette version), [[ui:feedback.title]] (le formulaire ci-dessous),
-[[ui:about.licences]], [[ui:about.privacy]] (ce que Signal Lab envoie où que ce soit), le
+[[ui:about.licences]], [[ui:about.privacy]] (ce que Signal Lab envoie où que ce soit), [[ui:about.legal]] (les conditions du studio), le
 code source et cette documentation. [[ui:about.copy]] place la version, le build, le système
 et la langue dans le presse-papiers, pour les coller dans un message.
 

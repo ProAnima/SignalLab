@@ -102,7 +102,7 @@ test("CI runs the one list of checks, and a release runs CI first", () => {
   assert.match(release, /--bundles deb,rpm,appimage --config src-tauri\/tauri\.updater\.conf\.json/);
   assert.doesNotMatch(release, /nsis|msi/i, "no NSIS or MSI any more");
   assert.match(release, /uses: \.\/\.github\/actions\/proanima-setup\n\s+with:\n\s+token: \$\{\{ secrets\.PROANIMA_BRAND_TOKEN \}\}\n/);
-  assert.match(release, /node scripts\/windows-setup\.mjs --brand proanima-brand[^]*npx tauri signer sign[^]*github-release\.mjs upload \$env:TAG \$setup\[0\]\.FullName "\$\(\$setup\[0\]\.FullName\)\.sig"/);
+  assert.match(release, /node scripts\/windows-setup\.mjs --brand proanima-brand[^]*npx tauri signer sign --app-version \$version [^]*github-release\.mjs upload \$env:TAG \$setup\[0\]\.FullName "\$\(\$setup\[0\]\.FullName\)\.sig"/);
   assert.match(release, /run: node scripts\/github-release\.mjs updater "\$TAG"/);
   assert.match(release, /checksums:\n\s+name: Checksums\n\s+needs: updater/, "the sums include the final latest.json");
   assert.match(release, /secrets:\n\s+PROANIMA_BRAND_TOKEN: \$\{\{ secrets\.PROANIMA_BRAND_TOKEN \}\}/, "CI's sandbox test of the installer runs in a release too");

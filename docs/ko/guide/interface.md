@@ -83,7 +83,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 설정의 마지막 섹션인 정보에는 Signal Lab의 타일, 이름, "by ProAnima", 버전과 그 바탕이 된 빌드,
 저작권이 표시됩니다. 링크로는 [[ui:about.site]](스튜디오 사이트의 제품 페이지),
 [[ui:update.whats_new]](이 버전의 릴리스 노트), [[ui:feedback.title]](아래의 양식),
-[[ui:about.licences]], [[ui:about.privacy]](Signal Lab이 어디로든 보내는 것), 소스 코드, 이 문서를
+[[ui:about.licences]], [[ui:about.privacy]](Signal Lab이 어디로든 보내는 것), [[ui:about.legal]](스튜디오의 약관), 소스 코드, 이 문서를
 열 수 있습니다. [[ui:about.copy]] 버튼은 버전, 빌드, 시스템, 언어를 클립보드에 복사하므로 메시지에
 붙여 넣을 수 있습니다.
 

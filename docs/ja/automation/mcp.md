@@ -184,7 +184,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target` (`host:port`)、`address`、`args`: 数値 (整数は int32、その範囲を超える場合は int64、それ以外は float32)、文字列、真偽値、`null`、または `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`。 |
 | `send_udp` | `target`、および `text` または `hex` (`"de ad be ef"`)。 |
-| `send_http` | `method`、`url`、`headers` (`{"Name": "value"}`)、`body`、`timeout_ms` (既定値 10000)、`auth`: `{"scheme": "basic"\|"digest", "username", "password"}` または `{"scheme": "bearer", "token"}`。ステータス、時間、ヘッダー、ボディ (先頭の 16 KiB) を返します。 |
+| `send_http` | `method`、`url`、`headers` (`{"Name": "value"}`)、`body`、`timeout_ms` (既定値 10000)、`auth`: `{"scheme": "basic"\|"digest", "username", "password"}` または `{"scheme": "bearer", "token"}`。ステータス、時間、ヘッダー、ボディ (先頭の 16 KiB) を返します。保存済みの認証情報は `auth` やヘッダーに `{{secret.NAME}}` と書きます。値はシークレットストアから入り、応答では `••••` と表示されるので、アシスタントが目にすることはありません。これを使うと、実験と同じくすべてのフィールドがテンプレートになります。 |
 | `send_mqtt` | `broker` (`host:port`、指定がなければポート 1883)、`topic`、`payload`、`qos` (0、1、2)、`retain`。`retain` 付きの空のペイロードは、保持された値を消去します。 |
 | `send_ws` | `url` (`ws://` または `wss://`)、`text` または `hex`、`headers`、`protocols`。応答を待つには `expect` (含む)、`expect_regex`、`wait` (任意のメッセージ) を使います。`timeout_ms` は 1 から 120000 (既定値 2000)。ハンドシェイク、送信した内容、応答を返し、応答が JSON の場合は解析した形で返します。 |
 

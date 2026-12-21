@@ -226,7 +226,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args`: числа (целые → int32 или int64, если не помещаются; иначе float32), строки, булевы значения, `null` или `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`, а также `text` или `hex` (`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (по умолчанию 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` или `{"scheme": "bearer", "token"}`. Возвращает статус, время, заголовки и тело — его первые 16 КиБ. |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (по умолчанию 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` или `{"scheme": "bearer", "token"}`. Возвращает статус, время, заголовки и тело — его первые 16 КиБ. Сохранённые учётные данные пишутся `{{secret.NAME}}` в `auth` или в заголовке: значение подставляется из хранилища секретов и в ответе видно как `••••`, так что ассистент его не видит; с такой ссылкой каждое поле — шаблон, как в эксперименте. |
 | `send_mqtt` | `broker` (`host:port`, порт 1883, если не указан), `topic`, `payload`, `qos` (0, 1 или 2), `retain`. Пустое содержимое с `retain` стирает retained-значение. |
 | `send_ws` | `url` (`ws://` или `wss://`), `text` или `hex`, `headers`, `protocols`, а чтобы дождаться ответа — `expect` (содержит), `expect_regex` или `wait` (любое сообщение); `timeout_ms` от 1 до 120000 (по умолчанию 2000). Возвращает рукопожатие, отправленное и ответ, а если ответ — JSON, то уже разобранный. |
 

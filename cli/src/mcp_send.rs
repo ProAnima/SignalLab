@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 use signal_lab_engine::error::EngineError;
+use signal_lab_engine::experiment;
 use signal_lab_engine::http::HttpResponse;
 use signal_lab_engine::osc_codec::{decode_packet, OscArg};
 use signal_lab_engine::signals::RawPayload;
@@ -119,6 +120,34 @@ pub(crate) async fn http(state: &State, request: Value, url: &str) -> Result<Htt
     }
 }
 
+/// A `{{secret.NAME}}` in the text: a stored secret the engine puts in, never the model.
+fn names_a_secret(text: &str) -> bool {
+    text.match_indices("{{").any(|(at, _)| text[at + 2..].trim_start().starts_with("secret."))
+}
+
+fn request_names_a_secret(value: &Value) -> bool {
+    match value {
+        Value::String(text) => names_a_secret(text),
+        Value::Array(items) => items.iter().any(request_names_a_secret),
+        Value::Object(fields) => fields.values().any(request_names_a_secret),
+        _ => false,
+    }
+}
+
+/// A request that names a secret is sent as the app's *Send now* sends an HTTP node: its fields
+/// are templates, the engine resolves `{{secret.NAME}}` from the secret store, and every string
+/// that comes back, the response included, has the value masked (`sec-ai-secrets`).
+async fn http_with_secrets(state: &State, request: Value, url: &str) -> Result<HttpResponse, Failure> {
+    let document = json!({ "version": experiment::VERSION, "name": "send_http", "edges": [],
+                           "nodes": [{ "id": "send_http", "type": "http", "x": 0, "y": 0, "request": request }] });
+    let mut value = state.engine.invoke("experiment_send_node", json!({ "document": document, "nodeId": "send_http", "vars": {} })).await?;
+    let response: HttpResponse = serde_json::from_value(value["response"].take()).map_err(|error| Failure::sending(EngineError::new("command.reply_invalid").because(error)))?;
+    match response_failure(&response, url) {
+        Some(error) => Err(Failure { error, exit: Exit::Failed, remote: false }),
+        None => Ok(response),
+    }
+}
+
 pub(crate) async fn send_http(state: &State, arguments: &Value) -> Answer {
     let (method, url) = match (text_arg(arguments, "method"), text_arg(arguments, "url")) {
         (Ok(method), Ok(url)) => (method.to_ascii_uppercase(), url),
@@ -129,7 +158,8 @@ pub(crate) async fn send_http(state: &State, arguments: &Value) -> Answer {
     if arguments["auth"].is_object() {
         request["auth"] = arguments["auth"].clone();
     }
-    match http(state, request, url).await {
+    let sent = if request_names_a_secret(&request) { http_with_secrets(state, request, url).await } else { http(state, request, url).await };
+    match sent {
         Ok(response) => {
             let head: Vec<String> = response.headers.iter().map(|(name, value)| format!("{name}: {value}")).collect();
             let mut text = format!("HTTP {} · {} ms · {} bytes", response.status, response.latency_ms.round(), response.body_bytes);
@@ -316,6 +346,16 @@ pub(crate) async fn listen(state: &State, arguments: &Value) -> Answer {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_secret_is_named_by_its_template_only() {
+        for text in ["Bearer {{secret.API_TOKEN}}", "{{ secret.PASSWORD }}", "a{{secret.X}}b"] {
+            assert!(super::names_a_secret(text), "{text}");
+        }
+        for text in ["secret.PASSWORD", "{{secrets}}", "{{params.secret}}", "{ {secret.X}}", ""] {
+            assert!(!super::names_a_secret(text), "{text}");
+        }
+    }
+
     use super::*;
 
     #[test]

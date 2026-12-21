@@ -125,8 +125,8 @@ données, et installe la nouvelle version dans le même dossier pour les mêmes 
 - **Installé pour vous seul.** La copie est mise à jour là où elle est, `%LOCALAPPDATA%\Signal Lab`, avec ses
   raccourcis et son entrée du `PATH`.
 - **Installé pour tous, ou depuis le MSI.** La copie est mise à jour dans `C:\Program Files\Signal Lab`,
-  toujours pour tous : Windows demande une fois des droits d’administrateur, et les règles de pare-feu sont
-  ajoutées à nouveau.
+  toujours pour tous : Windows demande une fois des droits d’administrateur. Les règles de pare-feu qu’elle avait
+  sont gardées ; une copie installée depuis le MSI, qui n’en avait pas, n’en reçoit pas.
 
 ### SmartScreen {#smartscreen}
 

@@ -67,7 +67,7 @@ Signal Lab は、最後に使った画面で開きます。
 
 ### この製品について {#about}
 
-設定の最後のセクションである「この製品について」には、Signal Lab のタイル、名前、「by ProAnima」、バージョンとその元になったビルド、著作権表示が表示されます。リンクからは、[[ui:about.site]] (スタジオのサイトにある製品のページ)、[[ui:update.whats_new]] (このバージョンのリリースノート)、[[ui:feedback.title]] (下のフォーム)、[[ui:about.licences]]、[[ui:about.privacy]] (Signal Lab が外部に送信するもの)、ソースコード、このドキュメントを開けます。[[ui:about.copy]] は、バージョン、ビルド、システム、言語をクリップボードにコピーします。メッセージに貼り付けるときに使います。
+設定の最後のセクションである「この製品について」には、Signal Lab のタイル、名前、「by ProAnima」、バージョンとその元になったビルド、著作権表示が表示されます。リンクからは、[[ui:about.site]] (スタジオのサイトにある製品のページ)、[[ui:update.whats_new]] (このバージョンのリリースノート)、[[ui:feedback.title]] (下のフォーム)、[[ui:about.licences]]、[[ui:about.privacy]] (Signal Lab が外部に送信するもの)、[[ui:about.legal]] (スタジオの利用規約)、ソースコード、このドキュメントを開けます。[[ui:about.copy]] は、バージョン、ビルド、システム、言語をクリップボードにコピーします。メッセージに貼り付けるときに使います。
 
 ### 開発者への連絡 {#feedback}
 

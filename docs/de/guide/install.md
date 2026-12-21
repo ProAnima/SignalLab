@@ -123,8 +123,8 @@ denselben Ordner für dieselben Personen:
 - **Nur für Sie installiert.** Die Kopie wird dort aktualisiert, wo sie liegt,
   `%LOCALAPPDATA%\Signal Lab`, mit ihren Verknüpfungen und ihrem `PATH`-Eintrag.
 - **Für alle oder aus dem MSI installiert.** Die Kopie wird in `C:\Program Files\Signal Lab`
-  aktualisiert, weiterhin für alle: Windows fragt einmal nach Administratorrechten, und die
-  Firewall-Regeln werden erneut angelegt.
+  aktualisiert, weiterhin für alle: Windows fragt einmal nach Administratorrechten. Die
+  Firewall-Regeln, die sie hatte, bleiben; eine Kopie aus dem MSI hatte keine und bekommt keine.
 
 ### SmartScreen {#smartscreen}
 

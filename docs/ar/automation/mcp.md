@@ -211,7 +211,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target` (`host:port`)، و`address`، و`args`: أرقام (صحيحة → int32، أو int64 إن تجاوزت نطاقه؛ وإلا float32)، ونصوص، وقيم منطقية، و`null`، أو `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`، و`text` أو `hex` (`"de ad be ef"`). |
-| `send_http` | `method`، و`url`، و`headers` (`{"Name": "value"}`)، و`body`، و`timeout_ms` (الافتراضي 10000)، و`auth`: `{"scheme": "basic"\|"digest", "username", "password"}` أو `{"scheme": "bearer", "token"}`. ويعيد الحالة والزمن والترويسات والمتن — أول 16 KiB منه. |
+| `send_http` | `method`، و`url`، و`headers` (`{"Name": "value"}`)، و`body`، و`timeout_ms` (الافتراضي 10000)، و`auth`: `{"scheme": "basic"\|"digest", "username", "password"}` أو `{"scheme": "bearer", "token"}`. ويعيد الحالة والزمن والترويسات والمتن — أول 16 KiB منه. وتُكتب بيانات الاعتماد المخزّنة `{{secret.NAME}}` في `auth` أو في ترويسة: تأتي القيمة من مخزن الأسرار وتظهر `••••` في الرد، فلا يراها المساعد أبدًا؛ ومعها تصبح كل الحقول قوالب، كما في التجربة. |
 | `send_mqtt` | `broker` (`host:port`، والمنفذ 1883 إن لم يُذكر)، و`topic`، و`payload`، و`qos` (0 أو 1 أو 2)، و`retain`. والحمولة الفارغة مع `retain` تمسح قيمة محتفظًا بها. |
 | `send_ws` | `url` (`ws://` أو `wss://`)، و`text` أو `hex`، و`headers`، و`protocols`، ولانتظار الرد `expect` (يحتوي على) أو `expect_regex` أو `wait` (أي رسالة)؛ و`timeout_ms` من 1 إلى 120000 (الافتراضي 2000). ويعيد المصافحة وما أُرسل والرد، مع تحليل JSON فيه إن كان JSON. |
 

@@ -125,8 +125,8 @@ misma carpeta para las mismas personas:
 - **Instalado solo para ti.** La copia se actualiza donde está, `%LOCALAPPDATA%\Signal Lab`, con
   sus accesos directos y su entrada del `PATH`.
 - **Instalado para todos, o desde el MSI.** La copia se actualiza en `C:\Program Files\Signal Lab`,
-  todavía para todos: Windows pide derechos de administrador una vez y las reglas de firewall se
-  vuelven a añadir.
+  todavía para todos: Windows pide derechos de administrador una vez. Las reglas de firewall que
+  tenía se conservan; una copia del MSI, que no tenía ninguna, no recibe ninguna.
 
 ### SmartScreen {#smartscreen}
 

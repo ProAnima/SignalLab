@@ -88,7 +88,7 @@ Reihenfolge des Studios, und eine Änderung gilt sofort; zu speichern gibt es ni
 „by ProAnima“, die Version und den Build, aus dem sie stammt, sowie das Copyright. Seine Links
 öffnen [[ui:about.site]] (die Seite des Produkts auf der Website des Studios),
 [[ui:update.whats_new]] (die Versionshinweise dieser Version), [[ui:feedback.title]] (das Formular
-unten), [[ui:about.licences]], [[ui:about.privacy]] (was Signal Lab irgendwohin sendet), den
+unten), [[ui:about.licences]], [[ui:about.privacy]] (was Signal Lab irgendwohin sendet), [[ui:about.legal]] (die Bedingungen des Studios), den
 Quellcode und diese Dokumentation. [[ui:about.copy]] legt die Version, den Build, das System
 und die Sprache in die Zwischenablage, um sie in eine Nachricht einzufügen.
 

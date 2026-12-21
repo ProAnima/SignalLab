@@ -71,7 +71,7 @@ pub(crate) fn tools() -> Vec<Value> {
             json!({ "target": { "type": "string", "description": "host:port" }, "address": { "type": "string", "description": "/osc/address" }, "args": { "type": "array" } }), &["target", "address"], Changes),
         tool("send_udp", "Send UDP", "Send one UDP datagram: text, or hex bytes.",
             json!({ "target": { "type": "string", "description": "host:port" }, "text": { "type": "string" }, "hex": { "type": "string", "description": "e.g. \"de ad be ef\"" } }), &["target"], Changes),
-        tool("send_http", "Send HTTP", "Send one HTTP request; returns the status, the time, the headers and the body (the first 16 KB). auth: Basic, Bearer, or Digest (the server's 401 challenge answered, MD5 or SHA-256).",
+        tool("send_http", "Send HTTP", "Send one HTTP request; returns the status, the time, the headers and the body (the first 16 KB). auth: Basic, Bearer, or Digest (the server's 401 challenge answered, MD5 or SHA-256). For a stored credential write {{secret.NAME}} in auth or a header: Signal Lab puts the value in and masks it in the answer, so you never see it; with one, every field is a template, as in an experiment.",
             json!({ "method": { "type": "string", "description": "GET, POST, …" }, "url": { "type": "string" }, "headers": { "type": "object", "additionalProperties": { "type": "string" } },
                     "body": { "type": "string" }, "timeout_ms": { "type": "integer", "minimum": 1 },
                     "auth": { "type": "object", "description": "{scheme: basic|digest, username, password} or {scheme: bearer, token}",

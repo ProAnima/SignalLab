@@ -125,7 +125,8 @@ folder for the same people:
   `%LOCALAPPDATA%\Signal Lab`, with its shortcuts and its `PATH` entry.
 - **Installed for everyone, or from the MSI.** The copy is updated in
   `C:\Program Files\Signal Lab`, still for everyone: Windows asks for administrator
-  rights once, and the firewall rules are added again.
+  rights once. The firewall rules it had are kept; a copy from the MSI, which had none, gets
+  none.
 
 ### SmartScreen {#smartscreen}
 

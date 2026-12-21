@@ -222,7 +222,7 @@ nomes do experimento, o que os dispositivos responderam, por que ela falhou — 
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args`: números (inteiros → int32, ou int64 além desse intervalo; senão float32), strings, booleanos, `null` ou `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`, e `text` ou `hex` (`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (padrão 10.000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` ou `{"scheme": "bearer", "token"}`. Devolve o status, o tempo, os cabeçalhos e o corpo — os primeiros 16 KiB dele. |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (padrão 10.000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` ou `{"scheme": "bearer", "token"}`. Devolve o status, o tempo, os cabeçalhos e o corpo — os primeiros 16 KiB dele. Uma credencial guardada se escreve `{{secret.NAME}}` em `auth` ou num cabeçalho: o valor vem do cofre de segredos e aparece como `••••` na resposta, então o assistente nunca o vê; com uma, todo campo é um modelo, como num experimento. |
 | `send_mqtt` | `broker` (`host:port`, porta 1883 quando não há nenhuma), `topic`, `payload`, `qos` (0, 1 ou 2), `retain`. Uma carga útil vazia com `retain` limpa um valor retido. |
 | `send_ws` | `url` (`ws://` ou `wss://`), `text` ou `hex`, `headers`, `protocols` e, para aguardar a resposta, `expect` (contém), `expect_regex` ou `wait` (qualquer mensagem); `timeout_ms` de 1 a 120.000 (padrão 2.000). Devolve o handshake, o que foi enviado e a resposta, com o JSON interpretado quando é JSON. |
 

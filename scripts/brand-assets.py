@@ -28,8 +28,8 @@ the generated files and records which version it is. Copies, as they are:
   docs/public/favicon.svg        the documentation's tab icon, the small cut like the app's
   docs/public/social.png         the brand's cover for links (og:image, GitHub's social preview), 1200x630
 
-Run scripts/gen-installer-art.py afterwards: the installers' pictures are drawn
-from icons/icon-1024.png and the fonts copied here. No third-party packages.
+Run node scripts/brand-strings.mjs --write afterwards. The Windows installer draws itself
+(ProAnima Setup, from the brand at build time): no pictures to generate. No third-party packages.
 """
 import json
 import re
@@ -136,4 +136,4 @@ copy(brand / f"covers/{PRODUCT}/{PRODUCT}-og.png", docs / "social.png")
 meta = json.loads((brand / "dist/json/brand.json").read_text(encoding="utf-8"))["meta"]
 record = {"name": meta["name"], "version": meta["version"], "date": meta["date"], "product": PRODUCT}
 (ui / "brand.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
-print(f"{meta['name']} {meta['version']}: styles, fonts, marks, icons, covers, languages and shared strings written; now run node scripts/brand-strings.mjs --write and scripts/gen-installer-art.py")
+print(f"{meta['name']} {meta['version']}: styles, fonts, marks, icons, covers, languages and shared strings written; now run node scripts/brand-strings.mjs --write")

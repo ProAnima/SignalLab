@@ -4,8 +4,7 @@
    file (scripts/brand-assets.py copies it; src/brand/brand.json says which
    version), and index.html sets data-product="signal-lab" and data-theme="dark"
    on <html>. The names below are this stylesheet's own and only point at the
-   brand's --pa-* tokens: a colour changes in the brand, never here.
-   scripts/gen-installer-art.py reads the installers' colours from the same file. */
+   brand's --pa-* tokens: a colour changes in the brand, never here. */
 
 @font-face { font-family: "Inter"; src: url("../brand/fonts/Inter.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
 @font-face { font-family: "Sora"; src: url("../brand/fonts/Sora.ttf") format("truetype"); font-weight: 100 800; font-display: block; }

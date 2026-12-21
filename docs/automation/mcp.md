@@ -225,7 +225,7 @@ the run met — the experiment's names, what devices answered, why it failed —
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args`: numbers (whole → int32, or int64 beyond its range; else float32), strings, booleans, `null`, or `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`, and `text` or `hex` (`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (default 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` or `{"scheme": "bearer", "token"}`. Returns the status, the time, the headers and the body — its first 16 KiB. |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (default 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` or `{"scheme": "bearer", "token"}`. Returns the status, the time, the headers and the body — its first 16 KiB. A stored credential is written `{{secret.NAME}}` in `auth` or a header: the value goes in from the secret store and shows as `••••` in the answer, so the assistant never sees it; with one, every field is a template, as in an experiment. |
 | `send_mqtt` | `broker` (`host:port`, port 1883 when none), `topic`, `payload`, `qos` (0, 1 or 2), `retain`. An empty payload with `retain` clears a retained value. |
 | `send_ws` | `url` (`ws://` or `wss://`), `text` or `hex`, `headers`, `protocols`, and to wait for the answer `expect` (contains), `expect_regex` or `wait` (any message); `timeout_ms` 1 to 120000 (default 2000). Returns the handshake, what was sent and the answer, its JSON parsed when it is JSON. |
 

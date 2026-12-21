@@ -216,7 +216,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target`(`host:port`), `address`, `args`: 숫자(정수는 int32이고 범위를 넘으면 int64, 그 밖에는 float32), 문자열, 불리언, `null`, 또는 `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`, 그리고 `text` 또는 `hex`(`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers`(`{"Name": "value"}`), `body`, `timeout_ms`(기본값 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` 또는 `{"scheme": "bearer", "token"}`. 상태, 시간, 헤더, 본문(처음 16 KiB)을 반환합니다. |
+| `send_http` | `method`, `url`, `headers`(`{"Name": "value"}`), `body`, `timeout_ms`(기본값 10000), `auth`: `{"scheme": "basic"\|"digest", "username", "password"}` 또는 `{"scheme": "bearer", "token"}`. 상태, 시간, 헤더, 본문(처음 16 KiB)을 반환합니다. 저장된 자격 증명은 `auth`나 헤더에 `{{secret.NAME}}`로 씁니다. 값은 비밀 저장소에서 들어가고 응답에는 `••••`로 보이므로 어시스턴트는 그 값을 볼 수 없습니다. 이를 쓰면 실험에서처럼 모든 필드가 템플릿이 됩니다. |
 | `send_mqtt` | `broker`(`host:port`, 없으면 포트 1883), `topic`, `payload`, `qos`(0, 1, 2), `retain`. `retain`을 설정한 빈 페이로드는 retained 값을 지웁니다. |
 | `send_ws` | `url`(`ws://` 또는 `wss://`), `text` 또는 `hex`, `headers`, `protocols`, 그리고 응답을 기다리려면 `expect`(포함), `expect_regex` 또는 `wait`(아무 메시지); `timeout_ms` 1~120000(기본값 2000). 핸드셰이크, 보낸 것, 응답을 반환하며, 응답이 JSON이면 파싱한 JSON도 함께 반환합니다. |
 

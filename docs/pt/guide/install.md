@@ -127,8 +127,8 @@ versão na mesma pasta para as mesmas pessoas:
 - **Instalado só para você.** A cópia é atualizada onde está, `%LOCALAPPDATA%\Signal Lab`, com
   os seus atalhos e a sua entrada no `PATH`.
 - **Instalado para todos, ou pelo MSI.** A cópia é atualizada em `C:\Program Files\Signal Lab`,
-  ainda para todos: o Windows pede direitos de administrador uma vez, e as regras de firewall são
-  acrescentadas de novo.
+  ainda para todos: o Windows pede direitos de administrador uma vez. As regras de firewall que
+  ela tinha continuam; uma cópia do MSI, que não tinha nenhuma, não recebe nenhuma.
 
 ### SmartScreen {#smartscreen}
 

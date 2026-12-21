@@ -24,6 +24,9 @@ release notes — so what is written here is what users read. See
   (the same request as administrator, user and guest, run with a matrix of paths) and
   *Rate limit under load* (429 with `Retry-After`). All on loopback; see *API security
   checks* in the documentation.
+- **Legal information in About.** About links to the studio's terms, in the interface's
+  language; the product's page and the terms now open in all eleven languages, not
+  only in Russian, English, Spanish and Chinese (ProAnima Brand 2.13.33).
 
 ### Changed
 
@@ -39,7 +42,8 @@ release notes — so what is written here is what users read. See
   app's signed updates run. There is no MSI any more: a fleet gets the same file with
   `--silent --scope machine`. A copy of 1.3 or earlier, from its setup or its MSI, is
   removed quietly by its own uninstaller and replaced in the same folder, for the same
-  people, with your settings and data kept.
+  people, with your settings, data and shortcuts kept; the firewall rules it had stay, and a
+  copy from the MSI, which had none, gets none.
 - **The setup's language reaches the app.** When you pick another language than your
   system's in the Windows setup's window, Signal Lab starts in it the first
   time; afterwards the language changes only in Settings, and a reset never brings the
@@ -65,6 +69,9 @@ release notes — so what is written here is what users read. See
 
 ### Security
 
+- **A stored credential never passes through an assistant.** `signallab mcp`'s `send_http`
+  takes `{{secret.NAME}}` in `auth` or a header: Signal Lab puts the value in from the
+  secret store and masks it in the answer, even where the server echoes it back.
 - **A Content Security Policy in the desktop app.** Its window now loads scripts only
   from the app itself and talks only to its own engine — the same policy the server's
   pages have had, documented in *Server security*.

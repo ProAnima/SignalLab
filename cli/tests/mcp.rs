@@ -421,6 +421,45 @@ async fn what_a_device_answers_is_fenced_as_data() {
     .unwrap();
 }
 
+/// A stored credential is named, never handed over: the engine puts `{{secret.NAME}}` into the
+/// request, and the model reads the answer with the value masked, even where the server echoes it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_secret_reaches_the_server_and_never_the_model() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let (heard, received) = mpsc::channel::<String>();
+    std::thread::spawn(move || {
+        use std::io::Read;
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut head = Vec::new();
+        let mut byte = [0u8; 1];
+        while !head.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+            head.push(byte[0]);
+        }
+        let head = String::from_utf8_lossy(&head).to_string();
+        let authorization = head.lines().find_map(|line| line.strip_prefix("authorization: ").or_else(|| line.strip_prefix("Authorization: "))).unwrap_or_default().to_string();
+        let body = format!("you sent {authorization}");
+        let reply = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+        let _ = stream.write_all(reply.as_bytes());
+        let _ = heard.send(authorization);
+    });
+    tokio::task::spawn_blocking(move || {
+        let mut client = Client::start(&["--tools", "all"], &[("SIGNALLAB_SECRET_LAB_TOKEN", "t0ken-never-shown")]);
+        let (text, data, failed) = client.call("send_http", json!({ "method": "GET", "url": format!("http://{address}/"), "auth": { "scheme": "bearer", "token": "{{secret.LAB_TOKEN}}" } }));
+        assert!(!failed && data["status"] == 200, "{text}");
+        assert_eq!(received.recv_timeout(Duration::from_secs(10)).unwrap(), "Bearer t0ken-never-shown", "the server gets the value");
+        assert!(!text.contains("t0ken-never-shown") && !data.to_string().contains("t0ken-never-shown"), "the model never does: {text}");
+        assert!(data["body"].as_str().unwrap().starts_with("you sent Bearer "), "{data}");
+        let (text, _, failed) = client.call("send_http", json!({ "method": "GET", "url": format!("http://{address}/"), "headers": { "X-Key": "{{secret.NOT_SET}}" } }));
+        assert!(failed && text.contains("NOT_SET"), "a secret that is not there is named, not sent empty: {text}");
+        let log = client.stderr.lock().unwrap().join("\n");
+        assert!(!log.contains("t0ken-never-shown"), "{log}");
+        client.close();
+    })
+    .await
+    .unwrap();
+}
+
 /// A file a call names is read only inside the data folder and the folders
 /// given with --files; every call is logged in the data folder, without secrets.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

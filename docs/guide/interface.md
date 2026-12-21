@@ -88,7 +88,7 @@ About, the last section of the settings, shows Signal Lab's tile, its name, "by
 ProAnima", the version and the build it was made from, and the copyright. Its links open
 [[ui:about.site]] (the product's page on the studio's site), [[ui:update.whats_new]]
 (this version's release notes), [[ui:feedback.title]] (the form below),
-[[ui:about.licences]], [[ui:about.privacy]] (what Signal Lab sends anywhere), the
+[[ui:about.licences]], [[ui:about.privacy]] (what Signal Lab sends anywhere), [[ui:about.legal]] (the studio's terms), the
 source code and this documentation. [[ui:about.copy]] puts the version, the build,
 the system and the language on the clipboard, to paste into a message.
 

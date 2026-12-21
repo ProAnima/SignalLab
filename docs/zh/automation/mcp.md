@@ -184,7 +184,7 @@ docker run -i --rm --network host --entrypoint signallab ghcr.io/proanima/signal
 | --- | --- |
 | `send_osc` | `target`（`host:port`）、`address`、`args`：数字（整数 → int32，超出其范围时为 int64；否则为 float32）、字符串、布尔值、`null`，或 `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`。 |
 | `send_udp` | `target`，以及 `text` 或 `hex`（`"de ad be ef"`）。 |
-| `send_http` | `method`、`url`、`headers`（`{"Name": "value"}`）、`body`、`timeout_ms`（默认 10000）、`auth`：`{"scheme": "basic"\|"digest", "username", "password"}` 或 `{"scheme": "bearer", "token"}`。返回状态、用时、标头和正文（取其前 16 KiB）。 |
+| `send_http` | `method`、`url`、`headers`（`{"Name": "value"}`）、`body`、`timeout_ms`（默认 10000）、`auth`：`{"scheme": "basic"\|"digest", "username", "password"}` 或 `{"scheme": "bearer", "token"}`。返回状态、用时、标头和正文（取其前 16 KiB）。已保存的凭据在 `auth` 或标头中写作 `{{secret.NAME}}`：值从密钥存储中填入，在回答中显示为 `••••`，因此助手永远看不到它；使用它时，每个字段都是模板，与实验中相同。 |
 | `send_mqtt` | `broker`（`host:port`，未指定时端口为 1883）、`topic`、`payload`、`qos`（0、1 或 2）、`retain`。带 `retain` 的空载荷会清除保留值。 |
 | `send_ws` | `url`（`ws://` 或 `wss://`）、`text` 或 `hex`、`headers`、`protocols`，以及用于等待应答的 `expect`（包含）、`expect_regex` 或 `wait`（任意消息）；`timeout_ms` 1 到 120000（默认 2000）。返回握手信息、发送的内容和应答；应答是 JSON 时会解析其 JSON。 |
 

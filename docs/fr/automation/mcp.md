@@ -226,7 +226,7 @@ garde ses dernières étapes.
 | --- | --- |
 | `send_osc` | `target` (`host:port`), `address`, `args` : des nombres (entiers → int32, ou int64 au-delà de sa plage ; sinon float32), des chaînes, des booléens, `null`, ou `{"type": "int"\|"float"\|"str"\|"long"\|"double"\|"bool"\|"blob"\|"nil", "value": …}`. |
 | `send_udp` | `target`, et `text` ou `hex` (`"de ad be ef"`). |
-| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (10 000 par défaut), `auth` : `{"scheme": "basic"\|"digest", "username", "password"}` ou `{"scheme": "bearer", "token"}`. Renvoie le statut, la durée, les en-têtes et le corps — ses 16 premiers Kio. |
+| `send_http` | `method`, `url`, `headers` (`{"Name": "value"}`), `body`, `timeout_ms` (10 000 par défaut), `auth` : `{"scheme": "basic"\|"digest", "username", "password"}` ou `{"scheme": "bearer", "token"}`. Renvoie le statut, la durée, les en-têtes et le corps — ses 16 premiers Kio. Un identifiant enregistré s'écrit `{{secret.NAME}}` dans `auth` ou un en-tête : la valeur vient du magasin de secrets et s'affiche `••••` dans la réponse, l'assistant ne la voit jamais ; avec un tel renvoi, chaque champ est un modèle, comme dans une expérience. |
 | `send_mqtt` | `broker` (`host:port`, port 1883 s’il n’est pas indiqué), `topic`, `payload`, `qos` (0, 1 ou 2), `retain`. Une charge utile vide avec `retain` efface une valeur retenue. |
 | `send_ws` | `url` (`ws://` ou `wss://`), `text` ou `hex`, `headers`, `protocols`, et pour attendre la réponse `expect` (contient), `expect_regex` ou `wait` (n’importe quel message) ; `timeout_ms` de 1 à 120 000 (2000 par défaut). Renvoie la poignée de main, ce qui a été envoyé et la réponse, avec son JSON analysé quand c’en est. |
 

@@ -88,7 +88,7 @@ Acerca de, la última sección de los ajustes, muestra el icono de Signal Lab, s
 "by ProAnima", la versión y la compilación de la que procede, y el copyright. Sus enlaces abren
 [[ui:about.site]] (la página del producto en el sitio del estudio), [[ui:update.whats_new]]
 (las notas de esta versión), [[ui:feedback.title]] (el formulario de abajo),
-[[ui:about.licences]], [[ui:about.privacy]] (lo que Signal Lab envía a cualquier sitio), el
+[[ui:about.licences]], [[ui:about.privacy]] (lo que Signal Lab envía a cualquier sitio), [[ui:about.legal]] (los términos del estudio), el
 código fuente y esta documentación. [[ui:about.copy]] copia en el portapapeles la versión, la
 compilación, el sistema y el idioma, para pegarlos en un mensaje.
 

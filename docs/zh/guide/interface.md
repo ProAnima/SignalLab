@@ -67,7 +67,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 
 ### 关于 {#about}
 
-“关于”是设置的最后一个部分，显示 Signal Lab 的图标、名称、“by ProAnima”、版本及其所属的构建，以及版权信息。其中的链接可打开 [[ui:about.site]]（工作室网站上的产品页面）、[[ui:update.whats_new]]（此版本的发布说明）、[[ui:feedback.title]]（下面的表单）、[[ui:about.licences]]、[[ui:about.privacy]]（Signal Lab 会向外发送什么）、源代码和本文档。[[ui:about.copy]] 会把版本、构建、系统和语言复制到剪贴板，方便粘贴到消息中。
+“关于”是设置的最后一个部分，显示 Signal Lab 的图标、名称、“by ProAnima”、版本及其所属的构建，以及版权信息。其中的链接可打开 [[ui:about.site]]（工作室网站上的产品页面）、[[ui:update.whats_new]]（此版本的发布说明）、[[ui:feedback.title]]（下面的表单）、[[ui:about.licences]]、[[ui:about.privacy]]（Signal Lab 会向外发送什么）、[[ui:about.legal]]（工作室的条款）、源代码和本文档。[[ui:about.copy]] 会把版本、构建、系统和语言复制到剪贴板，方便粘贴到消息中。
 
 ### 给开发者留言 {#feedback}
 
