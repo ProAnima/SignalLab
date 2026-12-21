@@ -2074,6 +2074,7 @@ export const en = {
   "settings.section.about": "About",
   "settings.data.reset": "Reset settings",
   "about.site": "Product website",
+  "about.legal": "Legal information",
   "about.privacy": "Privacy",
   "about.copy": "Copy details",
   "settings.section.updates": "Updates",

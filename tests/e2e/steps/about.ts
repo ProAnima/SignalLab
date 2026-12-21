@@ -96,7 +96,7 @@ async function settingsWindow(expect: Expect, args: StepArgs) {
   expect("About: the name, by ProAnima, the version and the studio's copyright",
     facts.includes("Signal Lab") && facts.includes(T("app.by")) && facts.includes(T("about.version", { version: args.version })) && facts.includes("© 2026 ProAnima Studio"), facts);
   expect("…and no person's name or e-mail address", !/Ian Panaev|@proanima\.net/.test(facts), facts);
-  for (const link of ["about.site", "update.whats_new", "feedback.title", "about.licences", "about.privacy"] as const) {
+  for (const link of ["about.site", "update.whats_new", "feedback.title", "about.licences", "about.legal", "about.privacy"] as const) {
     expect(`…a link: ${T(link)}`, !!button(about, T(link)));
   }
   expect("…and Copy details", !!button(about, T("about.copy")));

@@ -2138,4 +2138,5 @@ export const zhHans: Dict = {
   "err.schema.invalid": "这不是有效的 JSON Schema",
   "err.schema.ref_unresolved": "schema 引用了另一个文档（$ref），而它不会被获取——请把定义放在 $defs 下",
   "err.node.retry_canary": "期望无请求的等待不能重试：重试会在它本应捕获的那个请求上通过",
+  "about.legal": "法律信息",
 };

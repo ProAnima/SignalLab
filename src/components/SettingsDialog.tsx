@@ -6,7 +6,7 @@ import { copyText, isDesktop, openDocs, openExternal } from "../lib/platform";
 import { START_PAGE } from "../lib/docs";
 import { fmtBytes } from "../lib/format";
 import { resetSettings, sectionsFor, type SectionId } from "../lib/settings";
-import { aboutDetails, productSite, releaseNotes, COPYRIGHT, NOTICES, PRIVACY_PAGE, REPOSITORY, SHORTCUTS_PAGE, SUPPORT } from "../lib/about";
+import { aboutDetails, legalPage, productSite, releaseNotes, COPYRIGHT, NOTICES, PRIVACY_PAGE, REPOSITORY, SHORTCUTS_PAGE, SUPPORT } from "../lib/about";
 import { BrandMark } from "./Brand";
 import { Icon } from "./Icon";
 import type { IconName } from "../brand/pa-icons.js";
@@ -179,6 +179,7 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour, so
     { label: t("update.whats_new"), icon: "scroll-text", act: () => void openExternal(releaseNotes(version)) },
     { label: t("feedback.title"), icon: "mail", act: onFeedback },
     { label: t("about.licences"), icon: "file-text", act: () => void openExternal(NOTICES) },
+    { label: t("about.legal"), icon: "scale", act: () => void openExternal(legalPage(lang)) },
     { label: t("about.privacy"), icon: "shield-check", act: () => void openDocs(PRIVACY_PAGE, lang) },
     { label: t("about.source"), icon: "braces", act: () => void openExternal(REPOSITORY) },
     { label: t("app.docs"), icon: "book-open", act: () => void openDocs(START_PAGE, lang) },

@@ -26,14 +26,23 @@ export const SHORTCUTS_PAGE = "reference/shortcuts";
 export const SUPPORT = { url: "https://github.com/sponsors/ProAnima", published: false } as const;
 
 /**
- * The languages the studio's site has pages in, by their folder there. The brand
- * asks for the interface's language; one the site lacks gets its English page.
+ * The studio's site speaks every language of the brand's set, each under its
+ * folder; Brazilian Portuguese and Chinese keep the folders they were published
+ * under (`pt-br`, `zh`). Anything else gets the English page.
  */
-const SITE_LANGUAGES: Record<string, string> = { ru: "ru", en: "en", es: "es", "zh-Hans": "zh" };
+const SITE_LANGUAGES: Record<string, string> = {
+  ru: "ru", en: "en", de: "de", fr: "fr", es: "es", "pt-BR": "pt-br", "zh-Hans": "zh", ja: "ja", ko: "ko", hi: "hi", ar: "ar",
+};
+const siteFolder = (lang: string) => SITE_LANGUAGES[lang] ?? "en";
 
-/** Signal Lab's page on the studio's site, in the interface's language where the site has it. */
+/** Signal Lab's page on the studio's site, in the interface's language. */
 export function productSite(lang: string): string {
-  return `https://proanima.net/${SITE_LANGUAGES[lang] ?? "en"}/products/signal-lab/`;
+  return `https://proanima.net/${siteFolder(lang)}/products/signal-lab/`;
+}
+
+/** The studio's terms, where the legal line `name.legal` lives (`about-links`), in the interface's language. */
+export function legalPage(lang: string): string {
+  return `https://proanima.net/${siteFolder(lang)}/terms/`;
 }
 
 /** What is new in this version: its release's notes. */

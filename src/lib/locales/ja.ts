@@ -2138,4 +2138,5 @@ export const ja: Dict = {
   "err.schema.invalid": "有効な JSON Schema ではありません",
   "err.schema.ref_unresolved": "スキーマが別のドキュメント ($ref) を参照していますが、取得されることはありません — 定義を $defs に置いてください",
   "err.node.retry_canary": "リクエストなしを期待する待機は再試行できません。再試行すると、捕まえるべきそのリクエストで成功してしまいます",
+  "about.legal": "法的情報",
 };

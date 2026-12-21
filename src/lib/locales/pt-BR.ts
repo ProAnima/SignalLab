@@ -2138,4 +2138,5 @@ export const ptBR: Dict = {
   "err.schema.invalid": "Este não é um JSON Schema válido",
   "err.schema.ref_unresolved": "O schema remete a outro documento ($ref), que nunca é buscado — ponha a definição em $defs",
   "err.node.retry_canary": "Uma espera que não aguarda requisição não pode tentar de novo: a nova tentativa passaria justamente com a requisição que ela existe para pegar",
+  "about.legal": "Informações legais",
 };
