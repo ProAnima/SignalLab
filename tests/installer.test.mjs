@@ -221,7 +221,8 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   reg.write("HKCU", "Environment", "Path", "C:\\Tools");
   log = start(setup, fresh, ["/S"]);
   const dir = join(fresh, "LocalAppData", "Programs", "Signal Lab");
-  assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.txt", "signal-lab.exe", "signallab.exe", "uninstall.exe"]);
+  // setup-files.txt: what this install wrote, so an uninstall from a folder not its own takes only that.
+  assert.deepEqual(readdirSync(dir).sort(), ["LICENSE.txt", "setup-files.txt", "signal-lab.exe", "signallab.exe", "uninstall.exe"]);
   assert.equal(readFileSync(join(dir, "signallab.exe"), "utf8"), "new signallab.exe");
   for (const place of ["StartMenu", "Desktop"]) assert.ok(existsSync(join(fresh, place, "Signal Lab.lnk")), `${place} shortcut`);
   assert.equal(reg.read("HKCU", `${UNINSTALL}\\SignalLab`, "DisplayName"), "Signal Lab");
@@ -270,6 +271,7 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "UninstallString", `"${join(mine, "uninstall.exe")}"`);
   reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "InstallLocation", `"${mine}"`);
   reg1.write("HKCU", `${UNINSTALL}\\Signal Lab`, "DisplayVersion", "1.3.0");
+  reg1.write("HKCU", "Environment", "Path", mine); // 1.x's hooks put its folder on the user's PATH
   // What tauri-plugin-updater starts (installMode passive): /P /UPDATE /R /ARGS.
   log = start(setup, old, ["/P", "/UPDATE", "/R", "/ARGS"]);
   assert.ok(log.includes(`run ${q(join(mine, "uninstall.exe"))} /S ${q(`_?=${mine}`)}`), `1.x's own uninstaller, in place: ${log}`);
@@ -291,12 +293,18 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   writeFileSync(join(everyone, "uninstall.exe"), "nsis");
   regN.write("HKLM", `${UNINSTALL}\\Signal Lab`, "UninstallString", `"${join(everyone, "uninstall.exe")}"`);
   regN.write("HKLM", `${UNINSTALL}\\Signal Lab`, "DisplayVersion", "1.3.0");
+  // 1.x for everyone had the firewall rules and a desktop shortcut: an update keeps both.
+  regN.write("HKLM", "Sandbox\\Firewall", "Signal Lab", join(everyone, "signal-lab.exe"));
+  regN.write("HKLM", "Sandbox\\Firewall", "Signal Lab (command line)", join(everyone, "signallab.exe"));
+  mkdirSync(join(nsis, "CommonDesktop"), { recursive: true });
+  writeFileSync(join(nsis, "CommonDesktop", "Signal Lab.lnk"), "1.x");
   log = start(setup, nsis, ["/S"]);
   assert.ok(log.includes(`run ${q(join(everyone, "uninstall.exe"))} /S ${q(`_?=${everyone}`)}`), log);
   assert.equal(readFileSync(join(everyone, "signal-lab.exe"), "utf8"), "new signal-lab.exe");
   assert.equal(regN.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), everyone, "for everyone still");
   assert.ok(!regN.has("HKLM", `${UNINSTALL}\\Signal Lab`));
   assert.ok(log.includes(`firewall add "Signal Lab" ${join(everyone, "signal-lab.exe")}`), log);
+  assert.ok(existsSync(join(nsis, "CommonDesktop", "Signal Lab.lnk")), "the desktop shortcut it had");
 
   // ---- 1.x's MSI (for everyone): msiexec removes it by its product code, found by the upgrade code
   const [msi, regM] = computer("msi");
@@ -307,8 +315,15 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   regM.write("HKLM", `Sandbox\\Msi\\${UPGRADE}`, "ProductCode", product);
   regM.write("HKLM", `${UNINSTALL}\\${product}`, "InstallLocation", `${msiDir}\\`);
   regM.write("HKLM", `${UNINSTALL}\\${product}`, "DisplayVersion", "1.3.0");
+  regM.write("HKLM", SYSTEM_ENV, "Path", `C:\\Windows;${msiDir}\\`); // the MSI's [INSTALLDIR], as WiX writes it
   log = start(setup, msi, ["/S"]);
   assert.match(log, new RegExp(`msiexec\\.exe"? /x \\${product.slice(0, -1)}\\} /qn /norestart$`, "m"), log);
   assert.equal(readFileSync(join(msiDir, "signal-lab.exe"), "utf8"), "new signal-lab.exe");
   assert.equal(regM.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), msiDir);
+  assert.match(regM.read("HKLM", SYSTEM_ENV, "Path"), /^C:\\Windows;/, "the system's PATH keeps its other entries");
+  assert.ok(regM.read("HKLM", SYSTEM_ENV, "Path").toLowerCase().includes(msiDir.toLowerCase()), "and signallab, as the MSI had it");
+  // The MSI had neither firewall rules nor a desktop shortcut: a fleet's update adds neither.
+  assert.doesNotMatch(log, /^firewall add /m, `no firewall rules the copy never had: ${log}`);
+  assert.ok(!existsSync(join(msi, "CommonDesktop", "Signal Lab.lnk")), "no desktop shortcut it never had");
+  assert.ok(existsSync(join(msi, "CommonStartMenu", "Signal Lab.lnk")), "the Start menu's, as always");
 });
