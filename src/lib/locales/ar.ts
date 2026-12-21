@@ -2138,4 +2138,5 @@ export const ar: Dict = {
   "err.schema.invalid": "هذا ليس JSON Schema صالحًا",
   "err.schema.ref_unresolved": "يشير المخطط إلى مستند آخر ($ref) لا يُجلب أبدًا — ضع التعريف تحت $defs",
   "err.node.retry_canary": "لا يمكن إعادة محاولة خطوة انتظار لا تتوقع أي طلب: فستنجح المحاولة بالطلب نفسه الذي وُجدت لاصطياده",
+  "about.legal": "معلومات قانونية",
 };

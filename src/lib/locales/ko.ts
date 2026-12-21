@@ -2138,4 +2138,5 @@ export const ko: Dict = {
   "err.schema.invalid": "올바른 JSON Schema가 아닙니다",
   "err.schema.ref_unresolved": "스키마가 다른 문서($ref)를 참조하지만 가져오지 않습니다 — 정의를 $defs 아래에 두십시오",
   "err.node.retry_canary": "요청 없음을 기대하는 대기 단계는 재시도할 수 없습니다. 재시도하면 잡으려던 바로 그 요청에서 통과하게 됩니다",
+  "about.legal": "법률 정보",
 };

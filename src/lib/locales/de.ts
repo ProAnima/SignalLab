@@ -2138,4 +2138,5 @@ export const de: Dict = {
   "err.schema.invalid": "Das ist kein gültiges JSON Schema",
   "err.schema.ref_unresolved": "Das Schema verweist auf ein anderes Dokument ($ref), das nie geladen wird — legen Sie die Definition unter $defs ab",
   "err.node.retry_canary": "Ein Warten, das keine Anfrage erwartet, kann nicht erneut versuchen: Ein neuer Versuch würde genau mit der Anfrage bestehen, die es abfangen soll",
+  "about.legal": "Rechtliche Hinweise",
 };

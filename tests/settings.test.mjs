@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { LEGACY_UPDATES_AUTO_KEY, RESET_KEYS, SECTION_ORDER, UPDATES_AUTO_KEY, migrateSettings, resetSettings, sectionsFor } from "../src/lib/settings.ts";
 import { HANDOFF_KEY, LANGUAGE_KEY, applySetupChoice } from "../src/lib/language.ts";
 import { ASKED_KEY, ENABLED_KEY } from "../src/lib/consent.ts";
-import { aboutDetails, productSite, releaseNotes, COPYRIGHT, SUPPORT } from "../src/lib/about.ts";
+import { aboutDetails, legalPage, productSite, releaseNotes, COPYRIGHT, SUPPORT } from "../src/lib/about.ts";
 
 const standard = JSON.parse(readFileSync(new URL("../src/brand/standard.json", import.meta.url), "utf8"));
 const brand = JSON.parse(readFileSync(new URL("../src/brand/brand.json", import.meta.url), "utf8"));
@@ -80,12 +80,15 @@ test("Reset settings puts the preferences back and leaves the statistics answer 
   assert.equal(storage.map.get("signal-lab.view"), "\"osc\"");
 });
 
-test("About: the studio's copyright, its site in the interface's language where it has one, this version's notes", () => {
+test("About: the studio's copyright, its site and terms in the interface's language, this version's notes", () => {
   assert.equal(COPYRIGHT, "© 2026 ProAnima Studio", "name.copyright, no person's name");
   assert.equal(brand.product, "signal-lab");
   assert.equal(productSite("ru"), "https://proanima.net/ru/products/signal-lab/");
   assert.equal(productSite("zh-Hans"), "https://proanima.net/zh/products/signal-lab/");
-  assert.equal(productSite("ko"), "https://proanima.net/en/products/signal-lab/", "a language the site lacks: its English page");
+  assert.equal(productSite("ko"), "https://proanima.net/ko/products/signal-lab/");
+  assert.equal(productSite("pt-BR"), "https://proanima.net/pt-br/products/signal-lab/", "the folder the site published it under");
+  assert.equal(productSite("xx"), "https://proanima.net/en/products/signal-lab/", "a language the site lacks: its English page");
+  assert.equal(legalPage("ar"), "https://proanima.net/ar/terms/", "name.legal lives on the site's terms");
   assert.equal(releaseNotes("1.3.0"), "https://github.com/ProAnima/SignalLab/releases/tag/v1.3.0");
   const details = aboutDetails({ version: "1.3.0", build: "abc1234", info: { version: "1.3.0", mode: "desktop", secrets_writable: true, data_dir: "C:/Users/x", os: "windows", arch: "x86_64" }, lang: "ru" });
   assert.equal(details, "Signal Lab 1.3.0 (abc1234)\nSystem: windows x86_64\nLanguage: ru\n");
