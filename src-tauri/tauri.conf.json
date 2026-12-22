@@ -51,7 +51,7 @@
   "bundle": {
     "active": true,
     "targets": ["deb", "rpm", "appimage"],
-    "publisher": "ProAnimaStudio",
+    "publisher": "ProAnima Studio",
     "homepage": "https://github.com/ProAnima/SignalLab",
     "copyright": "© 2026 ProAnima Studio",
     "category": "DeveloperTool",

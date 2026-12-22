@@ -1,5 +1,5 @@
 {
   "comment": "The commit of ProAnima/proanima-brand whose setup/ (ProAnima Setup) builds the Windows installer. scripts/windows-setup.mjs and .github/actions/proanima-setup read it; move it only to a brand commit that is pushed.",
-  "commit": "9330e205cf64bfbcd7a63cc534cada35029dc1e1",
-  "brand": "2.14.0"
+  "commit": "6304cdc4c252fc733ddde38df53322d684f26da4",
+  "brand": "2.17.0"
 }
