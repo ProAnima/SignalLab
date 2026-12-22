@@ -51,6 +51,15 @@ export function findBrand(given) {
 }
 
 /**
+ * setup/ of a commit as a tar. The folder's own tree is archived, not the commit with a path:
+ * CI's checkout holds only setup/ (sparse, without other blobs, no credentials kept), and
+ * `git archive <commit> setup` would ask the server for files outside it.
+ */
+export function archiveSetup(brand, commit, archive) {
+  must("git", ["-C", brand, "archive", "--format=tar", "--prefix=setup/", "-o", archive, `${commit}:setup`]);
+}
+
+/**
  * setup/ of the pinned commit, extracted once into target/setup/brand-<commit>: the folder that
  * holds setup/. A checkout that lacks the commit fetches it first.
  */
@@ -65,7 +74,7 @@ export function setupSource(brand) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const archive = join(WORK, `brand-${PIN.commit.slice(0, 12)}.tar`);
-  must("git", ["-C", brand, "archive", "--format=tar", "-o", archive, PIN.commit, "setup"]);
+  archiveSetup(brand, PIN.commit, archive);
   // Windows' own tar: Git's GNU tar would read "C:" in a path as a remote host.
   must(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", archive, "-C", out]);
   rmSync(archive, { force: true });
