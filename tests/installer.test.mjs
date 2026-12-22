@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { MANIFEST, PIN, buildSetup, findBrand, pack, payload, setupName, setupSource, version } from "../scripts/windows-setup.mjs";
+import { pathToFileURL } from "node:url";
+import { MANIFEST, PIN, archiveSetup, buildSetup, findBrand, pack, payload, setupName, setupSource, version } from "../scripts/windows-setup.mjs";
 
 const conf = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"));
 // As checked out: CRLF on a Windows runner, LF elsewhere.
@@ -174,6 +175,43 @@ const UNINSTALL = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall";
 const SYSTEM_ENV = "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment";
 const WEBVIEW2 = "SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
 const UPGRADE = "{67882EAF-6AA0-5B89-8FEB-4CD96CA9FB95}";
+
+/** git in a folder, its output; the person's own configuration stays out of it. */
+function git(cwd, ...args) {
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" };
+  const result = spawnSync("git", args, { cwd, encoding: "utf8", env });
+  assert.equal(result.status, 0, `git ${args.join(" ")}: ${result.stderr}`);
+  return result.stdout.trim();
+}
+
+test("setup/ comes out of a checkout like CI's: only setup/, no other file, no way back to the server", (t) => {
+  const work = mkdtempSync(join(tmpdir(), "signal-lab-partial-"));
+  t.after(() => rmSync(work, { recursive: true, force: true }));
+  const [server, checkout] = [join(work, "server"), join(work, "checkout")];
+  for (const dir of [join(server, ".tools"), join(server, "setup", "src"), checkout]) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(server, ".tools", "launch.json"), "{}\n");
+  writeFileSync(join(server, "setup", "Cargo.toml"), "[package]\n");
+  writeFileSync(join(server, "setup", "src", "main.rs"), "fn main() {}\n");
+  git(server, "init", "-q");
+  git(server, "add", ".");
+  git(server, "-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "brand");
+  for (const key of ["uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"]) git(server, "config", key, "true");
+  const commit = git(server, "rev-parse", "HEAD");
+
+  // As actions/checkout does it with sparse-checkout: a fetch without file contents, then setup/ alone.
+  git(checkout, "init", "-q");
+  git(checkout, "remote", "add", "origin", pathToFileURL(server).href);
+  git(checkout, "fetch", "-q", "--no-tags", "--filter=blob:none", "--depth=1", "origin", commit);
+  git(checkout, "sparse-checkout", "set", "setup");
+  git(checkout, "checkout", "-q", "--detach", commit);
+  git(checkout, "remote", "set-url", "origin", pathToFileURL(join(work, "gone")).href);
+  assert.match(git(checkout, "rev-list", "--objects", "--missing=print", commit), /^\?/m, "a file outside setup/ was never fetched");
+
+  const archive = join(work, "setup.tar");
+  archiveSetup(checkout, commit, archive);
+  const names = readFileSync(archive, "latin1").match(/setup\/[\w./]*/g);
+  assert.deepEqual([...new Set(names)].sort(), ["setup/", "setup/Cargo.toml", "setup/src/", "setup/src/main.rs"]);
+});
 
 test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both scopes (sandbox)", { skip, timeout: 900_000 }, (t) => {
   const program = buildSetup(setupSource(brand));
