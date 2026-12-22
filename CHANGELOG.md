@@ -10,6 +10,8 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
 ### Added
 
 - **API security checks in experiments.** A *Wait for HTTP request* can expect no
@@ -951,7 +953,8 @@ release notes — so what is written here is what users read. See
 - Storm and the broadcast beacon reported a count up to 250 ms old at the end of a run.
 - Checkbox, row and slider alignment.
 
-[Unreleased]: https://github.com/ProAnima/SignalLab/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ProAnima/SignalLab/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/ProAnima/SignalLab/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ProAnima/SignalLab/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ProAnima/SignalLab/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ProAnima/SignalLab/compare/v1.0.0...v1.1.0

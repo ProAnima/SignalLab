@@ -4012,7 +4012,7 @@ dependencies = [
 
 [[package]]
 name = "signal-lab"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "serde_json",
  "signal-lab-engine",
@@ -4026,7 +4026,7 @@ dependencies = [
 
 [[package]]
 name = "signal-lab-cli"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "clap",
  "futures-util",
@@ -4042,7 +4042,7 @@ dependencies = [
 
 [[package]]
 name = "signal-lab-engine"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -4068,7 +4068,7 @@ dependencies = [
 
 [[package]]
 name = "signal-lab-server"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "axum",
  "clap",
