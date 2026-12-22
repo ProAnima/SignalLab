@@ -277,7 +277,8 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   for (const exe of ["signal-lab.exe", "signallab.exe"]) assert.ok(log.includes(`netsh.exe advfirewall firewall delete rule name=all "program=${dir}\\${exe}"`), log);
   assert.ok(!reg.has("HKCU", `${UNINSTALL}\\SignalLab`), "the entry is gone");
   for (const place of ["StartMenu", "Desktop"]) assert.ok(!existsSync(join(fresh, place, "Signal Lab.lnk")), `${place} shortcut gone`);
-  assert.match(log, /^remove-after-exit .*uninstall\.exe .*Signal Lab whole$/m, "the folder goes once the uninstaller has quit");
+  assert.match(log, /^remove-after-exit .*Signal Lab\\\.proanima-removed-\S+ .*Signal Lab$/m, "the folder goes once the uninstaller has quit");
+  assert.ok(readdirSync(dir).every((name) => name.startsWith(".proanima-removed-")), "the uninstaller stepped aside: a new install here is safe");
 
   // ---- for everyone, as an organisation deploys it: Program Files, HKLM, the system's PATH, the firewall
   const [shared, regShared] = computer("shared");
@@ -312,7 +313,7 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   reg1.write("HKCU", "Environment", "Path", mine); // 1.x's hooks put its folder on the user's PATH
   // What tauri-plugin-updater starts (installMode passive): /P /UPDATE /R /ARGS.
   log = start(setup, old, ["/P", "/UPDATE", "/R", "/ARGS"]);
-  assert.ok(log.includes(`run ${q(join(mine, "uninstall.exe"))} /S ${q(`_?=${mine}`)}`), `1.x's own uninstaller, in place: ${log}`);
+  assert.ok(log.includes(`run ${q(join(mine, "uninstall.exe"))} /S _?=${mine}`), `1.x's own uninstaller, in place: ${log}`);
   assert.equal(readFileSync(join(mine, "signal-lab.exe"), "utf8"), "new signal-lab.exe", "updated in its folder");
   assert.ok(existsSync(join(mine, "signallab.exe")));
   assert.ok(!existsSync(join(old, "LocalAppData", "Programs", "Signal Lab")), "not a second copy");
@@ -337,7 +338,7 @@ test("ProAnima Setup installs, takes over 1.x, updates and uninstalls, in both s
   mkdirSync(join(nsis, "CommonDesktop"), { recursive: true });
   writeFileSync(join(nsis, "CommonDesktop", "Signal Lab.lnk"), "1.x");
   log = start(setup, nsis, ["/S"]);
-  assert.ok(log.includes(`run ${q(join(everyone, "uninstall.exe"))} /S ${q(`_?=${everyone}`)}`), log);
+  assert.ok(log.includes(`run ${q(join(everyone, "uninstall.exe"))} /S _?=${everyone}`), log);
   assert.equal(readFileSync(join(everyone, "signal-lab.exe"), "utf8"), "new signal-lab.exe");
   assert.equal(regN.read("HKLM", `${UNINSTALL}\\SignalLab`, "InstallLocation"), everyone, "for everyone still");
   assert.ok(!regN.has("HKLM", `${UNINSTALL}\\Signal Lab`));

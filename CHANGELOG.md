@@ -12,6 +12,11 @@ release notes — so what is written here is what users read. See
 
 ### Fixed
 
+- **Removing Signal Lab in Windows.** The uninstaller moves itself out of the way before it
+  quits, so an installation started right after it in the same folder stays whole. A folder
+  that held other files before Signal Lab was installed keeps them.
+- **Taking over Signal Lab 1.x.** The setup now waits for the 1.x uninstaller also when the
+  path of the installation has a space in it.
 - **A file busy for a moment no longer fails to open or save on Windows.** Reading or
   saving the experiment, the signal library or the emulators just as the file was being
   replaced, or while an antivirus looked at it, could answer *Access is denied*. Signal
