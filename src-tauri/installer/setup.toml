@@ -19,6 +19,8 @@ choose_dir = true
 languages = ["ru", "en", "de", "fr", "es", "pt-BR", "zh-Hans", "ja", "ko", "hi", "ar"]
 icon = "../icons/icon.ico"
 tile = "../icons/icon.png"
+# Two columns, every choice on one page (inst-window).
+layout = "detailed"
 
 [theme]
 mode = "dark"
@@ -85,7 +87,7 @@ ar = "محاكيات تحل محل الأجهزة وواجهات API"
 [[point]]
 icon = "network"
 [point.text]
-ru = "Потери, задержки и обрывы — по заказу"
+ru = "Потери, задержки и обрывы по заказу"
 en = "Loss, delay and outages, on purpose"
 de = "Verluste, Verzögerung und Ausfälle, gezielt"
 fr = "Pertes, latence et coupures, à volonté"
