@@ -10,6 +10,14 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Fixed
+
+- **A file busy for a moment no longer fails to open or save on Windows.** Reading or
+  saving the experiment, the signal library or the emulators just as the file was being
+  replaced, or while an antivirus looked at it, could answer *Access is denied*. Signal
+  Lab now tries again for up to half a second; a file it really may not touch is still
+  reported.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

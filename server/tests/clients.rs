@@ -1,6 +1,9 @@
 //! Several pages on one server at once: what one page does, the others see;
 //! a page that stops reading is let go rather than held forever.
 
+#[path = "../../engine/tests/ports/mod.rs"]
+mod ports;
+
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -12,6 +15,8 @@ use signal_lab_server::{serve, Config};
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+
+use ports::free_port;
 
 fn data_dir() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
@@ -91,17 +96,13 @@ async fn event(page: &mut Page, within: Duration, test: impl Fn(&Value) -> bool)
     .expect("the event arrived")
 }
 
-fn free_udp_port() -> u16 {
-    std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
-}
-
 /// One page starts a monitor: both pages see its traffic; the other page stops
 /// it: it is gone for both, and its port is free at once.
 #[tokio::test(flavor = "multi_thread")]
 async fn what_one_page_starts_and_stops_every_page_sees() {
     let running = start().await;
     let (mut first, mut second) = (page(&running).await, page(&running).await);
-    let port = free_udp_port();
+    let port = free_port();
     let job = invoke(&running, "osc_monitor_start", json!({ "bind": format!("127.0.0.1:{port}") })).await;
     let id = job["id"].as_u64().unwrap();
     let sender = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
@@ -126,7 +127,7 @@ async fn a_page_that_never_reads_is_let_go() {
     let running = start().await;
     let stuck = page(&running).await;
     let mut reading = page(&running).await;
-    let port = free_udp_port();
+    let port = free_port();
     invoke(&running, "osc_monitor_start", json!({ "bind": format!("127.0.0.1:{port}") })).await;
     // Large messages, so the stuck page's buffers fill in moments.
     let big = signal_lab_engine::osc_codec::encode_message("/big", &[signal_lab_engine::osc_codec::OscArg::Str("x".repeat(30_000))]);
@@ -171,7 +172,7 @@ async fn a_page_that_never_reads_is_let_go() {
 async fn a_restarted_server_serves_a_reconnecting_page() {
     let running = start().await;
     let address = running.address;
-    let port = free_udp_port();
+    let port = free_port();
     invoke(&running, "osc_monitor_start", json!({ "bind": format!("127.0.0.1:{port}") })).await;
     let mut old = page(&running).await;
     running.stop().await;

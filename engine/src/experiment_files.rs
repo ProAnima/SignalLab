@@ -8,7 +8,7 @@ use super::error::{EngineError, EngineResult};
 use super::experiment::{starter, Experiment, LEGACY_VERSIONS, VERSION};
 use super::experiment_validate::validate_document;
 use super::jobs::now_ms;
-use super::paths::data_dir;
+use super::paths::{data_dir, document_lock, patiently};
 
 pub const MAX_DOCUMENT_BYTES: usize = 4 * 1024 * 1024;
 
@@ -50,23 +50,23 @@ fn encode(document: &Experiment) -> EngineResult<Vec<u8>> {
     Ok(bytes)
 }
 
-/// A file that does not parse is reported with its path, never replaced.
+/// The experiment in the file, or the starter when there is no file. One that
+/// does not parse is reported with its path, never replaced.
 fn read(path: &Path) -> EngineResult<Experiment> {
-    let file = fs::File::open(path).map_err(|error| io_error(path, error))?;
-    let mut text = String::new();
-    file.take((MAX_DOCUMENT_BYTES + 1) as u64)
-        .read_to_string(&mut text)
-        .map_err(|error| io_error(path, error))?;
-    parse(&text).map_err(|error| error.with("path", path.display()))
+    let text = patiently(|| {
+        let mut text = String::new();
+        fs::File::open(path)?.take((MAX_DOCUMENT_BYTES + 1) as u64).read_to_string(&mut text)?;
+        Ok(text)
+    });
+    match text {
+        Ok(text) => parse(&text).map_err(|error| error.with("path", path.display())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(starter()),
+        Err(error) => Err(io_error(path, error)),
+    }
 }
 
 pub fn load() -> EngineResult<Experiment> {
-    let path = data_dir().join("experiment.json");
-    match fs::metadata(&path) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(starter()),
-        Err(error) => Err(io_error(&path, error)),
-        Ok(_) => read(&path),
-    }
+    read(&data_dir().join("experiment.json"))
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> EngineResult<()> {
@@ -89,7 +89,9 @@ fn save_in(directory: &Path, document: &Experiment) -> EngineResult<String> {
     let path = directory.join("experiment.json");
     let temporary = directory.join(format!(".experiment-{:016x}.tmp", rand::random::<u64>()));
     write_new(&temporary, &bytes)?;
-    if let Err(error) = fs::rename(&temporary, &path) {
+    // One save replaces the file at a time, as the libraries' do.
+    let _turn = document_lock();
+    if let Err(error) = patiently(|| fs::rename(&temporary, &path)) {
         let _ = fs::remove_file(&temporary);
         return Err(io_error(&path, error));
     }

@@ -98,6 +98,53 @@ fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
     TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// A document another program holds for a moment — Windows refuses to open or
+/// replace it meanwhile, as it does while a save here replaces it — is read and
+/// saved once it is let go; one held for good fails with the system's reason,
+/// soon, and stays as it is.
+#[cfg(windows)]
+#[test]
+fn a_document_held_for_a_moment_is_waited_for() {
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::time::{Duration, Instant};
+    let _one = one_at_a_time();
+    let dir = data_dir();
+    // Nobody else may read, write or replace the file while this handle is open.
+    let hold = |path: &std::path::Path| std::fs::OpenOptions::new().read(true).share_mode(0).open(path).unwrap();
+    let (library, emulators, document) = (signals::load().unwrap().library, emulator_files::load().unwrap().library, experiment::starter());
+    experiment_files::save(&document).unwrap();
+    type Act<'a> = Box<dyn Fn() -> Result<(), signal_lab_engine::error::EngineError> + 'a>;
+    let documents: [(&str, Act, Act); 3] = [
+        ("signals.json", Box::new(|| signals::load().map(drop)), Box::new(|| signals::save(&library).map(drop))),
+        ("emulators.json", Box::new(|| emulator_files::load().map(drop)), Box::new(|| emulator_files::save(&emulators).map(drop))),
+        ("experiment.json", Box::new(|| experiment_files::load().map(drop)), Box::new(|| experiment_files::save(&document).map(drop))),
+    ];
+    for (name, load, save) in &documents {
+        let path = dir.join(name);
+        for (what, act) in [("load", load), ("save", save)] {
+            let held = hold(&path);
+            let letting_go = std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(60));
+                drop(held);
+            });
+            act().unwrap_or_else(|error| panic!("{what} of {name}, held for 60 ms: {error:?}"));
+            letting_go.join().unwrap();
+        }
+        let before = std::fs::read(&path).unwrap();
+        let held = hold(&path);
+        for (what, act) in [("load", load), ("save", save)] {
+            let asked = Instant::now();
+            let error = act().expect_err("a file nobody lets go of");
+            assert!(error.is("file.io") && error.detail.is_some(), "{what} of {name}: {error:?}");
+            assert!(asked.elapsed() < Duration::from_secs(5), "{what} of {name} took {:?} to say so", asked.elapsed());
+        }
+        drop(held);
+        assert_eq!(std::fs::read(&path).unwrap(), before, "{name} is as it was");
+    }
+    let leftovers = std::fs::read_dir(&dir).unwrap().filter_map(Result::ok).filter(|entry| entry.file_name().to_string_lossy().ends_with(".tmp")).count();
+    assert_eq!(leftovers, 0, "temporary files left");
+}
+
 /// Saves from several threads at once, and loads between them: every save
 /// either lands whole or fails with a reason; a load never sees half a file.
 #[test]

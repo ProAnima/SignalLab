@@ -2,6 +2,8 @@
 //! follow it: every step as it happens, then the result — the same run, events
 //! and report the Run button gets.
 
+mod ports;
+
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
@@ -12,6 +14,8 @@ use signal_lab_engine::experiment_run::{Outcome, Progress, RunOptions};
 use signal_lab_engine::host::Recorder;
 use signal_lab_engine::secrets::FileStore;
 use signal_lab_engine::{paths, Capture, Host, Mode, Service};
+
+use ports::free_port;
 
 /// Run reports go to a scratch folder, never to the user's Documents.
 fn scratch_data_dir() -> PathBuf {
@@ -55,10 +59,6 @@ fn document(name: &str, middle: Value, port: &str) -> Experiment {
     .unwrap()
 }
 
-fn free_udp_port() -> u16 {
-    std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_followed_run_hands_over_every_step_then_the_result_and_is_the_same_run_the_app_sees() {
     let (service, recorder) = service();
@@ -100,7 +100,7 @@ async fn a_failure_a_time_limit_and_a_stop_each_end_the_run_their_own_way() {
     let (service, _) = service();
 
     // A wait that hears nothing and has no Timeout wire fails the run.
-    let wait = json!({ "type": "wait_udp", "bind": format!("127.0.0.1:{}", free_udp_port()), "timeout_ms": 150 });
+    let wait = json!({ "type": "wait_udp", "bind": format!("127.0.0.1:{}", free_port()), "timeout_ms": 150 });
     let failed = service.run(document("Silent", wait, "matched"), RunOptions::default()).await.unwrap().finished().await;
     assert_eq!(failed.outcome, Outcome::Failed);
     let error = failed.error.as_ref().unwrap();

@@ -2,6 +2,8 @@
 //! table, with no window: a loopback OSC device answers `/ping <id>` with
 //! `/pong <id>`, and the run is observed through the events a host receives.
 
+mod ports;
+
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -14,6 +16,8 @@ use signal_lab_engine::osc_codec::{decode_packet, encode_message};
 use signal_lab_engine::secrets::FileStore;
 use signal_lab_engine::{experiment_files, paths, Capture, Host, Mode, Service};
 use tokio::net::UdpSocket;
+
+use ports::free_port;
 
 /// Run reports go to a scratch folder, never to the user's Documents.
 fn scratch_data_dir() -> PathBuf {
@@ -43,10 +47,6 @@ async fn device(reply_to: SocketAddr, answers: bool) -> SocketAddr {
         }
     });
     address
-}
-
-fn free_udp_port() -> u16 {
-    std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
 /// The template, pointed at `device` and listening on `bind`.
@@ -84,7 +84,7 @@ async fn a_device_that_answers_is_matched_and_one_that_does_not_takes_the_timeou
     let service = Service::new(host, Mode::Server, Arc::new(FileStore::new(None).with_env(|_| None)));
 
     // Answered: Matched, the reply carries the run id back, the log reads it.
-    let bind: SocketAddr = format!("127.0.0.1:{}", free_udp_port()).parse().unwrap();
+    let bind: SocketAddr = format!("127.0.0.1:{}", free_port()).parse().unwrap();
     let answering = device(bind, true).await;
     let (ended, steps) = run(&service, &recorder, &template(answering, bind)).await;
     assert_eq!(ended["error"], Value::Null, "{ended}");
@@ -100,7 +100,7 @@ async fn a_device_that_answers_is_matched_and_one_that_does_not_takes_the_timeou
     assert!(report.starts_with(&data_dir) && report.exists(), "the report is written to the data folder");
 
     // Silent: the Timeout wire is followed and the run still passes.
-    let bind: SocketAddr = format!("127.0.0.1:{}", free_udp_port()).parse().unwrap();
+    let bind: SocketAddr = format!("127.0.0.1:{}", free_port()).parse().unwrap();
     let silent = device(bind, false).await;
     let (ended, steps) = run(&service, &recorder, &template(silent, bind)).await;
     assert_eq!(ended["error"], Value::Null, "{ended}");

@@ -269,7 +269,8 @@ async fn send_inner(ctx: &Ctx, command: SendCommand) -> Result<Exit, Failure> {
 /// The library at `path`, else the app's (`signals.json` in its data folder). Never created here.
 pub(crate) fn library(path: Option<PathBuf>) -> Result<(PathBuf, Library), Failure> {
     let path = path.unwrap_or_else(|| paths::data_dir().join("signals.json"));
-    let text = match std::fs::read_to_string(&path) {
+    // The app may be saving it right now.
+    let text = match paths::patiently(|| std::fs::read_to_string(&path)) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             // Not `file.not_found`, which speaks of a server's data folder.

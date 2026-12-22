@@ -24,7 +24,8 @@ const POLL: Duration = Duration::from_millis(200);
 /// The library at `path`, else the app's (`emulators.json` in its data folder). Never created here.
 pub(crate) fn library(path: Option<&Path>) -> Result<(PathBuf, EmulatorLibrary), Failure> {
     let path = path.map(Path::to_path_buf).unwrap_or_else(emulator_files::library_path);
-    let text = match std::fs::read_to_string(&path) {
+    // The app may be saving it right now.
+    let text = match signal_lab_engine::paths::patiently(|| std::fs::read_to_string(&path)) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             // Not `file.not_found`, which speaks of a server's data folder.
