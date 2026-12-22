@@ -2,8 +2,10 @@
 //! reports, exports. On a desktop that is `Documents/SignalLab`; a server
 //! chooses its own folder (`SIGNALLAB_DATA_DIR`, or `set_data_dir` at startup).
 
+use std::io;
 use std::path::PathBuf;
 use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
@@ -47,6 +49,26 @@ pub fn stamp(bytes: &[u8]) -> String {
 pub fn document_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// How long a document that something else holds is asked for again, and how often.
+const HELD_LIMIT: Duration = Duration::from_millis(500);
+const HELD_PAUSE: Duration = Duration::from_millis(10);
+
+/// Opens, reads or replaces a document, again for a moment while Windows
+/// refuses it because something else has it: a save replacing it just then, a
+/// virus scanner looking at what was just written. Those refusals are *Access
+/// is denied* (5) and the sharing and lock violations (32, 33). A file refused
+/// for good (read-only, another person's) fails after `HELD_LIMIT` as it would
+/// have at once. Elsewhere a replaced file never refuses its readers.
+pub fn patiently<T>(mut attempt: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    let deadline = Instant::now() + HELD_LIMIT;
+    loop {
+        match attempt() {
+            Err(error) if cfg!(windows) && matches!(error.raw_os_error(), Some(5 | 32 | 33)) && Instant::now() < deadline => std::thread::sleep(HELD_PAUSE),
+            result => return result,
+        }
+    }
 }
 
 /// A save that read the file as `base` replaces it only if it still holds

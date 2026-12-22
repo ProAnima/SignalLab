@@ -2,6 +2,8 @@
 //! its activity events stay few and bounded and add up to its counters, and a
 //! connection past its limit is counted as refused — never closed unsaid.
 
+mod ports;
+
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -12,9 +14,7 @@ use signal_lab_engine::emulator_job::{self, EmulatorHub, StartOptions};
 use signal_lab_engine::host::Recorder;
 use signal_lab_engine::{Capture, Host, JobRegistry};
 
-fn free_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
-}
+use ports::free_port;
 
 async fn start(document: Value) -> (Arc<Recorder>, JobRegistry, EmulatorHub, u64, String) {
     let recorder = Recorder::new();

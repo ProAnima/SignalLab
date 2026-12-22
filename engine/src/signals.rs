@@ -279,7 +279,7 @@ fn parse(bytes: &[u8], path: &Path) -> EngineResult<Library> {
 pub fn load() -> EngineResult<LibraryFile> {
     let path = library_path();
     let shown = path.display().to_string();
-    match std::fs::read(&path) {
+    match super::paths::patiently(|| std::fs::read(&path)) {
         Ok(text) => {
             let library = parse(&text, &path)?;
             Ok(LibraryFile {
@@ -329,7 +329,7 @@ fn save_in(dir: &Path, library: &Library, base: Option<&str>) -> EngineResult<su
     std::fs::create_dir_all(dir).map_err(|e| io_error(dir, e))?;
     let path = dir.join("signals.json");
     let _turn = super::paths::document_lock();
-    let existing = match std::fs::read(&path) {
+    let existing = match super::paths::patiently(|| std::fs::read(&path)) {
         Ok(existing) => {
             parse(&existing, &path)?;
             Some(existing)
@@ -341,7 +341,7 @@ fn save_in(dir: &Path, library: &Library, base: Option<&str>) -> EngineResult<su
     let text = serde_json::to_string_pretty(library).map_err(|e| EngineError::new("signals.encode").because(e))?;
     let temporary = dir.join(format!(".signals-{:016x}.tmp", rand::random::<u64>()));
     std::fs::write(&temporary, &text).map_err(|e| io_error(&temporary, e))?;
-    if let Err(e) = std::fs::rename(&temporary, &path) {
+    if let Err(e) = super::paths::patiently(|| std::fs::rename(&temporary, &path)) {
         let _ = std::fs::remove_file(&temporary);
         return Err(io_error(&path, e));
     }

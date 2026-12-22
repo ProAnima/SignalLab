@@ -2,6 +2,8 @@
 //! Stop gives the port back before it answers, so a start right after binds;
 //! nothing keeps sending after Stop; the registry is empty afterwards.
 
+mod ports;
+
 use std::sync::Arc;
 
 use serde_json::{json, Value};
@@ -9,21 +11,12 @@ use signal_lab_engine::host::Recorder;
 use signal_lab_engine::secrets::FileStore;
 use signal_lab_engine::{Capture, Host, Mode, Service};
 
+use ports::free_port;
+
 fn service() -> (Service, Arc<Recorder>) {
     let recorder = Recorder::new();
     let host = Host::new(recorder.clone(), Capture::new());
     (Service::new(host, Mode::Server, Arc::new(FileStore::new(None))), recorder)
-}
-
-/// A free loopback port for UDP and TCP alike, as far as one can tell.
-fn free_port() -> u16 {
-    loop {
-        let tcp = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = tcp.local_addr().unwrap().port();
-        if std::net::UdpSocket::bind(("127.0.0.1", port)).is_ok() {
-            return port;
-        }
-    }
 }
 
 async fn start(service: &Service, command: &str, args: Value) -> u64 {

@@ -2,6 +2,8 @@
 //! retries with pauses — end to end through the command table, against small
 //! loopback devices.
 
+mod ports;
+
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -14,6 +16,8 @@ use signal_lab_engine::osc_codec::{decode_packet, encode_message};
 use signal_lab_engine::secrets::FileStore;
 use signal_lab_engine::{paths, Capture, Host, Mode, Service};
 use tokio::net::UdpSocket;
+
+use ports::free_port;
 
 fn scratch_data_dir() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
@@ -52,10 +56,6 @@ async fn osc_device(ignore: usize) -> (SocketAddr, Arc<AtomicUsize>) {
         }
     });
     (address, pings)
-}
-
-fn free_udp_port() -> u16 {
-    std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
 fn doc(nodes: Vec<Value>, chain: &[&str]) -> Value {
@@ -168,7 +168,7 @@ async fn stop_during_a_pause_ends_the_retries() {
 async fn a_udp_reply_to_a_fixed_port_and_a_retried_wait() {
     let (service, recorder) = service();
     // A device that answers on a port of its own choosing, not the sender's.
-    let reply_port = free_udp_port();
+    let reply_port = free_port();
     let device = UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let device_address = device.local_addr().unwrap();
     tokio::spawn(async move {
@@ -188,7 +188,7 @@ async fn a_udp_reply_to_a_fixed_port_and_a_retried_wait() {
     assert_eq!(of(&steps, "send", "passed")[0]["vars"]["ack"]["text"], "ACK LIGHTS ON");
 
     // A Wait without a Timeout wire, retried: nothing in the first window, a datagram in the second.
-    let bind = format!("127.0.0.1:{}", free_udp_port());
+    let bind = format!("127.0.0.1:{}", free_port());
     let wait = json!({ "id": "wait", "type": "wait_udp", "x": 200, "y": 0, "bind": bind, "mode": "contains", "pattern": "hello", "timeout_ms": 200, "retry": { "attempts": 2, "delay_ms": 50 } });
     let edges = json!([{ "from": "start", "to": "wait", "port": "next" }, { "from": "wait", "to": "end", "port": "matched" }]);
     let mut document = doc(vec![start, wait, end], &[]);

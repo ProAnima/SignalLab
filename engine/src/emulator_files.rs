@@ -141,7 +141,7 @@ fn parse(text: &str, path: &Path) -> EngineResult<EmulatorLibrary> {
 pub fn load() -> EngineResult<LibraryFile> {
     let path = library_path();
     let shown = path.display().to_string();
-    match std::fs::read_to_string(&path) {
+    match super::paths::patiently(|| std::fs::read_to_string(&path)) {
         Ok(text) => Ok(LibraryFile { path: shown, library: parse(&text, &path)?, seeded: false, stamp: super::paths::stamp(text.as_bytes()) }),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             let library = seed();
@@ -171,7 +171,7 @@ pub fn save_based(library: &EmulatorLibrary, base: Option<&str>) -> EngineResult
     std::fs::create_dir_all(&dir).map_err(|error| io_error(&dir, error))?;
     let path = library_path();
     let _turn = super::paths::document_lock();
-    let existing = match std::fs::read_to_string(&path) {
+    let existing = match super::paths::patiently(|| std::fs::read_to_string(&path)) {
         Ok(existing) => {
             parse(&existing, &path)?;
             Some(existing)
@@ -183,7 +183,7 @@ pub fn save_based(library: &EmulatorLibrary, base: Option<&str>) -> EngineResult
     let text = serde_json::to_string_pretty(library).map_err(|error| EngineError::new("emulators.encode").because(error))?;
     let temporary = dir.join(format!(".emulators-{:016x}.tmp", rand::random::<u64>()));
     std::fs::write(&temporary, &text).map_err(|error| io_error(&temporary, error))?;
-    if let Err(error) = std::fs::rename(&temporary, &path) {
+    if let Err(error) = super::paths::patiently(|| std::fs::rename(&temporary, &path)) {
         let _ = std::fs::remove_file(&temporary);
         return Err(io_error(&path, error));
     }

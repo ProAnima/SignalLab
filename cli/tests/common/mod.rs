@@ -141,9 +141,12 @@ async fn receive(socket: &UdpSocket, buffer: &mut [u8]) -> Option<(usize, Socket
     }
 }
 
+#[path = "../../../engine/tests/ports/mod.rs"]
+mod ports;
+
 /// A free UDP port on loopback (a wait binds it itself).
 pub fn free_udp_port() -> u16 {
-    std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+    ports::free_port()
 }
 
 pub async fn gear() -> Gear {

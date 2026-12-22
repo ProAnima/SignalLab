@@ -6,6 +6,8 @@
 //! never a panic, never a hang. The command list is read from service.rs
 //! itself, so a new command is walked without anyone adding it here.
 
+mod ports;
+
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
@@ -16,6 +18,8 @@ use signal_lab_engine::host::Recorder;
 use signal_lab_engine::secrets::FileStore;
 use signal_lab_engine::service::Failure;
 use signal_lab_engine::{paths, Capture, Host, Mode, Service};
+
+use ports::free_port;
 
 fn scratch_data_dir() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
@@ -567,10 +571,6 @@ fn secret_service() -> (Arc<Service>, Arc<Recorder>) {
         _ => None,
     });
     (Arc::new(Service::new(Host::new(recorder.clone(), Capture::new()), Mode::Server, Arc::new(store))), recorder)
-}
-
-fn free_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
 /// The forms a secret takes on its way through HTTP and back: as written, in a

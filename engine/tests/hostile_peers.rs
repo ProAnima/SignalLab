@@ -3,6 +3,8 @@
 //! breaks. Raw sockets on loopback, written by hand where a client library
 //! would refuse to send it.
 
+mod ports;
+
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -15,6 +17,8 @@ use signal_lab_engine::{paths, Capture, Host, Mode, Service};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
+use ports::free_port;
+
 fn service() -> Arc<Service> {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -24,10 +28,6 @@ fn service() -> Arc<Service> {
         dir
     });
     Arc::new(Service::new(Host::new(Recorder::new(), Capture::new()), Mode::Server, Arc::new(FileStore::new(None).with_env(|_| None))))
-}
-
-fn free_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
 }
 
 /// Write `request`, then read until the peer closes or `wait` passes.
