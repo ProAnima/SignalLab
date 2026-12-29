@@ -7,7 +7,7 @@
  */
 import { ASKED_KEY, ENABLED_KEY, INSTALL_KEY } from "../../../src/lib/consent";
 import { sectionsFor, type SectionId } from "../../../src/lib/settings";
-import { SUPPORT } from "../../../src/lib/about";
+import { CONTACT, SUPPORT } from "../../../src/lib/about";
 import { T, button, checkbox, click, closeOverlays, control, hasButton, key, setChecked, sleep, textOf, type, unnamed, untipped, until, type Expect, type Key, type StepArgs } from "../dsl";
 
 /** A small PNG made here, as a screenshot tool would put it on the clipboard. */
@@ -32,8 +32,9 @@ async function turnTo(settings: HTMLElement, section: SectionId) {
 
 /**
  * Privacy: the statistics' switch, off after the tour's no; on and off again it
- * acts at once, and off makes a new install id. A server's page sends no
- * statistics and has no Privacy.
+ * acts at once, and off makes a new install id. Under it the install number, or
+ * after turning off the previous one until its message is closed. A server's page
+ * sends no statistics and has no Privacy.
  */
 async function privacy(expect: Expect, settings: HTMLElement, args: StepArgs) {
   if (args.mode !== "desktop") {
@@ -44,12 +45,19 @@ async function privacy(expect: Expect, settings: HTMLElement, args: StepArgs) {
   const box = checkbox(page, T("settings.statistics.enabled.label"));
   expect("the switch is off after the tour's no", !box.checked && localStorage.getItem(ENABLED_KEY) === "false");
   const id = localStorage.getItem(INSTALL_KEY);
+  const number = () => textOf(page.querySelector(".install"));
+  expect("the install number under the switch, to copy, with the statistics off too",
+    !!id && number().includes(T("settings.install_id.label")) && number().includes(id) && !!button(page, T("action.copy")), number());
   await setChecked(box, true);
   expect("on: kept at once, the first answer's date kept", localStorage.getItem(ENABLED_KEY) === "true" && localStorage.getItem(ASKED_KEY) !== null);
   await setChecked(box, false);
   await sleep(50);
   const after = localStorage.getItem(INSTALL_KEY);
   expect("off again: kept at once, with a new install id", localStorage.getItem(ENABLED_KEY) === "false" && !!after && after !== id, `${id} → ${after}`);
+  const message = await until("the previous number's message", () => page.querySelector<HTMLElement>(".install-previous"));
+  expect("the previous number in its place, with the studio's address", number().includes(T("settings.install_id.old")) && number().includes(id!) && number().includes(CONTACT) && !number().includes(after!), number());
+  await click(button(message, T("action.close")));
+  await until("closed: the new number is back", () => number().includes(after!) && !number().includes(id!));
 }
 
 /**

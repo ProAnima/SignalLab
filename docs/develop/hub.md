@@ -64,7 +64,8 @@ the app stays as it is.
 - **Who.** `install_id` is the update check's `X-Install-Id` (`installId` in
   `src/lib/platform.ts`, kept under the shared key `install_id`; dropped when the
   statistics are turned off, so the next one is a new install that starts with its own
-  `launch`), handed to the shell by `stats_configure`, and `os`/`arch`
+  `launch`; Settings → Privacy shows it, and the dropped one until its message is closed:
+  `components/InstallNumber.tsx`), handed to the shell by `stats_configure`, and `os`/`arch`
   are the updater's `{{target}}`/`{{arch}}` (`windows`, `linux`; `x86_64`, `aarch64`,
   …), so the hub counts one install for both. Without an id (nothing can be kept
   in the webview's storage) nothing is sent.

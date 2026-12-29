@@ -61,7 +61,7 @@ Signal Lab は、最後に使った画面で開きます。
 | [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:tour.start]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 [[ui:settings.sound.signals.label]]：Signal Lab が前面にないときに実行が終わると、合格したかどうかを短い音で知らせ、タスクバーのボタンにその印が表示されます。 |
 | [[ui:settings.section.hotkeys]] | どこでも使えるキーと [[ui:prefs.allShortcuts]]: [キーボードショートカット](../reference/shortcuts.md)。 |
 | [[ui:settings.section.updates]] | デスクトップアプリでは、バージョン、[[ui:settings.updates.check]]、見つかったリリースとそのインストール、[[ui:settings.updates.auto.label]]。[更新](install.md#updates)を参照してください。ブラウザーでは [[ui:update.server]] と表示されます。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] か [[ui:settings.updates.beta]]。ベータ版ではスタジオが先行して試せるリリースを提供します。安定版でないときは、「この製品について」のバージョンの横にチャンネルが表示されます。 |
-| [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。 |
+| [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。その下の [[ui:settings.install_id.label]] がこの番号で、コピーするボタンが付いています。データの削除をご依頼いただいた場合、スタジオはこの番号でこのインストールのデータを探します。 |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 言語は再びシステムに従い、更新も再び自動で探すようになります。シグナル、実験、エミュレーター、そして利用統計についての答えはそのまま残ります。 |
 | [[ui:settings.section.about]] | [この製品について](#about)を参照してください。 |
 

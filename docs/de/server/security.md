@@ -265,6 +265,15 @@ ist, bis Sie es entfernen. Bleibt es gesetzt, gilt das als Ihre Zustimmung, und 
 fragt nicht noch einmal. Entfernen Sie es, wird nichts gesendet, und die App fragt
 einmal. Ein Nein, das Sie früher in der App gegeben haben, bleibt bestehen.
 
+Unter [[ui:settings.statistics.enabled.label]] zeigt
+[[ui:settings.install_id.label]] die Zufallszahl dieser Installation, daneben
+steht [[ui:action.copy]]. Nur damit findet das Studio, was diese Installation gesendet hat:
+Damit es gelöscht wird, senden Sie die Nummer an `info@proanima.net`. Wird die Nummer beim
+Ausschalten der Statistik ersetzt, steht an ihrer Stelle die bisherige, bis Sie die Meldung
+schließen. Die App merkt sie sich nur, solange sie läuft, und zeigt sie sonst nirgends;
+kopieren Sie sie also zuerst. Dieselbe Meldung erscheint, wenn Sie im Setup das Häkchen
+entfernt haben und die Statistik vorher eingeschaltet war.
+
 ### Feedback {#feedback}
 
 [[ui:feedback.title]] (das ✉ in der Kopfzeile, auch unter [[ui:settings.title]]) sendet eine Nachricht an die

@@ -9,6 +9,7 @@ import { resetSettings, sectionsFor, type SectionId } from "../lib/settings";
 import { aboutDetails, legalPage, productSite, releaseNotes, COPYRIGHT, NOTICES, PRIVACY_PAGE, REPOSITORY, SHORTCUTS_PAGE, SUPPORT } from "../lib/about";
 import { BrandMark } from "./Brand";
 import { Icon } from "./Icon";
+import { InstallNumber } from "./InstallNumber";
 import type { IconName } from "../brand/pa-icons.js";
 
 export type { SectionId };
@@ -55,6 +56,7 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour, so
   const updates = useUpdates();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const statistics = useRef<HTMLInputElement>(null);
   const sections = sectionsFor(isDesktop);
   const [section, setSection] = useState<SectionId>(sections.includes(first) ? first : "general");
   const [copied, setCopied] = useState(false);
@@ -156,8 +158,13 @@ export function SettingsDialog({ section: first, onClose, onFeedback, onTour, so
   const privacy = <div className="settings-group">
     <label className="settings-row" data-tip={`${t("settings.statistics.hint")} ${t("consent.updates")}`}>
       <span>{t("settings.statistics.enabled.label")}</span>
-      <input type="checkbox" role="switch" className="switch" checked={updates.stats.enabled} onChange={(event) => updates.setStats(event.target.checked)} />
+      <input ref={statistics} type="checkbox" role="switch" className="switch" checked={updates.stats.enabled} onChange={(event) => updates.setStats(event.target.checked)} />
     </label>
+    <InstallNumber {...updates.numbers} onClose={() => {
+      updates.closePrevious();
+      // The button goes with its message: the focus stays in the group, on what is always there.
+      statistics.current?.focus();
+    }} />
   </div>;
 
   const advanced = <div className="settings-group">

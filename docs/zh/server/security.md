@@ -159,6 +159,8 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 
 在 Windows 上，安装程序会先询问：*安装* 按钮上方的复选框默认勾选，直到您取消。保持勾选即表示同意，应用不再询问；取消勾选则不会发送任何内容，应用会询问一次。您之前在应用中给出的拒绝会保留。
 
+[[ui:settings.statistics.enabled.label]]下方的[[ui:settings.install_id.label]]显示本次安装的随机编号，旁边是[[ui:action.copy]]。工作室只能凭这个编号找到本次安装发送过的数据：如需删除，请将编号发送至 `info@proanima.net`。关闭统计后编号会更换，原位置会显示之前的编号，直到您关闭该消息。应用只在运行期间记住它，也不会在别处显示，所以请先复制。如果统计原本已开启，而您在安装程序中取消了勾选，也会出现同样的消息。
+
 ### 反馈 {#feedback}
 
 [[ui:feedback.title]]（顶栏中的 ✉，在 [[ui:settings.title]] 中也有）会通过工作室的 Hub 向开发者发送一条消息，由 Hub 转发为邮件；应用中不保存任何相关密码。它只发送表单所显示的内容：您的留言，如果您提供的话还有您的电子邮箱，您添加的截图，以及在 [[ui:feedback.logs]] 下的控制台日志和 [[ui:feedback.systemInfo]]，这两项您在发送前都可以打开查看并取消勾选。这台电脑的名称、地址和您的文件夹都不会包含在其中。从浏览器发送时，由服务器发送该表单。

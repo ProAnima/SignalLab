@@ -24,6 +24,9 @@ export const LEGACY_ENABLED_KEY = "signal-lab.stats.enabled";
 /** Signal Lab 1.2's install id. */
 export const LEGACY_INSTALL_KEY = "signal-lab.installId";
 
+/** What an install id looks like: anything else kept under its key is none. */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 /** The part of storage the consent uses (localStorage, or a stand-in in tests). */
 export interface ConsentStorage {
   getItem(key: string): string | null;
@@ -74,18 +77,49 @@ export function readConsent(storage: ConsentStorage | null): Consent {
   }
 }
 
+/** This install's number as it is kept, which Privacy shows (`stat-number`); null when there is none. */
+export function installNumber(storage: ConsentStorage | null): string | null {
+  try {
+    const kept = storage?.getItem(INSTALL_KEY);
+    return kept && UUID.test(kept) ? kept : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The install numbers that turning the statistics off has dropped in this run, the
+ * latest last: what was sent is under them, and Privacy shows them until the person
+ * closes the message (`stat-number-old`). In memory only: never in storage, a log
+ * or anything sent.
+ */
+const dropped: string[] = [];
+
+/** The dropped number to show now, the latest one not closed yet; null when there is none. */
+export const previousNumber = (): string | null => dropped[dropped.length - 1] ?? null;
+
+/** The person closed the message with it. One dropped before it, not closed either, is next. */
+export function closePreviousNumber(): void {
+  dropped.pop();
+}
+
 /**
  * The person's choice, from the question or from the switch in Privacy: kept
  * at once. The first answer's date stays. Turned off, the install id is
  * dropped, so the next one made (by the update check or the statistics turned
- * on again) is a new install the studio cannot tie to the old one.
+ * on again) is a new install the studio cannot tie to the old one; the person
+ * still sees the old one (`previousNumber`).
  */
 export function choose(storage: ConsentStorage | null, enabled: boolean, now: Date): Consent {
   const before = readConsent(storage);
   const asked = before.asked ?? now.toISOString();
   if (!storage) return { enabled, asked };
   try {
-    if (before.enabled && !enabled) storage.removeItem(INSTALL_KEY);
+    if (before.enabled && !enabled) {
+      const number = installNumber(storage);
+      storage.removeItem(INSTALL_KEY);
+      if (number) dropped.push(number);
+    }
     storage.setItem(ENABLED_KEY, String(enabled));
     storage.setItem(ASKED_KEY, asked);
   } catch {
