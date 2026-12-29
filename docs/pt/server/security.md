@@ -246,6 +246,11 @@ início no próximo intervalo, sem avisar. Builds
 de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
+No Windows, o instalador pergunta primeiro, com uma caixa acima de *Instalar* que fica
+marcada até você desmarcá-la. Se ficar marcada, é o seu sim, e o aplicativo não pergunta
+de novo. Se você a desmarcar, nada é enviado e o aplicativo pergunta uma vez. Um não que
+você já deu no aplicativo é mantido.
+
 ### Comentários {#feedback}
 
 [[ui:feedback.title]] (o ✉ do cabeçalho, também na janela [[ui:settings.title]]) envia uma mensagem aos

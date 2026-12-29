@@ -10,6 +10,13 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Added
+
+- **The Windows setup asks about usage statistics** with a tick above *Install*. Leave it
+  on and Signal Lab does not ask again; take it off and nothing is sent, and Signal Lab
+  asks once itself. A no given in the app before stays, and the switch is in the
+  settings, under *Privacy*.
+
 ### Fixed
 
 - **Removing Signal Lab in Windows.** The uninstaller moves itself out of the way before it

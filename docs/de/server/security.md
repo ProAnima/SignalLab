@@ -260,6 +260,11 @@ lässt. Nichts wartet darauf, gesendet zu werden: Ist der Hub nicht erreichbar, 
 App die Startmeldung beim nächsten Takt still erneut. Entwicklungs-Builds senden nie etwas, ebenso wenig eine App, die mit gesetztem
 `SIGNALLAB_NO_UPDATE_CHECK` gestartet wurde.
 
+Unter Windows fragt zuerst das Setup, mit einem Häkchen über *Installieren*, das gesetzt
+ist, bis Sie es entfernen. Bleibt es gesetzt, gilt das als Ihre Zustimmung, und die App
+fragt nicht noch einmal. Entfernen Sie es, wird nichts gesendet, und die App fragt
+einmal. Ein Nein, das Sie früher in der App gegeben haben, bleibt bestehen.
+
 ### Feedback {#feedback}
 
 [[ui:feedback.title]] (das ✉ in der Kopfzeile, auch unter [[ui:settings.title]]) sendet eine Nachricht an die

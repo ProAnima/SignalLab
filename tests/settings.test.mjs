@@ -65,10 +65,14 @@ test("the language picked in the setup's window is applied once, by its written_
   assert.equal(applySetupChoice({ language: "xx", written_at: 1766200000 }, storage), false);
   assert.equal(storage.map.get(LANGUAGE_KEY), "pt-BR");
   assert.equal(storage.map.get(HANDOFF_KEY), "1766200000");
-  for (const bad of [null, undefined, { language: "ru" }, { language: "ru", written_at: "1766300000" }, { language: "ru", written_at: 0 }, { language: 7, written_at: 1766300000 }]) {
+  for (const bad of [null, undefined, { language: "ru" }, { language: "ru", written_at: "1766300000" }, { language: "ru", written_at: 0 }]) {
     assert.equal(applySetupChoice(bad, storage), false, JSON.stringify(bad));
   }
   assert.equal(storage.map.get(HANDOFF_KEY), "1766200000");
+  // A file without a language (most people change none) is taken all the same.
+  assert.equal(applySetupChoice({ language: 7, written_at: 1766300000 }, storage), false);
+  assert.equal(storage.map.get(LANGUAGE_KEY), "pt-BR");
+  assert.equal(storage.map.get(HANDOFF_KEY), "1766300000");
 });
 
 test("Reset settings puts the preferences back and leaves the statistics answer and the data alone", () => {

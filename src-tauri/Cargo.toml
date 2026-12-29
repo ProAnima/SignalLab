@@ -18,6 +18,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 signal-lab-engine.workspace = true
+# The studio's shared client core: a copy from the brand, never edited (tests/installer.test.mjs).
+# It reads what the setup's window left; vectors/setup.json is what tests/consent.test.mjs follows.
+proanima-client = { path = "client" }
 serde_json.workspace = true
 tracing.workspace = true
 tauri = { version = "2", features = [] }

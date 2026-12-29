@@ -279,6 +279,11 @@ contêm está
 em [O que o Signal Lab envia para o mundo exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` também as desativa.
 
+No Windows, o instalador pergunta primeiro, com uma caixa acima de *Instalar* que fica
+marcada até você desmarcá-la. Se ficar marcada, é o seu sim, e o aplicativo não pergunta
+de novo. Se você a desmarcar, nada é enviado e o aplicativo pergunta uma vez. Um não que
+você já deu no aplicativo é mantido.
+
 ### Um servidor {#updates-server}
 
 Um servidor, e a página que um navegador mostra a partir dele, se atualiza com a sua imagem

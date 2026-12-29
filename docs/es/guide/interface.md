@@ -295,3 +295,8 @@ anónimas. Dice qué se enviaría y que la búsqueda de actualizaciones va apart
 respondas, y la tarjeta no tiene otra salida. Una instalación actualizada desde una versión
 anterior también pregunta una vez; si allí habías desactivado las estadísticas, se conserva
 esa respuesta y no se pregunta nada.
+
+En Windows pregunta primero el instalador, con una casilla encima de *Instalar* que está
+marcada hasta que la desmarques. Si la dejas marcada, es tu sí, y la aplicación no
+vuelve a preguntar. Si la desmarcas, no se envía nada y la aplicación pregunta una vez.
+Un no que hayas dado antes en la aplicación se conserva.

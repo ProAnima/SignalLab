@@ -194,6 +194,8 @@ signallab version
 
 只有在您同意时，应用才会发送匿名使用统计。首次启动的最后一步会询问您，提供 [[ui:consent.yes]] 和 [[ui:consent.no]] 两个按钮，在您回答之前不会发送任何内容。要更改您的回答，请使用 [[ui:settings.title]] 中 [[ui:settings.section.privacy]] 部分的 [[ui:settings.statistics.enabled.label]]；统计包含的内容见 [Signal Lab 向外界发送什么](../server/security.md#stats)。`SIGNALLAB_NO_UPDATE_CHECK` 同样会将其关闭。
 
+在 Windows 上，安装程序会先询问：*安装* 按钮上方的复选框默认勾选，直到您取消。保持勾选即表示同意，应用不再询问；取消勾选则不会发送任何内容，应用会询问一次。您之前在应用中给出的拒绝会保留。
+
 ### 服务器 {#updates-server}
 
 服务器以及浏览器从它打开的页面都随其 Docker 镜像更新，从不自行更新：设置的 [[ui:settings.section.updates]] 中会注明这一点。如何更新服务器：参见[服务器](../server/index.md)。

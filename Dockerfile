@@ -44,8 +44,9 @@ COPY engine/Cargo.toml engine/
 COPY server/Cargo.toml server/
 COPY cli/Cargo.toml cli/
 COPY src-tauri/Cargo.toml src-tauri/
-RUN mkdir -p engine/src server/src cli/src src-tauri/src \
- && touch engine/src/lib.rs server/src/lib.rs src-tauri/src/lib.rs \
+COPY src-tauri/client/Cargo.toml src-tauri/client/
+RUN mkdir -p engine/src server/src cli/src src-tauri/src src-tauri/client/src \
+ && touch engine/src/lib.rs server/src/lib.rs src-tauri/src/lib.rs src-tauri/client/src/lib.rs \
  && echo 'fn main() {}' > server/src/main.rs \
  && echo 'fn main() {}' > cli/src/main.rs
 RUN --mount=type=cache,target=/usr/local/cargo/registry \

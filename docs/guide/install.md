@@ -271,6 +271,10 @@ you answer. Change your answer with [[ui:settings.statistics.enabled.label]] und
 [What Signal Lab sends to the outside world](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` turns them off too.
 
+On Windows the setup asks first, with a tick above *Install* that is on until you take
+it off. Left on, it is your yes, and the app does not ask again. Taken off, nothing is
+sent, and the app asks once. A no you gave in the app before stays.
+
 ### A server {#updates-server}
 
 A server, and the page a browser shows from it, updates with its Docker image, never on

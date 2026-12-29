@@ -6,8 +6,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  ASKED_KEY, ENABLED_KEY, INSTALL_KEY, LEGACY_ENABLED_KEY, LEGACY_INSTALL_KEY, UNASKED, asksQuestion, choose, migrate, readConsent,
+  ASKED_KEY, ENABLED_KEY, INSTALL_KEY, LEGACY_ENABLED_KEY, LEGACY_INSTALL_KEY, UNASKED, asksQuestion, choose, migrate, readConsent, takeSetup,
 } from "../src/lib/consent.ts";
+import { applySetupChoice } from "../src/lib/language.ts";
 
 const NOW = new Date("2026-12-10T12:00:00.000Z");
 const LATER = new Date("2026-12-11T08:30:00.000Z");
@@ -103,6 +104,40 @@ test("the switch: off drops the install id, so on again is a new install; the fi
   const refused = memory({ [INSTALL_KEY]: ID });
   choose(refused, false, NOW);
   assert.equal(refused.getItem(INSTALL_KEY), ID, "a no to the question leaves the update check's id alone: none was sent as statistics");
+});
+
+test("the tick in the setup's window: the studio's examples (inst-statistics, src-tauri/client/vectors/setup.json)", () => {
+  const { answer } = JSON.parse(read("src-tauri/client/vectors/setup.json"));
+  assert.ok(answer.length >= 7);
+  for (const { statistics, before, after, ask, erase } of answer) {
+    const name = JSON.stringify({ statistics, before });
+    const storage = memory({ [INSTALL_KEY]: ID, [ENABLED_KEY]: String(before.enabled), ...(before.asked && { [ASKED_KEY]: NOW.toISOString() }) });
+    applySetupChoice({ ...(statistics !== null && { statistics }), written_at: LATER.getTime() / 1000 }, storage);
+    const consent = readConsent(storage);
+    assert.deepEqual({ enabled: consent.enabled, asked: consent.asked !== null }, after, name);
+    assert.equal(asksQuestion(true, consent), ask, name);
+    assert.equal(storage.getItem(INSTALL_KEY), erase ? null : ID, `${name}: turned off, the next id is new`);
+  }
+});
+
+test("the setup's answer is taken once and dated by the setup; later the switch decides", () => {
+  const storage = memory();
+  const choice = { statistics: true, written_at: LATER.getTime() / 1000 };
+  applySetupChoice(choice, storage);
+  assert.deepEqual(readConsent(storage), { enabled: true, asked: LATER.toISOString() });
+  choose(storage, false, LATER);
+  applySetupChoice(choice, storage);
+  assert.equal(readConsent(storage).enabled, false, "the same file at the next start changes nothing");
+});
+
+test("a no kept from 1.2 is not overruled by the tick, whichever is read first", () => {
+  const storage = memory({ [LEGACY_ENABLED_KEY]: "false" });
+  takeSetup(storage, true, LATER);
+  assert.equal(readConsent(storage).enabled, false);
+  assert.equal(asksQuestion(true, readConsent(storage)), false);
+  const impossible = memory();
+  takeSetup(impossible, true, new Date(Number.MAX_SAFE_INTEGER));
+  assert.deepEqual(readConsent(impossible), UNASKED, "a time no calendar has is no answer");
 });
 
 test("without storage the answer holds for the session", () => {

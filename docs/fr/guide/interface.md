@@ -294,3 +294,8 @@ des mises à jour est à part, et propose [[ui:consent.yes]] et [[ui:consent.no]
 Rien n’est envoyé avant votre réponse, et la carte n’offre pas d’autre issue. Une
 installation mise à jour depuis une version antérieure pose aussi la question une fois ; si
 vous y aviez désactivé les statistiques, cette réponse est conservée et rien n’est demandé.
+
+Sous Windows, l’installateur pose la question en premier, avec une case au-dessus
+d’*Installer*, cochée tant que vous ne la décochez pas. Laissée cochée, elle vaut votre
+accord et l’application ne redemande pas. Décochée, rien n’est envoyé et l’application
+demande une fois. Un refus déjà donné dans l’application est conservé.

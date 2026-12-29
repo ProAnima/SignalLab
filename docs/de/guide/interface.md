@@ -293,3 +293,8 @@ was gesendet würde und dass die Update-Prüfung davon getrennt ist, und bietet
 gesendet, und die Karte lässt sich auf keine andere Weise schließen. Eine Installation, die
 von einer früheren Version aktualisiert wurde, fragt ebenfalls einmal; hatten Sie die
 Statistiken dort ausgeschaltet, bleibt diese Antwort erhalten und es wird nichts gefragt.
+
+Unter Windows fragt zuerst das Setup, mit einem Häkchen über *Installieren*, das gesetzt
+ist, bis Sie es entfernen. Bleibt es gesetzt, gilt das als Ihre Zustimmung, und die App
+fragt nicht noch einmal. Entfernen Sie es, wird nichts gesendet, und die App fragt
+einmal. Ein Nein, das Sie früher in der App gegeben haben, bleibt bestehen.

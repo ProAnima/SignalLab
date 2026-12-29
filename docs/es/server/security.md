@@ -250,6 +250,11 @@ envío: si no se puede acceder al hub, la aplicación vuelve a intentar el mensa
 el siguiente intervalo, sin avisar. Las compilaciones de desarrollo nunca envían nada, como tampoco
 una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
+En Windows pregunta primero el instalador, con una casilla encima de *Instalar* que está
+marcada hasta que la desmarques. Si la dejas marcada, es tu sí, y la aplicación no
+vuelve a preguntar. Si la desmarcas, no se envía nada y la aplicación pregunta una vez.
+Un no que hayas dado antes en la aplicación se conserva.
+
 ### Comentarios {#feedback}
 
 [[ui:feedback.title]] (el ✉ de la cabecera, también en [[ui:settings.title]]) envía un mensaje a los

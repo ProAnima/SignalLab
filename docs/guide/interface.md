@@ -290,3 +290,7 @@ sent and that update checks are separate, and offers [[ui:consent.yes]] and
 [[ui:consent.no]] side by side. Nothing is sent before you answer, and the card has no
 other way out. An install updated from an earlier version asks once too; if you had
 turned the statistics off there, that answer is kept and nothing is asked.
+
+On Windows the setup asks first, with a tick above *Install* that is on until you take
+it off. Left on, it is your yes, and the app does not ask again. Taken off, nothing is
+sent, and the app asks once. A no you gave in the app before stays.

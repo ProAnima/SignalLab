@@ -231,6 +231,9 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 없이 시작 메시지를 다시 보냅니다. 개발 빌드와
 `SIGNALLAB_NO_UPDATE_CHECK`를 설정하고 시작한 앱은 아무것도 보내지 않습니다.
 
+Windows에서는 설치 프로그램이 먼저 묻습니다. *설치* 위의 체크 상자는 해제하기 전까지 선택되어 있습니다. 그대로 두면 동의한 것이 되어 앱이 다시
+묻지 않습니다. 해제하면 아무것도 보내지 않고 앱이 한 번 묻습니다. 이전에 앱에서 거절했다면 그 답은 유지됩니다.
+
 ### 피드백 {#feedback}
 
 [[ui:feedback.title]] 기능(헤더의 ✉ 버튼이며, [[ui:settings.title]]에도 있습니다)은 스튜디오의 허브를 거쳐

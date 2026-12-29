@@ -255,6 +255,10 @@ waits to be sent: when the hub cannot be reached, the app tries the start messag
 at the next tick, without a word. Development builds never send, nor does an app started with
 `SIGNALLAB_NO_UPDATE_CHECK` set.
 
+On Windows the setup asks first, with a tick above *Install* that is on until you take
+it off. Left on, it is your yes, and the app does not ask again. Taken off, nothing is
+sent, and the app asks once. A no you gave in the app before stays.
+
 ### Feedback {#feedback}
 
 [[ui:feedback.title]] (the ✉ in the header, also in [[ui:settings.title]]) sends a message to the

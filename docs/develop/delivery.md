@@ -178,9 +178,10 @@ closed first (its windows by title, then the process). There is no license line 
 for no acceptance. WebView2 is checked first: the window offers to install it from
 Microsoft, signature checked; a silent run exits with 4 (`inst-prereq`). The uninstaller is the
 same window, from *Installed apps*; settings go only when asked, `Documents/SignalLab`
-never. A language picked in the window reaches the app once: `setup-choice.json` in the
-install folder (`inst-handoff`, read by `src-tauri/src/lib.rs`, applied by
-`src/lib/language.ts`).
+never. A language picked in the window and the answer about statistics (the tick above
+*Install*, on by default, `inst-statistics`) reach the app once: `setup-choice.json` in the
+install folder (`inst-handoff`, read by `src-tauri/src/lib.rs` through the studio's shared
+core in `src-tauri/client`, applied by `src/lib/language.ts` and `src/lib/consent.ts`).
 
 | Unattended | Command |
 | --- | --- |

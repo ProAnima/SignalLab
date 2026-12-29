@@ -11,6 +11,7 @@
 
 use std::sync::Arc;
 
+use proanima_client::SetupChoice;
 use serde_json::Value;
 use signal_lab_engine::secrets::SystemStore;
 use signal_lab_engine::error::EngineError;
@@ -25,30 +26,27 @@ use tauri_plugin_updater::UpdaterExt;
 const MAIN: &str = "main";
 const DOCS: &str = "docs";
 
-/// What the setup leaves beside the program when the person picked another
-/// language in its window (ProAnima Brand `inst-handoff`, `standard.handoff`):
-/// ProAnima Setup, the Windows installer (installer/setup.toml), writes it into the install folder.
-const HANDOFF_FILE: &str = "setup-choice.json";
-
-/// The setup's choice in `dir`, as the script the interface's window runs before
-/// anything else: `window.__SIGNALLAB_SETUP_CHOICE__ = {"language": …, "written_at": …}`.
-/// The interface applies a `written_at` it has not applied yet, once
-/// (src/lib/language.ts). The file is the setup's, but it is still a file: one
-/// that is missing, larger than a few lines, not that JSON, or whose language does
-/// not look like a code is no choice, and only those two values reach the page.
+/// What the person chose in the setup's window, as the script the interface's window runs
+/// before anything else: `window.__SIGNALLAB_SETUP_CHOICE__ = {"language": …, "statistics": …,
+/// "written_at": …}`, each of the first two only when it was given there (ProAnima Brand
+/// `inst-handoff`, `inst-statistics`). ProAnima Setup, the Windows installer
+/// (installer/setup.toml), leaves it beside the program in `setup-choice.json`; the studio's
+/// shared core (client/) reads and checks the file, and only these values reach the page. The
+/// interface applies a `written_at` it has not applied yet, once (src/lib/language.ts).
 fn setup_choice_script(dir: &std::path::Path) -> Option<String> {
-    let path = dir.join(HANDOFF_FILE);
-    let meta = std::fs::metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() > 4096 {
+    let choice = SetupChoice::read(dir, None)?;
+    // A JavaScript number holds the time exactly.
+    if choice.written_at > 9_007_199_254_740_991 {
         return None;
     }
-    let value: Value = serde_json::from_str(&std::fs::read_to_string(&path).ok()?).ok()?;
-    let language = value.get("language")?.as_str()?;
-    let written_at = value.get("written_at")?.as_i64()?;
-    // A code of the brand's set (`ru`, `pt-BR`, `zh-Hans`); a JavaScript number holds the time exactly.
-    let code = (2..=16).contains(&language.len()) && language.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
-    let time = (1..=9_007_199_254_740_991).contains(&written_at);
-    (code && time).then(|| format!("window.__SIGNALLAB_SETUP_CHOICE__ = {};", serde_json::json!({ "language": language, "written_at": written_at })))
+    let mut said = serde_json::json!({ "written_at": choice.written_at });
+    if let Some(language) = choice.language {
+        said["language"] = language.into();
+    }
+    if let Some(statistics) = choice.statistics {
+        said["statistics"] = statistics.into();
+    }
+    Some(format!("window.__SIGNALLAB_SETUP_CHOICE__ = {said};"))
 }
 
 /// Engine events become Tauri events of the same name.
@@ -226,7 +224,8 @@ pub fn run() {
             // tour asks, and never in a release build.
             let config = app.config().app.windows.first().cloned().ok_or("tauri.conf.json has no window")?;
             let mut window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
-            // The language picked in the setup's window, for the interface to apply once.
+            // The language and the answer about statistics from the setup's window, for the
+            // interface to apply once.
             if let Some(script) = std::env::current_exe().ok().as_deref().and_then(std::path::Path::parent).and_then(setup_choice_script) {
                 window = window.initialization_script(script);
             }
@@ -247,16 +246,21 @@ mod tests {
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!("signal-lab-handoff-{}-{n}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join(HANDOFF_FILE), text).unwrap();
+        std::fs::write(dir.join("setup-choice.json"), text).unwrap();
         let script = setup_choice_script(&dir);
         std::fs::remove_dir_all(&dir).unwrap();
         script
     }
 
     #[test]
-    fn the_setups_language_reaches_the_window_as_two_checked_values() {
+    fn the_setups_choice_reaches_the_window_as_checked_values() {
         assert_eq!(choice(r#"{"language":"pt-BR","written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"language":"pt-BR","written_at":1766000000};"#));
-        // Whatever else the file says stays behind.
+        // The answer about statistics, with the language and alone: most people change no language.
+        assert_eq!(choice(r#"{"language":"de","statistics":false,"written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"language":"de","statistics":false,"written_at":1766000000};"#));
+        assert_eq!(choice(r#"{"statistics":true,"written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"statistics":true,"written_at":1766000000};"#));
+        // Whatever else the file says stays behind, a language that is not a code included.
+        assert_eq!(choice(r#"{"language":"ru\";alert(1);//","statistics":"yes","written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"written_at":1766000000};"#));
+        assert_eq!(choice(r#"{"language":"</script>","written_at":1766000000}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"written_at":1766000000};"#));
         assert_eq!(choice(r#"{"language":"ru","written_at":1766000001,"theme":"light","x":"</script>"}"#).as_deref(), Some(r#"window.__SIGNALLAB_SETUP_CHOICE__ = {"language":"ru","written_at":1766000001};"#));
     }
 
@@ -267,13 +271,10 @@ mod tests {
             "",
             "not json",
             r#"{"language":"ru"}"#,
-            r#"{"written_at":1766000000}"#,
+            r#"{"statistics":true}"#,
             r#"{"language":"ru","written_at":"1766000000"}"#,
             r#"{"language":"ru","written_at":0}"#,
             r#"{"language":"ru","written_at":9007199254740993}"#,
-            r#"{"language":"r","written_at":1766000000}"#,
-            r#"{"language":"ru\";alert(1);//","written_at":1766000000}"#,
-            r#"{"language":"</script>","written_at":1766000000}"#,
         ] {
             assert_eq!(choice(text), None, "{text}");
         }

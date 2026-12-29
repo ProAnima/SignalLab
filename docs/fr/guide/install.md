@@ -272,6 +272,11 @@ dernière étape du premier lancement vous le demande, avec [[ui:consent.yes]] e
 est décrit dans [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` les désactive aussi.
 
+Sous Windows, l’installateur pose la question en premier, avec une case au-dessus
+d’*Installer*, cochée tant que vous ne la décochez pas. Laissée cochée, elle vaut votre
+accord et l’application ne redemande pas. Décochée, rien n’est envoyé et l’application
+demande une fois. Un refus déjà donné dans l’application est conservé.
+
 ### Un serveur {#updates-server}
 
 Un serveur, et la page qu’un navigateur affiche depuis celui-ci, se mettent à jour avec leur image Docker, jamais

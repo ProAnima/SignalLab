@@ -269,6 +269,11 @@ Antwort wird nichts gesendet. Ändern können Sie Ihre Antwort mit
 enthalten, steht unter [Was Signal Lab nach außen sendet](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` schaltet auch sie ab.
 
+Unter Windows fragt zuerst das Setup, mit einem Häkchen über *Installieren*, das gesetzt
+ist, bis Sie es entfernen. Bleibt es gesetzt, gilt das als Ihre Zustimmung, und die App
+fragt nicht noch einmal. Entfernen Sie es, wird nichts gesendet, und die App fragt
+einmal. Ein Nein, das Sie früher in der App gegeben haben, bleibt bestehen.
+
 ### Ein Server {#updates-server}
 
 Ein Server und die Seite, die ein Browser von ihm anzeigt, werden mit seinem Docker-Image aktualisiert, nie von

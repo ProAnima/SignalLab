@@ -73,7 +73,10 @@ the app stays as it is.
   `launch` the hub did not take (no answer, `5xx`, `429`) goes again at the next
   tick instead of a heartbeat; a `429` just waits for the next tick; another `4xx`
   is final. Failures are a debug line, never shown. 20 s per request.
-- **Whether.** Only after the person's answer (ProAnima Brand `stat-consent`): the
+- **Whether.** Only after the person's answer (ProAnima Brand `stat-consent`). On
+  Windows the setup's window asks first (`inst-statistics`, `takeSetup`): a tick left on
+  is the yes and the app asks nothing, a tick taken off leaves the question to the app,
+  and a no given in the app stays. Without that answer the
   first launch's last card asks once (`components/Onboarding.tsx`), the switch is
   *Send usage statistics* in About → Privacy, and both are kept under the studio's
   shared keys `statistics.enabled` and `statistics.asked` (the answer's date;

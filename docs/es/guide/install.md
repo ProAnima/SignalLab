@@ -274,6 +274,11 @@ estadísticas está en
 [Qué envía Signal Lab al exterior](../server/security.md#stats).
 `SIGNALLAB_NO_UPDATE_CHECK` también las desactiva.
 
+En Windows pregunta primero el instalador, con una casilla encima de *Instalar* que está
+marcada hasta que la desmarques. Si la dejas marcada, es tu sí, y la aplicación no
+vuelve a preguntar. Si la desmarcas, no se envía nada y la aplicación pregunta una vez.
+Un no que hayas dado antes en la aplicación se conserva.
+
 ### Un servidor {#updates-server}
 
 Un servidor, y la página que un navegador muestra desde él, se actualiza con su imagen de Docker,

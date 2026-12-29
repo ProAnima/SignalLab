@@ -292,3 +292,8 @@ o que seria enviado e que a verificação de atualização é separada, e oferec
 o cartão não tem outra saída. Uma instalação atualizada de uma versão anterior também
 pergunta uma vez; se você tinha desativado as estatísticas lá, essa resposta é mantida e
 nada é perguntado.
+
+No Windows, o instalador pergunta primeiro, com uma caixa acima de *Instalar* que fica
+marcada até você desmarcá-la. Se ficar marcada, é o seu sim, e o aplicativo não pergunta
+de novo. Se você a desmarcar, nada é enviado e o aplicativo pergunta uma vez. Um não que
+você já deu no aplicativo é mantido.

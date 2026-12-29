@@ -260,6 +260,11 @@ envoyé : si le hub est injoignable, l’application renvoie le message de déma
 l’intervalle suivant, sans rien dire. Les versions de développement n’envoient jamais rien, pas plus qu’une application
 lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
+Sous Windows, l’installateur pose la question en premier, avec une case au-dessus
+d’*Installer*, cochée tant que vous ne la décochez pas. Laissée cochée, elle vaut votre
+accord et l’application ne redemande pas. Décochée, rien n’est envoyé et l’application
+demande une fois. Un refus déjà donné dans l’application est conservé.
+
 ### Retours {#feedback}
 
 Le formulaire [[ui:feedback.title]] (le ✉ de l’en-tête, également dans [[ui:settings.title]]) envoie un message aux
