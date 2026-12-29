@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
 import { configureStats, consentStorage, findUpdate, isDesktop, restartApp, updateChecksEnabled, type FoundUpdate } from "./platform";
-import { choose, readConsent, type Consent } from "./consent";
+import { choose, closePreviousNumber, installNumber, previousNumber, readConsent, type Consent } from "./consent";
 import { flushAll } from "./flush";
 import { usePersistentState } from "./hooks";
 import { useStore } from "./store";
@@ -34,6 +34,13 @@ export interface Release {
   notes?: string;
 }
 
+export interface InstallNumbers {
+  current: string | null;
+  previous: string | null;
+}
+
+const installNumbers = (): InstallNumbers => ({ current: installNumber(consentStorage()), previous: previousNumber() });
+
 interface Updates {
   /** This app can update itself (the desktop app). */
   supported: boolean;
@@ -53,6 +60,9 @@ interface Updates {
   stats: Consent;
   /** The answer to the question, or the switch in Privacy: kept and heeded at once. */
   setStats: (enabled: boolean) => void;
+  /** The install number Privacy shows, and the one the statistics turned off dropped, in its place until closed. */
+  numbers: InstallNumbers;
+  closePrevious: () => void;
   check: () => Promise<void>;
   install: () => Promise<void>;
 }
@@ -99,7 +109,15 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     try { return localStorage.getItem(UPDATES_CHANNEL_KEY) === "beta" ? "beta" : "stable"; } catch { return "stable"; }
   });
   const [stats, setConsent] = useState<Consent>(() => readConsent(consentStorage()));
-  const setStats = useCallback((enabled: boolean) => setConsent(choose(consentStorage(), enabled, new Date())), []);
+  const [numbers, setNumbers] = useState<InstallNumbers>(installNumbers);
+  const setStats = useCallback((enabled: boolean) => {
+    setConsent(choose(consentStorage(), enabled, new Date()));
+    setNumbers(installNumbers());
+  }, []);
+  const closePrevious = useCallback(() => {
+    closePreviousNumber();
+    setNumbers(installNumbers());
+  }, []);
   const [allowed, setAllowed] = useState(false);
   const found = useRef<FoundUpdate | null>(null);
   const channelRef = useRef(channel);
@@ -113,8 +131,9 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // The shell heeds it at once: a yes sends the launch, a no stops what would go next.
+  // Handing it the install number makes one where there is none, as the update check does.
   useEffect(() => {
-    void configureStats(stats.enabled, stats.asked !== null, channel);
+    void configureStats(stats.enabled, stats.asked !== null, channel).then(() => setNumbers(installNumbers()));
   }, [stats, channel]);
 
   /** `quiet`: an automatic look, which shows only what it finds. */
@@ -139,6 +158,7 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
       if (!quiet) setState({ phase: "failed", during: "check", detail: detailOf(error) });
     } finally {
       busy.current = false;
+      setNumbers(installNumbers());
     }
   }, [pushLog]);
 
@@ -193,7 +213,7 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     void look(false);
   }, [setChannelState, look]);
 
-  const value: Updates = { supported: isDesktop, state, found: release, auto, setAuto, channel, setChannel, stats, setStats, check: () => look(false), install };
+  const value: Updates = { supported: isDesktop, state, found: release, auto, setAuto, channel, setChannel, stats, setStats, numbers, closePrevious, check: () => look(false), install };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

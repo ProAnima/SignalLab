@@ -250,6 +250,20 @@ envío: si no se puede acceder al hub, la aplicación vuelve a intentar el mensa
 el siguiente intervalo, sin avisar. Las compilaciones de desarrollo nunca envían nada, como tampoco
 una aplicación iniciada con `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
+En Windows pregunta primero el instalador, con una casilla encima de *Instalar* que está
+marcada hasta que la desmarques. Si la dejas marcada, es tu sí, y la aplicación no
+vuelve a preguntar. Si la desmarcas, no se envía nada y la aplicación pregunta una vez.
+Un no que hayas dado antes en la aplicación se conserva.
+
+Debajo de [[ui:settings.statistics.enabled.label]],
+[[ui:settings.install_id.label]] muestra el número aleatorio de esta instalación,
+con [[ui:action.copy]] al lado. El estudio solo puede encontrar lo que esta instalación ha
+enviado con ese número: para que se elimine, mándalo a `info@proanima.net`. Cuando al
+desactivar las estadísticas el número se sustituye, el anterior ocupa su lugar hasta que
+cierres el mensaje. La aplicación solo lo recuerda mientras está abierta y no lo muestra en
+ningún otro sitio, así que cópialo antes. El mismo mensaje aparece si desmarcaste la casilla
+del instalador y las estadísticas estaban activadas.
+
 ### Comentarios {#feedback}
 
 [[ui:feedback.title]] (el ✉ de la cabecera, también en [[ui:settings.title]]) envía un mensaje a los

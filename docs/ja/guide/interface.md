@@ -61,7 +61,7 @@ Signal Lab は、最後に使った画面で開きます。
 | [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] またはいずれかの言語。ヘッダーの旗も同じ設定を変更します) と [[ui:tour.start]]。後者は設定を閉じて[紹介ツアー](#tour)をもう一度始めます。 [[ui:settings.sound.signals.label]]：Signal Lab が前面にないときに実行が終わると、合格したかどうかを短い音で知らせ、タスクバーのボタンにその印が表示されます。 |
 | [[ui:settings.section.hotkeys]] | どこでも使えるキーと [[ui:prefs.allShortcuts]]: [キーボードショートカット](../reference/shortcuts.md)。 |
 | [[ui:settings.section.updates]] | デスクトップアプリでは、バージョン、[[ui:settings.updates.check]]、見つかったリリースとそのインストール、[[ui:settings.updates.auto.label]]。[更新](install.md#updates)を参照してください。ブラウザーでは [[ui:update.server]] と表示されます。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] か [[ui:settings.updates.beta]]。ベータ版ではスタジオが先行して試せるリリースを提供します。安定版でないときは、「この製品について」のバージョンの横にチャンネルが表示されます。 |
-| [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。 |
+| [[ui:settings.section.privacy]] | デスクトップアプリでは [[ui:settings.statistics.enabled.label]]。初回起動の最後またはここで匿名の利用統計の送信に同意するまで、オフのままです。変更はすぐに反映され、オフにするとこのインストールに新しいランダムな番号が割り当てられます。[Signal Lab が外部に送信するもの](../server/security.md#stats) を参照してください。その下の [[ui:settings.install_id.label]] がこの番号で、コピーするボタンが付いています。データの削除をご依頼いただいた場合、スタジオはこの番号でこのインストールのデータを探します。 |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 言語は再びシステムに従い、更新も再び自動で探すようになります。シグナル、実験、エミュレーター、そして利用統計についての答えはそのまま残ります。 |
 | [[ui:settings.section.about]] | [この製品について](#about)を参照してください。 |
 
@@ -181,3 +181,5 @@ Signal Lab を初めて起動したとき (デスクトップアプリでも、�
 ツアーが開いている間、その後ろのウィンドウはクリックもキー操作も受け付けません。一度最後まで進めるかスキップすると、ツアーが自動で表示されることはもうありません。ブラウザーでは、そのブラウザーごとに記憶されます。もう一度見るには、設定 (ヘッダーの歯車のアイコン、または <kbd>Ctrl</kbd>+<kbd>,</kbd>) を開き、[[ui:settings.section.general]] にある [[ui:tour.start]] を押します。
 
 デスクトップアプリでは、ツアーを最後まで進めた場合もスキップした場合も、初回起動はもう 1 枚のカードで終わります。Signal Lab が匿名の利用統計を送信してよいかどうかを尋ねるカードです。送信される内容と、更新の確認が別に動くことが書かれており、[[ui:consent.yes]] と [[ui:consent.no]] が横に並んでいます。答えるまでは何も送信されず、カードを閉じる方法はほかにありません。以前のバージョンから更新したインストールでも一度だけ尋ねます。そこで利用統計をオフにしていた場合は、その答えが保持され、何も尋ねません。
+
+Windows では、先にセットアップが尋ねます。*インストール* の上にあるチェックボックスは、外すまでオンになっています。オンのままなら同意したことになり、アプリはもう尋ねません。外すと何も送信されず、アプリが一度だけ尋ねます。以前にアプリで断った場合は、その答えが保持されます。

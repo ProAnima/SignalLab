@@ -246,6 +246,20 @@ início no próximo intervalo, sem avisar. Builds
 de desenvolvimento nunca enviam nada, nem um aplicativo iniciado com
 `SIGNALLAB_NO_UPDATE_CHECK` definida.
 
+No Windows, o instalador pergunta primeiro, com uma caixa acima de *Instalar* que fica
+marcada até você desmarcá-la. Se ficar marcada, é o seu sim, e o aplicativo não pergunta
+de novo. Se você a desmarcar, nada é enviado e o aplicativo pergunta uma vez. Um não que
+você já deu no aplicativo é mantido.
+
+Abaixo de [[ui:settings.statistics.enabled.label]],
+[[ui:settings.install_id.label]] mostra o número aleatório desta instalação, com
+[[ui:action.copy]] ao lado. O estúdio só consegue encontrar o que esta instalação enviou por
+esse número: para que seja excluído, mande o número para `info@proanima.net`. Quando desativar
+as estatísticas substitui o número, o anterior fica no lugar dele até você fechar a
+mensagem. O aplicativo só o guarda na memória enquanto está aberto e não o mostra em nenhum
+outro lugar, então copie-o antes. A mesma mensagem aparece se você desmarcou a caixa do
+instalador e as estatísticas estavam ativadas.
+
 ### Comentários {#feedback}
 
 [[ui:feedback.title]] (o ✉ do cabeçalho, também na janela [[ui:settings.title]]) envia uma mensagem aos

@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { Update, type DownloadEvent } from "@tauri-apps/plugin-updater";
-import { INSTALL_KEY, migrate, type ConsentStorage } from "./consent";
+import { INSTALL_KEY, installNumber, migrate, type ConsentStorage } from "./consent";
 import { DOCS_ONLINE, docsPath } from "./docs";
 import { isDesktop } from "./transport";
 
@@ -179,8 +179,8 @@ function installId(): string | null {
   try {
     const storage = consentStorage();
     if (!storage) return null;
-    const kept = storage.getItem(INSTALL_KEY);
-    if (kept && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(kept)) return kept;
+    const kept = installNumber(storage);
+    if (kept) return kept;
     // A version 4 UUID, from the platform's random numbers.
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;

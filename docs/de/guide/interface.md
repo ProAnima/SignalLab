@@ -78,7 +78,7 @@ Reihenfolge des Studios, und eine Änderung gilt sofort; zu speichern gibt es ni
 | [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]] oder eine der Sprachen; die Flagge in der Kopfzeile ändert dieselbe Einstellung) und [[ui:tour.start]], das die Einstellungen schließt und [die Einführungstour](#tour) erneut startet. [[ui:settings.sound.signals.label]]: Endet ein Lauf, während Signal Lab nicht im Vordergrund ist, sagt ein kurzer Ton, ob er bestanden hat, und seine Markierung erscheint auf der Taskleistenschaltfläche. |
 | [[ui:settings.section.hotkeys]] | Die Tasten, die überall wirken, und [[ui:prefs.allShortcuts]]: [Tastenkürzel](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | In der Desktop-App: die Version, [[ui:settings.updates.check]], ein gefundenes Release und seine Installation sowie [[ui:settings.updates.auto.label]]. Siehe [Updates](install.md#updates). Im Browser steht dort [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] oder [[ui:settings.updates.beta]], wo das Studio eine Version zum frühen Ausprobieren anbietet; „Über“ nennt den Kanal neben der Version, wenn er nicht der stabile ist. |
-| [[ui:settings.section.privacy]] | In der Desktop-App: [[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe [Was Signal Lab nach außen sendet](../server/security.md#stats). |
+| [[ui:settings.section.privacy]] | In der Desktop-App: [[ui:settings.statistics.enabled.label]]. Die Option ist aus, bis Sie dem Senden anonymer Nutzungsstatistiken zustimmen, am Ende des ersten Starts oder hier. Eine Änderung gilt sofort, und wenn Sie sie ausschalten, bekommt diese Installation eine neue Zufallszahl; siehe [Was Signal Lab nach außen sendet](../server/security.md#stats). Darunter steht [[ui:settings.install_id.label]]: diese Zahl mit einer Schaltfläche zum Kopieren. Damit findet das Studio die Daten dieser Installation, wenn Sie um ihre Löschung bitten. |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: Die Sprache folgt wieder dem System, und nach Updates wird wieder von selbst gesucht. Ihre Signale, Experimente und Emulatoren sowie Ihre Antwort zu den Statistiken bleiben, wie sie sind. |
 | [[ui:settings.section.about]] | Siehe [Über](#about). |
 
@@ -293,3 +293,8 @@ was gesendet würde und dass die Update-Prüfung davon getrennt ist, und bietet
 gesendet, und die Karte lässt sich auf keine andere Weise schließen. Eine Installation, die
 von einer früheren Version aktualisiert wurde, fragt ebenfalls einmal; hatten Sie die
 Statistiken dort ausgeschaltet, bleibt diese Antwort erhalten und es wird nichts gefragt.
+
+Unter Windows fragt zuerst das Setup, mit einem Häkchen über *Installieren*, das gesetzt
+ist, bis Sie es entfernen. Bleibt es gesetzt, gilt das als Ihre Zustimmung, und die App
+fragt nicht noch einmal. Entfernen Sie es, wird nichts gesendet, und die App fragt
+einmal. Ein Nein, das Sie früher in der App gegeben haben, bleibt bestehen.

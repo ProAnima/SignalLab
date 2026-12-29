@@ -7,6 +7,7 @@
  * Pure, apart from reading storage.
  */
 import { matchLanguage, pickLanguage } from "../brand/pa-lang.js";
+import { takeSetup, type ConsentStorage } from "./consent.ts";
 import { CODES, SOURCE, type Lang } from "./locales/index.ts";
 
 export type LanguageChoice = Lang | "system";
@@ -51,21 +52,26 @@ export function migrateLanguage(storage: Pick<Storage, "getItem" | "setItem" | "
  */
 export const HANDOFF_KEY = "setup.handoff";
 
-/** The language picked in the setup's window (`standard.handoff`: setup-choice.json beside the program). */
-export interface SetupChoice { language: string; written_at: number }
+/**
+ * What the person chose in the setup's window (`standard.handoff`: setup-choice.json beside the
+ * program): the language when they changed it, how the tick about statistics was left when they saw it.
+ */
+export interface SetupChoice { language?: string; statistics?: boolean; written_at: number }
 
 /**
- * Applies the setup's language once (ProAnima Brand `inst-handoff`): a
+ * Applies the setup's choice once (ProAnima Brand `inst-handoff`): a
  * `written_at` not applied yet sets `language` when the set has that language
- * (read the brand's way), and is remembered either way; afterwards the language
- * changes only in settings. True when it set the language.
+ * (read the brand's way), hands the answer about statistics to the consent
+ * (`inst-statistics`), and is remembered either way; afterwards both change
+ * only in settings. True when it set the language.
  */
-export function applySetupChoice(choice: SetupChoice | null | undefined, storage: Pick<Storage, "getItem" | "setItem">): boolean {
-  if (!choice || typeof choice.language !== "string" || !Number.isSafeInteger(choice.written_at) || choice.written_at <= 0) return false;
+export function applySetupChoice(choice: SetupChoice | null | undefined, storage: ConsentStorage): boolean {
+  if (!choice || !Number.isSafeInteger(choice.written_at) || choice.written_at <= 0) return false;
   const stamp = String(choice.written_at);
   if (storage.getItem(HANDOFF_KEY) === stamp) return false;
-  const code = known(matchLanguage(choice.language));
+  const code = typeof choice.language === "string" ? known(matchLanguage(choice.language)) : null;
   if (code) storage.setItem(LANGUAGE_KEY, code);
+  if (typeof choice.statistics === "boolean") takeSetup(storage, choice.statistics, new Date(choice.written_at * 1000));
   storage.setItem(HANDOFF_KEY, stamp);
   return code !== null;
 }
@@ -74,7 +80,10 @@ export function applySetupChoice(choice: SetupChoice | null | undefined, storage
 const setupChoiceHere = (): SetupChoice | undefined =>
   (globalThis as { __SIGNALLAB_SETUP_CHOICE__?: SetupChoice }).__SIGNALLAB_SETUP_CHOICE__;
 
-/** The stored choice (moving 1.x's first, then the setup's), `system` when there is none or storage is unavailable. */
+/**
+ * The stored choice (moving 1.x's first, then the setup's), `system` when there is none or storage is unavailable.
+ * The language is the first setting read (App.tsx), so the setup's answer is there before the consent is.
+ */
 export function readLanguageChoice(): LanguageChoice {
   try {
     migrateLanguage(localStorage);

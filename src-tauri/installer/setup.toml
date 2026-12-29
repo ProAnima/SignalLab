@@ -21,6 +21,9 @@ icon = "../icons/icon.ico"
 tile = "../icons/icon.png"
 # Two columns, every choice on one page (inst-window).
 layout = "detailed"
+# The window asks about usage statistics with a tick above "Install" (inst-statistics). The app takes
+# the answer from setup-choice.json (src/lib/consent.ts, takeSetup) and does not ask again.
+statistics = true
 
 [theme]
 mode = "dark"

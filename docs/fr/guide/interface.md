@@ -79,7 +79,7 @@ enregistrer.
 | [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], ou l’une des langues ; le drapeau de l’en-tête change le même réglage) et [[ui:tour.start]], qui ferme les paramètres et relance [la visite guidée](#tour). [[ui:settings.sound.signals.label]] : quand une exécution se termine alors que Signal Lab n’est pas au premier plan, un son bref dit si elle a réussi, et sa marque s’affiche sur le bouton de la barre des tâches. |
 | [[ui:settings.section.hotkeys]] | Les touches qui fonctionnent partout, et [[ui:prefs.allShortcuts]] : [Raccourcis clavier](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | Dans l’application de bureau : la version, [[ui:settings.updates.check]], une version trouvée et son installation, et [[ui:settings.updates.auto.label]]. Voir [Mises à jour](install.md#updates). Dans un navigateur, elle indique [[ui:update.server]]. [[ui:settings.updates.channel.label]] : [[ui:settings.updates.stable]] ou [[ui:settings.updates.beta]], où le studio propose une version à essayer en premier ; À propos indique le canal à côté de la version quand ce n’est pas le stable. |
-| [[ui:settings.section.privacy]] | Dans l’application de bureau : [[ui:settings.statistics.enabled.label]]. Cette case reste décochée tant que vous n’avez pas accepté d’envoyer des statistiques d’utilisation anonymes, à la fin du premier lancement ou ici. Un changement s’applique aussitôt, et la décocher donne à cette installation un nouveau nombre aléatoire ; voir [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats). |
+| [[ui:settings.section.privacy]] | Dans l’application de bureau : [[ui:settings.statistics.enabled.label]]. Cette case reste décochée tant que vous n’avez pas accepté d’envoyer des statistiques d’utilisation anonymes, à la fin du premier lancement ou ici. Un changement s’applique aussitôt, et la décocher donne à cette installation un nouveau nombre aléatoire ; voir [Ce que Signal Lab envoie vers l’extérieur](../server/security.md#stats). En dessous, [[ui:settings.install_id.label]] affiche ce nombre, avec un bouton pour le copier : il permet au studio de retrouver les données de cette installation si vous demandez leur suppression. |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]] : la langue suit de nouveau le système et les mises à jour sont de nouveau recherchées d’elles-mêmes. Vos signaux, expériences et émulateurs, ainsi que votre réponse sur les statistiques, restent tels quels. |
 | [[ui:settings.section.about]] | Voir [À propos](#about). |
 
@@ -294,3 +294,8 @@ des mises à jour est à part, et propose [[ui:consent.yes]] et [[ui:consent.no]
 Rien n’est envoyé avant votre réponse, et la carte n’offre pas d’autre issue. Une
 installation mise à jour depuis une version antérieure pose aussi la question une fois ; si
 vous y aviez désactivé les statistiques, cette réponse est conservée et rien n’est demandé.
+
+Sous Windows, l’installateur pose la question en premier, avec une case au-dessus
+d’*Installer*, cochée tant que vous ne la décochez pas. Laissée cochée, elle vaut votre
+accord et l’application ne redemande pas. Décochée, rien n’est envoyé et l’application
+demande une fois. Un refus déjà donné dans l’application est conservé.

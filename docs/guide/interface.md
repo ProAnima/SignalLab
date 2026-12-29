@@ -78,7 +78,7 @@ the studio's order, and a change applies at once; there is nothing to save.
 | [[ui:settings.section.general]] | [[ui:settings.language.label]] ([[ui:settings.language.system]], or one of the languages; the flag in the header changes the same setting) and [[ui:tour.start]], which closes the settings and starts [the introduction tour](#tour) again. [[ui:settings.sound.signals.label]]: when a run ends while Signal Lab is not in front, a short sound says whether it passed, and its mark shows on the taskbar button. |
 | [[ui:settings.section.hotkeys]] | The keys that work anywhere, and [[ui:prefs.allShortcuts]]: [Keyboard shortcuts](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | In the desktop app: the version, [[ui:settings.updates.check]], a release found and installing it, and [[ui:settings.updates.auto.label]]. See [Updates](install.md#updates). In a browser it says [[ui:update.server]]. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] or [[ui:settings.updates.beta]], where the studio offers a release to try first; About names the channel beside the version when it is not the stable one. |
-| [[ui:settings.section.privacy]] | In the desktop app: [[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous usage statistics, at the end of the first launch or here. A change takes effect at once, and turning it off gives this install a new random number; see [What Signal Lab sends to the outside world](../server/security.md#stats). |
+| [[ui:settings.section.privacy]] | In the desktop app: [[ui:settings.statistics.enabled.label]]. It is off until you agree to send anonymous usage statistics, at the end of the first launch or here. A change takes effect at once, and turning it off gives this install a new random number; see [What Signal Lab sends to the outside world](../server/security.md#stats). Below it, [[ui:settings.install_id.label]] is that number, with a button to copy it: the studio finds this install's data by it if you ask for it to be deleted. |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: the language follows the system again and updates are looked for on their own again. Your signals, experiments and emulators, and your answer about statistics, stay as they are. |
 | [[ui:settings.section.about]] | See [About](#about). |
 
@@ -290,3 +290,7 @@ sent and that update checks are separate, and offers [[ui:consent.yes]] and
 [[ui:consent.no]] side by side. Nothing is sent before you answer, and the card has no
 other way out. An install updated from an earlier version asks once too; if you had
 turned the statistics off there, that answer is kept and nothing is asked.
+
+On Windows the setup asks first, with a tick above *Install* that is on until you take
+it off. Left on, it is your yes, and the app does not ask again. Taken off, nothing is
+sent, and the app asks once. A no you gave in the app before stays.

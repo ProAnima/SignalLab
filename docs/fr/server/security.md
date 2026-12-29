@@ -260,6 +260,20 @@ envoyé : si le hub est injoignable, l’application renvoie le message de déma
 l’intervalle suivant, sans rien dire. Les versions de développement n’envoient jamais rien, pas plus qu’une application
 lancée avec `SIGNALLAB_NO_UPDATE_CHECK` défini.
 
+Sous Windows, l’installateur pose la question en premier, avec une case au-dessus
+d’*Installer*, cochée tant que vous ne la décochez pas. Laissée cochée, elle vaut votre
+accord et l’application ne redemande pas. Décochée, rien n’est envoyé et l’application
+demande une fois. Un refus déjà donné dans l’application est conservé.
+
+Sous [[ui:settings.statistics.enabled.label]],
+[[ui:settings.install_id.label]] affiche le nombre aléatoire de cette installation,
+avec [[ui:action.copy]] à côté. Le studio ne peut retrouver ce que cette installation a envoyé
+que grâce à lui : pour le faire supprimer, envoyez ce numéro à `info@proanima.net`. Quand la
+désactivation des statistiques remplace le numéro, l’ancien reste à sa place jusqu’à ce que
+vous fermiez le message. L’application ne le retient que pendant qu’elle est ouverte et ne
+l’affiche nulle part ailleurs : copiez-le donc d’abord. Le même message apparaît si vous
+avez décoché la case de l’installateur alors que les statistiques étaient activées.
+
 ### Retours {#feedback}
 
 Le formulaire [[ui:feedback.title]] (le ✉ de l’en-tête, également dans [[ui:settings.title]]) envoie un message aux

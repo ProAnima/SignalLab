@@ -10,6 +10,17 @@ release notes — so what is written here is what users read. See
 
 ## [Unreleased]
 
+### Added
+
+- **The Windows setup asks about usage statistics** with a tick above *Install*. Leave it
+  on and Signal Lab does not ask again; take it off and nothing is sent, and Signal Lab
+  asks once itself. A no given in the app before stays, and the switch is in the
+  settings, under *Privacy*.
+- **The install number is in the settings**, under *Privacy*, with a button to copy it. The
+  studio finds the data of an install only by this random number, so e-mail it to
+  info@proanima.net to have what was sent deleted. Turning statistics off replaces the
+  number, and the previous one is shown until you close the message.
+
 ### Fixed
 
 - **Removing Signal Lab in Windows.** The uninstaller moves itself out of the way before it

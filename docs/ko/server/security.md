@@ -231,6 +231,16 @@ gh attestation verify oci://ghcr.io/proanima/signallab:[[version]] -R ProAnima/S
 없이 시작 메시지를 다시 보냅니다. 개발 빌드와
 `SIGNALLAB_NO_UPDATE_CHECK`를 설정하고 시작한 앱은 아무것도 보내지 않습니다.
 
+Windows에서는 설치 프로그램이 먼저 묻습니다. *설치* 위의 체크 상자는 해제하기 전까지 선택되어 있습니다. 그대로 두면 동의한 것이 되어 앱이 다시
+묻지 않습니다. 해제하면 아무것도 보내지 않고 앱이 한 번 묻습니다. 이전에 앱에서 거절했다면 그 답은 유지됩니다.
+
+[[ui:settings.statistics.enabled.label]] 아래의
+[[ui:settings.install_id.label]]에는 이 설치의 임의 번호가 표시되고, 옆에 [[ui:action.copy]] 버튼이 있습니다. 스튜디오는 이 번호로만
+이 설치가 보낸 데이터를 찾을 수 있습니다. 삭제하려면 번호를 `info@proanima.net`(으)로 보내 주세요. 통계를 꺼서 번호가
+바뀌면 메시지를 닫을 때까지 그 자리에 이전 번호가 표시됩니다. 앱은 실행 중에만 이전 번호를 기억하고 다른
+곳에는 표시하지 않으므로 먼저 복사해 두세요. 통계가 켜져 있던 상태에서 설치 프로그램의 체크 상자를 해제한
+경우에도 같은 메시지가 나타납니다.
+
 ### 피드백 {#feedback}
 
 [[ui:feedback.title]] 기능(헤더의 ✉ 버튼이며, [[ui:settings.title]]에도 있습니다)은 스튜디오의 허브를 거쳐

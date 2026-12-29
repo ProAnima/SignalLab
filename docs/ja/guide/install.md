@@ -194,6 +194,8 @@ Windows では、更新はセットアップをウィンドウなしで実行し
 
 アプリが匿名の利用統計を送信するのは、あなたが同意した場合だけです。初回起動の最後のステップで [[ui:consent.yes]] と [[ui:consent.no]] のどちらにするかを尋ね、答えるまでは何も送信しません。答えは [[ui:settings.title]] の [[ui:settings.section.privacy]] にある [[ui:settings.statistics.enabled.label]] で変更できます。統計の内容は [Signal Lab が外部に送信するもの](../server/security.md#stats) にあります。`SIGNALLAB_NO_UPDATE_CHECK` でも送信は止まります。
 
+Windows では、先にセットアップが尋ねます。*インストール* の上にあるチェックボックスは、外すまでオンになっています。オンのままなら同意したことになり、アプリはもう尋ねません。外すと何も送信されず、アプリが一度だけ尋ねます。以前にアプリで断った場合は、その答えが保持されます。
+
 ### サーバー {#updates-server}
 
 サーバーと、ブラウザーに表示されるそのページは、Docker イメージとともに更新され、自動で更新されることはありません。設定の [[ui:settings.section.updates]] にもそう表示されます。更新方法は[サーバー](../server/index.md)を参照してください。

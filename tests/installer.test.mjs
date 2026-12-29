@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { differences } from "../src-tauri/client/check.mjs";
 import { MANIFEST, PIN, archiveSetup, buildSetup, findBrand, pack, payload, setupName, setupSource, version } from "../scripts/windows-setup.mjs";
 
 const conf = JSON.parse(readFileSync("src-tauri/tauri.conf.json", "utf8"));
@@ -130,10 +131,12 @@ function uuid5(name) {
   const hex = hash.subarray(0, 16).toString("hex");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
-test("the language picked in the setup's window reaches the app once: setup-choice.json (inst-handoff)", () => {
+test("the setup's window leaves the language and the answer about statistics for the app: setup-choice.json (inst-handoff, inst-statistics)", () => {
   const standard = JSON.parse(readFileSync("src/brand/standard.json", "utf8"));
   // ProAnima Setup writes it into the install folder; the app reads it beside the program.
-  assert.match(readFileSync("src-tauri/src/lib.rs", "utf8"), new RegExp(`const HANDOFF_FILE: &str = "${standard.handoff.file}";`));
+  assert.match(readFileSync("src-tauri/client/src/setup.rs", "utf8"), new RegExp(`const FILE: &str = "${standard.handoff.file}";`));
+  assert.match(manifest, /^statistics = true$/m, "the window asks, and the app takes the answer");
+  assert.deepEqual(differences("src-tauri/client"), [], "the shared core is the brand's copy, unedited");
   assert.equal(standard.handoff.file, "setup-choice.json");
 });
 

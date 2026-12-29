@@ -8,6 +8,7 @@
 !cli/**
 !docs/**
 !src-tauri/Cargo.toml
+!src-tauri/client/Cargo.toml
 !experiments/**
 !src/**
 !public/**

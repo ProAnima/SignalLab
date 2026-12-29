@@ -122,6 +122,7 @@ src/                      React UI
   lib/feedback.ts         the feedback form's limits, screenshots, attached logs scrubbed (pure)
   components/SettingsDialog.tsx  the settings window (gear, Ctrl+,; the ? opens it at About): the brand's
                           sections in its order (lib/settings.ts), About last (lib/about.ts: links, copyright)
+  components/InstallNumber.tsx  Privacy's row with the install number, or the one just dropped until it is closed
   components/FeedbackDialog.tsx  the header's ✉
 engine/src/               signal-lab-engine — no Tauri, no window
   service.rs              THE command table: Service::invoke(name, json) for both front doors
@@ -432,9 +433,11 @@ src/components/FirewallBanner.tsx  the desktop app's firewall notice, with Allow
   needs both `asked` and `enabled`; `engine/tests/stats.rs` pins no call before the
   answer and none after a no. The switch is in Settings → Privacy, acts at once (a
   change wakes the sender), and off drops `install_id`, so on again is a new
-  install with its own launch. The shell starts it only where
-  `update_checks` is true (`hub::automatic_here`: never a debug build or the tour);
-  the server and the CLI never send (`tests/delivery.test.mjs`).
+  install with its own launch. Under it stands the install number (`stat-number`),
+  or the dropped one until the person closes its message (`stat-number-old`):
+  `consent.ts` keeps that one in memory only, never in storage or a log. The shell
+  starts it only where `update_checks` is true (`hub::automatic_here`: never a debug
+  build or the tour); the server and the CLI never send (`tests/delivery.test.mjs`).
 - **The app carries no secret for feedback.** `feedback_send` posts to the
   studio's hub (`hub::endpoint("feedback")`; `SIGNALLAB_HUB_URL`, default
   hub.proanima.net), which alone holds the mailbox's password and fixes the

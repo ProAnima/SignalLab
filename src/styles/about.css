@@ -97,6 +97,33 @@ label.settings-row { cursor: pointer; }
 .settings-state:empty { padding: 0; }
 .settings-update { padding: 0 16px 14px; }
 .settings-update > * + * { margin-top: 10px; }
+/* The install number (ProAnima Brand InstallNumber): a row under the statistics' switch,
+   or the one just dropped in its place, on the info tone, until it is closed. The number
+   reads left to right and stands at the start of the line, in Arabic too. */
+.install > * { border-top: 1px solid var(--border); }
+.install .settings-row { flex-wrap: wrap; gap: 6px 16px; }
+.install-name, .install-previous { display: flex; flex-direction: column; align-items: flex-start; }
+.install-number { font: 500 12px/1.6 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.install-previous {
+  position: relative;
+  padding-block: 8px 12px;
+  padding-inline: 34px 10px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--cyan) 9%, transparent);
+}
+.install-previous::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  inset-inline-start: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.install-head { display: flex; align-items: center; gap: 6px; align-self: stretch; min-height: 30px; font-size: 13px; font-weight: 500; }
+.install-head > span { flex: 1; min-width: 0; }
+.install-previous p { margin: 2px 0 0; color: var(--text-dim); font-size: 12px; line-height: 1.5; user-select: text; }
 
 .about-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .about-name { margin: 0; font-family: var(--display); font-size: 17px; }

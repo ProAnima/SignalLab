@@ -64,7 +64,8 @@ the app stays as it is.
 - **Who.** `install_id` is the update check's `X-Install-Id` (`installId` in
   `src/lib/platform.ts`, kept under the shared key `install_id`; dropped when the
   statistics are turned off, so the next one is a new install that starts with its own
-  `launch`), handed to the shell by `stats_configure`, and `os`/`arch`
+  `launch`; Settings → Privacy shows it, and the dropped one until its message is closed:
+  `components/InstallNumber.tsx`), handed to the shell by `stats_configure`, and `os`/`arch`
   are the updater's `{{target}}`/`{{arch}}` (`windows`, `linux`; `x86_64`, `aarch64`,
   …), so the hub counts one install for both. Without an id (nothing can be kept
   in the webview's storage) nothing is sent.
@@ -73,7 +74,10 @@ the app stays as it is.
   `launch` the hub did not take (no answer, `5xx`, `429`) goes again at the next
   tick instead of a heartbeat; a `429` just waits for the next tick; another `4xx`
   is final. Failures are a debug line, never shown. 20 s per request.
-- **Whether.** Only after the person's answer (ProAnima Brand `stat-consent`): the
+- **Whether.** Only after the person's answer (ProAnima Brand `stat-consent`). On
+  Windows the setup's window asks first (`inst-statistics`, `takeSetup`): a tick left on
+  is the yes and the app asks nothing, a tick taken off leaves the question to the app,
+  and a no given in the app stays. Without that answer the
   first launch's last card asks once (`components/Onboarding.tsx`), the switch is
   *Send usage statistics* in About → Privacy, and both are kept under the studio's
   shared keys `statistics.enabled` and `statistics.asked` (the answer's date;

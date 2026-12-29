@@ -74,7 +74,7 @@ Signal Lab은 마지막으로 사용한 화면으로 열립니다.
 | [[ui:settings.section.general]] | [[ui:settings.language.label]]([[ui:settings.language.system]] 또는 언어 중 하나. 헤더의 국기도 같은 설정을 바꿉니다)와 [[ui:tour.start]]. 이 버튼은 설정을 닫고 [소개 둘러보기](#tour)를 다시 시작합니다. [[ui:settings.sound.signals.label]]: Signal Lab이 앞에 있지 않을 때 실행이 끝나면 통과 여부를 짧은 소리로 알리고, 작업 표시줄 단추에 그 표시가 나타납니다. |
 | [[ui:settings.section.hotkeys]] | 어디서나 동작하는 키와 [[ui:prefs.allShortcuts]]: [키보드 단축키](../reference/shortcuts.md). |
 | [[ui:settings.section.updates]] | 데스크톱 앱에서: 버전, [[ui:settings.updates.check]], 찾은 릴리스와 그 설치, [[ui:settings.updates.auto.label]]. [업데이트](install.md#updates)를 참고하십시오. 브라우저에서는 [[ui:update.server]] 안내가 표시됩니다. [[ui:settings.updates.channel.label]]: [[ui:settings.updates.stable]] 또는 [[ui:settings.updates.beta]]이며, 베타에서는 스튜디오가 먼저 써 볼 릴리스를 제공합니다. 안정 버전이 아니면 정보에서 버전 옆에 채널을 표시합니다. |
-| [[ui:settings.section.privacy]] | 데스크톱 앱에서: [[ui:settings.statistics.enabled.label]]. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를 보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가 부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요. |
+| [[ui:settings.section.privacy]] | 데스크톱 앱에서: [[ui:settings.statistics.enabled.label]]. 첫 실행이 끝날 때나 여기에서 익명 사용 통계를 보내는 데 동의하기 전까지는 꺼져 있습니다. 변경은 바로 적용되며, 끄면 이 설치에 새 임의 번호가 부여됩니다. [Signal Lab이 외부로 보내는 것](../server/security.md#stats)을 참고하세요. 그 아래의 [[ui:settings.install_id.label]]가 이 번호이며, 복사하는 버튼이 있습니다. 데이터 삭제를 요청하시면 스튜디오가 이 번호로 이 설치의 데이터를 찾습니다. |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]: 언어가 다시 시스템을 따르고, 업데이트도 다시 자동으로 확인합니다. 신호, 실험, 에뮬레이터, 그리고 통계에 대한 답은 그대로 남습니다. |
 | [[ui:settings.section.about]] | [Signal Lab 정보](#about)를 참고하십시오. |
 
@@ -275,3 +275,6 @@ Signal Lab이 익명 사용 통계를 보내도 되는지 묻는 카드입니다
 동작한다는 점을 알려 주고, [[ui:consent.yes]]와 [[ui:consent.no]]를 나란히 보여 줍니다. 답하기
 전에는 아무것도 보내지 않으며, 카드를 닫는 다른 방법은 없습니다. 이전 버전에서 업데이트한 설치도
 한 번 묻습니다. 거기서 통계를 꺼 두었다면 그 답을 유지하고 묻지 않습니다.
+
+Windows에서는 설치 프로그램이 먼저 묻습니다. *설치* 위의 체크 상자는 해제하기 전까지 선택되어 있습니다. 그대로 두면 동의한 것이 되어 앱이 다시
+묻지 않습니다. 해제하면 아무것도 보내지 않고 앱이 한 번 묻습니다. 이전에 앱에서 거절했다면 그 답은 유지됩니다.

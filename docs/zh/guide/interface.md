@@ -61,7 +61,7 @@ Signal Lab 启动时会打开您上次使用的界面。
 | [[ui:settings.section.general]] | [[ui:settings.language.label]]（[[ui:settings.language.system]]，或其中一种语言；顶栏中的旗帜修改的是同一项设置）以及 [[ui:tour.start]]，它会关闭设置并重新开始[入门导览](#tour)。 [[ui:settings.sound.signals.label]]：Signal Lab 不在前台时运行结束，会有一声短音说明是否通过，任务栏按钮上也会显示相应标记。 |
 | [[ui:settings.section.hotkeys]] | 在任何地方都有效的按键，以及 [[ui:prefs.allShortcuts]]：[键盘快捷键](../reference/shortcuts.md)。 |
 | [[ui:settings.section.updates]] | 在桌面应用中：版本、[[ui:settings.updates.check]]、找到的新版本及其安装，以及 [[ui:settings.updates.auto.label]]。参见[更新](install.md#updates)。在浏览器中，它显示 [[ui:update.server]]。 [[ui:settings.updates.channel.label]]：[[ui:settings.updates.stable]] 或 [[ui:settings.updates.beta]]，工作室会在后者提供可抢先试用的版本；不是稳定通道时，“关于”会在版本旁注明通道。 |
-| [[ui:settings.section.privacy]] | 在桌面应用中：[[ui:settings.statistics.enabled.label]]。在您同意发送匿名使用统计之前（在首次启动结束时或在这里），它保持关闭。更改立即生效，关闭它会为本次安装生成一个新的随机编号；参见 [Signal Lab 向外界发送什么](../server/security.md#stats)。 |
+| [[ui:settings.section.privacy]] | 在桌面应用中：[[ui:settings.statistics.enabled.label]]。在您同意发送匿名使用统计之前（在首次启动结束时或在这里），它保持关闭。更改立即生效，关闭它会为本次安装生成一个新的随机编号；参见 [Signal Lab 向外界发送什么](../server/security.md#stats)。其下的[[ui:settings.install_id.label]]就是这个编号，旁边有复制按钮：如果您要求删除数据，工作室会凭它找到本次安装的数据。 |
 | [[ui:settings.section.advanced]] | [[ui:settings.data.reset]]：语言重新跟随系统，并重新自动检查更新。您的信号、实验和模拟器，以及您对统计的回答，都保持不变。 |
 | [[ui:settings.section.about]] | 参见[关于](#about)。 |
 
@@ -181,3 +181,5 @@ Signal Lab 第一次启动时——无论是桌面应用，还是浏览器中的
 导览打开期间，后面的窗口不响应点击和按键。完成或跳过导览后，它不会自行再次出现——在浏览器中，按浏览器分别记住。要再次查看，请打开设置（顶栏中的齿轮图标，或 <kbd>Ctrl</kbd>+<kbd>,</kbd>），然后在 [[ui:settings.section.general]] 中按 [[ui:tour.start]]。
 
 在桌面应用中，无论导览是完成还是跳过，首次启动都会以另一张卡片结束：询问 Signal Lab 是否可以发送匿名使用统计。卡片说明会发送哪些内容，并说明更新检查是单独进行的，同时并排提供 [[ui:consent.yes]] 和 [[ui:consent.no]]。在您回答之前不会发送任何内容，卡片也没有其他关闭方式。从早期版本更新而来的安装也会询问一次；如果您之前在那里关闭了统计，会保留这个回答，不再询问。
+
+在 Windows 上，安装程序会先询问：*安装* 按钮上方的复选框默认勾选，直到您取消。保持勾选即表示同意，应用不再询问；取消勾选则不会发送任何内容，应用会询问一次。您之前在应用中给出的拒绝会保留。
